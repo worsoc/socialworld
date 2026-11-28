@@ -1,0 +1,140 @@
+# Mass of the items and of the humans (mass concept D4, D6, step 3, 2026-11-27); read by MassCatalog.
+# <class>;<mass>;<spread>   class = simple name of the item class, or Human.<build> with a name of the enum BodyBuild
+#                           (the same names as in composition.csv)
+# mass   = typical mass of one instance in whole grams (1 or more); food and drink: one portion or one piece
+# spread = how far an instance may differ, in percent of the mass (0 .. 50); the instance draws its own by its objectID
+# The masses of the old code (IThrowable.getMass, WeaponProperty) were taken over; Apple and Banana 20/15 -> 150.
+
+# clothes
+Beret;120;15
+Hat;200;15
+Headscarf;80;15
+Helmet;1500;10
+Hood;300;15
+Cap;100;15
+Habit;2000;15
+Dress;1200;20
+Glove;100;15
+Apron;400;15
+ChainMail;10000;10
+Cloak;2000;20
+Shirt;300;15
+Rags;400;25
+Tunic;800;15
+Boot;700;15
+Shoe;400;15
+Sandal;250;15
+Sock;60;15
+Hose;300;15
+WorkTrousers;700;15
+Coif;50;15
+Crown;800;20
+Wreath;50;25
+Doublet;1000;15
+Gambeson;3500;15
+Tabard;600;15
+Gauntlet;600;10
+Clogs;800;15
+Neckerchief;50;15
+Quiver;400;15
+
+# containers
+Basket;500;20
+Bowl;300;20
+Bucket;1500;15
+Flask;400;15
+Jug;1200;15
+Pot;1500;15
+Purse;60;15
+Sack;300;15
+Satchel;500;15
+Waterskin;300;15
+
+# jewellery, faith, writing, pastime
+Amulet;20;25
+Relic;150;30
+Rosary;50;20
+Coins;50;20
+Ring;5;25
+SignetRing;15;20
+Book;1500;30
+Quill;5;20
+Scroll;100;25
+Dice;10;10
+Flute;100;15
+JugglingBalls;100;10
+Lute;1500;10
+
+# tools
+Awl;100;15
+Axe;1800;10
+Candle;100;20
+Crook;1000;15
+Currycomb;300;15
+FishingNet;2000;20
+Flail;1500;10
+Hammer;800;10
+Hoe;1200;10
+Key;50;25
+Knife;150;15
+Lantern;800;15
+Mortar;2000;20
+Needle;2;25
+Oar;2500;10
+Pickaxe;2500;10
+Pitchfork;2000;10
+Razor;80;15
+Rope;1500;20
+Saw;1000;15
+Scales;1500;15
+Shears;300;15
+Shovel;1800;10
+Sickle;400;10
+SignalHorn;400;15
+Spindle;50;15
+Staff;1200;15
+Tongs;800;15
+Whip;300;15
+
+# weapons
+Bow;700;10
+Cudgel;2000;15
+Dagger;300;10
+LongSword;1500;10
+Shield;4000;15
+ShortSword;1000;10
+Spear;1500;10
+
+# food and drink (one portion or one piece)
+Water;500;10
+Beer;500;10
+Wine;250;10
+Bread;500;20
+Cake;300;20
+Cheese;500;25
+DriedFish;200;25
+Apple;150;20
+Banana;150;20
+Berries;100;25
+Ham;1500;25
+Sausage;200;20
+Honey;250;20
+Onion;100;25
+Root;150;30
+Turnip;400;25
+
+# plant parts, raw materials
+Branch;600;30
+Flower;10;30
+Herb;20;30
+Hide;4000;30
+Charcoal;500;30
+Ore;2000;30
+Stone;500;40
+
+# humans by body build
+Human.gaunt;55000;10
+Human.wiry;65000;10
+Human.average;72000;10
+Human.sturdy;85000;10
+Human.stout;100000;10

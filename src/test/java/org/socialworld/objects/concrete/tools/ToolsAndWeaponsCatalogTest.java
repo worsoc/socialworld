@@ -113,7 +113,6 @@ class ToolsAndWeaponsCatalogTest {
 			for (WeaponProperty p : List.of(weapon.getStabProperties(), weapon.getClubProperties(),
 					weapon.getStrokeProperties(), weapon.getBackhandProperties())) {
 				assertThat(p).as(k.getSimpleName()).isNotNull();
-				assertThat(p.getMass()).as(k.getSimpleName() + " mass").isPositive();
 				assertThat(p.getHardness()).as(k.getSimpleName() + " hardness").isBetween(0f, 100f);
 				assertThat(p.getSharpness()).as(k.getSimpleName() + " sharpness").isBetween(0f, 100f);
 			}

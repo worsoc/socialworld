@@ -47,12 +47,12 @@ public class Dagger extends Weapon implements IWeapon, ICutting, IThrowable, IBu
 /////////////////////////////    abilities (constant values for now)   ///////////////////
 ///////////////////////////////////////////////////////////////////////////////////////////
 
-	// as a weapon: mass in grams, hardness and sharpness 0 .. 100; stab uses the point, stroke the edge
+	// as a weapon: hardness and sharpness 0 .. 100; stab uses the point, stroke the edge
 	private static final FunctionMXplusN OVERCOME_PROTECTION = new FunctionMXplusN(1.0F, 0.0F);
-	private static final WeaponProperty STAB = new WeaponProperty(300F, 85F, 85F, OVERCOME_PROTECTION);
-	private static final WeaponProperty CLUB = new WeaponProperty(300F, 85F, 0F, OVERCOME_PROTECTION);
-	private static final WeaponProperty STROKE = new WeaponProperty(300F, 85F, 70F, OVERCOME_PROTECTION);
-	private static final WeaponProperty BACKHAND = new WeaponProperty(300F, 85F, 0F, OVERCOME_PROTECTION);
+	private static final WeaponProperty STAB = new WeaponProperty(85F, 85F, OVERCOME_PROTECTION);
+	private static final WeaponProperty CLUB = new WeaponProperty(85F, 0F, OVERCOME_PROTECTION);
+	private static final WeaponProperty STROKE = new WeaponProperty(85F, 70F, OVERCOME_PROTECTION);
+	private static final WeaponProperty BACKHAND = new WeaponProperty(85F, 0F, OVERCOME_PROTECTION);
 
 	public WeaponProperty getStabProperties() {return STAB; }
 	public WeaponProperty getClubProperties() {return CLUB; }
@@ -62,8 +62,6 @@ public class Dagger extends Weapon implements IWeapon, ICutting, IThrowable, IBu
 	public float getSharpness() {return 75; }
 	public float getBladeLength() {return 250; }
 	public float getGrip() {return 60; }
-	public float getMass() {return 300; }
-	public float getVolume() {return 80; }
 	public float getForm() {return 40; }
 
 	/** a dagger is carried at the belt */

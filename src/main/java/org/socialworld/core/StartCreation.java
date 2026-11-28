@@ -35,6 +35,8 @@ import org.socialworld.calculation.application.InventoryCalculator;
 import org.socialworld.collections.ObjectByPositionSearch;
 import org.socialworld.datasource.createObjects.BodyBuildCatalog;
 import org.socialworld.datasource.createObjects.CompositionAssignment;
+import org.socialworld.datasource.createObjects.MassAssignment;
+import org.socialworld.datasource.createObjects.MassCatalog;
 import org.socialworld.datasource.createObjects.StartEquipmentCatalog;
 import org.socialworld.datasource.tablesSimulation.propertySets.TableKindMaterialSet;
 import org.socialworld.datasource.tablesSimulation.propertySets.TableMaterialSet;
@@ -55,7 +57,8 @@ import org.socialworld.objects.properties.IContainer;
 /**
  * The creation of the simulation objects at the start (2026-11-25, taken out of Simulation, which keeps a reference
  * only until the creation is over): the humans, their start equipment and the apples, and the composition of every
- * new instance, derived from swkind_materialset and saved into swstate_composition (body build concept 9).
+ * new instance, derived from swkind_materialset and saved into swstate_composition (body build concept 9), and
+ * its mass and volume from mass.csv and the composition (mass concept step 4, not saved).
  */
 final class StartCreation {
 
@@ -70,6 +73,11 @@ final class StartCreation {
 	private int compositionsWithoutSet = 0;
 	private int compositionsWithoutMaterial = 0;	// a piece asked for a material that no variant has (step 2)
 	private int lastDerivedSetID = CompositionAssignment.NO_SET;	// for the right piece of a pair
+
+	// mass concept step 4 (2026-11-28): mass and volume of every new instance, after its composition
+	private int massesSet = 0;
+	private int massesWithoutEntry = 0;
+	private int volumesZero = 0;
 
 	StartCreation(ObjectMaster objectMaster, ObjectByPositionSearch searchByPosition) {
 		this.objectMaster = objectMaster;
@@ -158,6 +166,9 @@ final class StartCreation {
 		System.out.println("Ende Erstellen Objekte "+ ActualTime.asTime().toString());
 
 		saveCompositions();
+		for (String problem : MassCatalog.getInstance().getProblems()) System.err.println("MassCatalog: " + problem);
+		System.out.println("Mass: " + massesSet + " instances with mass from mass.csv (" + volumesZero
+				+ " of them with volume 0, no composition), " + massesWithoutEntry + " without an entry");
 	}
 
 	/**
@@ -287,7 +298,8 @@ final class StartCreation {
 				incompleteObject = this.objectMaster.getIncompleteObject(incompleteObjectIndex, objectID);
 				createdObject = incompleteObject.getObject();
 				if (createdObject.isSimulationObject()) {
-					deriveComposition(incompleteObject, simulationObjectType, fullClassName, material, partnerSetID);
+					MaterialSet set = deriveComposition(incompleteObject, simulationObjectType, fullClassName, material, partnerSetID);
+					deriveMass(incompleteObject, simulationObjectType, fullClassName, set);
 					this.searchByPosition.addObject(createdObject);
 				}
 			}
@@ -303,8 +315,10 @@ final class StartCreation {
 	 * A piece of the start equipment may ask for a material (equipment.csv Apron[leather], item class or composition
 	 * step 2): then only the variants with that main material count. The right piece of a pair takes the set of
 	 * the left one.
+	 *
+	 * @return the set given to the instance, null if it got none
 	 */
-	private void deriveComposition(IncompleteSimulationObject incompleteObject, SimulationObject_Type type,
+	private MaterialSet deriveComposition(IncompleteSimulationObject incompleteObject, SimulationObject_Type type,
 			String fullClassName, Material material, int partnerSetID) {
 		int objectID = incompleteObject.getObject().getObjectID();
 		boolean isHuman = (type == SimulationObject_Type.human);
@@ -316,11 +330,37 @@ final class StartCreation {
 		if (setID == CompositionAssignment.NO_SET) {
 			if (variants.length > 0) compositionsWithoutMaterial++;
 			else compositionsWithoutSet++;
+			return null;
+		}
+		MaterialSet set = TableMaterialSet.getInstance().getMaterialSet(setID);
+		incompleteObject.getHiddenObject().setSomething(StateComposition.class.getName(),
+				StateComposition.METHODNAME_SET_MATERIAL_SET, set);
+		compositionRows.add(new int[] {objectID, setID});
+		return set;
+	}
+
+	/**
+	 * The mass and the volume of a new instance (mass concept 3.2, 3.3, step 4, 2026-11-28): the typical mass of its
+	 * class in mass.csv, spread by its objectID; a human by the body build of its character, the same key as for the
+	 * composition. The volume comes from the mass and the densities of the set just given, 0 without a set. Both go
+	 * into the state through the hidden object (grant mass); they are not saved, every start derives them anew.
+	 */
+	private void deriveMass(IncompleteSimulationObject incompleteObject, SimulationObject_Type type,
+			String fullClassName, MaterialSet set) {
+		int objectID = incompleteObject.getObject().getObjectID();
+		boolean isHuman = (type == SimulationObject_Type.human);
+		String key = CompositionAssignment.templateName(CompositionAssignment.simpleName(fullClassName), isHuman,
+				isHuman ? BodyBuildCatalog.getInstance().get(incompleteObject.getCharacterNumber()) : null);
+		MassCatalog.Entry entry = MassCatalog.getInstance().get(key);
+		if (entry == null) {
+			massesWithoutEntry++;
 			return;
 		}
-		incompleteObject.getHiddenObject().setSomething(StateComposition.class.getName(),
-				StateComposition.METHODNAME_SET_MATERIAL_SET, TableMaterialSet.getInstance().getMaterialSet(setID));
-		compositionRows.add(new int[] {objectID, setID});
+		int grams = MassAssignment.grams(entry, key, objectID);
+		float volume = MassAssignment.volume(grams, MassAssignment.shares(set, tokenCore));
+		incompleteObject.getHiddenObject().setMass(grams, volume);
+		massesSet++;
+		if (volume == 0f) volumesZero++;
 	}
 
 	/** @return the main material (largest share) of a material set, Material.nothing if it has none */

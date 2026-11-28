@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2022  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -56,8 +57,6 @@ public class Banana extends Fruit implements IEatable, IThrowable{
 ///////////////////////////////////////////////////////////////////////////////////////////
 
 	public float getGrip() { return 15; }
-	public float getMass()  { return 15; }
-	public float getVolume()  { return 15; }
 	public float getForm()  { return 15; }
 
 

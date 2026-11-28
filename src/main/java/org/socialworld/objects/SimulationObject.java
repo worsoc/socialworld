@@ -386,6 +386,27 @@ public abstract class SimulationObject implements IObjectSender, IObjectReceiver
 		return (share != null) ? share : 0;
 	}
 
+	///////////////////////////////////////////////////////////////////////////////////////////
+	//////////////////////////////    mass and volume    ////////////////////////////////////////
+	///////////////////////////////////////////////////////////////////////////////////////////
+	// For the formulas of the subclasses (mass concept D1, D3, step 2, 2026-11-27); 0 until the creation sets them.
+
+	/** @return the mass of this instance in grams, 0 if it has no state or no mass yet */
+	protected final float getMass() {
+		return readFloat(PropertyName.simobj_mass);
+	}
+
+	/** @return the volume of this instance in cm3, 0 if it has no state or no volume yet */
+	protected final float getVolume() {
+		return readFloat(PropertyName.simobj_volume);
+	}
+
+	private float readFloat(PropertyName prop) {
+		if (this.state == null) return 0f;
+		Object value = getProperty(token, prop).getObject(token, Type.floatingpoint);
+		return (value instanceof Float) ? (Float) value : 0f;
+	}
+
 	/**
 	 * The method returns the object's position.
 	 * 

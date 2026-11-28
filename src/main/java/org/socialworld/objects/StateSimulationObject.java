@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2015  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -62,6 +63,9 @@ public abstract class StateSimulationObject extends ListenedBase implements IObj
 	// active = the object's own move, passive = pushes and blows
 	private		Direction	 velocityActive;
 	private		Direction	 velocityPassive;
+	// mass in grams and volume in cm3 (mass concept D1, D3); 0 until the creation sets them
+	private		float		 mass = 0;
+	private		float		 volume = 0;
 	
 	private ConnectionList connections;
 
@@ -86,6 +90,8 @@ public abstract class StateSimulationObject extends ListenedBase implements IObj
 		new StringTupel(new String[] {"Direction", PropertyName.simobj_directionMove.name(), PropertyName.simobj_directionMove.toString()}),
 		new StringTupel(new String[] {"Direction", PropertyName.simobj_velocityActive.name(), PropertyName.simobj_velocityActive.toString()}),
 		new StringTupel(new String[] {"Direction", PropertyName.simobj_velocityPassive.name(), PropertyName.simobj_velocityPassive.toString()}),
+		new StringTupel(new String[] {"float", PropertyName.simobj_mass.name(), PropertyName.simobj_mass.toString()}),
+		new StringTupel(new String[] {"float", PropertyName.simobj_volume.name(), PropertyName.simobj_volume.toString()}),
 		} ;
 	
 	protected StateSimulationObject(Generation calledFromGeneration) {
@@ -203,6 +209,10 @@ public abstract class StateSimulationObject extends ListenedBase implements IObj
 			result = this.velocityActive.getAsValue(token, name); break;
 		case simobj_velocityPassive:
 			result = this.velocityPassive.getAsValue(token, name); break;
+		case simobj_mass:
+			result = new ValueProperty(Type.floatingpoint, name, this.mass); break;
+		case simobj_volume:
+			result = new ValueProperty(Type.floatingpoint, name, this.volume); break;
 		default:
 			
 			parentStatePropName = getParentStatePropertyName ( token, prop,  name);
@@ -252,6 +262,14 @@ public abstract class StateSimulationObject extends ListenedBase implements IObj
 	final void setVelocityPassive(Direction velocity, WriteAccessToSimulationObject guard) {
 		if (checkGuard(guard)) {
 			this.velocityPassive = velocity;
+		}
+	}
+	
+	/** Mass in grams and volume in cm3 are set together, the volume follows from the mass (mass concept D5). */
+	final void setMass(float mass, float volume, WriteAccessToSimulationObject guard) {
+		if (checkGuard(guard)) {
+			this.mass = mass;
+			this.volume = volume;
 		}
 	}
 	

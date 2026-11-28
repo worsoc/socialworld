@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): the running simulation core: start, attributes, core, actions, objects.
 
-**31 test classes, 150 tests.**
+**37 test classes, 172 tests.**
 
 ## Overview
 
@@ -40,6 +40,7 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Objects | `CarriedConnectionTest` | 3 | the connection carried: offset (0 by default, a copy), carrier and carried find each other in their lists | – |
 | Objects | `ContainersAndGoodsCatalogTest` | 5 | the 11 containers and 13 valuables, devotional, writing and pastime goods: created without database, lexeme value, capacity, jewellery and bag, abilities | – |
 | Objects | `SimulationObjectMaterialSharesTest` | 2 | the protected getters for the material shares of an instance: empty without composition, the shares of the set, an unmodifiable copy | no database (the test with a set) |
+| Objects | `SimulationObjectMassTest` | 4 | mass and volume as properties of the simulation object (own indexes), written only with the grant `mass`, 0 before and for a prototype without state | no database (the two tests with states) |
 | Objects | `ItemMaterialFormulasTest` | 5 | the overridable formulas of `Item`: value = material x craft factor, protection = material x form factor per kind of blow (cut at 100), the S curve of igniting and its weighting over shares and time | no database (the three tests with a set) |
 | Objects | `ItemValueFromMaterialTest` | 2 | the 20 valuable items take their value from the material: craft factor of the table, 0 without composition, silk and fur above linen and wool, gold ring above gold coins, long sword above short sword, relic through its silver | no database (the test with sets) |
 | Objects | `ItemProtectionFromMaterialTest` | 2 | the 8 protective items take their protection from the material: form factors of the table (gambeson and chain mail per kind of blow), 0 without composition, chain mail profile, wool glove below leather glove below gauntlet, leather apron back | no database (the test with sets) |
@@ -387,7 +388,7 @@ The 29 tools and 7 weapons of the item hierarchy (2026-11-23). Tools have purpos
 | `all36_areCreatedWithoutDatabase` | every class has a constructor without arguments; tools are `Tool`, weapons are `Weapon` |
 | `lexemLowerValue_isUniqueAndInItsLevel` | the lower lexeme value lies in its level, no value twice |
 | `everyWeaponIsAnIWeapon_andToolsCanBeOneToo` | every `Weapon` is `IWeapon`; the knife is `IWeapon` without being a `Weapon`; the axe also cuts and can be thrown; the needle is no weapon |
-| `weaponProperties_existForAllFourBlows_andCuttersHaveAnEdge` | every `IWeapon` gives stab, club, stroke and backhand properties with mass > 0, hardness and sharpness 0..100; cutting ones have a sharp edge for the stroke |
+| `weaponProperties_existForAllFourBlows_andCuttersHaveAnEdge` | every `IWeapon` gives stab, club, stroke and backhand properties with hardness and sharpness 0..100; cutting ones have a sharp edge for the stroke (since 2026-11-27 without mass > 0: the mass is that of the object itself, mass concept D9, see `SimulationObjectMassTest` and `MassCatalogTest`) |
 | `otherAbilities_asInTheCatalogue` | shovel and pickaxe dig, lantern and candle give light (the candle less far), the horn can be played, the shield protects, both swords are worth 0 without a composition (the value comes from the material since 2026-11-26; the order of the swords is in `ItemValueFromMaterialTest`) |
 
 - **Assumes:** the catalogue of the item hierarchy concept; the ability values are constants in the classes.
@@ -573,6 +574,22 @@ The protected getters of `SimulationObject` for the material shares (concept val
 | `theSharesOfTheInstance_areGiven_andCannotBeChanged` | a ring gets the set steel 85, leather 8, wood 7 as `StartCreation` does it (`HiddenSimulationObject.setSomething` with `METHODNAME_SET_MATERIAL_SET`): exactly these three, the sum is 100, gold 0, `put` on the map throws `UnsupportedOperationException` |
 
 - **Needs:** the database for the second test (a state reads its `CacheTableState…` when it is created); without it the test skips itself (`DatabaseAssumptions.assumeDatabaseIsAvailable`).
+
+### `SimulationObjectMassTest`
+
+`src/test/java/org/socialworld/objects/SimulationObjectMassTest.java`
+
+Mass and volume of an instance (mass concept F2, 2026-11-27): they lie in `StateSimulationObject` as the properties `simobj_mass` and `simobj_volume` (floating point), written through `HiddenSimulationObject.setMass(mass, volume)` only with the grant `GrantedAccessToProperty.mass`; the protected getters `getMass()` and `getVolume()` are for the formulas of the subclasses. The test lies in the package `org.socialworld.objects`, so it may call the protected methods.
+
+| Test | Checks |
+|---|---|
+| `massAndVolume_arePropertiesOfTheSimulationObject_withTheirOwnIndexes` | both are floating point, indexes 1001026 and 1001027, no index of the simulation object (1001000 .. 1001999) twice |
+| `withTheGrantMass_massAndVolumeAreSet_andBeforeTheyAreZero` | a hammer with a state: 0 and 0 before; `setMass(800, 131.5)` with the grant `mass` succeeds; then property and getter give 800 and 131.5 |
+| `aPrototypeWithoutState_hasNoMassAndNoVolume` | a hammer without state gives 0 for both getters |
+| `withoutTheGrantMass_massAndVolumeStay` | with only the grants position and velocity `setMass` answers `WRITE_ACCESS_RETURNS_NO_GRANT_FOR_PROPERTY`, both stay 0 |
+
+- **Needs:** the database for the two tests with a state (a state reads its `CacheTableState…` when it is created); without it they skip themselves (`DatabaseAssumptions.assumeDatabaseIsAvailable`).
+- **Not checked:** who sets the mass at the start (mass concept step 4) and the spread per instance.
 
 ### `ItemMaterialFormulasTest`
 

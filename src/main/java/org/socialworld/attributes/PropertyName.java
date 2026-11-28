@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2020  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -41,6 +42,8 @@ public enum PropertyName {
 	// active and passive velocity of the technical position movement (movement concept G1, 2026-11-19);
 	// not the same as simobj_directionActiveMove, the move direction of an animal loaded from the database
 	simobj_velocityActive(1001024), simobj_velocityPassive(1001025),
+	// mass in grams and volume in cm3 of every simulation object (mass concept D1, D3, 2026-11-27)
+	simobj_mass(1001026), simobj_volume(1001027),
 	simobj_knowledge(1001041),
 
 	stateSeer(1101000),
@@ -221,6 +224,9 @@ public enum PropertyName {
 			case stateInventory: 
 			case stateSeer: 
 				return Type.simObjProp; 
+			case simobj_mass:
+			case simobj_volume:
+				return Type.floatingpoint;
 			case event_position:
 			case event_direction:
 				return Type.eventProp; 

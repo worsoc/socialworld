@@ -47,12 +47,12 @@ public class LongSword extends Weapon implements IWeapon, ICutting, IValuable, I
 /////////////////////////////    abilities (constant values for now)   ///////////////////
 ///////////////////////////////////////////////////////////////////////////////////////////
 
-	// as a weapon: mass in grams, hardness and sharpness 0 .. 100; stab uses the point, stroke the edge
+	// as a weapon: hardness and sharpness 0 .. 100; stab uses the point, stroke the edge
 	private static final FunctionMXplusN OVERCOME_PROTECTION = new FunctionMXplusN(1.0F, 0.0F);
-	private static final WeaponProperty STAB = new WeaponProperty(1500F, 90F, 80F, OVERCOME_PROTECTION);
-	private static final WeaponProperty CLUB = new WeaponProperty(1500F, 90F, 0F, OVERCOME_PROTECTION);
-	private static final WeaponProperty STROKE = new WeaponProperty(1500F, 90F, 85F, OVERCOME_PROTECTION);
-	private static final WeaponProperty BACKHAND = new WeaponProperty(1500F, 90F, 0F, OVERCOME_PROTECTION);
+	private static final WeaponProperty STAB = new WeaponProperty(90F, 80F, OVERCOME_PROTECTION);
+	private static final WeaponProperty CLUB = new WeaponProperty(90F, 0F, OVERCOME_PROTECTION);
+	private static final WeaponProperty STROKE = new WeaponProperty(90F, 85F, OVERCOME_PROTECTION);
+	private static final WeaponProperty BACKHAND = new WeaponProperty(90F, 0F, OVERCOME_PROTECTION);
 
 	public WeaponProperty getStabProperties() {return STAB; }
 	public WeaponProperty getClubProperties() {return CLUB; }

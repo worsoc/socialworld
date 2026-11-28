@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -42,9 +43,9 @@ public class Stone extends Solid implements IWeapon, IThrowable {
 /////////////////////////////    abilities (constant values for now)   ///////////////////
 ///////////////////////////////////////////////////////////////////////////////////////////
 
-	// as a weapon (blunt): mass in grams, hardness 0 .. 100, no point and no edge
+	// as a weapon (blunt): hardness 0 .. 100, no point and no edge
 	private static final FunctionMXplusN OVERCOME_PROTECTION = new FunctionMXplusN(1.0F, 0.0F);
-	private static final WeaponProperty BLUNT = new WeaponProperty(500F, 90F, 0F, OVERCOME_PROTECTION);
+	private static final WeaponProperty BLUNT = new WeaponProperty(90F, 0F, OVERCOME_PROTECTION);
 
 	public WeaponProperty getStabProperties() {return BLUNT; }
 	public WeaponProperty getClubProperties() {return BLUNT; }
@@ -52,8 +53,6 @@ public class Stone extends Solid implements IWeapon, IThrowable {
 	public WeaponProperty getBackhandProperties() {return BLUNT; }
 
 	public float getGrip() {return 60; }
-	public float getMass() {return 500; }
-	public float getVolume() {return 200; }
 	public float getForm() {return 80; }
 
 }

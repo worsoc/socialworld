@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -48,8 +49,6 @@ public class Turnip extends Veggie implements IPerishable, IThrowable {
 
 	public float getShelfLife() {return 60; }
 	public float getGrip() {return 50; }
-	public float getMass() {return 400; }
-	public float getVolume() {return 450; }
 	public float getForm() {return 70; }
 
 }

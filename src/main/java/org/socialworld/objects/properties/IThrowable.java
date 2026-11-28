@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2019  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -21,13 +22,12 @@
 */
 package org.socialworld.objects.properties;
 
+// mass and volume are properties of every simulation object since 2026-11-27 (mass concept D1)
 public interface IThrowable {
 
 	public static final String NAME = "IThrowable";
 
 	public abstract float getGrip();
-	public abstract float getMass();
-	public abstract float getVolume();
 	public abstract float getForm();
 	
 }

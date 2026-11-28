@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -46,12 +47,12 @@ public class Knife extends Tool implements IWeapon, ICutting, IThrowable, IBurna
 /////////////////////////////    abilities (constant values for now)   ///////////////////
 ///////////////////////////////////////////////////////////////////////////////////////////
 
-	// as a weapon: mass in grams, hardness and sharpness 0 .. 100; stab uses the point, stroke the edge
+	// as a weapon: hardness and sharpness 0 .. 100; stab uses the point, stroke the edge
 	private static final FunctionMXplusN OVERCOME_PROTECTION = new FunctionMXplusN(1.0F, 0.0F);
-	private static final WeaponProperty STAB = new WeaponProperty(150F, 80F, 70F, OVERCOME_PROTECTION);
-	private static final WeaponProperty CLUB = new WeaponProperty(150F, 80F, 0F, OVERCOME_PROTECTION);
-	private static final WeaponProperty STROKE = new WeaponProperty(150F, 80F, 70F, OVERCOME_PROTECTION);
-	private static final WeaponProperty BACKHAND = new WeaponProperty(150F, 80F, 0F, OVERCOME_PROTECTION);
+	private static final WeaponProperty STAB = new WeaponProperty(80F, 70F, OVERCOME_PROTECTION);
+	private static final WeaponProperty CLUB = new WeaponProperty(80F, 0F, OVERCOME_PROTECTION);
+	private static final WeaponProperty STROKE = new WeaponProperty(80F, 70F, OVERCOME_PROTECTION);
+	private static final WeaponProperty BACKHAND = new WeaponProperty(80F, 0F, OVERCOME_PROTECTION);
 
 	public WeaponProperty getStabProperties() {return STAB; }
 	public WeaponProperty getClubProperties() {return CLUB; }
@@ -61,8 +62,6 @@ public class Knife extends Tool implements IWeapon, ICutting, IThrowable, IBurna
 	public float getSharpness() {return 70; }
 	public float getBladeLength() {return 150; }
 	public float getGrip() {return 60; }
-	public float getMass() {return 150; }
-	public float getVolume() {return 50; }
 	public float getForm() {return 40; }
 
 	/** small enough for the belt */

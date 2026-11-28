@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2015  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -32,10 +33,11 @@ import org.socialworld.collections.ValueArrayList;
  *   hinsichtlich ihrer Verwendung als Waffe.
  *   
  * Diese Eigenschaften sind:
- * - Masse
  * - Härte(grad)
  * - Schärfe
  * 
+ *   Die Masse ist seit 2026-11-27 die des Objekts selbst (Massekonzept D9), nicht mehr Teil der Waffeneigenschaft.
+ *   
  *   Anhand dieser Eigenschaften wird die Wirkung der Waffe auf das Ziel des Angriffs ermittelt.
  *   
  *   Außerdem führt die Klasse eine lineare Funktion, 
@@ -51,23 +53,21 @@ import org.socialworld.collections.ValueArrayList;
  *   Alternativ zur Berechnung des Schwellwertes hier, kann auch die Funktion selnbst erfragt werden.
  *   Diese wird mit der Methode getFunctionForThresholdOvercomeProtection() zurückgegeben.
  *      
- *   Mit der Methode getAsValues() werden die Eigenschaften Masse,Härte und Schärfe 
+ *   Mit der Methode getAsValues() werden die Eigenschaften Härte und Schärfe 
  *       als ValueArrayList und damit als Argumente für Berechnungsmethoden der Berechnungsklassen bereitgestellt.
  *           
  * @author Mathias Sikos
  *
  */
 public class WeaponProperty {
-	private float mass;
 	private float hardness;
 	private float sharpness;
 	
 	private FunctionMXplusN thresholdOvercomeProtectionByIntensity;
 	
-	public WeaponProperty(float mass, float hardness, float sharpness,
+	public WeaponProperty(float hardness, float sharpness,
 			FunctionMXplusN overcomeProtection) {
 		
-		this.mass = mass;
 		this.hardness = hardness;
 		this.sharpness = sharpness;
 		
@@ -83,7 +83,6 @@ public class WeaponProperty {
 		return this.thresholdOvercomeProtectionByIntensity;
 	}
 	
-	public float getMass() { return this.mass; }
 	public float getHardness() { return this.hardness; }
 	public float getSharpness() { return this.sharpness; }
 
@@ -92,7 +91,6 @@ public class WeaponProperty {
 		
 		result = new ValueArrayList();
 		
-		result.add( new Value(Type.floatingpoint, Value.VALUE_BY_NAME_WEAPON_MASS, mass));
 		result.add( new Value(Type.floatingpoint, Value.VALUE_BY_NAME_WEAPON_HARDNESS, hardness));
 		result.add( new Value(Type.floatingpoint, Value.VALUE_BY_NAME_WEAPON_SHARPNESS, sharpness));
 		

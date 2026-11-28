@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -43,12 +44,12 @@ public class Whip extends Tool implements IWeapon, IBurnable {
 /////////////////////////////    abilities (constant values for now)   ///////////////////
 ///////////////////////////////////////////////////////////////////////////////////////////
 
-	// as a weapon: mass in grams, hardness and sharpness 0 .. 100; stab uses the point, stroke the edge
+	// as a weapon: hardness and sharpness 0 .. 100; stab uses the point, stroke the edge
 	private static final FunctionMXplusN OVERCOME_PROTECTION = new FunctionMXplusN(1.0F, 0.0F);
-	private static final WeaponProperty STAB = new WeaponProperty(300F, 20F, 0F, OVERCOME_PROTECTION);
-	private static final WeaponProperty CLUB = new WeaponProperty(300F, 20F, 0F, OVERCOME_PROTECTION);
-	private static final WeaponProperty STROKE = new WeaponProperty(300F, 20F, 30F, OVERCOME_PROTECTION);
-	private static final WeaponProperty BACKHAND = new WeaponProperty(300F, 20F, 0F, OVERCOME_PROTECTION);
+	private static final WeaponProperty STAB = new WeaponProperty(20F, 0F, OVERCOME_PROTECTION);
+	private static final WeaponProperty CLUB = new WeaponProperty(20F, 0F, OVERCOME_PROTECTION);
+	private static final WeaponProperty STROKE = new WeaponProperty(20F, 30F, OVERCOME_PROTECTION);
+	private static final WeaponProperty BACKHAND = new WeaponProperty(20F, 0F, OVERCOME_PROTECTION);
 
 	public WeaponProperty getStabProperties() {return STAB; }
 	public WeaponProperty getClubProperties() {return CLUB; }

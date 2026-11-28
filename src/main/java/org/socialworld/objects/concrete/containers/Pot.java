@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -43,8 +44,6 @@ public class Pot extends Container implements IContainer, IThrowable {
 	public float getCapacity() {return 3000; }
 	public boolean isForLiquids() {return true; }
 	public float getGrip() {return 40; }
-	public float getMass() {return 1500; }
-	public float getVolume() {return 3500; }
 	public float getForm() {return 60; }
 
 }

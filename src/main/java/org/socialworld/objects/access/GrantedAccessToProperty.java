@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2015  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -25,7 +26,7 @@ public enum GrantedAccessToProperty {
 	all, 
 	
 	// simulation object
-	state, position,  directionMove, powerMove, velocity, action, influenceTypes, reactionTypes, perceptionTypes, state2ActionType,
+	state, position,  directionMove, powerMove, velocity, mass, action, influenceTypes, reactionTypes, perceptionTypes, state2ActionType,
 	
 	// animal
 	attributes, matrix, path, knowledge, directionChest, directionView, directionActiveMove,

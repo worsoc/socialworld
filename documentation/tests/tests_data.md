@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): pools and tables, and the Data Creation Tool that fills them.
 
-**26 test classes, 196 tests.**
+**28 test classes, 206 tests.**
 
 ## Overview
 
@@ -13,6 +13,8 @@ Part of the [test overview](TESTS.md): pools and tables, and the Data Creation T
 | Data | `GaussPoolAAACMMappingTest` | 4 | mapping of the two drawn indices | – |
 | Data | `StartEquipmentCatalogTest` | 8 | equipment.csv: all 100 characters, kits as pieces with pairs, the material in brackets, more clothes first, barefoot, container and content apart, class names, totals | – |
 | Data | `CompositionCatalogTest` | 6 | composition.csv: every concrete item class and every body build of the humans has its composition, every recipe adds up to 100 with known materials, alternatives and spreads, mistakes named | – |
+| Data | `MassAssignmentTest` | 5 | the mass and volume of a new instance: the same per objectID in every run, within the spread and evenly spread, at least 1 g, volume from shares and densities, shares read from the set | – |
+| Data | `MassCatalogTest` | 5 | mass.csv: every concrete item class and every body build has its mass, the same keys as composition.csv, the masses of the old code taken over, mass and spread read, mistakes named | – |
 | Data | `CompositionVariantsTest` | 5 | five variants per class: add up to 100, within the spread, alternatives take turns, the same catalog gives the same sets | – |
 | Data | `CompositionSetsTest` | 6 | what "Material-Sets aus Katalog" writes: five sets per class from ID 100 without gaps, each adds up to 100, the coupling class + variant -> set, the humans after all items, every name accepted by swkind_materialset | – |
 | Data | `BodyBuildCatalogTest` | 3 | the body builds of characters.csv for the running simulation: all 100 read, the same as the DCT reads, default and problems | – |
@@ -151,6 +153,40 @@ The typical composition of the item classes (composition concept Z2, 2026-11-24)
 | `linesWithAMistake_areLeftOut_andNamed` | unknown class, unknown material, sum 90, share no number, missing field, a class twice, a material twice, unknown body build `Human.giant`: 8 problems, only the correct lines (`Oar`, `Human.wiry`) stay |
 
 - **Needs:** no database.
+
+### `MassCatalogTest`
+
+`src/test/java/org/socialworld/datasource/createObjects/MassCatalogTest.java`
+
+The typical mass of the item classes and of the humans by body build (mass concept D4, D6, step 3, 2026-11-27), read by `MassCatalog` from mass.csv next to composition.csv: `<class>;<mass>;<spread>`, mass in whole grams (at least 1), spread in percent of the mass (0 .. 50). The keys are the same as in composition.csv, so every instance that gets a composition gets a mass too.
+
+| Test | Checks |
+|---|---|
+| `theCatalog_isReadWithoutProblems` | mass.csv has no line with a mistake |
+| `everyConcreteItemClass_andEveryBodyBuild_hasItsMass_andTheCatalogNoOther` | exactly the concrete item classes (`ConcreteItemClasses`) and one `Human.<build>` per `BodyBuild`; the same keys as `CompositionCatalog` |
+| `theOldMasses_areTakenOver` | hammer 800 g, axe 1800, knife 150, stone 500, shield 4000 as in the old code; apple and banana 150 (before 20 and 15 g, too light for a whole piece) |
+| `massAndSpread_areRead` | comments and empty lines are skipped, blanks around the fields too; `Hammer; 800 ;10` gives 800 g and 10 %; spread 0 is allowed; an unknown class gives `null` |
+| `linesWithAMistake_areLeftOut_andNamed` | unknown class, missing field, no whole number, mass 0, spread 51, a class twice, unknown body build `Human.giant`: 7 problems, only `Oar` and `Human.wiry` stay |
+
+- **Needs:** no database.
+- **Not checked:** the volume and the spread per instance, see `MassAssignmentTest`.
+
+### `MassAssignmentTest`
+
+`src/test/java/org/socialworld/datasource/createObjects/MassAssignmentTest.java`
+
+What `StartCreation` gives every new instance after its composition (mass concept 3.2, 3.3, step 4, 2026-11-28), computed by `MassAssignment`: mass = typical mass x (1 + spread x u), u evenly in [-1, 1] from a seed of class name and objectID (mixed by SplitMix64, since `java.util.Random` gives close first numbers for consecutive IDs), whole grams, at least 1; volume = sum of (mass x share / 100) / density over the materials.
+
+| Test | Checks |
+|---|---|
+| `theSameInstance_getsTheSameMass_inEveryRun` | hammer 800 g +-10 %: the same objectID gives the same mass again (99 IDs) |
+| `theMass_staysWithinTheSpread_andTheInstancesDiffer` | 1000 hammers: all within 720 .. 880 g, more than 100 different masses, 400 .. 600 lighter and 400 .. 600 heavier than 800 |
+| `withoutSpread_theMassIsTheTypicalOne_andNeverBelow1` | spread 0 gives exactly 65000 g; 1 g with 50 % never below 1; no entry gives 0 |
+| `theVolume_isTheSumOfMassShareByDensity_withoutMaterialsWithoutDensity` | 1000 g of iron 80 and wood 20 as the formula; `nothing` (density 0) is left out; no shares give 0 |
+| `theShares_areReadFromTheSet_andEmptyWithoutASet` | a set steel 85, leather 8, wood 7 gives exactly these; no set and the nothing set give none |
+
+- **Needs:** no database.
+- **Not checked:** the call in `StartCreation` (needs the database and the whole start); it is seen in a run (mass concept step 7).
 
 ### `CompositionVariantsTest`
 

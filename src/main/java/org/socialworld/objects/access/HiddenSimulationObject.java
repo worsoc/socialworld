@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2015  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -129,6 +130,11 @@ public class HiddenSimulationObject {
 
 	public int setVelocityPassive(Direction velocity) {
 		return wa.setVelocityPassive(velocity, this);
+	}
+
+	/** Mass in grams and volume in cm3 (mass concept, grant mass). */
+	public int setMass(float mass, float volume) {
+		return wa.setMass(mass, volume, this);
 	}
 
 	public int setAction(AbstractAction action) {

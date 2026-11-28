@@ -43,8 +43,6 @@ public class JugglingBalls extends Pastime implements IThrowable, IBurnable {
 ///////////////////////////////////////////////////////////////////////////////////////////
 
 	public float getGrip() {return 70; }
-	public float getMass() {return 100; }
-	public float getVolume() {return 150; }
 	public float getForm() {return 100; }
 
 	/** small enough for the belt */
