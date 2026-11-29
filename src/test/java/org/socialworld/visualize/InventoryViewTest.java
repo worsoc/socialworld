@@ -29,6 +29,7 @@ import org.socialworld.actions.handle.Inventory;
 import org.socialworld.actions.handle.InventoryPlace;
 import org.socialworld.calculation.SimulationCluster;
 import org.socialworld.core.IAccessToken;
+import org.socialworld.datasource.createObjects.MassAssignment;
 import org.socialworld.datasource.mariaDB.DatabaseAssumptions;
 import org.socialworld.objects.Human;
 import org.socialworld.objects.SimulationObject_Type;
@@ -47,6 +48,7 @@ import org.socialworld.objects.concrete.containers.Purse;
 import org.socialworld.objects.concrete.eatable.bakery.Bread;
 import org.socialworld.objects.concrete.tools.Knife;
 import org.socialworld.objects.concrete.valuables.Coins;
+import org.socialworld.objects.concrete.valuables.Ring;
 
 /**
  * The data of the inventory window (2026-11-24): what is shown per place, the counts and the contents of the
@@ -74,6 +76,18 @@ class InventoryViewTest {
 			set.add((Material) materialsAndShares[i], (Integer) materialsAndShares[i + 1]);
 		new HiddenSimulationObject(wa, new GrantedAccessToProperty[] {GrantedAccessToProperty.all})
 				.setSomething(StateComposition.class.getName(), StateComposition.METHODNAME_SET_MATERIAL_SET, set);
+		return item;
+	}
+
+	/** As withMaterials, and the mass in grams and the volume from it, as StartCreation gives them (mass concept step 4). */
+	private static <T extends org.socialworld.objects.Item> T withMassAndMaterials(T item, float grams, Object... materialsAndShares) {
+		WriteAccessToItem wa = new WriteAccessToItem(item, new StateItem());
+		MaterialSet set = new MaterialSet();
+		for (int i = 0; i < materialsAndShares.length; i += 2)
+			set.add((Material) materialsAndShares[i], (Integer) materialsAndShares[i + 1]);
+		HiddenSimulationObject hidden = new HiddenSimulationObject(wa, new GrantedAccessToProperty[] {GrantedAccessToProperty.all});
+		hidden.setSomething(StateComposition.class.getName(), StateComposition.METHODNAME_SET_MATERIAL_SET, set);
+		hidden.setMass(grams, MassAssignment.volume(grams, MassAssignment.shares(set, null)));
 		return item;
 	}
 
@@ -195,14 +209,28 @@ class InventoryViewTest {
 	@Test
 	void theProperties_ofAValuableProtectiveItem_andOfMetalThatDoesNotBurn() {
 		DatabaseAssumptions.assumeDatabaseIsAvailable();
-		ChainMail chainMail = withMaterials(new ChainMail(), Material.iron, 95, Material.leather, 5);
+		// 10 kg chain mail and 50 g gold coins, the typical masses of mass.csv (mass concept step 5: absolute value)
+		ChainMail chainMail = withMassAndMaterials(new ChainMail(), 10000f, Material.iron, 95, Material.leather, 5);
 		assertThat(InventoryView.properties(chainMail, AccessTokenVisualize.getValid())).containsExactly(
 				"Material: iron 95 %, leather 5 %",
-				"Wert: 345 (pro kg)",
+				"Masse: 10000 g \u00B7 Volumen: 1789 cm\u00B3",
+				"Wert: 3450",
 				"Schutz: Stich 50 \u00B7 Keule 30 \u00B7 Hieb 80 \u00B7 R\u00FCckhand 60",
 				"Brennt: ja \u00B7 300 \u00B0C, 10 s: 0 %");
-		Coins gold = withMaterials(new Coins(), Material.gold, 100);
+		Coins gold = withMassAndMaterials(new Coins(), 50f, Material.gold, 100);
 		assertThat(InventoryView.properties(gold, AccessTokenVisualize.getValid()))
-				.containsExactly("Material: gold 100 %", "Wert: 10000 (pro kg)");
+				.containsExactly("Material: gold 100 %", "Masse: 50 g \u00B7 Volumen: 3 cm\u00B3", "Wert: 500");
+	}
+
+	@Test
+	void massAndVolume_standAfterTheMaterial_aSmallVolumeAsBelow1_andNoLineWithoutMass() {
+		DatabaseAssumptions.assumeDatabaseIsAvailable();
+		// mass concept step 6 (2026-11-29): a gold ring of 5 g has 0.26 cm3
+		Ring ring = withMassAndMaterials(new Ring(), 5f, Material.gold, 100);
+		assertThat(InventoryView.properties(ring, AccessTokenVisualize.getValid()))
+				.containsExactly("Material: gold 100 %", "Masse: 5 g \u00B7 Volumen: <1 cm\u00B3", "Wert: 100");
+		// a knife with a composition but without mass: no mass line
+		assertThat(InventoryView.massLine(withMaterials(new Knife(), Material.steel, 70, Material.wood, 30),
+				AccessTokenVisualize.getValid())).isNull();
 	}
 }

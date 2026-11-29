@@ -41,8 +41,8 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Objects | `ContainersAndGoodsCatalogTest` | 5 | the 11 containers and 13 valuables, devotional, writing and pastime goods: created without database, lexeme value, capacity, jewellery and bag, abilities | – |
 | Objects | `SimulationObjectMaterialSharesTest` | 2 | the protected getters for the material shares of an instance: empty without composition, the shares of the set, an unmodifiable copy | no database (the test with a set) |
 | Objects | `SimulationObjectMassTest` | 4 | mass and volume as properties of the simulation object (own indexes), written only with the grant `mass`, 0 before and for a prototype without state | no database (the two tests with states) |
-| Objects | `ItemMaterialFormulasTest` | 5 | the overridable formulas of `Item`: value = material x craft factor, protection = material x form factor per kind of blow (cut at 100), the S curve of igniting and its weighting over shares and time | no database (the three tests with a set) |
-| Objects | `ItemValueFromMaterialTest` | 2 | the 20 valuable items take their value from the material: craft factor of the table, 0 without composition, silk and fur above linen and wool, gold ring above gold coins, long sword above short sword, relic through its silver | no database (the test with sets) |
+| Objects | `ItemMaterialFormulasTest` | 5 | the overridable formulas of `Item`: value = mass x material x craft factor, protection = material x form factor per kind of blow (cut at 100), the S curve of igniting and its weighting over shares and time | no database (the three tests with a set) |
+| Objects | `ItemValueFromMaterialTest` | 2 | the 20 valuable items take their value from mass and material: craft factor of the table, 0 without composition or mass, silk and fur above linen and wool, gold ring above gold coins of the same mass, a purse of coins above a ring, long sword above short sword, relic through its silver | no database (the test with sets) |
 | Objects | `ItemProtectionFromMaterialTest` | 2 | the 8 protective items take their protection from the material: form factors of the table (gambeson and chain mail per kind of blow), 0 without composition, chain mail profile, wool glove below leather glove below gauntlet, leather apron back | no database (the test with sets) |
 | Objects | `ItemBurningFromMaterialTest` | 3 | `IBurnable` from the material: every item class with a burnable material in its recipe implements it, nothing burns without composition, gold crown never, straw hat before felt hat, sword and chain mail only up to their burnable share, bread through its grain | no database (the test with sets) |
 
@@ -589,14 +589,14 @@ Mass and volume of an instance (mass concept F2, 2026-11-27): they lie in `State
 | `withoutTheGrantMass_massAndVolumeStay` | with only the grants position and velocity `setMass` answers `WRITE_ACCESS_RETURNS_NO_GRANT_FOR_PROPERTY`, both stay 0 |
 
 - **Needs:** the database for the two tests with a state (a state reads its `CacheTableState…` when it is created); without it they skip themselves (`DatabaseAssumptions.assumeDatabaseIsAvailable`).
-- **Not checked:** who sets the mass at the start (mass concept step 4) and the spread per instance.
+- **Not checked:** the call in `StartCreation` that sets the mass at the start (mass concept step 4); the mass and the spread per instance are in `MassAssignmentTest`.
 
 ### `ItemMaterialFormulasTest`
 
 `src/test/java/org/socialworld/objects/ItemMaterialFormulasTest.java`
 
 The formulas of `Item` for value, protection and burning (concept value and protection from the material, step 3, 2026-11-26). The material gives the base values, the class its factors; every method is protected and may be overridden:
-- value: `getMaterialValuePerKg()` (sum of share / 100 × value per kg) × `getCraftFactor()` (1) = `calculateValue()`, open to the top;
+- value: `getMass()` / 1000 × `getMaterialValuePerKg()` (sum of share / 100 × value per kg) × `getCraftFactor()` (1) = `calculateValue()`, open to the top (the mass since mass concept step 5, 2026-11-29);
 - protection: `getMaterialProtection(BlowKind)` × `getFormFactor(BlowKind)` (by default `getFormFactor()`, 1) = `calculateProtection(BlowKind)`, cut to 0 .. 100;
 - burning: `getIgnitionProbabilityPerSecond(Material, T)` = 1 / (1 + e^(−(T − Tz) / B)) with B = `getIgnitionCurveWidth()` (10 °C), 0 below Tz − `getIgnitionCutoff()` (50 °C) and for what does not burn; `calculateIgnitionProbability(T, seconds)` = sum of share / 100 × (1 − (1 − p)^seconds), within 0 .. 1.
 
@@ -606,7 +606,7 @@ The test subclasses of `Ring` override one factor each: craft factor 3 (instead 
 |---|---|
 | `theSCurve_givesTheValuesOfTheConcept_andNothingBelowTheCutoff` | wood (Tz 300): 0.5 at Tz, 0.269 at Tz − 10, 0.047 at Tz − 30, 0.0067 at Tz − 50, 0 below, 0.881 at Tz + 20; iron 0 even at 5000 °C; width 20 gives 0.378 at Tz − 10 |
 | `withoutAComposition_valueProtectionAndBurningAreZero` | a ring without states: value, the four protections and the ignition probability are 0 |
-| `theValue_isMaterialTimesCraft_andOpenToTheTop` | gold 100: material 10000 per kg, the ring (craft factor 2 since step 4) 20000; silver 90 / copper 10: material 722; with craft factor 3: 30000 |
+| `theValue_isMassTimesMaterialTimesCraft_andOpenToTheTop` | a ring of 5 g gold 100: material 10000 per kg, value 100 (craft factor 2 since step 4); silver 90 / copper 10: material 722; with craft factor 3: 150; 10 g: 200; 800 g with factor 3: 24000; with a composition but without mass: 0 |
 | `theProtection_isMaterialTimesForm_perKindOfBlow_andCutAt100` | iron 95 / leather 5: 67.75 / 53.25 / 77.5 / 58; with the chain mail factors 50.1 / 30.4 / 79.8 / 59.7; with factor 2 club and stroke 100; wool below leather |
 | `burning_isWeightedByTheShares_andGrowsWithTheTime` | straw 50 / iron 50 at 230 °C for 1 s: 0.25; 0 s: 0; wood at 270 °C: 0.047 in 1 s, above 0.9 in 60 s; straw hat before felt hat at 300 °C |
 
@@ -617,12 +617,12 @@ The test subclasses of `Ring` override one factor each: craft factor 3 (instead 
 
 `src/test/java/org/socialworld/objects/ItemValueFromMaterialTest.java`
 
-The valuable items take their value from the material (concept value and protection from the material, step 4, 2026-11-26): `getValue()` gives `calculateValue()`, i.e. value per kg of the material × craft factor of the class, open to the top and per kg until the mass comes. Shirt, dress, cloak and amulet are `IValuable` since then; the values of SilkShirt, FineDress and FurCloak come back through the silk and fur variants. Craft factors: ore, hide, honey, coins 1; beret, shirt, cloak, ring 2; dress, signet ring, amulet 3; crown 4; scales 5; book 10; short sword 15; long sword and relic 20; chain mail 30; wine and lute 50. `getCraftFactor()` is protected in `Item`, so the test calls it through the type `Item`. The helper `withMaterials` comes from `ItemMaterialFormulasTest`.
+The valuable items take their value from the material (concept value and protection from the material, step 4, 2026-11-26): `getValue()` gives `calculateValue()`, i.e. value per kg of the material × craft factor of the class, open to the top; since mass concept step 5 (2026-11-29) times the mass of the instance in kg (the test gives the typical masses of mass.csv). Shirt, dress, cloak and amulet are `IValuable` since then; the values of SilkShirt, FineDress and FurCloak come back through the silk and fur variants. Craft factors: ore, hide, honey, coins 1; beret, shirt, cloak, ring 2; dress, signet ring, amulet 3; crown 4; scales 5; book 10; short and long sword and relic 20 (short sword 15 until 2026-11-29: the size is in the mass now); chain mail 30; wine and lute 50. `getCraftFactor()` is protected in `Item`, so the test calls it through the type `Item`. The helpers `withMaterials` and `withMassAndMaterials` (since 2026-11-29: state, set and mass as `StartCreation` gives them, volume 0) come from `ItemMaterialFormulasTest`.
 
 | Test | Checks |
 |---|---|
 | `everyValuableItem_hasTheCraftFactorOfTheTable_andIsWorth0WithoutMaterial` | the 20 classes are `IValuable`, have the craft factor of the table and are worth 0 without composition |
-| `theValue_followsTheMaterialOfTheInstance` | linen shirt 78, silk shirt 1144; fur cloak above wool cloak, silk dress above linen dress; gold ring 20000, gold signet ring above it, gold coins below it; long sword above short sword of the same steel; relic bone 60 / silver 25 / wood 15: 4030 |
+| `theValue_followsTheMassAndTheMaterialOfTheInstance` | shirts of 300 g: linen 23.4, silk 343.2; fur cloak above wool cloak (2 kg), silk dress above linen dress (1.2 kg); of 5 g: gold ring 100, gold signet ring above it, gold coins below it; 50 g gold coins above the ring; long sword (1.5 kg) above short sword (1 kg) of the same steel, with the same factor 20 exactly 1.5 times; relic of 150 g bone 60 / silver 25 / wood 15: 604.5; a gold ring without mass: 0 |
 
 - **Needs:** the database for the second test (a state reads its `CacheTableState…` when it is created); without it the test skips itself.
 

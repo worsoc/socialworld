@@ -176,12 +176,13 @@ public abstract class Item extends SimulationObject {
 	}
 
 	/**
-	 * The value until the mass comes (concept E11): value per kg of the material x craft factor, open to the top.
+	 * The absolute value (mass concept 3.5, step 5, 2026-11-29): mass in kg x value per kg of the material x craft
+	 * factor, open to the top. Until then (concept E11) it was the value per kg x craft factor, without the mass.
 	 *
-	 * @return the value of this instance
+	 * @return the value of this instance, 0 without mass or without composition
 	 */
 	protected float calculateValue() {
-		return getMaterialValuePerKg() * getCraftFactor();
+		return getMass() / 1000f * getMaterialValuePerKg() * getCraftFactor();
 	}
 
 	// ---------------------------------------- protection ----------------------------------------

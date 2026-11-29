@@ -20,6 +20,7 @@ package org.socialworld.objects;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
+import static org.socialworld.objects.ItemMaterialFormulasTest.withMassAndMaterials;
 import static org.socialworld.objects.ItemMaterialFormulasTest.withMaterials;
 
 import java.util.LinkedHashMap;
@@ -52,7 +53,8 @@ import org.socialworld.objects.properties.IValuable;
 
 /**
  * The valuable items take their value from the material (concept value and protection from the material, step 4,
- * 2026-11-26): value per kg of the material x craft factor of the class. Shirt, dress, cloak and amulet are
+ * 2026-11-26): value per kg of the material x craft factor of the class; since mass concept step 5 (2026-11-29)
+ * times the mass of the instance in kg. Shirt, dress, cloak and amulet are
  * valuable since then. The craft factor is protected in Item, so it is called through the type Item here.
  */
 class ItemValueFromMaterialTest {
@@ -75,7 +77,7 @@ class ItemValueFromMaterialTest {
 		factors.put(new Amulet(), 3f);
 		factors.put(new Scales(), 5f);
 		factors.put(new Book(), 10f);
-		factors.put(new ShortSword(), 15f);
+		factors.put(new ShortSword(), 20f);
 		factors.put(new LongSword(), 20f);
 		factors.put(new Relic(), 20f);
 		factors.put(new ChainMail(), 30f);
@@ -95,35 +97,44 @@ class ItemValueFromMaterialTest {
 	}
 
 	@Test
-	void theValue_followsTheMaterialOfTheInstance() {
+	void theValue_followsTheMassAndTheMaterialOfTheInstance() {
 		DatabaseAssumptions.assumeDatabaseIsAvailable();	// a state reads its CacheTableState... from the database
+		// the typical masses of mass.csv; since mass concept step 5 the value is mass in kg x value per kg x craft
 		// the lost values come back through the material: silk and fur are worth more than linen and wool
-		IValuable linenShirt = (IValuable) withMaterials(new Shirt(), Material.linen, 90, Material.cotton, 10);
-		IValuable silkShirt = (IValuable) withMaterials(new Shirt(), Material.silk, 95, Material.linen, 5);
-		assertThat(linenShirt.getValue()).isCloseTo(2 * (0.9f * 40 + 0.1f * 30), within(0.01f));
-		assertThat(silkShirt.getValue()).isCloseTo(2 * (0.95f * 600 + 0.05f * 40), within(0.01f));
-		IValuable woolCloak = (IValuable) withMaterials(new Cloak(), Material.wool, 90, Material.linen, 10);
-		IValuable furCloak = (IValuable) withMaterials(new Cloak(), Material.fur, 70, Material.wool, 25, Material.leather, 5);
+		IValuable linenShirt = (IValuable) withMassAndMaterials(new Shirt(), 300f, Material.linen, 90, Material.cotton, 10);
+		IValuable silkShirt = (IValuable) withMassAndMaterials(new Shirt(), 300f, Material.silk, 95, Material.linen, 5);
+		assertThat(linenShirt.getValue()).isCloseTo(0.3f * 2 * (0.9f * 40 + 0.1f * 30), within(0.01f));
+		assertThat(silkShirt.getValue()).isCloseTo(0.3f * 2 * (0.95f * 600 + 0.05f * 40), within(0.01f));
+		IValuable woolCloak = (IValuable) withMassAndMaterials(new Cloak(), 2000f, Material.wool, 90, Material.linen, 10);
+		IValuable furCloak = (IValuable) withMassAndMaterials(new Cloak(), 2000f, Material.fur, 70, Material.wool, 25, Material.leather, 5);
 		assertThat(furCloak.getValue()).isGreaterThan(woolCloak.getValue());
-		IValuable silkDress = (IValuable) withMaterials(new Dress(), Material.silk, 60, Material.linen, 40);
-		IValuable linenDress = (IValuable) withMaterials(new Dress(), Material.linen, 95, Material.cotton, 5);
+		IValuable silkDress = (IValuable) withMassAndMaterials(new Dress(), 1200f, Material.silk, 60, Material.linen, 40);
+		IValuable linenDress = (IValuable) withMassAndMaterials(new Dress(), 1200f, Material.linen, 95, Material.cotton, 5);
 		assertThat(silkDress.getValue()).isGreaterThan(linenDress.getValue());
 
-		// a gold ring is worth more than gold ore of the same mass, and a signet ring more than a ring
-		IValuable goldRing = (IValuable) withMaterials(new Ring(), Material.gold, 100);
-		IValuable goldSignet = (IValuable) withMaterials(new SignetRing(), Material.gold, 100);
-		IValuable goldCoins = (IValuable) withMaterials(new Coins(), Material.gold, 100);
-		assertThat(goldRing.getValue()).isCloseTo(20000f, within(0.01f));
+		// of the same mass a gold ring is worth more than gold coins, and a signet ring more than a ring (E2)
+		IValuable goldRing = (IValuable) withMassAndMaterials(new Ring(), 5f, Material.gold, 100);
+		IValuable goldSignet = (IValuable) withMassAndMaterials(new SignetRing(), 5f, Material.gold, 100);
+		IValuable goldCoins = (IValuable) withMassAndMaterials(new Coins(), 5f, Material.gold, 100);
+		assertThat(goldRing.getValue()).isCloseTo(100f, within(0.01f));
 		assertThat(goldSignet.getValue()).isGreaterThan(goldRing.getValue());
 		assertThat(goldRing.getValue()).isGreaterThan(goldCoins.getValue());
+		// a purse of 50 g gold coins is worth more than one ring of 5 g
+		IValuable purse = (IValuable) withMassAndMaterials(new Coins(), 50f, Material.gold, 100);
+		assertThat(purse.getValue()).isGreaterThan(goldRing.getValue());
 
-		// the long sword is worth more than the short one of the same steel
-		IValuable shortSword = (IValuable) withMaterials(new ShortSword(), Material.steel, 85, Material.leather, 8, Material.wood, 7);
-		IValuable longSword = (IValuable) withMaterials(new LongSword(), Material.steel, 85, Material.leather, 8, Material.wood, 7);
+		// the long sword is heavier and worth more than the short one of the same steel; the same craft factor 20
+		// since mass concept step 5, so only the mass makes the difference
+		IValuable shortSword = (IValuable) withMassAndMaterials(new ShortSword(), 1000f, Material.steel, 85, Material.leather, 8, Material.wood, 7);
+		IValuable longSword = (IValuable) withMassAndMaterials(new LongSword(), 1500f, Material.steel, 85, Material.leather, 8, Material.wood, 7);
 		assertThat(longSword.getValue()).isGreaterThan(shortSword.getValue());
+		assertThat(longSword.getValue()).isCloseTo(1.5f * shortSword.getValue(), within(0.01f));
 
 		// the relic becomes precious through its silver
-		IValuable relic = (IValuable) withMaterials(new Relic(), Material.bone, 60, Material.silver, 25, Material.wood, 15);
-		assertThat(relic.getValue()).isCloseTo(20 * (0.6f * 2 + 0.25f * 800 + 0.15f * 2), within(0.1f));
+		IValuable relic = (IValuable) withMassAndMaterials(new Relic(), 150f, Material.bone, 60, Material.silver, 25, Material.wood, 15);
+		assertThat(relic.getValue()).isCloseTo(0.15f * 20 * (0.6f * 2 + 0.25f * 800 + 0.15f * 2), within(0.1f));
+
+		// with a composition but without mass the value is 0
+		assertThat(((IValuable) withMaterials(new Ring(), Material.gold, 100)).getValue()).isZero();
 	}
 }

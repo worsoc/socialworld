@@ -79,6 +79,18 @@ class ItemMaterialFormulasTest {
 		return item;
 	}
 
+	/** As {@link #withMaterials}, and the mass in grams as StartCreation gives it (mass concept step 4; volume 0). */
+	static <T extends Item> T withMassAndMaterials(T item, float grams, Object... materialsAndShares) {
+		WriteAccessToItem wa = new WriteAccessToItem(item, new StateItem());
+		MaterialSet set = new MaterialSet();
+		for (int i = 0; i < materialsAndShares.length; i += 2)
+			set.add((Material) materialsAndShares[i], (Integer) materialsAndShares[i + 1]);
+		HiddenSimulationObject hidden = new HiddenSimulationObject(wa, new GrantedAccessToProperty[] {GrantedAccessToProperty.all});
+		hidden.setSomething(StateComposition.class.getName(), StateComposition.METHODNAME_SET_MATERIAL_SET, set);
+		hidden.setMass(grams, 0f);
+		return item;
+	}
+
 	@Test
 	void theSCurve_givesTheValuesOfTheConcept_andNothingBelowTheCutoff() {
 		Ring ring = new Ring();	// the curve per material needs no composition
@@ -106,16 +118,21 @@ class ItemMaterialFormulasTest {
 	}
 
 	@Test
-	void theValue_isMaterialTimesCraft_andOpenToTheTop() {
+	void theValue_isMassTimesMaterialTimesCraft_andOpenToTheTop() {
 		DatabaseAssumptions.assumeDatabaseIsAvailable();	// a state reads its CacheTableState... from the database
-		Ring gold = withMaterials(new Ring(), Material.gold, 100);
-		Ring mixed = withMaterials(new Ring(), Material.silver, 90, Material.copper, 10);
+		Ring gold = withMassAndMaterials(new Ring(), 5f, Material.gold, 100);
+		Ring mixed = withMassAndMaterials(new Ring(), 5f, Material.silver, 90, Material.copper, 10);
 
-		// the ring has its own craft factor 2 since step 4
+		// the ring has its own craft factor 2 since step 4; since mass concept step 5 the mass counts: 5 g = 0.005 kg
 		assertThat(gold.getMaterialValuePerKg()).isCloseTo(10000f, within(0.01f));
-		assertThat(gold.calculateValue()).isCloseTo(20000f, within(0.01f));
+		assertThat(gold.calculateValue()).isCloseTo(0.005f * 10000 * 2, within(0.01f));
 		assertThat(mixed.getMaterialValuePerKg()).isCloseTo(0.9f * 800 + 0.1f * 20, within(0.01f));
-		assertThat(withMaterials(new CraftedRing(), Material.gold, 100).calculateValue()).isCloseTo(30000f, within(0.01f));
+		assertThat(withMassAndMaterials(new CraftedRing(), 5f, Material.gold, 100).calculateValue()).isCloseTo(150f, within(0.01f));
+		// twice the mass, twice the value; open to the top: a crown of 800 g gold
+		assertThat(withMassAndMaterials(new Ring(), 10f, Material.gold, 100).calculateValue()).isCloseTo(200f, within(0.01f));
+		assertThat(withMassAndMaterials(new CraftedRing(), 800f, Material.gold, 100).calculateValue()).isCloseTo(24000f, within(0.1f));
+		// a composition without mass is worth 0
+		assertThat(withMaterials(new Ring(), Material.gold, 100).calculateValue()).isZero();
 	}
 
 	@Test

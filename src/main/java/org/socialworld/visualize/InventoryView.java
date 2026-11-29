@@ -139,13 +139,17 @@ final class InventoryView {
 	 * The properties of an item for the tooltip (2026-11-26, concept value and protection from the material): the
 	 * material shares, read with the token of the display over the public route of the composition state, and what
 	 * the interfaces IValuable, IProtective and IBurnable give. A line is left out if the item has nothing of it.
+	 * Since 2026-11-29 (mass concept step 6) mass and volume after the material, read over the public route of the
+	 * simulation object.
 	 */
 	static List<String> properties(SimulationObject object, IAccessToken token) {
 		List<String> lines = new ArrayList<String>();
 		String materials = materialLine(object, token);
 		if (materials != null) lines.add(materials);
+		String mass = massLine(object, token);
+		if (mass != null) lines.add(mass);
 		if (object instanceof IValuable)
-			lines.add("Wert: " + Math.round(((IValuable) object).getValue()) + " (pro kg)");
+			lines.add("Wert: " + Math.round(((IValuable) object).getValue()));
 		if (object instanceof IProtective) {
 			IProtective protective = (IProtective) object;
 			lines.add("Schutz: Stich " + Math.round(protective.getProtectionAgainstStab())
@@ -186,6 +190,20 @@ final class InventoryView {
 			line.append(((Material) shares.get(i)[0]).name()).append(' ').append(shares.get(i)[1]).append(" %");
 		}
 		return line.toString();
+	}
+
+	/** "Masse: 800 g \u00B7 Volumen: 102 cm\u00B3" in whole numbers, "<1 cm\u00B3" for a small volume; null without mass. */
+	static String massLine(SimulationObject object, IAccessToken token) {
+		float mass = readFloat(object, token, PropertyName.simobj_mass);
+		if (mass <= 0f) return null;
+		float volume = readFloat(object, token, PropertyName.simobj_volume);
+		String cm3 = (volume > 0f && volume < 0.5f) ? "<1" : String.valueOf(Math.round(volume));
+		return "Masse: " + Math.round(mass) + " g \u00B7 Volumen: " + cm3 + " cm\u00B3";
+	}
+
+	private static float readFloat(SimulationObject object, IAccessToken token, PropertyName prop) {
+		Object value = object.getProperty(token, prop, prop.name()).getObject(token, Type.floatingpoint);
+		return (value instanceof Float) ? (Float) value : 0f;
 	}
 
 	/** A probability as percent: whole numbers, "<1 %" for a small one above 0. */

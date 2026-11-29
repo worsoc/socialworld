@@ -61,8 +61,9 @@ public class ShortSword extends Weapon implements IWeapon, ICutting, IValuable, 
 
 	public float getSharpness() {return 75; }
 	public float getBladeLength() {return 500; }
-	// value from the material (concept value and protection from the material, step 4, 2026-11-26): forging, hardening, grinding
-	protected float getCraftFactor() {return 15; }
+	// value from the material (concept value and protection from the material, step 4, 2026-11-26): forging, hardening, grinding;
+	// 20 as the long sword since mass concept step 5 (2026-11-29): the size is in the mass now, not in the factor
+	protected float getCraftFactor() {return 20; }
 	public float getValue() {return calculateValue(); }
 
 	/** large, but worn at the belt in its scabbard as well */
