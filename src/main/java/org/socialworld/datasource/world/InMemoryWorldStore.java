@@ -21,9 +21,11 @@ package org.socialworld.datasource.world;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.socialworld.actions.handle.InventoryPlace;
 import org.socialworld.datasource.tablesSimulation.TableItemPlace;
@@ -95,6 +97,31 @@ public class InMemoryWorldStore implements WorldStore {
 		itemPlaces.clear();
 		sides.clear();
 		return step("clearObjectData");
+	}
+
+	@Override
+	public boolean clearObjectDataButTypes() {
+		positions.clear();
+		objects.clear();
+		attributes.clear();
+		directions.clear();
+		inventories.clear();
+		itemPlaces.clear();
+		sides.clear();
+		return step("clearObjectDataButTypes");
+	}
+
+	@Override
+	public int deleteTypesOfObjectsNotSaved() {
+		Set<Integer> saved = new HashSet<Integer>();
+		for (TableObject.WorldRow o : objects) saved.add(o.id);
+		int deleted = 0;
+		for (Map<Integer, int[]> byID : types.values()) {
+			int before = byID.size();
+			byID.keySet().retainAll(saved);
+			deleted += before - byID.size();
+		}
+		return step("deleteTypesOfObjectsNotSaved") ? deleted : -1;
 	}
 
 	@Override

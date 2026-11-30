@@ -65,6 +65,9 @@ public final class WorldSaving {
 		public int inventories;
 		public int itemPlaces;
 		public int items;
+		// V2e: the running save keeps the tables of the types and only deletes the rows of objects no longer saved
+		public boolean typesKept;
+		public int typeRowsDeleted;
 
 		public boolean succeeded() {
 			return failedAt == null;
@@ -76,6 +79,7 @@ public final class WorldSaving {
 					+ newClasses + " new classes, " + attributeArrays + " attribute arrays (" + withTestMatrix
 					+ " with a test matrix, no func_id), " + directions + " directions, " + inventories
 					+ " inventory rows, " + itemPlaces + " item places, " + items + " items";
+			if (typesKept) counts += ", types kept (" + typeRowsDeleted + " rows of objects no longer saved deleted)";
 			if (succeeded()) return "World: " + counts;
 			return "World: NOT saved, failed at " + failedAt + "; the mark in sw_world is missing (" + counts + ")";
 		}
@@ -96,7 +100,20 @@ public final class WorldSaving {
 	 * @param simTime the milliseconds since the first second of the run, only for information (F12)
 	 */
 	public static Result saveRunningWorld(Collection<? extends SimulationObject> objects, long simTime) {
-		return save(objects, new TableWorldStore(), new TableClassStore(), simTime, LocalDateTime.now());
+		return saveKeepingTypes(objects, new TableWorldStore(), new TableClassStore(), simTime, LocalDateTime.now());
+	}
+
+	/**
+	 * As save, but the tables of the types (sw_influencebyevent, sw_reactionbyevent, sw_perceptionbyevent) are
+	 * neither emptied nor written (save concept V2e, 2026-11-30): the types do not change in the run. Only the rows
+	 * of the objects that are no longer saved (e.g. eaten) are deleted, after sw_object. Whether the rows fit the
+	 * running world is not checked; matching IDs are enough (E2).
+	 */
+	public static Result saveKeepingTypes(Collection<? extends SimulationObject> objects, WorldStore store,
+			ClassStore classes, long simTime, LocalDateTime now) {
+		Result result = new Result();
+		result.typesKept = true;
+		return write(collect(objects, result), result, store, classes, simTime, now);
 	}
 
 	/** With any store, e.g. the one in memory for tests. */
@@ -117,7 +134,10 @@ public final class WorldSaving {
 		result.items = toTarget.sides.size();
 
 		if (!store.deleteMark()) return failed(result, "deleting the mark in sw_world");
-		if (!store.clearObjectData()) return failed(result, "emptying the data of the objects");
+		if (result.typesKept) {
+			if (!store.clearObjectDataButTypes()) return failed(result, "emptying the data of the objects");
+		}
+		else if (!store.clearObjectData()) return failed(result, "emptying the data of the objects");
 
 		Set<String> classNames = new LinkedHashSet<String>();
 		for (WorldSaveData.ObjectData o : toTarget.objects) classNames.add(o.className);
@@ -156,7 +176,12 @@ public final class WorldSaving {
 		if (!store.insertPositions(positions)) return failed(result, "sw_position");
 		if (!store.saveObjects(rows)) return failed(result, "sw_object");
 		if (!store.insertAttributes(toTarget.attributes)) return failed(result, "sw_attribute");
-		for (ISaveData.TypesKind kind : ISaveData.TypesKind.values()) {
+		if (result.typesKept) {
+			int deleted = store.deleteTypesOfObjectsNotSaved();
+			if (deleted < 0) return failed(result, "deleting the types of objects no longer saved");
+			result.typeRowsDeleted = deleted;
+		}
+		else for (ISaveData.TypesKind kind : ISaveData.TypesKind.values()) {
 			if (!store.insertTypes(kind, toTarget.types.get(kind))) return failed(result, "sw_" + kind + "byevent");
 		}
 		if (!store.insertDirections(toTarget.directions)) return failed(result, "sw_objectdirection");

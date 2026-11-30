@@ -50,6 +50,20 @@ public interface WorldStore {
 	 */
 	boolean clearObjectData();
 
+	/**
+	 * Step 2 when saving the running world (save concept V2e, 2026-11-30): as clearObjectData, but the three tables
+	 * of the types stay, because the types do not change in the run.
+	 */
+	boolean clearObjectDataButTypes();
+
+	/**
+	 * After sw_object when saving the running world (V2e): deletes the types of the objects that are no longer saved
+	 * (no class_id in sw_object), e.g. eaten ones.
+	 *
+	 * @return the rows deleted in the three tables, -1 if it failed
+	 */
+	int deleteTypesOfObjectsNotSaved();
+
 	/** @return the pos_id the first new position gets (D8: the highest + 1) */
 	int newPosID();
 

@@ -95,6 +95,52 @@ class WorldSavingTest {
 		assertThat(result.toString()).startsWith("World: 3 objects saved (0 not), 2 positions, 2 new classes");
 	}
 
+	/** The running save (V2e): a Result that keeps the tables of the types. */
+	private static WorldSaving.Result keepingTypes() {
+		WorldSaving.Result result = new WorldSaving.Result();
+		result.typesKept = true;
+		return result;
+	}
+
+	@Test
+	void savingTheRunningWorld_keepsTheTypes_andDeletesOnlyThoseOfObjectsNoLongerSaved() {
+		InMemoryWorldStore store = new InMemoryWorldStore(501);
+		assertThat(WorldSaving.write(aSmallWorld(), new WorldSaving.Result(), store, classesWithTheHuman(), 0L, NOW)
+				.succeeded()).isTrue();
+		int[] typesOfTheHuman = store.types.get(ISaveData.TypesKind.influence).get(7);
+		// an apple of the start world, eaten in the run: its types are still in two of the tables
+		store.types.get(ISaveData.TypesKind.influence).put(30003, new int[] {0, 5});
+		store.types.get(ISaveData.TypesKind.reaction).put(30003, new int[] {0, 6});
+		store.steps.clear();
+
+		WorldSaving.Result result = WorldSaving.write(aSmallWorld(), keepingTypes(), store, classesWithTheHuman(),
+				45070L, NOW);
+
+		assertThat(result.succeeded()).isTrue();
+		assertThat(store.steps).containsExactly("deleteMark", "clearObjectDataButTypes", "newPosID", "insertPositions",
+				"saveObjects", "insertAttributes", "deleteTypesOfObjectsNotSaved", "insertDirections",
+				"insertInventories", "insertItemPlaces", "insertItems", "insertMark");
+		assertThat(store.types.get(ISaveData.TypesKind.influence)).containsOnlyKeys(7);
+		assertThat(store.types.get(ISaveData.TypesKind.influence).get(7)).isSameAs(typesOfTheHuman);
+		assertThat(store.types.get(ISaveData.TypesKind.reaction)).doesNotContainKey(30003);
+		assertThat(result.typeRowsDeleted).isEqualTo(2);
+		assertThat(result.toString()).endsWith("2 items, types kept (2 rows of objects no longer saved deleted)");
+		assertThat(store.markSimTime).isEqualTo(45070L);
+	}
+
+	@Test
+	void deletingTheTypesOfObjectsNoLongerSaved_thatFails_stopsSaving_andTheMarkIsMissing() {
+		InMemoryWorldStore store = new InMemoryWorldStore(1);
+		store.failAt("deleteTypesOfObjectsNotSaved");
+
+		WorldSaving.Result result = WorldSaving.write(aSmallWorld(), keepingTypes(), store, classesWithTheHuman(), 0L, NOW);
+
+		assertThat(result.failedAt).isEqualTo("deleting the types of objects no longer saved");
+		assertThat(store.steps).endsWith("insertAttributes", "deleteTypesOfObjectsNotSaved");
+		assertThat(store.hasMark).isFalse();
+		assertThat(result.toString()).startsWith("World: NOT saved, failed at deleting the types");
+	}
+
 	@Test
 	void positions_getOwnPosIDs_wholeMillimeters_andTheirSearchLevels_anObjectWithoutHasNone() {
 		InMemoryWorldStore store = new InMemoryWorldStore(501);

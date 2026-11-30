@@ -70,6 +70,29 @@ public class TableWorldStore implements WorldStore {
 		Table[] children = { new TableState(), new TableInfluenceByEvent(), new TableReactionByEvent(),
 				new TablePerceptionByEvent(), new TableObjectDirection(), new TableInventory(), new TableItemPlace(),
 				new TableItem() };
+		return clearObjectData(children);
+	}
+
+	@Override
+	public boolean clearObjectDataButTypes() {
+		Table[] children = { new TableState(), new TableObjectDirection(), new TableInventory(), new TableItemPlace(),
+				new TableItem() };
+		return clearObjectData(children);
+	}
+
+	@Override
+	public int deleteTypesOfObjectsNotSaved() {
+		int deleted = 0;
+		for (TableTypesByEvent table : new TableTypesByEvent[] { new TableInfluenceByEvent(), new TableReactionByEvent(),
+				new TablePerceptionByEvent() }) {
+			int rows = table.deleteRowsOfObjectsNotSaved();
+			if (rows < 0) return -1;
+			deleted += rows;
+		}
+		return deleted;
+	}
+
+	private static boolean clearObjectData(Table[] children) {
 		for (Table child : children) {
 			if (!clear(child)) return false;
 		}

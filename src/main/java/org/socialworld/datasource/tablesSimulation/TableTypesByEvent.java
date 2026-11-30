@@ -134,6 +134,19 @@ public abstract class TableTypesByEvent extends Table {
 		if (id > 0) delete("DELETE FROM " + getTableName() + " WHERE id = " + id);
 	}
 
+	/**
+	 * Saving the running world (save concept V2e, 2026-11-30): the types stay, only the rows of the objects that are
+	 * no longer saved go, i.e. whose row in sw_object has no class_id after saving (e.g. eaten).
+	 *
+	 * @return the rows deleted, -1 if the statement failed
+	 */
+	public int deleteRowsOfObjectsNotSaved() {
+		// a JOIN over the key instead of NOT IN with a subselect: only the few rows of sw_object without class_id are
+		// looked up, the rows of the types are found by their id
+		delete("DELETE t FROM " + getTableName() + " t JOIN sw_object o ON o.id = t.id WHERE o.class_id IS NULL");
+		return rowsAffected;
+	}
+
 	/** Loading the world (step 7a, 2026-11-30): the types of every object that has a row; others have 0 everywhere. */
 	public Map<Integer, int[]> selectAllTypes() {
 		select(1, "", "");

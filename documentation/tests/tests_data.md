@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): pools and tables, and the Data Creation Tool that fills them.
 
-**38 test classes, 260 tests.**
+**38 test classes, 262 tests.**
 
 ## Overview
 
@@ -29,7 +29,7 @@ Part of the [test overview](TESTS.md): pools and tables, and the Data Creation T
 | Data | `ClassRegistryTest` | 8 | the classes of the saved objects (`sw_class`): new class_ids from the highest + 1, check of every entry, the proposal for a moved class, no proposal without exactly one free candidate, stop before loading | – |
 | Data | `SimulationObjectClassesTest` | 1 | the classes a saved object may have, found on the class path: concrete, public, not the placeholder | – |
 | Data | `AccessTokenPersistenceTest` | 1 | the one valid token of the cluster persistence (91) | – |
-| Data | `WorldSavingTest` | 8 | saving the world into a `WorldStore` in memory: the order of concept 6 with the mark last, own pos_ids, whole millimeters and search levels, class_ids, matrix func_id, the child tables; a failing step or `sw_class` stops saving without the mark | – |
+| Data | `WorldSavingTest` | 10 | saving the world into a `WorldStore` in memory: the order of concept 6 with the mark last, own pos_ids, whole millimeters and search levels, class_ids, matrix func_id, the child tables; a failing step or `sw_class` stops saving without the mark; the running save keeps the types and deletes only those of objects no longer saved (V2e) | – |
 | Data | `WorldReadingTest` | 6 | reading the saved world into a `LoadedWorld`: everything written comes back per object, missing type rows give 0, unknown class, position, type, kind, connection or side and rows of objects not saved are problems | – |
 | Data | `WorldReadingDatabaseTest` | 2 | the saved world in the database read back: no problems, as many objects as the mark says, class and mass for each; and it fits together (`WorldCheck`) | no database or no saved world |
 | Data | `WorldCheckTest` | 8 | the check before loading: problems of reading, `sw_class`, the count of the mark, class against type, attributes, side, inventory against `sw_item_place` (D13), unknown IDs, containers, circles; a test matrix is a note | – |
@@ -253,9 +253,11 @@ Saving the world (save concept 6, step 5, 2026-11-30): the objects write themsel
 | `sw_classThatFails_stopsSaving_beforeAnyObjectIsWritten` | a class that cannot be inserted stops saving after emptying, before positions and objects |
 | `aMatrixFromTheTestData_isCounted_andHasNoFuncID` | func_id 0 (a test matrix) is counted; an object without matrix is not |
 | `aValueBeforeTheObject_isRefused` | a value that comes before the object is an error |
+| `savingTheRunningWorld_keepsTheTypes_andDeletesOnlyThoseOfObjectsNoLongerSaved` | V2e: after a full save and an eaten apple with types in two tables, the running save empties all but the types, deletes the apple's types after `sw_object` (2 deleted), keeps the human's array as it was, writes no types; the console line ends with "types kept (2 rows of objects no longer saved deleted)"; `sim_time` in the mark |
+| `deletingTheTypesOfObjectsNoLongerSaved_thatFails_stopsSaving_andTheMarkIsMissing` | V2e: a failing delete stops saving, the mark is missing, the line says where |
 
 - **Needs:** no database.
-- **Not checked:** `TableWorldStore` against MariaDB (no test writes to the database); the objects writing themselves (that is `SaveDataTest`); the run (confirmed 2026-11-30: 1214 objects).
+- **Not checked:** `TableWorldStore` against MariaDB (no test writes to the database), also its `DELETE t FROM … t JOIN sw_object o ON o.id = t.id WHERE o.class_id IS NULL` of V2e, which counts rows, while the store in memory counts objects per table; the objects writing themselves (that is `SaveDataTest`); the run (confirmed 2026-11-30: 1214 objects).
 
 ---
 
