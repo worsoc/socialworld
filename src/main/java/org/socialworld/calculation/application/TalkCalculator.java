@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2015  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -82,6 +83,7 @@ public class TalkCalculator  extends SocialWorldThread {
 	@Override
 	public void run() {
 	    while (isRunning()) {
+	        waitWhilePaused();	// save concept V2a: the gate of the pause
 	        try {
 	            // 1. PHASE: REAKTIVER RUHEMODUS
 	            // Der Thread schläft energiesparend, bis ein neues Gesprächs-Event eintrifft.

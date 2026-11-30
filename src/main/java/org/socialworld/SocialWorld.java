@@ -21,6 +21,7 @@ package org.socialworld;
 
 import org.socialworld.actions.AbstractAction;
 import org.socialworld.attributes.AttributeArray;
+import org.socialworld.core.RunningSaving;
 import org.socialworld.core.Simulation;
 import org.socialworld.workbench.act.ActionCreationTool;
 import org.socialworld.workbench.act.NeedsReset;
@@ -40,7 +41,7 @@ public class SocialWorld  {
 
 	private static SocialWorld currentObject;
 
-	private static Simulation simulation;
+	private static volatile Simulation simulation;	// volatile: the button "Welt speichern" reads it from its own thread
 	
 	private static boolean  visualize = false;
 	private static ISimVisualization visualizeSimulation;
@@ -59,6 +60,12 @@ public class SocialWorld  {
 		SimDashboard dashboard = new SimDashboard();
 		// the divine intervention lives in the workbench, the dashboard only offers the button
 		dashboard.setNeedsReset(() -> NeedsReset.endSleepingAndEating().toString());
+		// saving the running world (save concept V2c, 2026-11-30); the simulation says itself whether the world is ready
+		dashboard.setWorldSaving(() -> {
+			if (simulation == null) return new SimDashboard.Answer(false, "World: NOT saved, the simulation is not there yet.");
+			RunningSaving.Outcome outcome = simulation.saveRunningWorld();
+			return new SimDashboard.Answer(outcome.saved, outcome.line);
+		});
 		visualizeSimulation = dashboard;
 		visualizeSimulation.show();
 

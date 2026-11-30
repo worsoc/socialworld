@@ -20,6 +20,10 @@ package org.socialworld.core;
 
 
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
 import org.socialworld.attributes.Position;
 import org.socialworld.calculation.SimulationCluster;
 import org.socialworld.objects.*;
@@ -512,6 +516,23 @@ public class ObjectMaster {
 		}
 	}
 	
+	/**
+	 * Every object in the simulation, in the order of the objectIDs (save concept V2b, 2026-11-30): for saving the
+	 * running world while the threads stand at the gate of the pause. Eaten items have left the lists already.
+	 *
+	 * @return a new list; changing it changes nothing in the simulation
+	 */
+	List<SimulationObject> getAllSimulationObjects() {
+		List<SimulationObject> all = new ArrayList<SimulationObject>();
+		this.animals.forEach((id, object) -> all.add(object));
+		this.humans.forEach((id, object) -> all.add(object));
+		this.gods.forEach((id, object) -> all.add(object));
+		this.items.forEach((id, object) -> all.add(object));
+		this.magics.forEach((id, object) -> all.add(object));
+		all.sort(Comparator.comparingInt(SimulationObject::getObjectID));
+		return all;
+	}
+
 	/**
 	 * The method returns the list of gods
 	 * 

@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2014  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -117,6 +118,7 @@ public class ActionCreator extends SocialWorldThread {
 	public void run() {
 
 	    while (isRunning()) {
+	        waitWhilePaused();	// save concept V2a: the gate of the pause
 	        try {
 	        	
 	            boolean workDone = false;

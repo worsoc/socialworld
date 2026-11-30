@@ -89,6 +89,16 @@ public final class WorldSaving {
 		return save(objects, new TableWorldStore(), new TableClassStore(), 0L, LocalDateTime.now());
 	}
 
+	/**
+	 * The running world into the tables (save concept V2b, 2026-11-30), while the threads stand at the gate of the
+	 * pause. The same tables and rows as the start world; what is lost (actions, knowledge, …) is listed in 8b.
+	 *
+	 * @param simTime the milliseconds since the first second of the run, only for information (F12)
+	 */
+	public static Result saveRunningWorld(Collection<? extends SimulationObject> objects, long simTime) {
+		return save(objects, new TableWorldStore(), new TableClassStore(), simTime, LocalDateTime.now());
+	}
+
 	/** With any store, e.g. the one in memory for tests. */
 	public static Result save(Collection<? extends SimulationObject> objects, WorldStore store, ClassStore classes,
 			long simTime, LocalDateTime now) {

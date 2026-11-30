@@ -84,6 +84,8 @@ final class StartLoading {
 		int itemPlaces;		// the rows of sw_item_place: every object linked to a place or a container
 		final List<String> problems = new ArrayList<String>();
 		final List<String> notes = new ArrayList<String>();
+		// F11 (save concept V2b): active and passive velocity and the active move, read but not set
+		int notLoadedMotions;
 
 		boolean succeeded() {
 			return problems.isEmpty();
@@ -96,6 +98,8 @@ final class StartLoading {
 					+ directions + " directions, " + inventories + " inventory rows (" + onPlaces + " items on places), "
 					+ itemPlaces + " item places (" + inContainers + " in containers), " + items + " items, " + problems.size() + " problems");
 			for (String problem : problems) text.append("\n  problem: ").append(problem);
+			if (notLoadedMotions > 0) text.append("\n  note: ").append(notLoadedMotions).append(" velocities and active "
+					+ "moves not loaded (F11): those objects stand still, their actions are not saved (L12)");
 			for (String note : notes) text.append("\n  note: ").append(note);
 			return text.toString();
 		}
@@ -292,26 +296,24 @@ final class StartLoading {
 			check(hidden.setMove(new Direction(PropertyName.simobj_directionMove, vector, d.power)), o, "move", result);
 			return;
 		case velocityActive:
-			check(hidden.setVelocityActive(new Direction(PropertyName.simobj_velocityActive, vector, d.power)), o,
-					"the active velocity", result);
-			return;
 		case velocityPassive:
-			check(hidden.setVelocityPassive(new Direction(PropertyName.simobj_velocityPassive, vector, d.power)), o,
-					"the passive velocity", result);
+		case activeMove:
+			// F11 (save concept V2b, 2026-11-30): a velocity is kept up by a running action, which is not saved (L12).
+			// Set without it, the object would stand in no list of moving objects, or walk on without end; so it
+			// stands still and the State2Action rules choose anew.
+			result.notLoadedMotions++;
 			return;
 		default:
 			break;
 		}
-		// chest and active move belong to animals; their setters take the vector only, the power is 0 in the
-		// simulation, so a saved power other than 0 cannot be loaded
+		// the chest belongs to animals; its setter takes the vector only, the power is 0 in the simulation, so a
+		// saved power other than 0 cannot be loaded
 		if (!(hidden instanceof HiddenAnimal)) {
 			result.problems.add("object " + o.getID() + ": a direction " + kind + ", but it is no animal");
 			return;
 		}
 		if (d.power != 0f) result.notes.add("object " + o.getID() + ": the power " + d.power + " of " + kind + " is not loaded");
-		HiddenAnimal animal = (HiddenAnimal) hidden;
-		if (kind == ISaveData.DirectionKind.chest) check(animal.setDirectionChest(vector), o, "the chest direction", result);
-		else check(animal.setDirectionActiveMove(vector), o, "the active move", result);
+		check(((HiddenAnimal) hidden).setDirectionChest(vector), o, "the chest direction", result);
 	}
 
 	/**

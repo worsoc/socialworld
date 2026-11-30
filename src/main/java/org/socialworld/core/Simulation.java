@@ -43,6 +43,7 @@ import org.socialworld.datasource.world.LoadedWorld;
 import org.socialworld.datasource.world.WorldCheck;
 import org.socialworld.datasource.world.WorldMark;
 import org.socialworld.datasource.world.WorldReading;
+import org.socialworld.datasource.world.WorldSaving;
 import org.socialworld.datasource.world.WorldStart;
 
 /**
@@ -80,6 +81,11 @@ public class Simulation extends SocialWorldThread {
 	// the creation of the objects at the start (2026-11-25): only until it is over, then null
 	private StartCreation startCreation;
 
+	// save concept V2b (2026-11-30): saving the running world only once the world is created or loaded
+	private volatile boolean worldReady = false;
+	// the wall clock at the first second of the run, 0 before it; sim_time of a running save counts from here (F12)
+	private volatile long firstSecondAt = 0;
+
 	private Simulation() {
 		
 		
@@ -111,6 +117,7 @@ public class Simulation extends SocialWorldThread {
 	
 	public void run() {
 		while (isRunning()) {
+			waitWhilePaused();	// save concept V2a: the gate of the pause
 			
 			
 			if (run) 
@@ -161,7 +168,33 @@ public class Simulation extends SocialWorldThread {
 		State2ActionDescriptionPool.getInstance();
 		// and the reaction rules (swpool_erd), not only at the first event that asks for a reaction
 		EventReactionDescriptionPool.getInstance();
+		this.worldReady = true;
 		return true;
+	}
+
+	/**
+	 * Saves the running world (save concept V2b, 2026-11-30): the threads stop at the gate, every object saves
+	 * itself into the sw_ tables, the threads go on. The simulation stands for the time of saving (F14). Positions,
+	 * attributes, inventories and containers are kept; running actions, knowledge, talks, perceptions and queued
+	 * events are not (8b). Not from a thread of the simulation: it would never come to the gate itself.
+	 *
+	 * @return saved or not, with the line that is also printed
+	 */
+	public RunningSaving.Outcome saveRunningWorld() {
+		RunningSaving.Outcome outcome;
+		if (!this.worldReady) outcome = new RunningSaving.Outcome(false,
+				"World: NOT saved, the world is not created or loaded yet; the saved world is unchanged.");
+		else outcome = RunningSaving.save(this.objectMaster::getAllSimulationObjects,
+				objects -> WorldSaving.saveRunningWorld(objects, simTime()), RunningSaving.PAUSE_TIMEOUT_MS);
+		if (outcome.saved) System.out.println(outcome.line);
+		else System.err.println(outcome.line);
+		return outcome;
+	}
+
+	/** @return the milliseconds since the first second of the run, 0 before it (F12: only for information) */
+	private long simTime() {
+		long first = this.firstSecondAt;
+		return first == 0 ? 0 : System.currentTimeMillis() - first;
 	}
 
 	/**
@@ -256,6 +289,7 @@ public class Simulation extends SocialWorldThread {
 		if (secondOfTheActualMinute == 0) {
 			sleepTime = 1000;
 			run = true;
+			this.firstSecondAt = System.currentTimeMillis();
 			this.eventMaster.startThread();
 			this.actionMaster.startThread();
 			this.refreshMaster.startThread();

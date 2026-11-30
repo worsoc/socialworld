@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2014  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -24,6 +25,7 @@ package org.socialworld.core;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.PriorityBlockingQueue;
+import java.util.concurrent.TimeUnit;
 
 
 import org.socialworld.SocialWorld;
@@ -48,6 +50,9 @@ import org.socialworld.objects.properties.IPerceptible;
  * @author Mathias Sikos (MatWorsoc)
  */
 public class EventMaster extends SocialWorldThread {
+
+	/** how long the thread waits for an event before it looks at the gate of a pause again (save concept V2a) */
+	private static final long WAIT_FOR_EVENT_MS = 100;
 
 	private boolean doYield = false;
 	
@@ -140,6 +145,7 @@ public class EventMaster extends SocialWorldThread {
 	@Override
 	public void run() {
 		while (isRunning()) {
+			waitWhilePaused();	// save concept V2a: the gate of the pause
 			// Absolut thread-sicher und ressourcenschonend: 
 			// Schläft ohne CPU-Last, bis ein Event in die Queue gepusht wird.
 			calculateNextEvent();
@@ -189,12 +195,14 @@ public class EventMaster extends SocialWorldThread {
 	private void calculateNextEvent() {
 		Event currentEvent = null;
 		try {
-			// Der hocheffiziente Wecker: Blockiert synchron, bis Daten da sind
-			currentEvent = this.eventQueue.take();
+			// waits for the next event, but at most WAIT_FOR_EVENT_MS, so the thread reaches the gate of a pause
+			// (save concept V2a) even when no event comes
+			currentEvent = this.eventQueue.poll(WAIT_FOR_EVENT_MS, TimeUnit.MILLISECONDS);
 		} catch (InterruptedException e) {
 			Thread.currentThread().interrupt();
 			return;
 		}
+		if (currentEvent == null) return;
 
 		if (loadEvent(currentEvent)) {
 			if (currentEvent.isEventToTarget()) {

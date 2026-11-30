@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2019  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -56,6 +57,7 @@ public class PercipienceMaster extends SocialWorldThread {
 	public void run() {
 		
 		while (isRunning()) {
+			waitWhilePaused();	// save concept V2a: the gate of the pause
 			
 			calculateNextObject();
 			

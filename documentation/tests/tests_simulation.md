@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): the running simulation core: start, attributes, core, actions, objects.
 
-**39 test classes, 180 tests.**
+**41 test classes, 188 tests.**
 
 ## Overview
 
@@ -19,6 +19,8 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Core | `ActionEventTimingTest` | 9 | fixed intervals between the events of a running action, one event for single actions | – |
 | Core | `ObjectMasterRemoveTest` | 3 | only a valid token of the cluster inventory may take objects out of the simulation | – |
 | Core | `StartLoadingTest` | 4 | loading builds and links the saved objects anew: created and equipped, saved into memory, read, built, linked and saved again give the same rows; a class that is not of the type is not built; a saved offset other than the place's and a held object on no place are problems | no database |
+| Core | `RunningSavingTest` | 4 | saving the running world: the objects are collected and saved while the threads stand at the gate, then they go on; a thread that does not stop means nothing is saved; a failing step and an exception are reported, and the threads go on | – |
+| Core | `SocialWorldThreadPauseTest` | 4 | the gate of the pause: `pauseAll` stops every loop at its gate, `resumeAll` lets them go on; a thread that does not come to the gate lets the pause fail and the others go on; a stopped thread is not waited for; a thread of the simulation cannot pause all | – |
 | Core | `ObjectMasterIdRangeTest` | 11 | every type keeps to its band of 10000 IDs; beyond it the simulation stops; the perception jumps from band to band; the highest given ID counts only types with objects | – |
 | Actions | `InventoryMouthTest` | 1 | the inventory gives the item in the mouth as property (eating, drinking) | – |
 | Actions | `InventoryPlacesTest` | 13 | the places of the inventory: empty places give NoSimulationObject, what fits where (IWearable, mouth, ICarryable with its size), dress and overgarment places, old setters; `holds` | no database (the test with sides) |
@@ -236,6 +238,38 @@ Taking an object out of the simulation belongs to the `ObjectMaster` since 2026-
 
 - **Not checked:** a running or finished action and ending one by `requestStop()`, because starting an action needs a simulation object and the display.
 
+### `RunningSavingTest`
+
+`src/test/java/org/socialworld/core/RunningSavingTest.java`
+
+Saving the running world (save concept V2b, 2026-11-30): `RunningSaving.save` stops the threads at the gate of the pause (`pauseAll`), collects the objects, saves them and lets the threads go on (`resumeAll`), also when saving failed. `Simulation.saveRunningWorld` uses it with `ObjectMaster.getAllSimulationObjects` and `WorldSaving.saveRunningWorld`. The test uses a thread of its own with the loop of the masters, an empty list of objects and `InMemoryWorldStore`.
+
+| Test | Checks |
+|---|---|
+| `theObjectsAreCollectedAndSaved_whileTheThreadsStand_andThenTheyGoOn` | the rounds of the thread do not change between collecting and the end of saving; the line of saving with the seconds to stop and to save; the mark with the given `sim_time`; afterwards the thread counts on |
+| `aThreadThatDoesNotStop_meansNothingIsSaved_andTheSavedWorldStays` | a thread that does not come to the gate: the objects are not even collected, the line says the saved world is unchanged, the other thread counts on |
+| `savingThatFailsMidway_saysThereIsNoSavedWorld_andTheThreadsGoOn` | `sw_object` fails: not saved, the line says there is no saved world any more and the next start creates a new one (F13); the thread counts on |
+| `anExceptionWhileSaving_isReported_andTheThreadsGoOn` | an exception while collecting: not saved, reported in the line, the thread counts on |
+
+- **Needs:** no database.
+- **Not checked:** `Simulation.saveRunningWorld` itself (the simulation would need its database and display) and saving the real objects into the tables; that comes with the run, V2d.
+
+### `SocialWorldThreadPauseTest`
+
+`src/test/java/org/socialworld/core/SocialWorldThreadPauseTest.java`
+
+The gate of the pause (save concept V2a, 2026-11-30): every loop of a `SocialWorldThread` (the simulation, the four masters, the five calculators) calls `waitWhilePaused()` at the start of each round. `pauseAll(timeout)` closes the gate and waits until every started, living thread stands there; `resumeAll()` opens it. The test uses small threads of its own with the same kind of loop.
+
+| Test | Checks |
+|---|---|
+| `pauseAll_stopsEveryLoopAtItsGate_andResumeAll_letsThemGoOn` | two threads: after `pauseAll` their rounds stand still for 50 ms; after `resumeAll` they count on |
+| `aThreadThatDoesNotComeToTheGate_letsThePauseFail_andTheOthersGoOn` | a thread that waits elsewhere: `pauseAll(200)` gives false and opens the gate again, the other thread counts on |
+| `aStoppedThread_isNotWaitedFor` | a thread stopped before the pause does not count |
+| `aThreadOfTheSimulation_cannotPauseAll` | asked from a running `SocialWorldThread`, `pauseAll` gives false (it could never stand at the gate itself) |
+
+- **Needs:** no database.
+- **Not checked:** the real threads of the simulation at the gate (that comes with the run, V2d); `EventMaster` waits at most 100 ms for an event since V2a instead of without end.
+
 ### `StartLoadingTest`
 
 `src/test/java/org/socialworld/core/StartLoadingTest.java`
@@ -244,7 +278,7 @@ Building and linking the loaded objects (save concept, steps 7c and 7d, 2026-11-
 
 | Test | Checks |
 |---|---|
-| `createdObjects_savedReadBuiltAndLinkedAnew_saveTheSameRows` | a human (mass, active velocity, chest, attributes, matrix, types, inventory), a left shoe, an apple and a sack: new instances of the same classes under the same IDs, 1 inventory, 2 items on places, 1 in a container, the console line in the form of the line of saving; saved again they give the same rows (object, position, attributes, the three type arrays, directions, inventory, item places with connection and offset, sides) |
+| `createdObjects_savedReadBuiltAndLinkedAnew_saveTheSameRows` | a human (mass, active and passive velocity, chest, active move, attributes, matrix, types, inventory), a left shoe, an apple and a sack: new instances of the same classes under the same IDs, 1 inventory, 2 items on places, 1 in a container, the console line in the form of the line of saving; saved again they give the same rows (object, position, attributes, the three type arrays, directions, inventory, item places with connection and offset, sides), except the active and passive velocity and the active move: not loaded (F11, V2b), counted in a note; `ObjectMaster.getAllSimulationObjects` holds the loaded objects, in the order of the IDs |
 | `aClassThatIsNotOfTheType_isNotBuilt_andIsAProblem` | an item whose class is `Human`: not built, a problem (`WorldCheck` stops this before) |
 | `aSavedOffsetThatIsNotTheOneOfThePlace_isAProblem` | the left shoe saved with the offset of the right foot: it is put on its place, but the offset is a problem (nothing is repaired) |
 | `aHeldObjectThatIsNeitherOnAPlaceNorInAContainer_isAProblem` | the shoe carried in `sw_item_place` but on no place in `sw_inventory`: it is not linked, a problem (`WorldCheck` stops this before) |

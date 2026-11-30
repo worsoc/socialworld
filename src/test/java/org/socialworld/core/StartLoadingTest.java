@@ -23,6 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
@@ -103,7 +104,9 @@ class StartLoadingTest {
 		HiddenAnimal human = (HiddenAnimal) create(master, SimulationObject_Type.human, "org.socialworld.objects.Human", originals);
 		human.setMass(65000f, 63000f);
 		human.setVelocityActive(new Direction(PropertyName.simobj_velocityActive, new Vector(0.6f, 0.8f, 0f), 1200f));
+		human.setVelocityPassive(new Direction(PropertyName.simobj_velocityPassive, new Vector(1f, 0f, 0f), 200f));
 		human.setDirectionChest(new Vector(0f, 1f, 0f));
+		human.setDirectionActiveMove(new Vector(0.6f, 0.8f, 0f));
 		human.setInventory(new Inventory(SimulationObject_Type.human));
 		HiddenItem shoe = (HiddenItem) create(master, SimulationObject_Type.item,
 				"org.socialworld.objects.concrete.clothes.Shoe", originals);
@@ -151,11 +154,25 @@ class StartLoadingTest {
 			assertThat(built.getClass()).isEqualTo(original.getClass());
 			loaded.add(built);
 		}
+		// what saving the running world collects (save concept V2b): every object, in the order of the IDs
+		List<SimulationObject> all = master.getAllSimulationObjects();
+		assertThat(all).containsAll(loaded).doesNotContainAnyElementsOf(originals);
+		assertThat(all).isSortedAccordingTo(Comparator.comparingInt(SimulationObject::getObjectID));
 		InMemoryWorldStore savedAgain = new InMemoryWorldStore(1);
 		assertThat(WorldSaving.save(loaded, savedAgain, classes, 0L, NOW).succeeded()).isTrue();
 
-		assertThat(rows(savedAgain)).containsExactlyElementsOf(rows(saved));
-		assertThat(rows(saved)).anyMatch(row -> row.startsWith("direction " + originals.get(0).getObjectID()));
+		// F11 (save concept V2b): the velocities and the active move are not loaded, so they are not saved again
+		assertThat(result.notLoadedMotions).isEqualTo(3);
+		assertThat(result.toString()).contains("note: 3 velocities and active moves not loaded (F11)");
+		List<String> withoutMotions = new ArrayList<String>(rows(saved));
+		int humanID = originals.get(0).getObjectID();
+		for (int kind : new int[] {TableObjectDirection.KIND_VELOCITY_ACTIVE, TableObjectDirection.KIND_VELOCITY_PASSIVE,
+				TableObjectDirection.KIND_ACTIVE_MOVE}) {
+			assertThat(withoutMotions.removeIf(row -> row.startsWith("direction " + humanID + " " + kind + " "))).isTrue();
+		}
+		assertThat(rows(savedAgain)).containsExactlyElementsOf(withoutMotions);
+		assertThat(rows(saved)).anyMatch(row -> row.startsWith("direction " + humanID + " "
+				+ TableObjectDirection.KIND_CHEST + " "));
 		assertThat(rows(saved)).anyMatch(row -> row.startsWith("attributes " + originals.get(0).getObjectID()));
 		assertThat(saved.sides).containsValue(EnumSide.left.ordinal());
 		assertThat(saved.itemPlaces).hasSize(3);

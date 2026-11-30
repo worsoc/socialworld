@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -90,6 +91,9 @@ public class SimDashboard implements ISimVisualization, IObjectReceiver {
 	private final JButton needsButton = new JButton("Wecken & S\u00E4ttigen");
 	// set from outside (SocialWorld), so that the display does not depend on the workbench; null: no button
 	private Supplier<String> needsReset;
+	private final JButton saveButton = new JButton("Welt speichern");
+	// set from outside (SocialWorld), like needsReset; null: no button (save concept V2c, 2026-11-30)
+	private Supplier<Answer> worldSaving;
 	private int selectedObject = VisualModel.NO_OBJECT;
 	private boolean pictureMode;
 	private int pictureTick;
@@ -216,7 +220,13 @@ public class SimDashboard implements ISimVisualization, IObjectReceiver {
 		needsButton.addActionListener(event -> resetNeeds());
 		needsButton.setVisible(needsReset != null);
 
+		saveButton.setToolTipText("Speichert den laufenden Stand als gespeicherte Welt; der n\u00E4chste Start l\u00E4dt sie."
+				+ " Die Simulation steht daf\u00FCr einige Sekunden.");
+		saveButton.addActionListener(event -> saveWorld());
+		saveButton.setVisible(worldSaving != null);
+
 		JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
+		buttons.add(saveButton);
 		buttons.add(needsButton);
 		buttons.add(inventoryButton);
 		buttons.add(typesButton);
@@ -247,6 +257,61 @@ public class SimDashboard implements ISimVisualization, IObjectReceiver {
 			result = "Fehler: " + e.getMessage();
 		}
 		JOptionPane.showMessageDialog(null, result, "Wecken & S\u00E4ttigen", JOptionPane.INFORMATION_MESSAGE);
+	}
+
+	/** What a button that calls outside gets back: done or not, and the text shown afterwards. */
+	public static final class Answer {
+		public final boolean done;
+		public final String text;
+
+		public Answer(boolean done, String text) {
+			this.done = done;
+			this.text = text;
+		}
+	}
+
+	/**
+	 * Lets the button "Welt speichern" save the running world (save concept V2c, 2026-11-30); it answers whether it
+	 * saved, with the line shown afterwards. Without it the button is not shown. To be called before show().
+	 */
+	public void setWorldSaving(Supplier<Answer> worldSaving) {
+		this.worldSaving = worldSaving;
+	}
+
+	/**
+	 * Asks first, because saving overwrites the saved world; saves outside the Swing thread, which goes on
+	 * drawing, and shows the line afterwards. The button is off while saving, so it saves once at a time.
+	 */
+	private void saveWorld() {
+		if (worldSaving == null) return;
+		int answer = JOptionPane.showConfirmDialog(null, "Den laufenden Stand speichern?\n\n"
+				+ "Das \u00FCberschreibt die gespeicherte Welt; der n\u00E4chste Start l\u00E4dt diesen Stand.\n"
+				+ "Die Simulation steht daf\u00FCr etwa 10 s.\n"
+				+ "Gespeichert werden Positionen, Attribute, Inventar und Beh\u00E4lter. Laufende Aktionen (Schlafen, Essen,\n"
+				+ "Bewegen), Wissen, Gespr\u00E4che und Wahrnehmungen nicht: nach dem Laden w\u00E4hlen alle neu.\n\n"
+				+ "Scheitert das Speichern mittendrin, gibt es keine gespeicherte Welt mehr.",
+				"Welt speichern", JOptionPane.OK_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE);
+		if (answer != JOptionPane.OK_OPTION) return;
+		saveButton.setEnabled(false);
+		saveButton.setText("Speichert \u2026");
+		Thread saving = new Thread(() -> {
+			Answer result;
+			try {
+				result = worldSaving.get();
+			}
+			catch (RuntimeException e) {
+				e.printStackTrace();
+				result = new Answer(false, "Fehler: " + e);
+			}
+			Answer shown = result;
+			SwingUtilities.invokeLater(() -> {
+				saveButton.setText("Welt speichern");
+				saveButton.setEnabled(true);
+				JOptionPane.showMessageDialog(null, shown.text, "Welt speichern",
+						shown.done ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.ERROR_MESSAGE);
+			});
+		}, "world saving");
+		saving.start();
 	}
 
 	private JPanel createBottomArea() {
