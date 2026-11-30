@@ -30,6 +30,9 @@ import org.socialworld.datasource.tablesSimulation.TableWord;
 import org.socialworld.datasource.world.ClassRegistry;
 import org.socialworld.datasource.world.ClassStore;
 import org.socialworld.datasource.world.TableClassStore;
+import org.socialworld.datasource.world.TableWorldStore;
+import org.socialworld.datasource.world.WorldMark;
+import org.socialworld.datasource.world.WorldStore;
 
 import java.io.BufferedWriter;
 import java.io.File;
@@ -429,6 +432,17 @@ public class DataCreationTool {
 		});
 		buttonClasses.setBounds(938, 325, 77, 26);
 		frame.getContentPane().add(buttonClasses);
+
+		// save concept F8, step 7e (2026-11-30): the next start creates anew instead of loading
+		JButton buttonDiscardWorld = button("Welt verwerfen", "Löscht nach Rückfrage nur die Zeile in sw_world (die Marke der gespeicherten Welt).",
+				"Der nächste Start erzeugt dann eine neue Welt und speichert sie über die alte.");
+		buttonDiscardWorld.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				discardSavedWorld();
+			}
+		});
+		buttonDiscardWorld.setBounds(1021, 325, 100, 26);
+		frame.getContentPane().add(buttonDiscardWorld);
 		
 		buttonSave.addActionListener(new ActionListener() 
 		{
@@ -1067,6 +1081,29 @@ public class DataCreationTool {
 			java.util.List<ClassRegistry.Problem> left = ClassRegistry.check(store);
 			JOptionPane.showMessageDialog(frame, changed + " Namen geändert."
 					+ (left.isEmpty() ? " Alle Klassen lassen sich laden." : "\nOffen:\n" + ClassRegistry.report(left)));
+		} catch (RuntimeException e) {
+			e.printStackTrace();
+			JOptionPane.showMessageDialog(frame, "Fehler: " + e.getMessage());
+		}
+	}
+
+	private void discardSavedWorld() {
+		try {
+			WorldStore store = new TableWorldStore();
+			WorldMark mark = store.readMark();
+			if (mark == null) {
+				JOptionPane.showMessageDialog(frame, "Es gibt keine gespeicherte Welt in sw_world; der nächste Start erzeugt neu.");
+				return;
+			}
+			int answer = JOptionPane.showConfirmDialog(frame,
+					"Die gespeicherte Welt (" + mark + ") wird verworfen.\n"
+							+ "Gelöscht wird nur die Zeile in sw_world; der nächste Start erzeugt eine neue Welt und speichert sie über die alte.",
+					"Welt verwerfen", JOptionPane.OK_CANCEL_OPTION);
+			if (answer != JOptionPane.OK_OPTION) return;
+			if (store.deleteMark() && store.readMark() == null)
+				JOptionPane.showMessageDialog(frame, "Verworfen. Der nächste Start erzeugt eine neue Welt.");
+			else
+				JOptionPane.showMessageDialog(frame, "Die Zeile in sw_world ließ sich nicht löschen.");
 		} catch (RuntimeException e) {
 			e.printStackTrace();
 			JOptionPane.showMessageDialog(frame, "Fehler: " + e.getMessage());

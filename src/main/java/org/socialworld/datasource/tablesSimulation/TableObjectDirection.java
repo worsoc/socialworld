@@ -126,6 +126,14 @@ public class TableObjectDirection extends Table {
 		insertRows(ALL_COLUMNS, rows(directions), "");
 	}
 
+	/** Loading the world (step 7a, 2026-11-30): all rows. */
+	public List<Row> selectAllRows() {
+		select(1, "", " ORDER BY id, kind");
+		List<Row> rows = new ArrayList<Row>();
+		for (int i = 0; i < rowCount && i < id.length; i++) rows.add(new Row(id[i], kind[i], x[i], y[i], z[i], power[i]));
+		return rows;
+	}
+
 	public float getX(int index) {
 		return x[index];
 	}

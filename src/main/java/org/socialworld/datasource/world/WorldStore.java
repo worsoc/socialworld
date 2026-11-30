@@ -30,7 +30,7 @@ import org.socialworld.datasource.tablesSimulation.TablePosition;
 import org.socialworld.objects.ISaveData;
 
 /**
- * Where the world is written to (save concept 6, step 5, 2026-11-30). The table version writes the sw_ tables, the
+ * Where the world is written to (save concept 6, step 5, 2026-11-30) and read from (step 7a). The table version writes the sw_ tables, the
  * version in memory is for tests: no test writes to the database. WorldSaving calls the methods in the order of
  * concept 6 and stops at the first one that fails, so the mark is missing then.
  * <p>
@@ -72,4 +72,25 @@ public interface WorldStore {
 
 	/** Step 4, the last: the mark that there is a saved world. */
 	boolean insertMark(LocalDateTime createdAt, long simTime, int objectCount, int formatVersion);
+
+	// Loading (step 7a, 2026-11-30): each table read once and whole, in the form it was written in
+
+	/** @return the objects of the saved world (in the table: the rows of sw_object with a class) */
+	List<TableObject.WorldRow> readObjects();
+
+	/** @return the positions the objects point to */
+	List<TablePosition.Row> readPositions();
+
+	Map<Integer, int[]> readAttributes();
+
+	/** @return the types of every object that has a row; the others have 0 everywhere */
+	Map<Integer, int[]> readTypes(ISaveData.TypesKind kind);
+
+	List<TableObjectDirection.Row> readDirections();
+
+	Map<Integer, Map<InventoryPlace, Integer>> readInventories();
+
+	List<TableItemPlace.Row> readItemPlaces();
+
+	Map<Integer, Integer> readItems();
 }

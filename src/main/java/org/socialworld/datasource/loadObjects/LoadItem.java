@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2014  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -21,22 +22,22 @@
 */
 package org.socialworld.datasource.loadObjects;
 
-import org.socialworld.collections.SimulationObjectArray;
+import org.socialworld.core.IncompleteSimulationObject;
 import org.socialworld.objects.Item;
 import org.socialworld.objects.StateItem;
 import org.socialworld.objects.WriteAccessToItem;
 import org.socialworld.objects.access.GrantedAccessToProperty;
 import org.socialworld.objects.access.HiddenItem;
 
+/**
+ * Builds a loaded item (save concept, step 7c, 2026-11-30): object, empty state, hidden write access.
+ */
 public class LoadItem extends LoadSimulationObjects {
 
 	private static LoadItem instance;
 	private static boolean hasBeenCreatedYet = false;
 
-	protected LoadItem(SimulationObjectArray allObjects) {
-		
-		super(allObjects);
-		
+	protected LoadItem() {
 	}
 
 	/**
@@ -44,49 +45,24 @@ public class LoadItem extends LoadSimulationObjects {
 	 * The method returns null to all further callers. 
 	 * 
 	 */
-	public static LoadItem getExlusiveInstance(SimulationObjectArray allObjects) {
+	public static LoadItem getExlusiveInstance() {
 		if (hasBeenCreatedYet == false) {
-			instance = new LoadItem(allObjects);
+			instance = new LoadItem();
 			hasBeenCreatedYet = true;
 			return instance;
 		}
 		else return null;
 	}
 
-
 	@Override
-	public void createObject(int objectID,  String fullClassName) {
+	public IncompleteSimulationObject getObject(int objectID, String fullClassName) {
 		Object createdObject = createObjectForName(fullClassName);
-		if (createdObject == null) return;
+		if (!(createdObject instanceof Item)) return new IncompleteSimulationObject();
 
 		Item createdItem = (Item) createdObject;
 		createdItem.setObjectID(objectID);
-		allObjects.set(objectID, createdItem);
+		WriteAccessToItem wa = new WriteAccessToItem(createdItem, new StateItem());
+		HiddenItem hiddenItem = wa.getMeHidden(new GrantedAccessToProperty[] {GrantedAccessToProperty.all});
+		return new IncompleteSimulationObject(createdItem, hiddenItem);
 	}
-
-	@Override
-	public void loadObject(int objectID) {
-		Item createdItem;
-		WriteAccessToItem wa;
-		GrantedAccessToProperty propertiesToInit[];
-		HiddenItem hiddenItem = null;
-		
-		createdItem = (Item) allObjects.get(objectID);
-
-		load(objectID);
-	
-		StateItem state = new StateItem();
-
-		wa = new WriteAccessToItem(createdItem, state);
-		propertiesToInit = new GrantedAccessToProperty[1];
-		propertiesToInit[0] = GrantedAccessToProperty.all;
-		hiddenItem = wa.getMeHidden(propertiesToInit);
-		
-		
-		initState(hiddenItem,  objectID);
-		initObject(hiddenItem,  objectID);	
-		
-	}
-
-
 }

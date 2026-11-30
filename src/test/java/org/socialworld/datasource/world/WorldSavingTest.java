@@ -48,7 +48,7 @@ class WorldSavingTest {
 	private static final LocalDateTime NOW = LocalDateTime.of(2026, 11, 30, 12, 0);
 
 	/** A human with a knife in the right hand and a left shoe on the ground, as the objects would write them. */
-	private static WorldSaveData aSmallWorld() {
+	static WorldSaveData aSmallWorld() {
 		WorldSaveData toTarget = new WorldSaveData();
 		toTarget.object(7, SimulationObject_Type.human, HUMAN);
 		toTarget.position(1000.4f, 2000.6f, 0f);
@@ -72,7 +72,7 @@ class WorldSavingTest {
 		return toTarget;
 	}
 
-	private static InMemoryClassStore classesWithTheHuman() {
+	static InMemoryClassStore classesWithTheHuman() {
 		InMemoryClassStore classes = new InMemoryClassStore();
 		classes.insert(4, HUMAN);
 		return classes;

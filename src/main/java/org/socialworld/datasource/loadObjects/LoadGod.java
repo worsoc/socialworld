@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2014  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -21,23 +22,22 @@
 */
 package org.socialworld.datasource.loadObjects;
 
-
-import org.socialworld.collections.SimulationObjectArray;
+import org.socialworld.core.IncompleteSimulationObject;
 import org.socialworld.objects.God;
 import org.socialworld.objects.StateGod;
 import org.socialworld.objects.WriteAccessToGod;
 import org.socialworld.objects.access.GrantedAccessToProperty;
 import org.socialworld.objects.access.HiddenGod;
 
+/**
+ * Builds a loaded god (save concept, step 7c, 2026-11-30): object, empty state, hidden write access.
+ */
 public class LoadGod extends LoadSimulationObjects {
 
 	private static LoadGod instance;
 	private static boolean hasBeenCreatedYet = false;
 
-	protected LoadGod(SimulationObjectArray allObjects) {
-		
-		super(allObjects);
-		
+	protected LoadGod() {
 	}
 
 	/**
@@ -45,48 +45,24 @@ public class LoadGod extends LoadSimulationObjects {
 	 * The method returns null to all further callers. 
 	 * 
 	 */
-	public static LoadGod getExlusiveInstance(SimulationObjectArray allObjects) {
+	public static LoadGod getExlusiveInstance() {
 		if (hasBeenCreatedYet == false) {
-			instance = new LoadGod(allObjects);
+			instance = new LoadGod();
 			hasBeenCreatedYet = true;
 			return instance;
 		}
 		else return null;
 	}
 
-
 	@Override
-	public void createObject(int objectID,  String fullClassName) {
+	public IncompleteSimulationObject getObject(int objectID, String fullClassName) {
 		Object createdObject = createObjectForName(fullClassName);
-		if (createdObject == null) return;
+		if (!(createdObject instanceof God)) return new IncompleteSimulationObject();
 
 		God createdGod = (God) createdObject;
 		createdGod.setObjectID(objectID);
-		allObjects.set(objectID, createdGod);
+		WriteAccessToGod wa = new WriteAccessToGod(createdGod, new StateGod());
+		HiddenGod hiddenGod = wa.getMeHidden(new GrantedAccessToProperty[] {GrantedAccessToProperty.all});
+		return new IncompleteSimulationObject(createdGod, hiddenGod);
 	}
-
-	@Override
-	public void loadObject(int objectID) {
-		God createdGod;
-		WriteAccessToGod wa;
-		GrantedAccessToProperty propertiesToInit[];
-		HiddenGod hiddenGod = null;
-		
-		createdGod = (God) allObjects.get(objectID);
-
-		load(objectID);
-	
-		StateGod state = new StateGod();
-
-		wa = new WriteAccessToGod(createdGod, state);
-		propertiesToInit = new GrantedAccessToProperty[1];
-		propertiesToInit[0] = GrantedAccessToProperty.all;
-		hiddenGod = wa.getMeHidden(propertiesToInit);
-				
-		initState(hiddenGod,  objectID);
-		initObject(hiddenGod,  objectID);	
-		
-	}
-
-
 }

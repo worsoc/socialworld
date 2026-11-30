@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2014  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -35,7 +36,6 @@ import org.socialworld.datasource.loadObjects.LoadHuman;
 import org.socialworld.datasource.loadObjects.LoadItem;
 import org.socialworld.datasource.loadObjects.LoadMagic;
 import org.socialworld.datasource.loadObjects.LoadSimulationObjects;
-import org.socialworld.datasource.tablesSimulation.TableObject;
 import org.socialworld.collections.IncompleteObjects;
 import org.socialworld.collections.SimulationObjectArray;
 
@@ -98,11 +98,11 @@ public class ObjectMaster {
 		
 		
 		loaders = new LoadSimulationObjects[8];
-		loaders[SimulationObject_Type.human.getIndex()] = LoadHuman.getExlusiveInstance(simulationObjects);
-		loaders[SimulationObject_Type.animal.getIndex()] = LoadAnimal.getExlusiveInstance(simulationObjects);
-		loaders[SimulationObject_Type.god.getIndex()] = LoadGod.getExlusiveInstance(simulationObjects);
-		loaders[SimulationObject_Type.item.getIndex()] = LoadItem.getExlusiveInstance(simulationObjects);
-		loaders[SimulationObject_Type.magic.getIndex()] = LoadMagic.getExlusiveInstance(simulationObjects);
+		loaders[SimulationObject_Type.human.getIndex()] = LoadHuman.getExlusiveInstance();
+		loaders[SimulationObject_Type.animal.getIndex()] = LoadAnimal.getExlusiveInstance();
+		loaders[SimulationObject_Type.god.getIndex()] = LoadGod.getExlusiveInstance();
+		loaders[SimulationObject_Type.item.getIndex()] = LoadItem.getExlusiveInstance();
+		loaders[SimulationObject_Type.magic.getIndex()] = LoadMagic.getExlusiveInstance();
 
 		creators = new CreateSimulationObjects[8];
 		creators[SimulationObject_Type.human.getIndex()] = CreateHuman.getExlusiveInstance();
@@ -176,55 +176,27 @@ public class ObjectMaster {
 		return this.simulationObjects.get(objectID);
 	}
 	
-	public void loadSimulationObjects() {
-		
-		
-		int allIDs[];
-		int length;
-		int index;
-		
-		String fullClassName;
-		
-		int objectID;
-		int type;
-		SimulationObject_Type simObjType;
-		
-		TableObject tableObjects;
-		tableObjects = new TableObject();
-		
-		tableObjects.select(tableObjects.SELECT_COLUMNS_ID_TYPE, "", "ORDER BY id");
-		
-		allIDs = tableObjects.getAllPK1();
-		length = allIDs.length;
-		
-		for (index = 0; index < length; index++) {
-			objectID = allIDs[index];
-			type = tableObjects.getType(index);
-			simObjType = SimulationObject_Type.getSimulationObjectType(type);
-			
-			switch (simObjType) {
-				case human: fullClassName = "org.socialworld.objects.Human"; break;
-				case animal: fullClassName = "org.socialworld.objects.concrete.animals.mammals.Dog"; break;
-				case god: fullClassName = "org.socialworld.objects.concrete.gods.Weather"; break;
-				case item: fullClassName = "org.socialworld.objects.concrete.eatable.fruits.Apple"; break;
-				case magic: fullClassName = "org.socialworld.objects.concrete.spells.Lightning"; break;
-				default: continue;
-			}
-			checkIdInRange(simObjType, objectID);
-			this.loaders[type].createObject(objectID, fullClassName);
-		}
-		
-		for (index = 0; index < length; index++) {
-			objectID = allIDs[index];
-			type = tableObjects.getType(index);
+	/**
+	 * Loading the saved world (save concept, step 7c, 2026-11-30): the object with the saved ID and class, with an
+	 * empty state, registered as createSimulationObject does it (band of IDs, lists, highest ID of the type). Its
+	 * values are set afterwards through the hidden object of the incomplete object (StartLoading). Replaces the old
+	 * loadSimulationObjects, which made every item an apple and every animal a dog.
+	 *
+	 * @return the index of the incomplete object, -1 if the class does not load or is not of the type
+	 */
+	int loadSimulationObject(SimulationObject_Type simulationObjectType, int objectID, String fullClassName) {
+		checkIdInRange(simulationObjectType, objectID);
+		IncompleteSimulationObject incompleteObject =
+				loaders[simulationObjectType.getIndex()].getObject(objectID, fullClassName);
+		if (incompleteObject == null || !incompleteObject.isValid()) return -1;
 
-			this.loaders[type].loadObject(objectID);
-			addObjectToList(SimulationObject_Type.getSimulationObjectType(type), simulationObjects.get(objectID));
-		}
-		
+		int incompleteObjectIndex = incompleteObjects.add(incompleteObject);
+		SimulationObject object = incompleteObject.getObject();
+		this.simulationObjects.set(objectID, object);
+		addObjectToList(simulationObjectType, object);
+		return incompleteObjectIndex;
 	}
-	
-	
+
 	/**
 	 * As createSimulationObject, but the object starts at the given position instead of one drawn from the
 	 * start positions (swgauss_position): for carried items, which take the position of their carrier.
@@ -466,7 +438,8 @@ public class ObjectMaster {
 			return;
 		}	
 		
-		typeMaxIDs[simulationObjectType.getIndex()] = objectID;
+		// the highest, not the last: loading may come in any order (step 7c); creating always counts up
+		if (objectID > typeMaxIDs[simulationObjectType.getIndex()]) typeMaxIDs[simulationObjectType.getIndex()] = objectID;
 		if (objectID > maxObjectID) maxObjectID = objectID;
 
 	}

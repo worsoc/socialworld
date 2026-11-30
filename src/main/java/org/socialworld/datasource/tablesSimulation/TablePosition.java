@@ -365,6 +365,16 @@ public class TablePosition extends Table {
 	}
 	
 	
+	/** Loading the world (step 7a, 2026-11-30): the positions sw_object points to, not those of other things. */
+	public List<Row> selectRowsOfObjects() {
+		select(SELECT_ALL_COLUMNS, " WHERE pos_id IN (SELECT position FROM sw_object WHERE position IS NOT NULL)", " ORDER BY pos_id");
+		List<Row> rows = new ArrayList<Row>();
+		for (int i = 0; i < rowCount && i < pos_id.length; i++) {
+			rows.add(new Row(pos_id[i], x[i], y[i], z[i], locBase9[i], locBase25[i]));
+		}
+		return rows;
+	}
+
 	public int getX(int index) {
 		return x[index];
 	}

@@ -21,6 +21,7 @@ package org.socialworld.datasource.tablesSimulation;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -80,6 +81,14 @@ public class TableItem extends Table {
 	/** Writes the side of many items in blocks. */
 	public void insert(Map<Integer, Integer> sideByID) {
 		insertRows(ALL_COLUMNS, rows(sideByID), "");
+	}
+
+	/** Loading the world (step 7a, 2026-11-30): the side of every item, by its ID. */
+	public Map<Integer, Integer> selectAllSides() {
+		select(1, "", " ORDER BY id");
+		Map<Integer, Integer> sides = new LinkedHashMap<Integer, Integer>();
+		for (int i = 0; i < rowCount && i < id.length; i++) sides.put(id[i], side[i]);
+		return sides;
 	}
 
 	public int getSide(int index) {

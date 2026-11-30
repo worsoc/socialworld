@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2014  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -21,124 +22,49 @@
 */
 package org.socialworld.datasource.loadObjects;
 
-import org.socialworld.attributes.AttributeArray;
-import org.socialworld.calculation.Type;
-import org.socialworld.calculation.Value;
-import org.socialworld.calculation.geometry.Vector;
-import org.socialworld.collections.SimulationObjectArray;
-import org.socialworld.datasource.tablesSimulation.TableAnimalsDirections;
-import org.socialworld.datasource.tablesSimulation.TableState;
+import org.socialworld.core.IncompleteSimulationObject;
 import org.socialworld.objects.Animal;
 import org.socialworld.objects.StateAnimal;
 import org.socialworld.objects.WriteAccessToAnimal;
 import org.socialworld.objects.access.GrantedAccessToProperty;
 import org.socialworld.objects.access.HiddenAnimal;
 
-public class LoadAnimal extends LoadSimulationObjects  {
+/**
+ * Builds a loaded animal (save concept, step 7c, 2026-11-30): object, empty state, hidden write access.
+ * The attributes, the matrix and the directions are set by StartLoading; sw_animalsdirections is not read any
+ * more (save concept D12).
+ */
+public class LoadAnimal extends LoadSimulationObjects {
 
 	private static LoadAnimal instance;
 	private static boolean hasBeenCreatedYet = false;
-	
-	TableState tableAttributes;
 
-	TableAnimalsDirections tableDirections;
-	int rowTableDirections;
-	
-	protected LoadAnimal(SimulationObjectArray allObjects) {
-		
-		super(allObjects);
-		
-		tableAttributes = new TableState();
-		tableDirections = new TableAnimalsDirections();
+	protected LoadAnimal() {
 	}
 
-	
 	/**
 	 * The method returns the only instance of the LoadAnimal class to first caller.
 	 * The method returns null to all further callers. 
 	 * 
 	 */
-	public static LoadAnimal getExlusiveInstance(SimulationObjectArray allObjects) {
+	public static LoadAnimal getExlusiveInstance() {
 		if (hasBeenCreatedYet == false) {
-			instance = new LoadAnimal(allObjects);
+			instance = new LoadAnimal();
 			hasBeenCreatedYet = true;
 			return instance;
 		}
 		else return null;
 	}
-	
-	
-	protected void load(int objectID) {
-		super.load(objectID);
-		
-		tableAttributes.select(tableAttributes.SELECT_ALL_COLUMNS, " WHERE id = " + objectID + " AND array_nr = 1 " , " ORDER BY attrib_nr");
-		tableDirections.select(tableDirections.SELECT_ALL_COLUMNS, " WHERE id = " + objectID , "");
-		
-		rowTableDirections = tableDirections.getIndexFor1PK(objectID);
 
-	}
-
-	public void createObject(int objectID,  String fullClassName) {
+	@Override
+	public IncompleteSimulationObject getObject(int objectID, String fullClassName) {
 		Object createdObject = createObjectForName(fullClassName);
-		if (createdObject == null) return;
+		if (!(createdObject instanceof Animal)) return new IncompleteSimulationObject();
 
 		Animal createdAnimal = (Animal) createdObject;
 		createdAnimal.setObjectID(objectID);
-		allObjects.set(objectID, createdAnimal);
+		WriteAccessToAnimal wa = new WriteAccessToAnimal(createdAnimal, new StateAnimal());
+		HiddenAnimal hiddenAnimal = wa.getMeHidden(new GrantedAccessToProperty[] {GrantedAccessToProperty.all});
+		return new IncompleteSimulationObject(createdAnimal, hiddenAnimal);
 	}
-	
-	@Override
-	public  void loadObject(int objectID) {
-		Animal createdAnimal;
-		WriteAccessToAnimal wa;
-		GrantedAccessToProperty propertiesToInit[];
-		HiddenAnimal hiddenAnimal = null;
-		
-		createdAnimal = (Animal) allObjects.get(objectID);
-
-		load(objectID);
-
-		StateAnimal state = new StateAnimal();
-
-		wa = new WriteAccessToAnimal(createdAnimal, state);
-		propertiesToInit = new GrantedAccessToProperty[1];
-		propertiesToInit[0] = GrantedAccessToProperty.all;
-		hiddenAnimal = wa.getMeHidden(propertiesToInit);
-		
-		initState(hiddenAnimal, objectID);
-		initObject(hiddenAnimal,  objectID);	
-		
-	}
-
-	
-	protected void initObject(HiddenAnimal hiddenAnimal, int objectID) {
-	
-		super.initObject(hiddenAnimal,  objectID);
-
-
-
-	}
-
-
-	protected void initState(HiddenAnimal hiddenAnimal, int objectID) {
-
-		super.initState(hiddenAnimal, objectID);	
-			
-		
-		int attribs[];
-		
-		attribs = tableAttributes.getAttributes();
-		hiddenAnimal.setAttributes(new Value(Type.attributeArray, new AttributeArray(attribs)));
-
-		
-		if (rowTableDirections >= 0) {
-			hiddenAnimal.setDirectionChest(new Vector(tableDirections.getChestDirection(rowTableDirections)));
-			hiddenAnimal.setDirectionView(new Vector(tableDirections.getViewDirection(rowTableDirections)));
-			hiddenAnimal.setDirectionActiveMove(new Vector(tableDirections.getMoveDirection(rowTableDirections)));
-		}
-	}
-
-
-	
-	
 }

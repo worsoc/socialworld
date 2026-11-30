@@ -26,6 +26,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -267,6 +269,21 @@ public class TableInventory extends Table {
 			return;
 		}
 
+	}
+
+	/** Loading the world (step 7a, 2026-11-30): per human the item ID on each place that is not empty. */
+	public Map<Integer, Map<InventoryPlace, Integer>> selectAllPlaces() {
+		select(SELECT_ALL_COLUMNS, "", " ORDER BY id");
+		Map<Integer, Map<InventoryPlace, Integer>> byHuman = new LinkedHashMap<Integer, Map<InventoryPlace, Integer>>();
+		for (int i = 0; i < rowCount && i < id.length; i++) {
+			Map<InventoryPlace, Integer> places = new EnumMap<InventoryPlace, Integer>(InventoryPlace.class);
+			for (InventoryPlace place : PLACES) {
+				int item = getItemOnPlace(i, place);
+				if (item > 0) places.put(place, item);
+			}
+			byHuman.put(id[i], places);
+		}
+		return byHuman;
 	}
 
 	public int getLeftHand(int index) {

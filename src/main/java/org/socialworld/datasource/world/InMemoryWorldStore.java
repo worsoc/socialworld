@@ -34,7 +34,7 @@ import org.socialworld.objects.ISaveData;
 
 /**
  * The world in memory, for tests (save concept 6, step 5, 2026-11-30): it keeps what it gets and the order of the
- * steps; one step can be told to fail.
+ * steps; one step can be told to fail. Reading (step 7a) gives back copies of what was written.
  */
 public class InMemoryWorldStore implements WorldStore {
 
@@ -149,6 +149,60 @@ public class InMemoryWorldStore implements WorldStore {
 	public boolean insertItems(Map<Integer, Integer> sideByID) {
 		sides.putAll(sideByID);
 		return step("insertItems");
+	}
+
+	@Override
+	public List<TableObject.WorldRow> readObjects() {
+		return new ArrayList<TableObject.WorldRow>(objects);
+	}
+
+	@Override
+	public List<TablePosition.Row> readPositions() {
+		return new ArrayList<TablePosition.Row>(positions);
+	}
+
+	@Override
+	public Map<Integer, int[]> readAttributes() {
+		return copy(attributes);
+	}
+
+	@Override
+	public Map<Integer, int[]> readTypes(ISaveData.TypesKind kind) {
+		Map<Integer, int[]> typesByID = types.get(kind);
+		return (typesByID == null) ? new LinkedHashMap<Integer, int[]>() : copy(typesByID);
+	}
+
+	@Override
+	public List<TableObjectDirection.Row> readDirections() {
+		return new ArrayList<TableObjectDirection.Row>(directions);
+	}
+
+	@Override
+	public Map<Integer, Map<InventoryPlace, Integer>> readInventories() {
+		Map<Integer, Map<InventoryPlace, Integer>> copy = new LinkedHashMap<Integer, Map<InventoryPlace, Integer>>();
+		for (Map.Entry<Integer, Map<InventoryPlace, Integer>> entry : inventories.entrySet()) {
+			Map<InventoryPlace, Integer> places = new EnumMap<InventoryPlace, Integer>(InventoryPlace.class);
+			places.putAll(entry.getValue());
+			copy.put(entry.getKey(), places);
+		}
+		return copy;
+	}
+
+	@Override
+	public List<TableItemPlace.Row> readItemPlaces() {
+		return new ArrayList<TableItemPlace.Row>(itemPlaces);
+	}
+
+	@Override
+	public Map<Integer, Integer> readItems() {
+		return new LinkedHashMap<Integer, Integer>(sides);
+	}
+
+	private static Map<Integer, int[]> copy(Map<Integer, int[]> arrays) {
+		Map<Integer, int[]> copy = new LinkedHashMap<Integer, int[]>();
+		for (Map.Entry<Integer, int[]> entry : arrays.entrySet())
+			copy.put(entry.getKey(), entry.getValue() == null ? null : entry.getValue().clone());
+		return copy;
 	}
 
 	@Override

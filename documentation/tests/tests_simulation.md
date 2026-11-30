@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): the running simulation core: start, attributes, core, actions, objects.
 
-**38 test classes, 176 tests.**
+**39 test classes, 180 tests.**
 
 ## Overview
 
@@ -18,6 +18,7 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Core | `EventTypeDistancesTest` | 3 | reach of seeing someone move, who can be moved by an event | – |
 | Core | `ActionEventTimingTest` | 9 | fixed intervals between the events of a running action, one event for single actions | – |
 | Core | `ObjectMasterRemoveTest` | 3 | only a valid token of the cluster inventory may take objects out of the simulation | – |
+| Core | `StartLoadingTest` | 4 | loading builds and links the saved objects anew: created and equipped, saved into memory, read, built, linked and saved again give the same rows; a class that is not of the type is not built; a saved offset other than the place's and a held object on no place are problems | no database |
 | Core | `ObjectMasterIdRangeTest` | 11 | every type keeps to its band of 10000 IDs; beyond it the simulation stops; the perception jumps from band to band; the highest given ID counts only types with objects | – |
 | Actions | `InventoryMouthTest` | 1 | the inventory gives the item in the mouth as property (eating, drinking) | – |
 | Actions | `InventoryPlacesTest` | 13 | the places of the inventory: empty places give NoSimulationObject, what fits where (IWearable, mouth, ICarryable with its size), dress and overgarment places, old setters; `holds` | no database (the test with sides) |
@@ -234,6 +235,22 @@ Taking an object out of the simulation belongs to the `ObjectMaster` since 2026-
 | `newHandler_hasNothingToStop` | `requestStop()` is false without a running action, and the handler still does nothing |
 
 - **Not checked:** a running or finished action and ending one by `requestStop()`, because starting an action needs a simulation object and the display.
+
+### `StartLoadingTest`
+
+`src/test/java/org/socialworld/core/StartLoadingTest.java`
+
+Building and linking the loaded objects (save concept, steps 7c and 7d, 2026-11-30): `StartLoading.buildObjects` builds every object of a `LoadedWorld` with its saved ID and class (`ObjectMaster.loadSimulationObject`, the reduced `Load…` classes) and sets its values through its hidden object; `StartLoading.load` then links them on the rails of the start (`InventoryCalculator.startPutToInventory`, `startPutIntoContainer`, token core): the places first, then the contents of the containers, the outer ones first, and compares the offsets with the saved ones. The test creates objects as the start does (`ObjectMaster.createSimulationObject`) and equips them on the same rails (a human with a left shoe on the foot and a sack on the back, an apple in the sack), saves them into `InMemoryWorldStore`, reads them back (`WorldReading.read`), loads them anew and saves them again.
+
+| Test | Checks |
+|---|---|
+| `createdObjects_savedReadBuiltAndLinkedAnew_saveTheSameRows` | a human (mass, active velocity, chest, attributes, matrix, types, inventory), a left shoe, an apple and a sack: new instances of the same classes under the same IDs, 1 inventory, 2 items on places, 1 in a container, the console line in the form of the line of saving; saved again they give the same rows (object, position, attributes, the three type arrays, directions, inventory, item places with connection and offset, sides) |
+| `aClassThatIsNotOfTheType_isNotBuilt_andIsAProblem` | an item whose class is `Human`: not built, a problem (`WorldCheck` stops this before) |
+| `aSavedOffsetThatIsNotTheOneOfThePlace_isAProblem` | the left shoe saved with the offset of the right foot: it is put on its place, but the offset is a problem (nothing is repaired) |
+| `aHeldObjectThatIsNeitherOnAPlaceNorInAContainer_isAProblem` | the shoe carried in `sw_item_place` but on no place in `sw_inventory`: it is not linked, a problem (`WorldCheck` stops this before) |
+
+- **Needs:** the database (the creation and the states read their tables); writes only into memory. The objects stay in the `ObjectMaster` of the test run.
+- **Not checked:** the swstate_ values (composition and the others), which the states read themselves; loading the whole saved world of the database (that comes with the run, step 8, because the objects would stay in the `ObjectMaster` of the test run).
 
 ---
 

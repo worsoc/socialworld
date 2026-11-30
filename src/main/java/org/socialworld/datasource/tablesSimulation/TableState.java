@@ -25,6 +25,7 @@ package org.socialworld.datasource.tablesSimulation;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -119,6 +120,27 @@ public class TableState extends Table {
 	/** Writes the attributes of many objects in blocks (save concept, step 5, 2026-11-30). */
 	public void insert(Map<Integer, int[]> attributesByID) {
 		insertRows(ALL_COLUMNS, rows(attributesByID), "");
+	}
+
+	/**
+	 * @param rows id, attrib_nr (from 1), value
+	 * @return per id the array of its values, as long as its highest attrib_nr; a missing attrib_nr stays 0
+	 */
+	static Map<Integer, int[]> toArrays(List<int[]> rows) {
+		Map<Integer, Integer> lengths = new LinkedHashMap<Integer, Integer>();
+		for (int[] row : rows) if (row[1] > 0) lengths.merge(row[0], row[1], Math::max);
+		Map<Integer, int[]> byID = new LinkedHashMap<Integer, int[]>();
+		for (Map.Entry<Integer, Integer> entry : lengths.entrySet()) byID.put(entry.getKey(), new int[entry.getValue()]);
+		for (int[] row : rows) if (row[1] > 0) byID.get(row[0])[row[1] - 1] = row[2];
+		return byID;
+	}
+
+	/** Loading the world (step 7a, 2026-11-30): the attribute arrays (array_nr 1) of all objects. */
+	public Map<Integer, int[]> selectAttributeArrays() {
+		select(SELECT_ALL_COLUMNS, " WHERE array_nr = " + ARRAY_NR_ATTRIBUTES, " ORDER BY id, attrib_nr");
+		List<int[]> rows = new ArrayList<int[]>();
+		for (int i = 0; i < rowCount && i < id.length; i++) rows.add(new int[] {id[i], attrib_nr[i], value[i]});
+		return toArrays(rows);
 	}
 
 	public void update(int id, int array_nr, int attrib_nr, int value) {

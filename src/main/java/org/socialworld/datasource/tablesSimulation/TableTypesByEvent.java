@@ -134,6 +134,14 @@ public abstract class TableTypesByEvent extends Table {
 		if (id > 0) delete("DELETE FROM " + getTableName() + " WHERE id = " + id);
 	}
 
+	/** Loading the world (step 7a, 2026-11-30): the types of every object that has a row; others have 0 everywhere. */
+	public Map<Integer, int[]> selectAllTypes() {
+		select(1, "", "");
+		Map<Integer, int[]> byID = new LinkedHashMap<Integer, int[]>();
+		for (int i = 0; i < id.length; i++) byID.put(id[i], types[i]);
+		return byID;
+	}
+
 	/** @return the types of the row index, an array of EventType.MAX_EVENT_TYPE places */
 	public int[] getTypes(int index) {
 		return types[index];

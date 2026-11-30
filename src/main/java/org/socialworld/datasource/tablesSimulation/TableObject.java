@@ -308,6 +308,20 @@ public class TableObject extends Table {
 		}
 	}
 
+	/**
+	 * Loading the world (save concept, step 7a, 2026-11-30): the objects of the saved world, i.e. the rows with a
+	 * class; the dummies of FillObject (no class) are left out. NULL reads as 0.
+	 */
+	public List<WorldRow> selectWorldRows() {
+		select(SELECT_ALL_COLUMNS, " WHERE class_id IS NOT NULL", " ORDER BY id");
+		List<WorldRow> rows = new ArrayList<WorldRow>();
+		for (int i = 0; i < rowCount && i < id.length; i++) {
+			rows.add(new WorldRow(id[i], type[i], classID[i], position[i], state2act[i], mass[i], volume[i],
+					matrixFuncID[i], locBase9[i], locBase25[i]));
+		}
+		return rows;
+	}
+
 	public int getType(int index) {
 		return type[index];
 	}

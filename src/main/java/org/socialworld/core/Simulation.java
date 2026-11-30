@@ -39,6 +39,10 @@ import org.socialworld.collections.ObjectByPositionSearch;
 import org.socialworld.datasource.pool.EventInfluenceDescriptionPool;
 import org.socialworld.datasource.pool.EventReactionDescriptionPool;
 import org.socialworld.datasource.pool.State2ActionDescriptionPool;
+import org.socialworld.datasource.world.LoadedWorld;
+import org.socialworld.datasource.world.WorldCheck;
+import org.socialworld.datasource.world.WorldMark;
+import org.socialworld.datasource.world.WorldReading;
 import org.socialworld.datasource.world.WorldStart;
 
 /**
@@ -124,19 +128,74 @@ public class Simulation extends SocialWorldThread {
 	}	
 	
 	/**
-	 * @return false if the simulation did not start: swstate_composition is filled, and loading is not ready yet
+	 * Loads the saved world or creates a new one, asked by the mark in sw_world (save concept steps 6 and 7e,
+	 * 2026-11-30). Loading happens before the threads start, so a world that cannot be loaded starts nothing.
+	 *
+	 * @return false if the simulation did not start: the saved world cannot be loaded, or the cache of
+	 *         swstate_composition was read before the table was emptied
 	 */
 	public boolean startSimulation() {
 
-		// save concept step 6 (2026-11-30): load the saved world or create a new one, asked by the mark in sw_world
 		WorldStart.Decision world = WorldStart.decide();
 		System.out.println(world.reason);
-		if (!world.creates()) {
-			// loading comes with save concept step 7; WorldStart decides load only from then on
-			System.out.println("Start refused: loading a saved world is not built yet.");
-			return false;
+		if (world.creates()) {
+			if (!prepareCreation()) return false;
+		}
+		else if (!loadWorld(world.mark)) return false;
+
+		Scheduler myCalcScheduler;
+		myCalcScheduler = Scheduler.getInstance();
+		myCalcScheduler.startThreads();
+
+		this.startThread();
+
+		if (world.creates()) {
+			// the humans, their start equipment, the apples and their composition (StartCreation, 2026-11-25);
+			// then the world is saved (save concept step 5)
+			this.startCreation.createObjects();
+			this.startCreation = null;
 		}
 
+		EventInfluenceDescriptionPool.getInstance();
+		// load the state-to-action rules (swpool_s2a) here as well, not only when the first human acts
+		State2ActionDescriptionPool.getInstance();
+		// and the reaction rules (swpool_erd), not only at the first event that asks for a reaction
+		EventReactionDescriptionPool.getInstance();
+		return true;
+	}
+
+	/**
+	 * Loading the saved world (save concept step 7e): read (WorldReading), check (WorldCheck), build and link
+	 * (StartLoading). swstate_composition stays as it is: the states read their rows by their objectID. Nothing is
+	 * saved after loading. Every problem refuses the start; nothing is repaired.
+	 *
+	 * @return true if the world is loaded
+	 */
+	private boolean loadWorld(WorldMark mark) {
+		LoadedWorld loaded = WorldReading.readSavedWorld(mark);
+		WorldCheck.Result check = WorldCheck.checkSavedWorld(loaded);
+		System.out.println(check.report());
+		if (!check.isLoadable()) {
+			System.out.println("Start refused: the saved world does not fit together. To create a new one, discard it "
+					+ "(DCT, button \"Welt verwerfen\").");
+			return false;
+		}
+		StartLoading.Result result = new StartLoading(this.objectMaster, this.searchByPosition).load(loaded);
+		System.out.println(result);
+		if (!result.succeeded()) {
+			System.out.println("Start refused: the saved world could not be loaded. To create a new one, discard it "
+					+ "(DCT, button \"Welt verwerfen\").");
+			return false;
+		}
+		return true;
+	}
+
+	/**
+	 * Before creating: swstate_composition is emptied, so every instance derives its composition anew.
+	 *
+	 * @return false if the cache of swstate_composition had been read before the table was emptied
+	 */
+	private boolean prepareCreation() {
 		this.startCreation = new StartCreation(this.objectMaster, this.searchByPosition);
 		// body build concept 9.1 (2026-11-25): the composition is the first state the simulation saves itself.
 		// Filled means loading, which is not promising yet. Since 2026-11-26 the start empties the table itself
@@ -152,26 +211,6 @@ public class Simulation extends SocialWorldThread {
 			this.startCreation = null;
 			return false;
 		}
-
-		Scheduler myCalcScheduler;
-		myCalcScheduler = Scheduler.getInstance();
-		myCalcScheduler.startThreads();
-		
-		// TODO das muss irgendwann wieder rein
-		//this.objectMaster.loadSimulationObjects();
-
-	
-		this.startThread();
-
-		// the humans, their start equipment, the apples and their composition (StartCreation, 2026-11-25)
-		this.startCreation.createObjects();
-		this.startCreation = null;
-
-		EventInfluenceDescriptionPool.getInstance();
-		// load the state-to-action rules (swpool_s2a) here as well, not only when the first human acts
-		State2ActionDescriptionPool.getInstance();
-		// and the reaction rules (swpool_erd), not only at the first event that asks for a reaction
-		EventReactionDescriptionPool.getInstance();
 		return true;
 	}
 	

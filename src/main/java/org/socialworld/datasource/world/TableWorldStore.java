@@ -39,7 +39,7 @@ import org.socialworld.datasource.tablesSimulation.TableWorld;
 import org.socialworld.objects.ISaveData;
 
 /**
- * The world into the sw_ tables (save concept 6, step 5, 2026-11-30). A table class opens its connection in its
+ * The world into the sw_ tables (save concept 6, step 5, 2026-11-30) and out of them (step 7a). A table class opens its connection in its
  * constructor, so each method makes the tables it needs.
  */
 public class TableWorldStore implements WorldStore {
@@ -111,17 +111,7 @@ public class TableWorldStore implements WorldStore {
 
 	@Override
 	public boolean insertTypes(ISaveData.TypesKind kind, Map<Integer, int[]> typesByID) {
-		TableTypesByEvent table;
-		switch (kind) {
-		case influence:
-			table = new TableInfluenceByEvent();
-			break;
-		case reaction:
-			table = new TableReactionByEvent();
-			break;
-		default:
-			table = new TablePerceptionByEvent();
-		}
+		TableTypesByEvent table = typesTable(kind);
 		table.insert(typesByID);
 		return table.executionWasSuccessful();
 	}
@@ -159,6 +149,57 @@ public class TableWorldStore implements WorldStore {
 		TableWorld table = new TableWorld();
 		table.insert(createdAt, simTime, objectCount, formatVersion);
 		return table.executionWasSuccessful();
+	}
+
+	@Override
+	public List<TableObject.WorldRow> readObjects() {
+		return new TableObject().selectWorldRows();
+	}
+
+	@Override
+	public List<TablePosition.Row> readPositions() {
+		return new TablePosition().selectRowsOfObjects();
+	}
+
+	@Override
+	public Map<Integer, int[]> readAttributes() {
+		return new TableState().selectAttributeArrays();
+	}
+
+	@Override
+	public Map<Integer, int[]> readTypes(ISaveData.TypesKind kind) {
+		return typesTable(kind).selectAllTypes();
+	}
+
+	@Override
+	public List<TableObjectDirection.Row> readDirections() {
+		return new TableObjectDirection().selectAllRows();
+	}
+
+	@Override
+	public Map<Integer, Map<InventoryPlace, Integer>> readInventories() {
+		return new TableInventory().selectAllPlaces();
+	}
+
+	@Override
+	public List<TableItemPlace.Row> readItemPlaces() {
+		return new TableItemPlace().selectAllRows();
+	}
+
+	@Override
+	public Map<Integer, Integer> readItems() {
+		return new TableItem().selectAllSides();
+	}
+
+	private static TableTypesByEvent typesTable(ISaveData.TypesKind kind) {
+		switch (kind) {
+		case influence:
+			return new TableInfluenceByEvent();
+		case reaction:
+			return new TableReactionByEvent();
+		default:
+			return new TablePerceptionByEvent();
+		}
 	}
 
 	private static boolean clear(Table table) {

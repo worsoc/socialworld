@@ -76,6 +76,17 @@ class WorldTablesTest {
 	}
 
 	@Test
+	void attributes_areReadIntoOneArrayPerObject_asLongAsItsHighestAttribNr() {
+		List<int[]> rows = Arrays.asList(new int[] {7, 2, 60}, new int[] {7, 1, 50}, new int[] {8, 3, 9}, new int[] {7, 0, 99});
+
+		Map<Integer, int[]> byID = TableState.toArrays(rows);
+
+		assertThat(byID.keySet()).containsExactly(7, 8);
+		assertThat(byID.get(7)).containsExactly(50, 60);
+		assertThat(byID.get(8)).containsExactly(0, 0, 9);
+	}
+
+	@Test
 	void attributes_oneRowPerAttribute_inArray1_countedFrom1() {
 		Map<Integer, int[]> attributesByID = new LinkedHashMap<Integer, int[]>();
 		attributesByID.put(7, new int[] {50, 60, 70});

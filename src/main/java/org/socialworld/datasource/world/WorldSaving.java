@@ -89,7 +89,8 @@ public final class WorldSaving {
 		return save(objects, new TableWorldStore(), new TableClassStore(), 0L, LocalDateTime.now());
 	}
 
-	static Result save(Collection<? extends SimulationObject> objects, WorldStore store, ClassStore classes,
+	/** With any store, e.g. the one in memory for tests. */
+	public static Result save(Collection<? extends SimulationObject> objects, WorldStore store, ClassStore classes,
 			long simTime, LocalDateTime now) {
 		Result result = new Result();
 		return write(collect(objects, result), result, store, classes, simTime, now);

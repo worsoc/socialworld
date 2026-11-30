@@ -114,6 +114,16 @@ public class TableItemPlace extends Table {
 		insertRows(ALL_COLUMNS, rows(places), "");
 	}
 
+	/** Loading the world (step 7a, 2026-11-30): all rows. */
+	public List<Row> selectAllRows() {
+		select(1, "", " ORDER BY item_id");
+		List<Row> rows = new ArrayList<Row>();
+		for (int i = 0; i < rowCount && i < itemID.length; i++) {
+			rows.add(new Row(itemID[i], holderID[i], connectionType[i], offsetX[i], offsetY[i], offsetZ[i]));
+		}
+		return rows;
+	}
+
 	public int getItemID(int index) {
 		return itemID[index];
 	}

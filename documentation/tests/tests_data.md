@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): pools and tables, and the Data Creation Tool that fills them.
 
-**35 test classes, 244 tests.**
+**38 test classes, 260 tests.**
 
 ## Overview
 
@@ -25,12 +25,15 @@ Part of the [test overview](TESTS.md): pools and tables, and the Data Creation T
 | Data | `EventReactionFamilyTest` | 4 | 116 reaction types, drawn per event family, other event types keep 1 | – |
 | Data | `DatabaseAssumptionsTest` | 1 | a test is skipped without a database | – |
 | Data | `SqlRowsTest` | 5 | the SQL for writing many rows at once: literals, value lists, blocks of 500 with a suffix, ON DUPLICATE KEY UPDATE, deleting by IDs in blocks | – |
-| Data | `WorldTablesTest` | 9 | the rows the table classes of the save concept write: types only for event types with a place and not 0, read into arrays, attributes in array 1, 23 inventory columns, NULL for empty places and missing foreign keys, whole millimeters, the other new tables | – |
+| Data | `WorldTablesTest` | 10 | the rows the table classes of the save concept write: types only for event types with a place and not 0, read into arrays, attributes in array 1 and read back, 23 inventory columns, NULL for empty places and missing foreign keys, whole millimeters, the other new tables | – |
 | Data | `ClassRegistryTest` | 8 | the classes of the saved objects (`sw_class`): new class_ids from the highest + 1, check of every entry, the proposal for a moved class, no proposal without exactly one free candidate, stop before loading | – |
 | Data | `SimulationObjectClassesTest` | 1 | the classes a saved object may have, found on the class path: concrete, public, not the placeholder | – |
 | Data | `AccessTokenPersistenceTest` | 1 | the one valid token of the cluster persistence (91) | – |
 | Data | `WorldSavingTest` | 8 | saving the world into a `WorldStore` in memory: the order of concept 6 with the mark last, own pos_ids, whole millimeters and search levels, class_ids, matrix func_id, the child tables; a failing step or `sw_class` stops saving without the mark | – |
-| Data | `WorldStartTest` | 5 | load or create by the mark in `sw_world`: no mark creates, the current format loads once loading is ready, until then the saved world is reported and created anew, another format is not loaded, the mark saving writes is the one the start reads | – |
+| Data | `WorldReadingTest` | 6 | reading the saved world into a `LoadedWorld`: everything written comes back per object, missing type rows give 0, unknown class, position, type, kind, connection or side and rows of objects not saved are problems | – |
+| Data | `WorldReadingDatabaseTest` | 2 | the saved world in the database read back: no problems, as many objects as the mark says, class and mass for each; and it fits together (`WorldCheck`) | no database or no saved world |
+| Data | `WorldCheckTest` | 8 | the check before loading: problems of reading, `sw_class`, the count of the mark, class against type, attributes, side, inventory against `sw_item_place` (D13), unknown IDs, containers, circles; a test matrix is a note | – |
+| Data | `WorldStartTest` | 4 | load or create by the mark in `sw_world`: no mark creates, the current format loads, another format is not loaded, the mark saving writes is the one the start reads and `deleteMark` (also the DCT button „Welt verwerfen“) takes it away | – |
 | DCT | `AttributeArrayGeneratorTest` | 32 | attribute arrays from characters and text, need, ideal and body build of the characters | – |
 | DCT | `AttributeMatrixGeneratorTest` | 19 | matrices for the characters and the mapping | – |
 | DCT | `TextFileTest` | 2 | reading a text file | – |
@@ -174,6 +177,7 @@ The table classes for saving the world (save concept, step 2, 2026-11-29): new `
 | `anObject_withoutClassPositionOrMatrix_writesNull_forTheForeignKeys` | class, position and matrix 0 give NULL, mass and volume with a point, locBase25 null gives NULL, id 0 is left out; the column list |
 | `typesByEvent_leaveOutTheTypes0_readingGives0ForThem` | a type 0 is not written (step 5, 2026-11-30): reading gives 0 for a missing row, so nothing is lost; an array of zeros gives no row |
 | `attributes_oneRowPerAttribute_inArray1_countedFrom1` | `sw_attribute`: one row per attribute, array_nr 1 (the one `LoadAnimal` reads), attrib_nr from 1; id 0 and no array are left out |
+| `attributes_areReadIntoOneArrayPerObject_asLongAsItsHighestAttribNr` | reading `sw_attribute` back (step 7a): one array per id in the order of attrib_nr, a gap stays 0, attrib_nr 0 is left out |
 | `aPosition_isWrittenInWholeMillimeters` | 1234.4 → 1234, 1234.5 → 1235, −0.4 → 0; pos_id 0 is left out |
 | `theOtherTables_writeTheirRows` | item side, item place (holder 0 left out), a direction (kind 2 = active velocity), the mark of the world with its date |
 
@@ -255,22 +259,76 @@ Saving the world (save concept 6, step 5, 2026-11-30): the objects write themsel
 
 ---
 
+### `WorldReadingTest`
+
+`src/test/java/org/socialworld/datasource/world/WorldReadingTest.java`
+
+Reading the saved world (save concept, step 7a, 2026-11-30): `WorldReading` reads each table once and whole through the `WorldStore` into a `LoadedWorld`, the mirror of `WorldSaveData`. The tests write the small world of `WorldSavingTest` into `InMemoryWorldStore` and read it back, or put wrong rows into it.
+
+| Test | Checks |
+|---|---|
+| `whatWasSaved_comesBack_perObject_inTheWordsOfTheSimulation` | in the order of the IDs: type, class name, position in whole mm, mass, volume, state2act, matrix func_id, attributes, types, directions, inventory; the knife held by the human (carried, offset), without position, side none |
+| `anObjectWithoutTypeRows_has0Everywhere_inArraysOfAllPlaces` | the shoe has no type rows: three arrays of `MAX_EVENT_TYPE` zeros |
+| `aClassIDWithoutClass_aMissingPosition_andAnUnknownType_areProblems` | the problems in the order of the IDs; an unknown type leaves the object out |
+| `rowsOfObjectsThatAreNotSaved_andUnknownKindsConnectionsAndSides_areProblems` | rows of attributes, types, inventory of objects not saved; the kind view (6, never written), connection 77, side 5 |
+| `everyKindOfDirection_findsItsNumberInTheTable_andBack` | the numbers of `sw_objectdirection` both ways; view and 0 are not loaded |
+| `aTableThatCannotBeRead_isAProblem_notAnException` | an exception while reading becomes a problem |
+
+- **Needs:** no database.
+
+---
+
+### `WorldReadingDatabaseTest`
+
+`src/test/java/org/socialworld/datasource/world/WorldReadingDatabaseTest.java`
+
+The saved world in the database read back (step 7a): only reads.
+
+| Test | Checks |
+|---|---|
+| `theSavedWorld_isReadWithoutProblems_andHasAsManyObjectsAsTheMarkSays` | no problems, as many objects as `object_count`; every object with class, mass above 0 and three type arrays; every human with attributes and inventory, every item with a side |
+| `theSavedWorld_fitsTogether_beforeLoading` | `WorldCheck.checkSavedWorld` finds no problem (step 7b); prints the report |
+
+- **Needs:** the database and a saved world (`sw_world`); otherwise it skips itself.
+
+---
+
+### `WorldCheckTest`
+
+`src/test/java/org/socialworld/datasource/world/WorldCheckTest.java`
+
+The check before loading (save concept, step 7b, 2026-11-30): `WorldCheck` collects everything that does not fit together; nothing is repaired (D13). Any problem stops the loading, a note only says what loading does differently. The worlds are made by hand (a human with knife and sack, a bread inside).
+
+| Test | Checks |
+|---|---|
+| `aWorldThatFitsTogether_isLoadable_withoutProblemsOrNotes` | no problem, no note, the one line of the report |
+| `theProblemsOfReading_andAMarkThatCountsOtherwise_stopTheLoading` | the problems of `WorldReading` come first, then a wrong count, an item without side |
+| `anEntryOfSwClassThatDoesNotLoad_stopsTheLoading` | the report of `ClassRegistry` with the hint to the DCT button |
+| `aClassThatDoesNotFitTheType_anAnimalWithoutAttributes_andAnItemWithAnInventory_areProblems` | a knife saved as human, a human without attributes, an item with an inventory |
+| `inventoryAndItemPlaces_mustTellTheSame_D13` | on the place of one human but carried by another, on two places, carried by a human but on none of its places |
+| `unknownIDs_aHolderThatIsNoContainer_andACircle_areProblems` | an item or holder not saved, inside a bread, two items inside each other (only those in the circle report it) |
+| `aHumanWithoutMatrixFromThePool_isANote_notAProblem` | matrix func_id 0: a note, the world stays loadable |
+| `withoutAMark_theWorldIsNotLoaded` | no mark: a problem |
+
+- **Needs:** no database.
+
+---
+
 ### `WorldStartTest`
 
 `src/test/java/org/socialworld/datasource/world/WorldStartTest.java`
 
-Load or create (save concept L13, step 6, 2026-11-30): `WorldStart.decide` asks for the mark in `sw_world` (`WorldMark`). Loading comes with step 7; until then `LOADING_READY` is false and a saved world is created anew.
+Load or create (save concept L13, steps 6 and 7e, 2026-11-30): `WorldStart.decide` asks for the mark in `sw_world` (`WorldMark`). Since step 7e a mark of the current format is loaded; the bridge `LOADING_READY` of step 6 is gone.
 
 | Test | Checks |
 |---|---|
 | `withoutAMark_theWorldIsCreated` | no mark: create, with the line for the console |
-| `aMarkOfTheCurrentFormat_isLoaded_onceLoadingIsReady` | a mark of format 1 with loading ready: load; the line names date and objects |
-| `untilLoadingIsReady_aSavedWorldIsReported_andCreatedAnew` | the same mark before step 7: create, the line says why; `LOADING_READY` is still false |
+| `aMarkOfTheCurrentFormat_isLoaded` | a mark of format 1: load; the line names date and objects |
 | `aMarkOfAnotherFormat_isNotLoaded` | another format version: create |
-| `theMarkWrittenBySaving_isTheOneTheStartReads` | with `InMemoryWorldStore`: no mark, then the mark of `insertMark` is read back, after `deleteMark` none again |
+| `theMarkWrittenBySaving_isTheOneTheStartReads` | with `InMemoryWorldStore`: no mark, then the mark of `insertMark` is read back, after `deleteMark` (as saving and the DCT button „Welt verwerfen“ do) none again |
 
 - **Needs:** no database.
-- **Not checked:** `TableWorldStore.readMark` against MariaDB and the start itself (`Simulation.startSimulation`).
+- **Not checked:** `TableWorldStore.readMark` against MariaDB and the start itself (`Simulation.startSimulation`: load or create, refused for a world that cannot be loaded); that comes with the run, step 8.
 
 ---
 

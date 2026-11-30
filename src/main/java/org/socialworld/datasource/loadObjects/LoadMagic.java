@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2014  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -21,22 +22,22 @@
 */
 package org.socialworld.datasource.loadObjects;
 
-import org.socialworld.collections.SimulationObjectArray;
+import org.socialworld.core.IncompleteSimulationObject;
 import org.socialworld.objects.Magic;
 import org.socialworld.objects.StateMagic;
 import org.socialworld.objects.WriteAccessToMagic;
 import org.socialworld.objects.access.GrantedAccessToProperty;
 import org.socialworld.objects.access.HiddenMagic;
 
+/**
+ * Builds a loaded magic (save concept, step 7c, 2026-11-30): object, empty state, hidden write access.
+ */
 public class LoadMagic extends LoadSimulationObjects {
 
 	private static LoadMagic instance;
 	private static boolean hasBeenCreatedYet = false;
 
-	protected LoadMagic(SimulationObjectArray allObjects) {
-		
-		super(allObjects);
-		
+	protected LoadMagic() {
 	}
 
 	/**
@@ -44,49 +45,24 @@ public class LoadMagic extends LoadSimulationObjects {
 	 * The method returns null to all further callers. 
 	 * 
 	 */
-	public static LoadMagic getExlusiveInstance(SimulationObjectArray allObjects) {
+	public static LoadMagic getExlusiveInstance() {
 		if (hasBeenCreatedYet == false) {
-			instance = new LoadMagic(allObjects);
+			instance = new LoadMagic();
 			hasBeenCreatedYet = true;
 			return instance;
 		}
 		else return null;
 	}
 
-
 	@Override
-	public void createObject(int objectID,  String fullClassName) {
+	public IncompleteSimulationObject getObject(int objectID, String fullClassName) {
 		Object createdObject = createObjectForName(fullClassName);
-		if (createdObject == null) return;
+		if (!(createdObject instanceof Magic)) return new IncompleteSimulationObject();
 
 		Magic createdMagic = (Magic) createdObject;
 		createdMagic.setObjectID(objectID);
-		allObjects.set(objectID, createdMagic);
+		WriteAccessToMagic wa = new WriteAccessToMagic(createdMagic, new StateMagic());
+		HiddenMagic hiddenMagic = wa.getMeHidden(new GrantedAccessToProperty[] {GrantedAccessToProperty.all});
+		return new IncompleteSimulationObject(createdMagic, hiddenMagic);
 	}
-
-	@Override
-	public void loadObject(int objectID) {
-		Magic createdMagic;
-		WriteAccessToMagic wa;
-		GrantedAccessToProperty propertiesToInit[];
-		HiddenMagic hiddenMagic = null;
-		
-		createdMagic = (Magic) allObjects.get(objectID);
-
-		load(objectID);
-	
-		StateMagic state = new StateMagic();
-		
-		wa = new WriteAccessToMagic(createdMagic, state);
-		propertiesToInit = new GrantedAccessToProperty[1];
-		propertiesToInit[0] = GrantedAccessToProperty.all;
-		hiddenMagic = wa.getMeHidden(propertiesToInit);
-
-		initState(hiddenMagic,  objectID);
-		initObject(hiddenMagic,  objectID);	
-		
-	}
-
-
-
 }
