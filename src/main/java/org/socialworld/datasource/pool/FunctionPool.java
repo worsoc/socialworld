@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2015  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -60,6 +61,8 @@ public class FunctionPool {
 
 	private final List<FunctionBase> runtimeFunctions = new ArrayList<FunctionBase>();
 	private final Map<FunctionBase, Integer> runtimeFunctionIDs = new IdentityHashMap<FunctionBase, Integer>();
+	// save concept D14 (step 5, 2026-11-30): the matrices read from swpool_matrix, each with its func_id
+	private final Map<FunctionBase, Integer> matrixFuncIDsFromDB = new IdentityHashMap<FunctionBase, Integer>();
 	
 	private static FunctionPool instance;
 	
@@ -121,6 +124,17 @@ public class FunctionPool {
 			runtimeFunctionIDs.put(function, id);
 		}
 		return id;
+	}
+
+	/**
+	 * The func_id in swpool_matrix of a matrix read from the database (save concept D14, step 5, 2026-11-30): an
+	 * animal or a human saves only this reference to its matrix.
+	 *
+	 * @return the func_id, 0 for any other function, e.g. a test matrix (not in swpool_matrix) or null
+	 */
+	public synchronized int getMatrixFuncIDFromDB(FunctionBase function) {
+		Integer funcID = (function == null) ? null : matrixFuncIDsFromDB.get(function);
+		return (funcID == null) ? 0 : funcID;
 	}
 
 	private synchronized FunctionBase getRuntimeFunction(int index) {
@@ -331,7 +345,9 @@ public class FunctionPool {
 
 					matrix = createMatrix(anzCol, typeShare, typeOffset, shares, functions, offsets);
 					
-					setFunction(func_id, new FunctionByMatrix(matrix));
+					FunctionByMatrix function = new FunctionByMatrix(matrix);
+					setFunction(func_id, function);
+					matrixFuncIDsFromDB.put(function, func_id);
 				
 				}
 				

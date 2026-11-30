@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2015  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -17,6 +18,7 @@
  */
 package org.socialworld.objects;
 
+import org.socialworld.core.IAccessToken;
 import org.socialworld.objects.enums.EnumSide;
 import org.socialworld.tools.Generation;
 import org.socialworld.tools.StringTupel;
@@ -73,6 +75,13 @@ public class StateItem extends StateSimulationObject {
 
 	final EnumSide getSide() {
 		return this.side;
+	}
+
+	/** Saving (save concept D10, step 4, 2026-11-30): after the part of StateSimulationObject the side. */
+	@Override
+	void save(IAccessToken token, ISaveData toTarget) {
+		super.save(token, toTarget);
+		toTarget.side(this.side);
 	}
 	
 }

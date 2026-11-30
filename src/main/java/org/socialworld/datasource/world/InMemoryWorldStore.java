@@ -1,0 +1,164 @@
+/*
+ * Social World
+ * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
+package org.socialworld.datasource.world;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.socialworld.actions.handle.InventoryPlace;
+import org.socialworld.datasource.tablesSimulation.TableItemPlace;
+import org.socialworld.datasource.tablesSimulation.TableObject;
+import org.socialworld.datasource.tablesSimulation.TableObjectDirection;
+import org.socialworld.datasource.tablesSimulation.TablePosition;
+import org.socialworld.objects.ISaveData;
+
+/**
+ * The world in memory, for tests (save concept 6, step 5, 2026-11-30): it keeps what it gets and the order of the
+ * steps; one step can be told to fail.
+ */
+public class InMemoryWorldStore implements WorldStore {
+
+	public final List<String> steps = new ArrayList<String>();
+	public final List<TablePosition.Row> positions = new ArrayList<TablePosition.Row>();
+	public final List<TableObject.WorldRow> objects = new ArrayList<TableObject.WorldRow>();
+	public final Map<Integer, int[]> attributes = new LinkedHashMap<Integer, int[]>();
+	public final Map<ISaveData.TypesKind, Map<Integer, int[]>> types =
+			new EnumMap<ISaveData.TypesKind, Map<Integer, int[]>>(ISaveData.TypesKind.class);
+	public final List<TableObjectDirection.Row> directions = new ArrayList<TableObjectDirection.Row>();
+	public final Map<Integer, Map<InventoryPlace, Integer>> inventories = new LinkedHashMap<Integer, Map<InventoryPlace, Integer>>();
+	public final List<TableItemPlace.Row> itemPlaces = new ArrayList<TableItemPlace.Row>();
+	public final Map<Integer, Integer> sides = new LinkedHashMap<Integer, Integer>();
+	public boolean hasMark;
+	public int markObjectCount;
+	public long markSimTime;
+	public int markFormatVersion;
+	public String markCreatedAt;
+
+	private final int firstPosID;
+	private String failAt;
+
+	/** @param firstPosID what newPosID gives, as if the highest pos_id in sw_position were firstPosID - 1 */
+	public InMemoryWorldStore(int firstPosID) {
+		this.firstPosID = firstPosID;
+	}
+
+	/** @param step the name of the step that shall fail, e.g. "insertItemPlaces" */
+	public void failAt(String step) {
+		this.failAt = step;
+	}
+
+	private boolean step(String name) {
+		steps.add(name);
+		return !name.equals(failAt);
+	}
+
+	@Override
+	public WorldMark readMark() {
+		steps.add("readMark");
+		return hasMark ? new WorldMark(markCreatedAt, markSimTime, markObjectCount, markFormatVersion) : null;
+	}
+
+	@Override
+	public boolean deleteMark() {
+		hasMark = false;
+		return step("deleteMark");
+	}
+
+	@Override
+	public boolean clearObjectData() {
+		positions.clear();
+		objects.clear();
+		attributes.clear();
+		types.clear();
+		directions.clear();
+		inventories.clear();
+		itemPlaces.clear();
+		sides.clear();
+		return step("clearObjectData");
+	}
+
+	@Override
+	public int newPosID() {
+		steps.add("newPosID");
+		return firstPosID;
+	}
+
+	@Override
+	public boolean insertPositions(List<TablePosition.Row> rows) {
+		positions.addAll(rows);
+		return step("insertPositions");
+	}
+
+	@Override
+	public boolean saveObjects(List<TableObject.WorldRow> rows) {
+		objects.addAll(rows);
+		return step("saveObjects");
+	}
+
+	@Override
+	public boolean insertAttributes(Map<Integer, int[]> attributesByID) {
+		attributes.putAll(attributesByID);
+		return step("insertAttributes");
+	}
+
+	@Override
+	public boolean insertTypes(ISaveData.TypesKind kind, Map<Integer, int[]> typesByID) {
+		types.put(kind, new LinkedHashMap<Integer, int[]>(typesByID));
+		return step("insertTypes " + kind);
+	}
+
+	@Override
+	public boolean insertDirections(List<TableObjectDirection.Row> rows) {
+		directions.addAll(rows);
+		return step("insertDirections");
+	}
+
+	@Override
+	public boolean insertInventories(Map<Integer, Map<InventoryPlace, Integer>> itemsByHuman) {
+		inventories.putAll(itemsByHuman);
+		return step("insertInventories");
+	}
+
+	@Override
+	public boolean insertItemPlaces(List<TableItemPlace.Row> rows) {
+		itemPlaces.addAll(rows);
+		return step("insertItemPlaces");
+	}
+
+	@Override
+	public boolean insertItems(Map<Integer, Integer> sideByID) {
+		sides.putAll(sideByID);
+		return step("insertItems");
+	}
+
+	@Override
+	public boolean insertMark(LocalDateTime createdAt, long simTime, int objectCount, int formatVersion) {
+		if (!step("insertMark")) return false;
+		hasMark = true;
+		markObjectCount = objectCount;
+		markSimTime = simTime;
+		markFormatVersion = formatVersion;
+		markCreatedAt = createdAt.toString();
+		return true;
+	}
+}

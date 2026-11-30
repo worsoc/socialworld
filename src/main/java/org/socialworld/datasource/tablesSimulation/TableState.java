@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2015  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -23,7 +24,11 @@ package org.socialworld.datasource.tablesSimulation;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
+import org.socialworld.datasource.mariaDB.SqlRows;
 import org.socialworld.datasource.mariaDB.Table;
 
 /**
@@ -93,6 +98,27 @@ public class TableState extends Table {
 				}
 					
 		}
+	}
+
+	/** The array of the attributes an animal or a human has (LoadAnimal reads array_nr 1). */
+	public static final int ARRAY_NR_ATTRIBUTES = 1;
+
+	/**
+	 * @return one value list per attribute (attrib_nr from 1), IDs not above 0 left out
+	 */
+	static List<String> rows(Map<Integer, int[]> attributesByID) {
+		List<String> rows = new ArrayList<String>();
+		for (Map.Entry<Integer, int[]> entry : attributesByID.entrySet()) {
+			if (entry.getKey() <= 0 || entry.getValue() == null) continue;
+			for (int i = 0; i < entry.getValue().length; i++)
+				rows.add(SqlRows.row(entry.getKey(), ARRAY_NR_ATTRIBUTES, i + 1, entry.getValue()[i]));
+		}
+		return rows;
+	}
+
+	/** Writes the attributes of many objects in blocks (save concept, step 5, 2026-11-30). */
+	public void insert(Map<Integer, int[]> attributesByID) {
+		insertRows(ALL_COLUMNS, rows(attributesByID), "");
 	}
 
 	public void update(int id, int array_nr, int attrib_nr, int value) {

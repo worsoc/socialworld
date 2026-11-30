@@ -42,6 +42,7 @@ import org.socialworld.datasource.tablesSimulation.propertySets.TableKindMateria
 import org.socialworld.datasource.tablesSimulation.propertySets.TableMaterialSet;
 import org.socialworld.datasource.tablesSimulation.states.CacheTableStateComposition;
 import org.socialworld.datasource.tablesSimulation.states.TableStateComposition;
+import org.socialworld.datasource.world.WorldSaving;
 import org.socialworld.objects.Human;
 import org.socialworld.objects.Item;
 import org.socialworld.objects.NoSimulationObject;
@@ -58,7 +59,8 @@ import org.socialworld.objects.properties.IContainer;
  * The creation of the simulation objects at the start (2026-11-25, taken out of Simulation, which keeps a reference
  * only until the creation is over): the humans, their start equipment and the apples, and the composition of every
  * new instance, derived from swkind_materialset and saved into swstate_composition (body build concept 9), and
- * its mass and volume from mass.csv and the composition (mass concept step 4, not saved).
+ * its mass and volume from mass.csv and the composition (mass concept step 4). Since 2026-11-30 every object then
+ * saves itself into the sw_ tables (save concept, step 5), before the compositions, which refer to sw_object.
  */
 final class StartCreation {
 
@@ -78,6 +80,9 @@ final class StartCreation {
 	private int massesSet = 0;
 	private int massesWithoutEntry = 0;
 	private int volumesZero = 0;
+
+	// save concept step 5 (2026-11-30): every object created, to save the start world
+	private final List<SimulationObject> createdObjects = new ArrayList<SimulationObject>();
 
 	StartCreation(ObjectMaster objectMaster, ObjectByPositionSearch searchByPosition) {
 		this.objectMaster = objectMaster;
@@ -165,6 +170,7 @@ final class StartCreation {
 
 		System.out.println("Ende Erstellen Objekte "+ ActualTime.asTime().toString());
 
+		saveWorld();
 		saveCompositions();
 		for (String problem : MassCatalog.getInstance().getProblems()) System.err.println("MassCatalog: " + problem);
 		System.out.println("Mass: " + massesSet + " instances with mass from mass.csv (" + volumesZero
@@ -301,6 +307,7 @@ final class StartCreation {
 					MaterialSet set = deriveComposition(incompleteObject, simulationObjectType, fullClassName, material, partnerSetID);
 					deriveMass(incompleteObject, simulationObjectType, fullClassName, set);
 					this.searchByPosition.addObject(createdObject);
+					this.createdObjects.add(createdObject);
 				}
 			}
 		}
@@ -343,7 +350,7 @@ final class StartCreation {
 	 * The mass and the volume of a new instance (mass concept 3.2, 3.3, step 4, 2026-11-28): the typical mass of its
 	 * class in mass.csv, spread by its objectID; a human by the body build of its character, the same key as for the
 	 * composition. The volume comes from the mass and the densities of the set just given, 0 without a set. Both go
-	 * into the state through the hidden object (grant mass); they are not saved, every start derives them anew.
+	 * into the state through the hidden object (grant mass); since 2026-11-30 they are saved with the world (D6).
 	 */
 	private void deriveMass(IncompleteSimulationObject incompleteObject, SimulationObject_Type type,
 			String fullClassName, MaterialSet set) {
@@ -368,6 +375,18 @@ final class StartCreation {
 		MaterialSet set = TableMaterialSet.getInstance().getMaterialSet(setID);
 		Object main = set.getMain();
 		return (main instanceof Material) ? (Material) main : Material.nothing;
+	}
+
+	/**
+	 * Saves the start world (save concept D9, step 5, 2026-11-30): every object writes itself into the sw_ tables.
+	 * The rows of sw_object come first, so the compositions written after them find their objects.
+	 */
+	private void saveWorld() {
+		long start = System.currentTimeMillis();
+		WorldSaving.Result result = WorldSaving.saveStartWorld(createdObjects);
+		String line = result + " (" + (System.currentTimeMillis() - start) / 1000 + " s)";
+		if (result.succeeded()) System.out.println(line);
+		else System.err.println(line);
 	}
 
 	/** Writes the derived compositions into swstate_composition, one row per instance, and says how many arrived. */

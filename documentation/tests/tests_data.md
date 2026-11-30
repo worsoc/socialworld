@@ -2,14 +2,14 @@
 
 Part of the [test overview](TESTS.md): pools and tables, and the Data Creation Tool that fills them.
 
-**28 test classes, 206 tests.**
+**35 test classes, 244 tests.**
 
 ## Overview
 
 | Area | Test class | Tests | Checks | Skipped when |
 |---|---|--:|---|---|
 | Data | `Action2PerformerDescriptionPoolTest` | 7 | intensity × power, expression parser, the moves take the intensity of the action, move velocity without double acceleration, a description for every blow | – |
-| Data | `FunctionPoolTest` | 5 | building a matrix from flat arrays, table functions under func_id 0..10, func_ids for functions created at runtime | – |
+| Data | `FunctionPoolTest` | 6 | building a matrix from flat arrays, table functions under func_id 0..10, func_ids for functions created at runtime, func_id 0 for a matrix not from swpool_matrix | – |
 | Data | `GaussPoolAAACMMappingTest` | 4 | mapping of the two drawn indices | – |
 | Data | `StartEquipmentCatalogTest` | 8 | equipment.csv: all 100 characters, kits as pieces with pairs, the material in brackets, more clothes first, barefoot, container and content apart, class names, totals | – |
 | Data | `CompositionCatalogTest` | 6 | composition.csv: every concrete item class and every body build of the humans has its composition, every recipe adds up to 100 with known materials, alternatives and spreads, mistakes named | – |
@@ -24,6 +24,13 @@ Part of the [test overview](TESTS.md): pools and tables, and the Data Creation T
 | Data | `CreateAnimalState2ActionTypeTest` | 3 | the state-to-action type is the character of the attribute array, equal to the influence type | – |
 | Data | `EventReactionFamilyTest` | 4 | 116 reaction types, drawn per event family, other event types keep 1 | – |
 | Data | `DatabaseAssumptionsTest` | 1 | a test is skipped without a database | – |
+| Data | `SqlRowsTest` | 5 | the SQL for writing many rows at once: literals, value lists, blocks of 500 with a suffix, ON DUPLICATE KEY UPDATE, deleting by IDs in blocks | – |
+| Data | `WorldTablesTest` | 9 | the rows the table classes of the save concept write: types only for event types with a place and not 0, read into arrays, attributes in array 1, 23 inventory columns, NULL for empty places and missing foreign keys, whole millimeters, the other new tables | – |
+| Data | `ClassRegistryTest` | 8 | the classes of the saved objects (`sw_class`): new class_ids from the highest + 1, check of every entry, the proposal for a moved class, no proposal without exactly one free candidate, stop before loading | – |
+| Data | `SimulationObjectClassesTest` | 1 | the classes a saved object may have, found on the class path: concrete, public, not the placeholder | – |
+| Data | `AccessTokenPersistenceTest` | 1 | the one valid token of the cluster persistence (91) | – |
+| Data | `WorldSavingTest` | 8 | saving the world into a `WorldStore` in memory: the order of concept 6 with the mark last, own pos_ids, whole millimeters and search levels, class_ids, matrix func_id, the child tables; a failing step or `sw_class` stops saving without the mark | – |
+| Data | `WorldStartTest` | 5 | load or create by the mark in `sw_world`: no mark creates, the current format loads once loading is ready, until then the saved world is reported and created anew, another format is not loaded, the mark saving writes is the one the start reads | – |
 | DCT | `AttributeArrayGeneratorTest` | 32 | attribute arrays from characters and text, need, ideal and body build of the characters | – |
 | DCT | `AttributeMatrixGeneratorTest` | 19 | matrices for the characters and the mapping | – |
 | DCT | `TextFileTest` | 2 | reading a text file | – |
@@ -66,6 +73,7 @@ Part of the [test overview](TESTS.md): pools and tables, and the Data Creation T
 | `tableFunctions_haveTheIndexOfTheirTypeAsFuncID` | func_id 0..10 hold the table function of the `FunctionByTable_Type` with that index; they compute the same as a new `FunctionByTable` of the type at 0, 1111, …, 9999 |
 | `register_givesEachFunctionObjectOneFuncIDFromTheRuntimeRange` | `register` gives a function a func_id from `FIRST_RUNTIME_FUNCTION_ID` (10000) on, the same object always the same func_id, another object another one; `getFunction` finds them |
 | `getFunction_beyondTheRegisteredRuntimeFunctions_isNothing` | an unknown func_id gives `FunctionNothing` |
+| `matrixFuncIDFromDB_isZero_forAnythingNotReadFromSwpoolMatrix` | `getMatrixFuncIDFromDB` (save concept D14, step 5) gives 0 for null, a runtime function and a table function; only a matrix read from `swpool_matrix` has its func_id |
 
 - **Assumes:** the three new tests use the singleton `FunctionPool`. Building it tries to read the matrices from the database (only reading); without a database it prints the caught exception and goes on with the test data.
 - **Not checked:** reading from `swpool_matrix_rowcol`.
@@ -134,6 +142,135 @@ The reaction type does not follow the character: `CreateAnimal.initState` draws 
 
 - **Checks:** when the table cannot be reached, the calling test is aborted and counts as skipped.
 - **Not checked:** `assumeDatabaseIsAvailable` (2026-11-24), for tests that read no table themselves but create objects that reach the database; without `application.properties` or a running database `ConnectionMariaDB.getInstance()` throws, and the calling test is skipped.
+
+### `SqlRowsTest`
+
+`src/test/java/org/socialworld/datasource/mariaDB/SqlRowsTest.java`
+
+`SqlRows` builds the SQL for writing many rows at once (save concept, step 2, 2026-11-29): one INSERT with many value lists instead of one statement per row; `Table.insertRows` and `Table.deleteRows` run it in blocks of `ROWS_PER_STATEMENT` (500).
+
+| Test | Checks |
+|---|---|
+| `literals_numbersWithAPoint_nullAndNaNAsNull_stringsQuotedAndEscaped` | 12, 131.5 with a point, null, NaN and infinite as NULL, true as 1, strings in quotes with `'` doubled and `\` escaped |
+| `aRow_isAValueList` | `(1, 2.5, NULL, 'a')` |
+| `manyRows_goIntoBlocks_withTheSuffixOnEveryStatement` | 1001 rows give 3 statements (500, 500, 1), each with the suffix; no rows, no statement |
+| `onDuplicateKeyUpdate_namesEveryColumn` | `ON DUPLICATE KEY UPDATE type = VALUES(type), mass = VALUES(mass)` |
+| `deletes_goIntoBlocksOfIDs` | 3 IDs in blocks of 2 give 2 DELETE … IN statements; no IDs, no statement |
+
+- **Needs:** no database.
+
+### `WorldTablesTest`
+
+`src/test/java/org/socialworld/datasource/tablesSimulation/WorldTablesTest.java`
+
+The table classes for saving the world (save concept, step 2, 2026-11-29): new `TableClass`, `TableWorld`, `TableItem`, `TableItemPlace`, `TableObjectDirection`, `TablePerceptionByEvent`; `TableInfluenceByEvent` and `TableReactionByEvent` on the new base `TableTypesByEvent`; `TableObject` (class_id, mass, volume, matrix_func_id as reference into `swpool_matrix`, saving with ON DUPLICATE KEY UPDATE), `TablePosition` (blocks, own pos_id) and `TableInventory` (one column per place) extended. Only the SQL building blocks are tested: a table class opens the database connection in its constructor.
+
+| Test | Checks |
+|---|---|
+| `typesByEvent_writeOnlyTheEventTypesThatExist_withTheirIndex` | one row per event type with a place in the array (index below `MAX_EVENT_TYPE`), with its index; nothing and the technical events (512 and up) are not written |
+| `typesByEvent_areReadIntoArraysOfAllPlaces_inAnyOrder_withoutPlacesOutside` | rows in any order give one array of `MAX_EVENT_TYPE` places per id, in the order of first appearance; event types outside are left out |
+| `inventory_hasOneColumnPerPlace_asInTheScript` | the 23 columns in the order of `InventoryPlace`, as in `speichern_1_neue_tabellen.sql`; no `noWhere` |
+| `inventory_writesNullForAnEmptyPlace` | id and 23 values; an empty place and item 0 give NULL; a human 0 is left out |
+| `anObject_withoutClassPositionOrMatrix_writesNull_forTheForeignKeys` | class, position and matrix 0 give NULL, mass and volume with a point, locBase25 null gives NULL, id 0 is left out; the column list |
+| `typesByEvent_leaveOutTheTypes0_readingGives0ForThem` | a type 0 is not written (step 5, 2026-11-30): reading gives 0 for a missing row, so nothing is lost; an array of zeros gives no row |
+| `attributes_oneRowPerAttribute_inArray1_countedFrom1` | `sw_attribute`: one row per attribute, array_nr 1 (the one `LoadAnimal` reads), attrib_nr from 1; id 0 and no array are left out |
+| `aPosition_isWrittenInWholeMillimeters` | 1234.4 → 1234, 1234.5 → 1235, −0.4 → 0; pos_id 0 is left out |
+| `theOtherTables_writeTheirRows` | item side, item place (holder 0 left out), a direction (kind 2 = active velocity), the mark of the world with its date |
+
+- **Needs:** no database.
+- **Not checked:** the statements against MariaDB (the schema of `speichern_1_neue_tabellen.sql`); reading (`select`) of the new classes.
+
+---
+
+### `ClassRegistryTest`
+
+`src/test/java/org/socialworld/datasource/world/ClassRegistryTest.java`
+
+The classes of the saved objects (save concept 4.1, step 3, 2026-11-29): `ClassRegistry` gives out the class_ids, checks the entries of `sw_class` and proposes the new name of a class that changed its package. The store in memory (`InMemoryClassStore`) stands for `sw_class`.
+
+| Test | Checks |
+|---|---|
+| `newClasses_getTheHighestIDPlusOne_theOldOnesKeepTheirs_eachNameOnce` | empty store: 1, 2 in the order of first appearance, a name asked for twice once; existing 3 and 7 stay, the new class gets 8 |
+| `ensure_writesOnlyTheMissingClasses_andGivesTheIDOfEveryClassAskedFor` | only the missing class is written; the ID of every class asked for; a second call writes nothing |
+| `usableClasses_passTheCheck` | Shirt, Apple and Human give no problem |
+| `aMovedClass_getsTheClassWithTheSameSimpleNameAsProposal_andKeepsItsID` | a Shirt in an old package: "Klasse nicht gefunden", proposal the Shirt that exists, the report line; taking it changes only the name, afterwards no problem |
+| `withoutOneFreeCandidate_thereIsNoProposal_andTheUserDecides` | no class with the name, several, the one already under another class_id, two broken entries with the same proposal: no proposal, a hint each; taking proposals changes nothing |
+| `classesThatLoadButAreNoSavedObject_areProblemsWithTheirReason` | abstract `Item`, `String` (no SimulationObject), the placeholder `NoSimulationObject` |
+| `beforeLoading_aClassThatDoesNotLoad_stopsTheLoading_withTheReport` | all fine: no exception; one broken entry: IllegalStateException with the count and the report line |
+| `theStoreInMemory_behavesLikeTheTable_aNameAndAnIDOnlyOnce` | an ID or a name twice, renaming to a name that is taken, renaming a missing ID: exception |
+
+- **Needs:** no database.
+- **Not checked:** `TableClassStore` against `sw_class`; the DCT button "Klassen".
+
+---
+
+### `SimulationObjectClassesTest`
+
+`src/test/java/org/socialworld/datasource/world/SimulationObjectClassesTest.java`
+
+The list of classes the proposals are searched in: the public concrete subclasses of `SimulationObject` with a public constructor without arguments, found under `org.socialworld.objects` on the class path.
+
+| Test | Checks |
+|---|---|
+| `theList_holdsTheConcreteClasses_notTheAbstractOnes_norThePlaceholder` | Human, Shirt and Apple are in it; `SimulationObject`, `Item`, `Food` and `NoSimulationObject` are not; every entry is usable; sorted |
+
+- **Needs:** no database.
+- **Not checked:** the classes in a jar file (the tests read the folders of the build).
+
+---
+
+### `AccessTokenPersistenceTest`
+
+`src/test/java/org/socialworld/datasource/world/AccessTokenPersistenceTest.java`
+
+The token of saving the world (save concept D10, step 4, 2026-11-30): with it an object writes its data into an `ISaveData`. Only the package `datasource.world` gets it.
+
+| Test | Checks |
+|---|---|
+| `thereIsOneValidToken_ofTheClusterPersistence` | always the same token, valid, of the cluster persistence; the cluster has index 91 and is found by its name |
+
+- **Needs:** no database.
+
+---
+
+### `WorldSavingTest`
+
+`src/test/java/org/socialworld/datasource/world/WorldSavingTest.java`
+
+Saving the world (save concept 6, step 5, 2026-11-30): the objects write themselves into a `WorldSaveData` (the `ISaveData` for the tables), and `WorldSaving` writes it into a `WorldStore` in the order of concept 6. The tests fill the `WorldSaveData` by hand (a human with a knife in the right hand, a left shoe on the ground) and write into `InMemoryWorldStore` and `InMemoryClassStore`.
+
+| Test | Checks |
+|---|---|
+| `theWorld_isWrittenInTheOrderOfTheConcept_andTheMarkComesLast` | delete the mark, empty the data, pos_id, positions, objects, attributes, the three type tables, directions, inventory, item places, items, last the mark with the number of objects; the console line |
+| `positions_getOwnPosIDs_wholeMillimeters_andTheirSearchLevels_anObjectWithoutHasNone` | pos_ids from the first free one on, rounded to whole mm, locBase9 and locBase25 as `Position` calculates them, also in `sw_object`; the carried knife has no position |
+| `theObjects_getTheirClassIDs_typeMassState2ActAndTheFuncIDOfTheMatrix` | the human keeps its class_id, the new classes get the highest + 1; type, mass, volume, state2act and matrix func_id in the row; 0 without matrix |
+| `theChildTables_getAttributesTypesDirectionsInventoryItemPlacesAndSides` | attributes and types per object, the directions with their kind, the right hand, the knife held (carried, offset), the sides as numbers (none 0, left 1) |
+| `aStepThatFails_stopsSaving_andTheMarkIsMissing` | after a failing step nothing more is written, the mark is missing, the console line says where |
+| `sw_classThatFails_stopsSaving_beforeAnyObjectIsWritten` | a class that cannot be inserted stops saving after emptying, before positions and objects |
+| `aMatrixFromTheTestData_isCounted_andHasNoFuncID` | func_id 0 (a test matrix) is counted; an object without matrix is not |
+| `aValueBeforeTheObject_isRefused` | a value that comes before the object is an error |
+
+- **Needs:** no database.
+- **Not checked:** `TableWorldStore` against MariaDB (no test writes to the database); the objects writing themselves (that is `SaveDataTest`); the run (confirmed 2026-11-30: 1214 objects).
+
+---
+
+### `WorldStartTest`
+
+`src/test/java/org/socialworld/datasource/world/WorldStartTest.java`
+
+Load or create (save concept L13, step 6, 2026-11-30): `WorldStart.decide` asks for the mark in `sw_world` (`WorldMark`). Loading comes with step 7; until then `LOADING_READY` is false and a saved world is created anew.
+
+| Test | Checks |
+|---|---|
+| `withoutAMark_theWorldIsCreated` | no mark: create, with the line for the console |
+| `aMarkOfTheCurrentFormat_isLoaded_onceLoadingIsReady` | a mark of format 1 with loading ready: load; the line names date and objects |
+| `untilLoadingIsReady_aSavedWorldIsReported_andCreatedAnew` | the same mark before step 7: create, the line says why; `LOADING_READY` is still false |
+| `aMarkOfAnotherFormat_isNotLoaded` | another format version: create |
+| `theMarkWrittenBySaving_isTheOneTheStartReads` | with `InMemoryWorldStore`: no mark, then the mark of `insertMark` is read back, after `deleteMark` none again |
+
+- **Needs:** no database.
+- **Not checked:** `TableWorldStore.readMark` against MariaDB and the start itself (`Simulation.startSimulation`).
 
 ---
 

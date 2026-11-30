@@ -27,6 +27,9 @@ import javax.swing.JSlider;
 import org.socialworld.datasource.tablesSimulation.TableLexem;
 import org.socialworld.datasource.tablesSimulation.TableRelation;
 import org.socialworld.datasource.tablesSimulation.TableWord;
+import org.socialworld.datasource.world.ClassRegistry;
+import org.socialworld.datasource.world.ClassStore;
+import org.socialworld.datasource.world.TableClassStore;
 
 import java.io.BufferedWriter;
 import java.io.File;
@@ -415,6 +418,17 @@ public class DataCreationTool {
 		// test of the reaction direction (ERD X2, T1): the fearful style flies away and up
 		checkboxEventReactionTestFly.setBounds(1021, 293, 100, 26);
 		frame.getContentPane().add(checkboxEventReactionTestFly);
+
+		// save concept 4.1, step 3 (2026-11-29): check sw_class after a package change
+		JButton buttonClasses = button("Klassen", "Prüft, ob sich jede Klasse in sw_class laden lässt (nach einem Paketwechsel).",
+				"Schlägt für jede kaputte den neuen Namen vor und ändert ihn auf Bestätigung; die class_id bleibt.");
+		buttonClasses.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				checkClassesInDB();
+			}
+		});
+		buttonClasses.setBounds(938, 325, 77, 26);
+		frame.getContentPane().add(buttonClasses);
 		
 		buttonSave.addActionListener(new ActionListener() 
 		{
@@ -1020,6 +1034,39 @@ public class DataCreationTool {
 			EventReactionGenerator.Result result = new EventReactionGenerator(testFly).generate(store);
 			System.out.println("Generated event reaction rules: " + result);
 			JOptionPane.showMessageDialog(frame, result + " geschrieben nach " + store.getDescription());
+		} catch (RuntimeException e) {
+			e.printStackTrace();
+			JOptionPane.showMessageDialog(frame, "Fehler: " + e.getMessage());
+		}
+	}
+
+	private void checkClassesInDB() {
+		try {
+			ClassStore store = new TableClassStore();
+			int count = store.readAll().size();
+			java.util.List<ClassRegistry.Problem> problems = ClassRegistry.check(store);
+			if (problems.isEmpty()) {
+				JOptionPane.showMessageDialog(frame, count + " Klassen in " + store.getDescription() + ", alle lassen sich laden.");
+				return;
+			}
+			String report = ClassRegistry.report(problems);
+			System.out.println("Class check of " + store.getDescription() + ":\n" + report);
+			int withProposal = 0;
+			for (ClassRegistry.Problem problem : problems) if (problem.proposal != null) withProposal++;
+			if (withProposal == 0) {
+				JOptionPane.showMessageDialog(frame, problems.size() + " von " + count + " Klassen lassen sich nicht laden, ohne Vorschlag:\n"
+						+ report + "\n\nBitte von Hand in " + store.getDescription() + " ändern.");
+				return;
+			}
+			int answer = JOptionPane.showConfirmDialog(frame,
+					problems.size() + " von " + count + " Klassen lassen sich nicht laden:\n" + report
+							+ "\n\n" + withProposal + " Vorschläge übernehmen? Die class_id bleibt, nur der Name ändert sich.",
+					"Klassen in " + store.getDescription(), JOptionPane.OK_CANCEL_OPTION);
+			if (answer != JOptionPane.OK_OPTION) return;
+			int changed = ClassRegistry.applyProposals(store, problems);
+			java.util.List<ClassRegistry.Problem> left = ClassRegistry.check(store);
+			JOptionPane.showMessageDialog(frame, changed + " Namen geändert."
+					+ (left.isEmpty() ? " Alle Klassen lassen sich laden." : "\nOffen:\n" + ClassRegistry.report(left)));
 		} catch (RuntimeException e) {
 			e.printStackTrace();
 			JOptionPane.showMessageDialog(frame, "Fehler: " + e.getMessage());

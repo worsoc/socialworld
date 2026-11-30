@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2015  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -23,6 +24,7 @@ package org.socialworld.datasource.mariaDB;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.List;
 
 
 /**
@@ -209,6 +211,41 @@ public abstract class Table {
 		public int getNewID(String idName) {
 			String selectGetNewId = "SELECT IFNULL(max(" + idName + "), 0) + 1 FROM " + getTableName();
 			return selectScalarInt(selectGetNewId);
+		}
+
+		/**
+		 * Inserts many rows in blocks of SqlRows.ROWS_PER_STATEMENT (save concept, step 2, 2026-11-29).
+		 *
+		 * @param columns the column list
+		 * @param rows the value lists, built with SqlRows.row
+		 * @param suffix e.g. SqlRows.onDuplicateKeyUpdate(...), empty for none
+		 * @return the rows affected in all, -1 if a statement failed
+		 */
+		protected int insertRows(String columns, List<String> rows, String suffix) {
+			int affected = 0;
+			for (String statement : SqlRows.insertStatements(getTableName(), columns, rows, SqlRows.ROWS_PER_STATEMENT, suffix)) {
+				insert(statement);
+				if (rowsAffected < 0) return rowsAffected;
+				affected += rowsAffected;
+			}
+			rowsAffected = affected;
+			return affected;
+		}
+
+		/**
+		 * Deletes the rows whose column has one of the IDs, in blocks (save concept, step 2, 2026-11-29).
+		 *
+		 * @return the rows affected in all, -1 if a statement failed
+		 */
+		protected int deleteRows(String column, List<Integer> ids) {
+			int affected = 0;
+			for (String statement : SqlRows.deleteStatements(getTableName(), column, ids, SqlRows.ROWS_PER_STATEMENT)) {
+				delete(statement);
+				if (rowsAffected < 0) return rowsAffected;
+				affected += rowsAffected;
+			}
+			rowsAffected = affected;
+			return affected;
 		}
 
 		protected void insert(String statement) {

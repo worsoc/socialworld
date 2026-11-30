@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2015  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -19,6 +20,10 @@ package org.socialworld.datasource.tablesSimulation;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.socialworld.datasource.mariaDB.SqlRows;
 
 import org.socialworld.datasource.mariaDB.Table;
 
@@ -28,7 +33,9 @@ import org.socialworld.datasource.mariaDB.Table;
  */
 public class TableObject extends Table {
 	
-	public final  String 	ALL_COLUMNS 		= " id, type, position, state2act, locBase9, locBase25 ";
+	// class_id, mass, volume and matrix_func_id since the save concept (step 2, 2026-11-29), at the end so the old
+	// columns keep their numbers
+	public final  String 	ALL_COLUMNS 		= " id, type, position, state2act, locBase9, locBase25, class_id, mass, volume, matrix_func_id ";
 	public final  int 		SELECT_ALL_COLUMNS 	= 1;
 
 	public final  String 	COLUMNS_ID_TYPE 		= " id, type ";
@@ -41,6 +48,45 @@ public class TableObject extends Table {
 	int locBase9[];
 	
 	String locBase25[];
+
+	int classID[];
+	float mass[];
+	float volume[];
+	int matrixFuncID[];
+
+	/** The columns that saving the world writes into an existing row (save concept, step 2, 2026-11-29). */
+	static final String WORLD_COLUMNS = "id, type, class_id, position, state2act, mass, volume, matrix_func_id, locBase9, locBase25";
+
+	/**
+	 * One object as saving the world writes it; 0 for class, position or matrix means NULL. The matrix is the func_id
+	 * of the attribute calculation matrix in swpool_matrix (the matrix itself stays in the pool, concept D14).
+	 */
+	public static final class WorldRow {
+		public final int id;
+		public final int type;
+		public final int classID;
+		public final int position;
+		public final int state2act;
+		public final float mass;
+		public final float volume;
+		public final int matrixFuncID;
+		public final int locBase9;
+		public final String locBase25;
+
+		public WorldRow(int id, int type, int classID, int position, int state2act, float mass, float volume,
+				int matrixFuncID, int locBase9, String locBase25) {
+			this.id = id;
+			this.type = type;
+			this.classID = classID;
+			this.position = position;
+			this.state2act = state2act;
+			this.mass = mass;
+			this.volume = volume;
+			this.matrixFuncID = matrixFuncID;
+			this.locBase9 = locBase9;
+			this.locBase25 = locBase25;
+		}
+	}
 
 	@Override
 	protected String getTableName() {
@@ -70,33 +116,7 @@ public class TableObject extends Table {
 		switch (selectList) {
 		
 		case SELECT_ALL_COLUMNS:
-			id = new int[rowCount];
-			type = new int[rowCount];
-			position = new int[rowCount];
-			state2act = new int[rowCount];
-			locBase9 = new int[rowCount];
-			
-			locBase25 = new String[rowCount];
-
-			try {
-				while (rs.next()) {
-					
-					id[row] = rs.getInt(1);
-					type[row] = rs.getInt(2);
-					position[row] = rs.getInt(3);
-					state2act[row] = rs.getInt(4);
-					locBase9[row] = rs.getInt(5);
-
-					locBase25[row] = rs.getString(6);
-					
-					row++;
-				}
-			}
-			catch (SQLException e) {
-				e.printStackTrace();
-				return;
-			}
-
+			selectAllColumns(rs);
 			break;
 
 		case SELECT_COLUMNS_ID_TYPE:
@@ -120,35 +140,90 @@ public class TableObject extends Table {
 
 
 		default:
-			id = new int[rowCount];
-			type = new int[rowCount];
-			position = new int[rowCount];
-			state2act = new int[rowCount];
-			locBase9 = new int[rowCount];
-			
-			locBase25 = new String[rowCount];
-
-			try {
-				while (rs.next()) {
-					
-					id[row] = rs.getInt(1);
-					type[row] = rs.getInt(2);
-					position[row] = rs.getInt(3);
-					state2act[row] = rs.getInt(4);
-					locBase9[row] = rs.getInt(5);
-
-					locBase25[row] = rs.getString(6);
-					
-					row++;
-				}
-			}
-			catch (SQLException e) {
-				e.printStackTrace();
-				return;
-			}
+			selectAllColumns(rs);
 		}
 
 		setPK1(id);
+	}
+
+	private void selectAllColumns(ResultSet rs) {
+		int row = 0;
+		id = new int[rowCount];
+		type = new int[rowCount];
+		position = new int[rowCount];
+		state2act = new int[rowCount];
+		locBase9 = new int[rowCount];
+		locBase25 = new String[rowCount];
+		classID = new int[rowCount];
+		mass = new float[rowCount];
+		volume = new float[rowCount];
+		matrixFuncID = new int[rowCount];
+
+		try {
+			while (rs.next()) {
+				id[row] = rs.getInt(1);
+				type[row] = rs.getInt(2);
+				position[row] = rs.getInt(3);
+				state2act[row] = rs.getInt(4);
+				locBase9[row] = rs.getInt(5);
+				locBase25[row] = rs.getString(6);
+				classID[row] = rs.getInt(7);
+				mass[row] = rs.getFloat(8);
+				volume[row] = rs.getFloat(9);
+				matrixFuncID[row] = rs.getInt(10);
+				row++;
+			}
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+		}
+	}
+
+	/**
+	 * @return one value list per object; 0 for class, position or matrix becomes NULL (foreign keys), IDs not above 0
+	 *         left out
+	 */
+	static List<String> worldRows(List<WorldRow> objects) {
+		List<String> rows = new ArrayList<String>();
+		for (WorldRow o : objects) {
+			if (o.id <= 0) continue;
+			rows.add(SqlRows.row(o.id, o.type, o.classID > 0 ? o.classID : null, o.position > 0 ? o.position : null,
+					o.state2act, o.mass, o.volume, o.matrixFuncID > 0 ? o.matrixFuncID : null, o.locBase9, o.locBase25));
+		}
+		return rows;
+	}
+
+	/**
+	 * Saving the world (save concept, step 2, 2026-11-29): writes the objects in blocks; a row that is there already
+	 * (the dummies of FillObject) is overwritten, a missing one is added.
+	 */
+	public void saveWorld(List<WorldRow> objects) {
+		insertRows(WORLD_COLUMNS, worldRows(objects),
+				SqlRows.onDuplicateKeyUpdate("type", "class_id", "position", "state2act", "mass", "volume", "matrix_func_id",
+						"locBase9", "locBase25"));
+	}
+
+	/**
+	 * Empties the columns that saving writes, in all rows; the rows themselves stay, the other tables refer to them.
+	 * Afterwards no row points to a position any more, so the positions of the objects can be deleted.
+	 */
+	public void clearWorldColumns() {
+		update("UPDATE sw_object SET class_id = NULL, position = NULL, state2act = NULL, mass = NULL, volume = NULL, "
+				+ "matrix_func_id = NULL, locBase9 = NULL, locBase25 = NULL");
+	}
+
+	/** @return the pos_id of every object that has a position; read before clearWorldColumns, to delete them after */
+	public List<Integer> selectPositionIDs() {
+		List<Integer> ids = new ArrayList<Integer>();
+		ResultSet rs = connection.executeQuery("SELECT position FROM sw_object WHERE position IS NOT NULL");
+		try {
+			while (rs.next()) ids.add(rs.getInt(1));
+			rs.close();
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+		}
+		return ids;
 	}
 
 	public void insert(int id, int type, int position, int state2act, int locBase9, String locBase25) {
@@ -251,6 +326,26 @@ public class TableObject extends Table {
 
 	public String _getLocBase25(int index) {
 		return locBase25[index];
+	}
+
+	/** @return the class_id, 0 for NULL */
+	public int getClassID(int index) {
+		return classID[index];
+	}
+
+	/** @return the mass in g, 0 for NULL */
+	public float getMass(int index) {
+		return mass[index];
+	}
+
+	/** @return the volume in cm3, 0 for NULL */
+	public float getVolume(int index) {
+		return volume[index];
+	}
+
+	/** @return the func_id of the matrix in swpool_matrix, 0 for NULL */
+	public int getMatrixFuncID(int index) {
+		return matrixFuncID[index];
 	}
 
 }

@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2015  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -23,6 +24,10 @@ package org.socialworld.datasource.tablesSimulation;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.socialworld.datasource.mariaDB.SqlRows;
 
 import org.socialworld.datasource.mariaDB.Table;
 
@@ -50,8 +55,31 @@ public class TablePosition extends Table {
 	int locBase9[];
 	
 	String locBase25[];
-	
-	
+
+	/** One position as saving the world writes it (save concept D5, D8, step 2, 2026-11-29): whole mm. */
+	public static final class Row {
+		public final int posID;
+		public final int x;
+		public final int y;
+		public final int z;
+		public final int locBase9;
+		public final String locBase25;
+
+		public Row(int posID, int x, int y, int z, int locBase9, String locBase25) {
+			this.posID = posID;
+			this.x = x;
+			this.y = y;
+			this.z = z;
+			this.locBase9 = locBase9;
+			this.locBase25 = locBase25;
+		}
+	}
+
+	/** @return a coordinate of the simulation (float, mm) in whole millimeters, rounded (save concept D5) */
+	public static int toMillimeters(float coordinate) {
+		return Math.round(coordinate);
+	}
+
 	@Override
 	protected  String getTableName() {
 		return "sw_position";
@@ -278,6 +306,30 @@ public class TablePosition extends Table {
 			
 			delete(statement);
 		}
+	}
+
+	/** @return one value list per position, pos_id not above 0 left out */
+	static List<String> rows(List<Row> positions) {
+		List<String> rows = new ArrayList<String>();
+		for (Row p : positions) {
+			if (p.posID > 0) rows.add(SqlRows.row(p.posID, p.x, p.y, p.z, p.locBase9, p.locBase25));
+		}
+		return rows;
+	}
+
+	/** Writes many positions in blocks (save concept, step 2, 2026-11-29). */
+	public void insert(List<Row> positions) {
+		insertRows(ALL_COLUMNS, rows(positions), "");
+	}
+
+	/** Deletes the positions with these pos_id in blocks, e.g. those of the objects before saving the world anew. */
+	public void delete(List<Integer> posIDs) {
+		deleteRows("pos_id", posIDs);
+	}
+
+	/** @return the pos_id the next position gets: the highest + 1 (D8: own numbers, not the objectID) */
+	public int getNewPosID() {
+		return getNewID("pos_id");
 	}
 
 	private void selectAllColumns(ResultSet rs) {

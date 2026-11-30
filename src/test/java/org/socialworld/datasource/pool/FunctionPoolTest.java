@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -97,6 +98,17 @@ public class FunctionPoolTest {
     assertThat(idSecond).as("another function").isNotEqualTo(idFirst);
     assertThat(pool.getFunction(idFirst)).isSameAs(first);
     assertThat(pool.getFunction(idSecond)).isSameAs(second);
+  }
+
+  @Test
+  void matrixFuncIDFromDB_isZero_forAnythingNotReadFromSwpoolMatrix() {
+    FunctionPool pool = FunctionPool.getInstance();
+    FunctionBase runtime = FunctionMXplusN.getInstance(Type.integer, 1.0f, -54321.0f, 0f, 9999f);
+    pool.register(runtime);
+
+    assertThat(pool.getMatrixFuncIDFromDB(null)).isZero();
+    assertThat(pool.getMatrixFuncIDFromDB(runtime)).isZero();
+    assertThat(pool.getMatrixFuncIDFromDB(pool.getFunction(FunctionByTable_Type.values()[0].getIndex()))).isZero();
   }
 
   @Test

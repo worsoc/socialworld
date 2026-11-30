@@ -39,6 +39,7 @@ import org.socialworld.collections.ObjectByPositionSearch;
 import org.socialworld.datasource.pool.EventInfluenceDescriptionPool;
 import org.socialworld.datasource.pool.EventReactionDescriptionPool;
 import org.socialworld.datasource.pool.State2ActionDescriptionPool;
+import org.socialworld.datasource.world.WorldStart;
 
 /**
  * The class Simulation holds all simulation objects and runs the simulation
@@ -126,6 +127,15 @@ public class Simulation extends SocialWorldThread {
 	 * @return false if the simulation did not start: swstate_composition is filled, and loading is not ready yet
 	 */
 	public boolean startSimulation() {
+
+		// save concept step 6 (2026-11-30): load the saved world or create a new one, asked by the mark in sw_world
+		WorldStart.Decision world = WorldStart.decide();
+		System.out.println(world.reason);
+		if (!world.creates()) {
+			// loading comes with save concept step 7; WorldStart decides load only from then on
+			System.out.println("Start refused: loading a saved world is not built yet.");
+			return false;
+		}
 
 		this.startCreation = new StartCreation(this.objectMaster, this.searchByPosition);
 		// body build concept 9.1 (2026-11-25): the composition is the first state the simulation saves itself.

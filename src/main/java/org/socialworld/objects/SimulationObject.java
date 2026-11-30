@@ -913,6 +913,22 @@ public abstract class SimulationObject implements IObjectSender, IObjectReceiver
 		return mayReadConnections(token) ? getCarrier() : NoSimulationObject.getObjectNothing();
 	}
 
+	/**
+	 * Saving the world (save concept D10, step 4, 2026-11-30): the object writes its data itself into the target, the
+	 * state and its subclasses each their own part. Nobody reads them from outside.
+	 *
+	 * @param token only a valid token of the cluster persistence
+	 * @param toTarget where the data go
+	 * @return false and nothing written for any other token, without a target or without a state
+	 */
+	public final boolean save(IAccessToken token, ISaveData toTarget) {
+		if (token == null || !token.isValid() || token.getSimulationCluster() != SimulationCluster.persistence) return false;
+		if (toTarget == null || this.state == null) return false;
+		toTarget.object(getObjectID(), getSimObjectType(), getClass().getName());
+		this.state.save(token, toTarget);
+		return true;
+	}
+
 	/** Package-private since 2026-11-24 (P5): from outside only with a token. */
 	final SimulationObject getCarrier() {
 		return (this.state != null) ? this.state.getCarrier() : NoSimulationObject.getObjectNothing();

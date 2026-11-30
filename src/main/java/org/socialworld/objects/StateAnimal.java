@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2015  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -37,6 +38,7 @@ import org.socialworld.core.Event;
 import org.socialworld.core.IAccessToken;
 import org.socialworld.core.Simulation;
 import org.socialworld.core.TickObjectCooldown;
+import org.socialworld.datasource.pool.FunctionPool;
 import org.socialworld.knowledge.Knowledge;
 import org.socialworld.knowledge.KnowledgeElement;
 import org.socialworld.knowledge.KnownPathsPool;
@@ -368,6 +370,28 @@ public class StateAnimal extends StateSimulationObject {
 	final public SimulationObject getInventoryItem(InventoryPlace place) {
 		if (this.inventory == null) return NoSimulationObject.getObjectNothing();
 		return this.inventory.get(place);
+	}
+
+	/**
+	 * Saving (save concept D10, step 4, 2026-11-30): after the part of StateSimulationObject the attributes, the chest
+	 * and the active move direction, and every place of the inventory that holds an item.
+	 */
+	@Override
+	void save(IAccessToken token, ISaveData toTarget) {
+		super.save(token, toTarget);
+		int values[] = new int[this.attributes.length()];
+		for (int i = 0; i < values.length; i++) values[i] = this.attributes.get(i);
+		toTarget.attributes(values);
+		if (this.attributeCalculatorMatrix != null)	// D14: only the reference to the matrix in swpool_matrix
+			toTarget.attributeMatrix(FunctionPool.getInstance().getMatrixFuncIDFromDB(this.attributeCalculatorMatrix));
+		saveDirection(token, toTarget, ISaveData.DirectionKind.chest, this.directionChest);
+		saveDirection(token, toTarget, ISaveData.DirectionKind.activeMove, this.directionActiveMove);
+		if (this.inventory == null) return;
+		for (InventoryPlace place : InventoryPlace.values()) {
+			if (place == InventoryPlace.noWhere) continue;
+			SimulationObject item = this.inventory.get(place);
+			if (item != null && item.isSimulationObject()) toTarget.inventoryPlace(place, item.getObjectID());
+		}
 	}
 
 	final public boolean canPutToInventory(InventoryPlace place, SimulationObject item) {

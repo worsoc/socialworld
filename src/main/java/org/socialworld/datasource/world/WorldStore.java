@@ -1,0 +1,75 @@
+/*
+ * Social World
+ * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
+package org.socialworld.datasource.world;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
+
+import org.socialworld.actions.handle.InventoryPlace;
+import org.socialworld.datasource.tablesSimulation.TableItemPlace;
+import org.socialworld.datasource.tablesSimulation.TableObject;
+import org.socialworld.datasource.tablesSimulation.TableObjectDirection;
+import org.socialworld.datasource.tablesSimulation.TablePosition;
+import org.socialworld.objects.ISaveData;
+
+/**
+ * Where the world is written to (save concept 6, step 5, 2026-11-30). The table version writes the sw_ tables, the
+ * version in memory is for tests: no test writes to the database. WorldSaving calls the methods in the order of
+ * concept 6 and stops at the first one that fails, so the mark is missing then.
+ * <p>
+ * Every writing method returns whether it succeeded.
+ */
+public interface WorldStore {
+
+	/** @return the mark of the saved world (step 6), null if there is none or it cannot be read */
+	WorldMark readMark();
+
+	/** Step 1: deletes the row in sw_world, so a world half written is never taken for a saved one. */
+	boolean deleteMark();
+
+	/**
+	 * Step 2: empties the tables with the data of the objects, the child tables before sw_object; the rows of
+	 * sw_object stay, only their columns are emptied; then the old positions of the objects are deleted.
+	 */
+	boolean clearObjectData();
+
+	/** @return the pos_id the first new position gets (D8: the highest + 1) */
+	int newPosID();
+
+	boolean insertPositions(List<TablePosition.Row> positions);
+
+	/** Before every table that refers to sw_object; the positions are written before. */
+	boolean saveObjects(List<TableObject.WorldRow> objects);
+
+	boolean insertAttributes(Map<Integer, int[]> attributesByID);
+
+	boolean insertTypes(ISaveData.TypesKind kind, Map<Integer, int[]> typesByID);
+
+	boolean insertDirections(List<TableObjectDirection.Row> directions);
+
+	boolean insertInventories(Map<Integer, Map<InventoryPlace, Integer>> itemsByHuman);
+
+	boolean insertItemPlaces(List<TableItemPlace.Row> places);
+
+	boolean insertItems(Map<Integer, Integer> sideByID);
+
+	/** Step 4, the last: the mark that there is a saved world. */
+	boolean insertMark(LocalDateTime createdAt, long simTime, int objectCount, int formatVersion);
+}

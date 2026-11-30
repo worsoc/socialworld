@@ -410,6 +410,50 @@ public abstract class StateSimulationObject extends ListenedBase implements IObj
 		return (con != null) ? con.getOffset() : Vector.get0Vector();
 	}
 
+///////////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////    SAVE      ////////////////////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////////////
+
+	/**
+	 * Writes the part of this class into the target (save concept D10, step 4, 2026-11-30); a subclass writes its
+	 * part after super.save. Called only by SimulationObject.save, after it checked the token.
+	 */
+	void save(IAccessToken token, ISaveData toTarget) {
+		if (this.position != null && !this.position.isObjectNothing()) {
+			Vector vector = this.position.getVector(token);
+			toTarget.position(vector.getX(), vector.getY(), vector.getZ());
+		}
+		toTarget.massAndVolume(this.mass, this.volume);
+		toTarget.state2ActionType(this.state2ActionType);
+		saveTypes(toTarget, ISaveData.TypesKind.influence, this.influenceTypeForEventType);
+		saveTypes(toTarget, ISaveData.TypesKind.reaction, this.reactionTypeForEventType);
+		saveTypes(toTarget, ISaveData.TypesKind.perception, this.perceptionTypeForEventType);
+		saveDirection(token, toTarget, ISaveData.DirectionKind.move, this.directionMove);
+		saveDirection(token, toTarget, ISaveData.DirectionKind.velocityActive, this.velocityActive);
+		saveDirection(token, toTarget, ISaveData.DirectionKind.velocityPassive, this.velocityPassive);
+		Connection con = connectionToCarrier();
+		if (con != null && con.getObject1() != null && con.getObject1().isSimulationObject()) {
+			Vector offset = (con.getOffset() != null) ? con.getOffset() : Vector.get0Vector();
+			toTarget.heldBy(con.getObject1().getObjectID(), con.type, offset.getX(), offset.getY(), offset.getZ());
+		}
+	}
+
+	private static void saveTypes(ISaveData toTarget, ISaveData.TypesKind kind, int types[]) {
+		if (types != null) toTarget.types(kind, types.clone());
+	}
+
+	/**
+	 * A direction that is not set is left out: null, the nothing object, or the 0 vector with power 0 (what a new
+	 * state has; loading gives the same).
+	 */
+	static void saveDirection(IAccessToken token, ISaveData toTarget, ISaveData.DirectionKind kind, Direction direction) {
+		if (direction == null || direction.isObjectNothing()) return;
+		Vector vector = direction.getVector(token);
+		if (vector == null) return;
+		if (direction.getPower() == 0f && vector.getX() == 0f && vector.getY() == 0f && vector.getZ() == 0f) return;
+		toTarget.direction(kind, vector.getX(), vector.getY(), vector.getZ(), direction.getPower());
+	}
+
 	/**
 	 * @return the objects this one carries (connection carried)
 	 */

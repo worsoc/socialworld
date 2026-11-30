@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2020  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -37,6 +38,8 @@ public enum SimulationCluster {
 	_event(61),
 	simulationObject(71),
 	inventory(81),
+	// saving the world (save concept D10, 2026-11-30): objects write their data into an ISaveData
+	persistence(91),
 	objectMaster(1001),
 	expressionEvaluate(2001),
 	expressionCalculate(2002),

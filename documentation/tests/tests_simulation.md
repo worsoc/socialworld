@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): the running simulation core: start, attributes, core, actions, objects.
 
-**37 test classes, 172 tests.**
+**38 test classes, 176 tests.**
 
 ## Overview
 
@@ -31,6 +31,7 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Objects | `FoodAndDrinksCatalogTest` | 5 | the 11 kinds of food and 2 new drinks: created without database, eatable or drinkable, lexeme value, food values, perishable, abilities | – |
 | Objects | `ContainerAccessTest` | 2 | only a valid token of the cluster inventory may put into or take out of a container | – |
 | Objects | `ReadConnectionsTest` | 5 | isCarried, getCarrier, isInside and getContents only with a token: inventory all four, act two, visualize getContents, others the neutral answer | no database |
+| Objects | `SaveDataTest` | 4 | an object writes its data itself into an ISaveData (save concept D10): object, state, animal and item part, inventory places, holder with offset, side; only for the cluster persistence; arrays as copies | no database |
 | Objects | `OwnActionHandlerTest` | 2 | only the own action handler may end the meal (eatUp) or stop the active move, as in doAction | no database (eatUp test) |
 | Objects | `LeaveSimulationTest` | 4 | an object leaving the simulation lets go of everything and everything lets go of it: container, content, carrier's place; only with the right to remove | no database |
 | Objects | `ItemSideTest` | 4 | the side of an item lies in its state, written only through HiddenItem and WriteAccessToItem with the grant side (or all) | no database (tests with states) |
@@ -498,6 +499,22 @@ P5 (2026-11-24): what an object carries, holds or is carried by is read only wit
 
 - **Not checked:** the callers with their real tokens (InventoryCalculator, ACT); a wrong token would show as wrong behaviour in a run (e.g. `take` taking a carried item).
 - **Needs:** the database for the tests that create objects with a state (a state reads its `CacheTableState…` when it is created); without it they skip themselves (`DatabaseAssumptions.assumeDatabaseIsAvailable`, 2026-11-24).
+
+### `SaveDataTest`
+
+`src/test/java/org/socialworld/objects/SaveDataTest.java`
+
+Saving the world turned round (save concept D10, step 4, 2026-11-30): nobody reads the protected data of an object from outside; `SimulationObject.save(token, toTarget)` writes who the object is, and the state classes add their part (`StateSimulationObject`, then `StateAnimal` or `StateItem`). Only a valid token of the cluster `persistence` opens the way. The target in the tests (`RecordingSaveData`, test sources) keeps every call as a line.
+
+| Test | Checks |
+|---|---|
+| `aHuman_writesItsObject_stateAndAnimalPart_andItsInventoryPlaces` | first the object line (ID, type, class), then position, mass and volume, state2act, the influence types, the active velocity, the chest direction, 9 attributes, the matrix by its func_id (0 for a test matrix, D14), the knife on the right hand; no holder, no side; the knife: held by the human (carried, offset −300 mm), side none, no attributes, no matrix, no inventory, no unset direction |
+| `anItemInAContainer_isHeldInside_andAPairPieceWritesItsSide` | the bread is held by the sack (inside), the sack by nobody; a left shoe writes its side, without a position none is written |
+| `anyOtherToken_anInvalidOne_noneOrNoTarget_writeNothing` | inventory, visualize, total, an invalid persistence token and null give false; no target gives false; nothing is written |
+| `theArrays_areCopies_theTargetCannotWriteIntoTheState` | changing the received reaction types does not change what the next save writes |
+
+- **Not checked:** the view direction (it lies in `StateSeer`, saved in `swstate_seer`); the real token from `datasource.world` (the tests use their own with the cluster persistence, as the other token tests do).
+- **Needs:** the database for creating the states (`CacheTableState…`); without it the tests skip themselves (`DatabaseAssumptions`).
 
 ### `OwnActionHandlerTest`
 

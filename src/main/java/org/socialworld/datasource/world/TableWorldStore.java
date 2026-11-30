@@ -1,0 +1,168 @@
+/*
+ * Social World
+ * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
+package org.socialworld.datasource.world;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
+
+import org.socialworld.actions.handle.InventoryPlace;
+import org.socialworld.datasource.mariaDB.Table;
+import org.socialworld.datasource.tablesSimulation.TableInfluenceByEvent;
+import org.socialworld.datasource.tablesSimulation.TableInventory;
+import org.socialworld.datasource.tablesSimulation.TableItem;
+import org.socialworld.datasource.tablesSimulation.TableItemPlace;
+import org.socialworld.datasource.tablesSimulation.TableObject;
+import org.socialworld.datasource.tablesSimulation.TableObjectDirection;
+import org.socialworld.datasource.tablesSimulation.TablePerceptionByEvent;
+import org.socialworld.datasource.tablesSimulation.TablePosition;
+import org.socialworld.datasource.tablesSimulation.TableReactionByEvent;
+import org.socialworld.datasource.tablesSimulation.TableState;
+import org.socialworld.datasource.tablesSimulation.TableTypesByEvent;
+import org.socialworld.datasource.tablesSimulation.TableWorld;
+import org.socialworld.objects.ISaveData;
+
+/**
+ * The world into the sw_ tables (save concept 6, step 5, 2026-11-30). A table class opens its connection in its
+ * constructor, so each method makes the tables it needs.
+ */
+public class TableWorldStore implements WorldStore {
+
+	@Override
+	public WorldMark readMark() {
+		try {
+			TableWorld table = new TableWorld();
+			table.selectWorld();
+			if (!table.hasWorld()) return null;
+			return new WorldMark(table.getCreatedAt(0), table.getSimTime(0), table.getObjectCount(0),
+					table.getFormatVersion(0));
+		}
+		catch (RuntimeException e) {	// e.g. sw_world is missing: then there is no saved world either
+			System.err.println("World: sw_world cannot be read (" + e + ")");
+			return null;
+		}
+	}
+
+	@Override
+	public boolean deleteMark() {
+		return clear(new TableWorld());
+	}
+
+	@Override
+	public boolean clearObjectData() {
+		// the child tables first: each of them refers to sw_object
+		Table[] children = { new TableState(), new TableInfluenceByEvent(), new TableReactionByEvent(),
+				new TablePerceptionByEvent(), new TableObjectDirection(), new TableInventory(), new TableItemPlace(),
+				new TableItem() };
+		for (Table child : children) {
+			if (!clear(child)) return false;
+		}
+		// the rows of sw_object stay; once none points to a position, the old positions of the objects can go (4.2)
+		TableObject objects = new TableObject();
+		List<Integer> posIDs = objects.selectPositionIDs();
+		objects.clearWorldColumns();
+		if (!objects.executionWasSuccessful()) return false;
+		TablePosition positions = new TablePosition();
+		positions.delete(posIDs);
+		return positions.executionWasSuccessful();
+	}
+
+	@Override
+	public int newPosID() {
+		return new TablePosition().getNewPosID();
+	}
+
+	@Override
+	public boolean insertPositions(List<TablePosition.Row> rows) {
+		TablePosition table = new TablePosition();
+		table.insert(rows);
+		return table.executionWasSuccessful();
+	}
+
+	@Override
+	public boolean saveObjects(List<TableObject.WorldRow> rows) {
+		TableObject table = new TableObject();
+		table.saveWorld(rows);
+		return table.executionWasSuccessful();
+	}
+
+	@Override
+	public boolean insertAttributes(Map<Integer, int[]> attributesByID) {
+		TableState table = new TableState();
+		table.insert(attributesByID);
+		return table.executionWasSuccessful();
+	}
+
+	@Override
+	public boolean insertTypes(ISaveData.TypesKind kind, Map<Integer, int[]> typesByID) {
+		TableTypesByEvent table;
+		switch (kind) {
+		case influence:
+			table = new TableInfluenceByEvent();
+			break;
+		case reaction:
+			table = new TableReactionByEvent();
+			break;
+		default:
+			table = new TablePerceptionByEvent();
+		}
+		table.insert(typesByID);
+		return table.executionWasSuccessful();
+	}
+
+	@Override
+	public boolean insertDirections(List<TableObjectDirection.Row> rows) {
+		TableObjectDirection table = new TableObjectDirection();
+		table.insert(rows);
+		return table.executionWasSuccessful();
+	}
+
+	@Override
+	public boolean insertInventories(Map<Integer, Map<InventoryPlace, Integer>> itemsByHuman) {
+		TableInventory table = new TableInventory();
+		table.insert(itemsByHuman);
+		return table.executionWasSuccessful();
+	}
+
+	@Override
+	public boolean insertItemPlaces(List<TableItemPlace.Row> rows) {
+		TableItemPlace table = new TableItemPlace();
+		table.insert(rows);
+		return table.executionWasSuccessful();
+	}
+
+	@Override
+	public boolean insertItems(Map<Integer, Integer> sideByID) {
+		TableItem table = new TableItem();
+		table.insert(sideByID);
+		return table.executionWasSuccessful();
+	}
+
+	@Override
+	public boolean insertMark(LocalDateTime createdAt, long simTime, int objectCount, int formatVersion) {
+		TableWorld table = new TableWorld();
+		table.insert(createdAt, simTime, objectCount, formatVersion);
+		return table.executionWasSuccessful();
+	}
+
+	private static boolean clear(Table table) {
+		table.clear();
+		return table.executionWasSuccessful();
+	}
+}
