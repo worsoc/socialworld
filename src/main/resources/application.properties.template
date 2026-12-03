@@ -2,3 +2,7 @@ db.url=jdbc:mariadb://localhost:3306/sw1?sslMode=disable
 db.user=dein_lokaler_user
 db.password=dein_lokales_passwort
 
+# ground of the simulation (ground concept H1b): the GTE map and its cell; empty map.file = no ground,
+# empty map.cell = the cell in the middle of the map; the path holds only on this computer
+map.file=
+map.cell=

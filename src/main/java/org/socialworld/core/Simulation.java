@@ -24,6 +24,7 @@ import org.socialworld.propertyChange.ChangedProperty;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.util.List;
 
 import org.socialworld.SocialWorld;
 import org.socialworld.attributes.ActualTime;
@@ -40,6 +41,8 @@ import org.socialworld.datasource.pool.EventInfluenceDescriptionPool;
 import org.socialworld.datasource.pool.EventReactionDescriptionPool;
 import org.socialworld.datasource.pool.State2ActionDescriptionPool;
 import org.socialworld.datasource.world.LoadedWorld;
+import org.socialworld.map.ground.GroundConfig;
+import org.socialworld.map.ground.WorldGround;
 import org.socialworld.datasource.world.WorldCheck;
 import org.socialworld.datasource.world.WorldMark;
 import org.socialworld.datasource.world.WorldReading;
@@ -85,6 +88,12 @@ public class Simulation extends SocialWorldThread {
 	private volatile boolean worldReady = false;
 	// the wall clock at the first second of the run, 0 before it; sim_time of a running save counts from here (F12)
 	private volatile long firstSecondAt = 0;
+
+	// ground concept H1b (2026-12-01): the ground from application.properties, loaded first in startSimulation;
+	// none before that and without a map (Q6). Never changed afterwards, so every thread may read it.
+	private volatile WorldGround ground = WorldGround.none();
+	// ground concept H1d: the notice when a saved world is loaded on another ground than it was saved on, else null
+	private volatile String groundNotice = null;
 
 	private Simulation() {
 		
@@ -143,6 +152,12 @@ public class Simulation extends SocialWorldThread {
 	 */
 	public boolean startSimulation() {
 
+		// the ground first (ground concept H1b, Q1): from the config, for a new and a saved world alike
+		GroundConfig.Loaded loadedGround = GroundConfig.load();
+		this.ground = loadedGround.ground;
+		if (loadedGround.failed) System.err.println(loadedGround.line);
+		else System.out.println(loadedGround.line);
+
 		WorldStart.Decision world = WorldStart.decide();
 		System.out.println(world.reason);
 		if (world.creates()) {
@@ -161,6 +176,7 @@ public class Simulation extends SocialWorldThread {
 			// then the world is saved (save concept step 5)
 			this.startCreation.createObjects();
 			this.startCreation = null;
+			placeAllOnGround();
 		}
 
 		EventInfluenceDescriptionPool.getInstance();
@@ -185,7 +201,7 @@ public class Simulation extends SocialWorldThread {
 		if (!this.worldReady) outcome = new RunningSaving.Outcome(false,
 				"World: NOT saved, the world is not created or loaded yet; the saved world is unchanged.");
 		else outcome = RunningSaving.save(this.objectMaster::getAllSimulationObjects,
-				objects -> WorldSaving.saveRunningWorld(objects, simTime()), RunningSaving.PAUSE_TIMEOUT_MS);
+				objects -> WorldSaving.saveRunningWorld(objects, simTime(), this.ground.fingerprint()), RunningSaving.PAUSE_TIMEOUT_MS);
 		if (outcome.saved) System.out.println(outcome.line);
 		else System.err.println(outcome.line);
 		return outcome;
@@ -220,7 +236,23 @@ public class Simulation extends SocialWorldThread {
 					+ "(DCT, button \"Welt verwerfen\").");
 			return false;
 		}
+		placeAllOnGround();
+		// the ground it was saved on against the ground of now (ground concept H1d): only a notice, never a refusal
+		this.groundNotice = WorldGround.noticeOnLoad(mark.groundFingerprint, this.ground.fingerprint());
+		if (this.groundNotice != null) System.err.println(this.groundNotice);
 		return true;
+	}
+
+	/**
+	 * Ground concept H2b (Q5, E7, 2026-12-01): after creating or loading, every object is set on the ground through
+	 * the technical event placeOnGround; the PositionCalculator does it, carried objects follow their carrier. The
+	 * start positions in the database stay as they are. Without ground nothing is sent (Q6).
+	 */
+	private void placeAllOnGround() {
+		if (!this.ground.hasGround()) return;
+		List<SimulationObject> objects = this.objectMaster.getAllSimulationObjects();
+		for (SimulationObject object : objects) object.placeOnGround();
+		System.out.println("Boden: " + objects.size() + " Objekte werden auf den Boden gesetzt (Getragene folgen ihrem Träger)");
 	}
 
 	/**
@@ -229,7 +261,7 @@ public class Simulation extends SocialWorldThread {
 	 * @return false if the cache of swstate_composition had been read before the table was emptied
 	 */
 	private boolean prepareCreation() {
-		this.startCreation = new StartCreation(this.objectMaster, this.searchByPosition);
+		this.startCreation = new StartCreation(this.objectMaster, this.searchByPosition, this.ground.fingerprint());
 		// body build concept 9.1 (2026-11-25): the composition is the first state the simulation saves itself.
 		// Filled means loading, which is not promising yet. Since 2026-11-26 the start empties the table itself
 		// instead of refusing, so every run derives the composition anew.
@@ -310,6 +342,16 @@ public class Simulation extends SocialWorldThread {
 		return this.objectMaster;
 	}
 	
+	/** @return the ground of the simulation (ground concept H1b), never null; without a map it has no ground */
+	public WorldGround getGround() {
+		return this.ground;
+	}
+
+	/** @return the notice that a saved world was loaded on another ground (ground concept H1d), null if none */
+	public String getGroundNotice() {
+		return this.groundNotice;
+	}
+
 	public ObjectByPositionSearch getObjectSearch() {
 		return this.searchByPosition;
 	}

@@ -51,7 +51,7 @@ public class TableWorldStore implements WorldStore {
 			table.selectWorld();
 			if (!table.hasWorld()) return null;
 			return new WorldMark(table.getCreatedAt(0), table.getSimTime(0), table.getObjectCount(0),
-					table.getFormatVersion(0));
+					table.getFormatVersion(0), table.getGroundFingerprint(0));
 		}
 		catch (RuntimeException e) {	// e.g. sw_world is missing: then there is no saved world either
 			System.err.println("World: sw_world cannot be read (" + e + ")");
@@ -168,9 +168,10 @@ public class TableWorldStore implements WorldStore {
 	}
 
 	@Override
-	public boolean insertMark(LocalDateTime createdAt, long simTime, int objectCount, int formatVersion) {
+	public boolean insertMark(LocalDateTime createdAt, long simTime, int objectCount, int formatVersion,
+			String groundFingerprint) {
 		TableWorld table = new TableWorld();
-		table.insert(createdAt, simTime, objectCount, formatVersion);
+		table.insert(createdAt, simTime, objectCount, formatVersion, groundFingerprint);
 		return table.executionWasSuccessful();
 	}
 

@@ -42,7 +42,7 @@ class WorldCheckTest {
 		final LoadedWorld world;
 
 		World(int objectCount) {
-			world = new LoadedWorld(new WorldMark("2026-11-30 11:01:02", 0L, objectCount, WorldSaving.FORMAT_VERSION));
+			world = new LoadedWorld(new WorldMark("2026-11-30 11:01:02", 0L, objectCount, WorldSaving.FORMAT_VERSION, null));
 		}
 
 		LoadedWorld.LoadedObject human(int id) {

@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -24,6 +25,7 @@ import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
@@ -36,6 +38,7 @@ import java.util.function.BiConsumer;
 import java.util.function.IntConsumer;
 
 import javax.swing.JPanel;
+import javax.swing.ToolTipManager;
 import javax.swing.JViewport;
 
 import org.socialworld.actions.ActionMode;
@@ -46,6 +49,8 @@ import org.socialworld.visualize.SimColorConstants;
  * The scale is fitted once and then stays fixed; the map lies in a scroll pane and grows when
  * a human leaves it (see ActionMapFrame). Each human is coloured by its running action
  * (see ActionColors), a legend lists the actions running now.
+ * With a GTE map (see ActionTerrain) the ground lies underneath: the material as colour, the slopes shaded
+ * as if lit from the north west; the tooltip tells material, height and inclination under the mouse.
  */
 final class ActionMapPanel extends JPanel {
 
@@ -62,6 +67,7 @@ final class ActionMapPanel extends JPanel {
 	private static final Color COLOR_RANGE_FILL = new Color(214, 96, 20, 36);
 	private static final Color COLOR_RANGE_LINE = new Color(214, 96, 20);
 	private static final int SCALE_BAR_MILLIMETERS = 10000;
+	private static final Color COLOR_DOT_OUTLINE = new Color(40, 40, 40);
 
 	private Map<Integer, Point> positions = new HashMap<Integer, Point>();
 	private List<Integer> objectsInRange = new ArrayList<Integer>();
@@ -77,8 +83,14 @@ final class ActionMapPanel extends JPanel {
 	private Point draggedTo = new Point();
 	private boolean dragging;
 
+	private ActionTerrain terrain;
+	/** the ground drawn last, for the part seen then; drawn anew when the part seen or the scale changes */
+	private BufferedImage backdrop;
+	private String backdropKey = "";
+
 	ActionMapPanel() {
-		setBackground(Color.WHITE);
+		// gray as the ground outside the cell: without a map there is no ground at all (2026-12-01)
+		setBackground(ActionTerrainImage.COLOR_NO_GROUND);
 
 		MouseAdapter mouse = new MouseAdapter() {
 			@Override
@@ -115,6 +127,35 @@ final class ActionMapPanel extends JPanel {
 		};
 		addMouseListener(mouse);
 		addMouseMotionListener(mouse);
+	}
+
+	/** The ground under the humans, null for none. */
+	void setTerrain(ActionTerrain terrain) {
+		this.terrain = terrain;
+		backdrop = null;
+		backdropKey = "";
+		if (terrain != null) ToolTipManager.sharedInstance().registerComponent(this);
+		else ToolTipManager.sharedInstance().unregisterComponent(this);
+		repaint();
+	}
+
+	@Override
+	public String getToolTipText(MouseEvent event) {
+		if (terrain == null) return null;
+
+		ActionMapScale scale = createScale();
+		int x = scale.toWorldX(event.getX());
+		int y = scale.toWorldY(event.getY());
+		StringBuilder text = new StringBuilder(String.format(Locale.GERMANY, "x %.1f m, y %.1f m: ", x / 1000.0, y / 1000.0));
+		text.append(ActionTerrain.nameOf(terrain.materialAt(x, y)));
+		double height = terrain.heightAt(x, y);
+		if (Double.isNaN(height)) {
+			text.append(", keine Höhe");
+		}
+		else {
+			text.append(String.format(Locale.GERMANY, ", Höhe %.1f m, Neigung %.1f°", height, terrain.inclinationAt(x, y)));
+		}
+		return text.toString();
 	}
 
 	void setSelectionListener(IntConsumer listener) {
@@ -185,6 +226,7 @@ final class ActionMapPanel extends JPanel {
 
 		ActionMapScale scale = createScale();
 
+		drawTerrain(g, scale);
 		drawRange(g, scale);
 		for (Map.Entry<Integer, Point> entry : positions.entrySet()) {
 			drawHuman(g, scale, entry.getKey(), entry.getValue());
@@ -192,6 +234,21 @@ final class ActionMapPanel extends JPanel {
 		drawDragged(g, scale);
 		drawScaleBar(g, scale);
 		drawLegend(g);
+	}
+
+	/** the ground of the part seen, pixel by pixel, each pixel taken from the ground at its middle */
+	private void drawTerrain(Graphics2D g, ActionMapScale scale) {
+		if (terrain == null) return;
+
+		Rectangle visible = getVisibleRect();
+		if (visible.width <= 0 || visible.height <= 0) return;
+
+		String key = visible + " " + scale.getScale() + " " + scale.toWorldX(0) + " " + scale.toWorldY(0);
+		if (backdrop == null || !key.equals(backdropKey)) {
+			backdrop = ActionTerrainImage.render(terrain, scale, visible);
+			backdropKey = key;
+		}
+		g.drawImage(backdrop, visible.x, visible.y, null);
 	}
 
 	private void drawDragged(Graphics2D g, ActionMapScale scale) {
@@ -234,6 +291,11 @@ final class ActionMapPanel extends JPanel {
 		Color fill = action != null ? action : isCauser ? COLOR_CAUSER : inRange ? COLOR_IN_RANGE : COLOR_HUMAN;
 		g.setColor(fill);
 		g.fillOval(x - size, y - size, 2 * size, 2 * size);
+		if (terrain != null) {
+			// on the ground a light dot needs an edge
+			g.setColor(COLOR_DOT_OUTLINE);
+			g.drawOval(x - size, y - size, 2 * size, 2 * size);
+		}
 
 		// with an action the fill shows the action, a ring keeps causer (black) and range (orange) visible
 		Color ring = action == null ? null : isCauser ? COLOR_CAUSER : inRange ? COLOR_IN_RANGE : null;
@@ -280,6 +342,11 @@ final class ActionMapPanel extends JPanel {
 		int x = visible.x + 8;
 		int y = visible.y + visible.height - 8;
 
+		if (terrain != null) {
+			// readable on dark ground as well
+			g.setColor(new Color(255, 255, 255, 210));
+			g.fillRect(x - 4, y - g.getFontMetrics().getHeight() - 4, length + 8, g.getFontMetrics().getHeight() + 8);
+		}
 		g.setColor(Color.BLACK);
 		g.drawLine(x, y, x + length, y);
 		g.drawString(SCALE_BAR_MILLIMETERS / 1000 + " m", x, y - 4);

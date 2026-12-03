@@ -89,8 +89,8 @@ public final class WorldSaving {
 	}
 
 	/** The start world into the tables (D9): right after the creation, simulation time 0. */
-	public static Result saveStartWorld(Collection<? extends SimulationObject> objects) {
-		return save(objects, new TableWorldStore(), new TableClassStore(), 0L, LocalDateTime.now());
+	public static Result saveStartWorld(Collection<? extends SimulationObject> objects, String groundFingerprint) {
+		return save(objects, new TableWorldStore(), new TableClassStore(), 0L, LocalDateTime.now(), groundFingerprint);
 	}
 
 	/**
@@ -98,9 +98,12 @@ public final class WorldSaving {
 	 * pause. The same tables and rows as the start world; what is lost (actions, knowledge, …) is listed in 8b.
 	 *
 	 * @param simTime the milliseconds since the first second of the run, only for information (F12)
+	 * @param groundFingerprint the fingerprint of the ground (ground concept H1c), null without ground
 	 */
-	public static Result saveRunningWorld(Collection<? extends SimulationObject> objects, long simTime) {
-		return saveKeepingTypes(objects, new TableWorldStore(), new TableClassStore(), simTime, LocalDateTime.now());
+	public static Result saveRunningWorld(Collection<? extends SimulationObject> objects, long simTime,
+			String groundFingerprint) {
+		return saveKeepingTypes(objects, new TableWorldStore(), new TableClassStore(), simTime, LocalDateTime.now(),
+				groundFingerprint);
 	}
 
 	/**
@@ -110,22 +113,25 @@ public final class WorldSaving {
 	 * running world is not checked; matching IDs are enough (E2).
 	 */
 	public static Result saveKeepingTypes(Collection<? extends SimulationObject> objects, WorldStore store,
-			ClassStore classes, long simTime, LocalDateTime now) {
+			ClassStore classes, long simTime, LocalDateTime now, String groundFingerprint) {
 		Result result = new Result();
 		result.typesKept = true;
-		return write(collect(objects, result), result, store, classes, simTime, now);
+		return write(collect(objects, result), result, store, classes, simTime, now, groundFingerprint);
 	}
 
-	/** With any store, e.g. the one in memory for tests. */
+	/**
+	 * With any store, e.g. the one in memory for tests.
+	 * @param groundFingerprint goes into the mark (ground concept H1c), null without ground
+	 */
 	public static Result save(Collection<? extends SimulationObject> objects, WorldStore store, ClassStore classes,
-			long simTime, LocalDateTime now) {
+			long simTime, LocalDateTime now, String groundFingerprint) {
 		Result result = new Result();
-		return write(collect(objects, result), result, store, classes, simTime, now);
+		return write(collect(objects, result), result, store, classes, simTime, now, groundFingerprint);
 	}
 
 	/** Writes what the objects wrote into toTarget, in the order of concept 6. */
 	static Result write(WorldSaveData toTarget, Result result, WorldStore store, ClassStore classes, long simTime,
-			LocalDateTime now) {
+			LocalDateTime now, String groundFingerprint) {
 		result.objects = toTarget.objects.size();
 		result.attributeArrays = toTarget.attributes.size();
 		result.directions = toTarget.directions.size();
@@ -189,7 +195,7 @@ public final class WorldSaving {
 		if (!store.insertItemPlaces(toTarget.itemPlaces)) return failed(result, "sw_item_place");
 		if (!store.insertItems(toTarget.sides)) return failed(result, "sw_item");
 
-		if (!store.insertMark(now, simTime, result.objects, FORMAT_VERSION)) return failed(result, "the mark in sw_world");
+		if (!store.insertMark(now, simTime, result.objects, FORMAT_VERSION, groundFingerprint)) return failed(result, "the mark in sw_world");
 		return result;
 	}
 

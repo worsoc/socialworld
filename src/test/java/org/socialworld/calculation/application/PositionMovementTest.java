@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -20,9 +21,16 @@ package org.socialworld.calculation.application;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
+import java.util.Arrays;
+import java.util.Collections;
+
 import org.junit.jupiter.api.Test;
 import org.socialworld.calculation.geometry.Vector;
 import org.socialworld.core.EventType;
+import org.socialworld.map.ground.GroundCell;
+import org.socialworld.map.ground.WorldGround;
+import org.socialworld.tools.glblTerrainEditor.MacroMap;
+import org.socialworld.tools.mct.LTileRaster;
 
 /**
  * The vector arithmetic of the technical position movement (movement concept 2026-11-19, M2 and M3)
@@ -219,5 +227,75 @@ public class PositionMovementTest {
     assertVector(away, 0.70710677f, 0.70710677f, 0);
     // standing where the hitter stood: along the blow
     assertVector(PositionCalculator.awayFromCauser(new Vector(0, 0, 0), new Vector(2, 0, 0)), 1, 0, 0);
+  }
+
+  // ---------------------------------------------------------------- ground concept H2 (Z2)
+
+  /** the real raster of TileGridCubesTest, offset 100 m: a cell with slopes */
+  private static WorldGround slopedGround() {
+    String raster = "L_2_0,L_0_0,L_10_-1,L_1_-1,L_17_-1,L_6_-2,L_8_-2,L_0_-2,L_14_-3,L_9_0,L_3_0,L_17_0,L_7_-1,L_11_-1,L_17_-1,L_2_-2,L_14_-3,L_9_-3,L_4_0,L_12_0,L_8_0,L_14_-1,L_12_-1,L_19_-1,L_19_-2,L_19_-3,L_16_-3,L_13_-1,L_14_-1,L_13_-1,L_10_-1,L_14_-2,L_8_-2,L_10_-3,L_11_-4,L_18_-3,L_7_-1,L_10_-1,L_4_-1,L_19_-1,L_19_-2,L_12_-3,L_19_-3,L_12_-4,L_16_-3,L_0_0,L_10_-1,L_14_-2,L_19_-2,L_19_-3,L_13_-4,L_10_-4,L_1_-4,L_6_-4,L_12_-1,L_19_-1,L_19_-2,L_19_-3,L_8_-4,L_5_-4,L_11_-4,L_6_-4,L_9_-4,L_13_-2,L_10_-2,L_10_-3,L_11_-4,L_2_-4,L_4_-4,L_13_-4,L_11_-4,L_18_-3,L_5_-2,L_10_-2,L_11_-3,L_2_-3,L_11_-4,L_3_-4,L_6_-4,L_12_-4,L_16_-3";
+    MacroMap map = new MacroMap(1, 1);
+    map.getCell(0, 0).setHeightRaster(LTileRaster.fromTokens(Arrays.asList(raster.split(","))), "test", 100);
+    return WorldGround.of(new GroundCell(map));
+  }
+
+  @Test
+  void onGround_takesTheHeightOfTheGroundAsZ_inMillimeters() {
+    WorldGround ground = slopedGround();
+    Vector position = new Vector(120000, -45000, 0);
+
+    Vector placed = PositionCalculator.onGround(position, new Vector(1400, 0, 0), ground);
+
+    assertThat((double) placed.getZ()).isCloseTo(ground.groundZ(120000, -45000), within(0.5));
+    assertThat((double) placed.getZ()).isCloseTo(ground.heightAt(120000, -45000) * 1000, within(0.5));
+    assertVector(placed, 120000, -45000, placed.getZ());
+    assertThat(position.getZ()).as("the position itself is not changed").isEqualTo(0);
+  }
+
+  @Test
+  void onGround_followsTheSlope_fromStepToStep() {
+    WorldGround ground = slopedGround();
+    // two places of different height in the north west and the south east of the cell
+    assertThat(ground.groundZ(-300000, 300000)).isNotEqualTo(ground.groundZ(300000, -300000));
+    Vector here = PositionCalculator.onGround(new Vector(-300000, 300000, 999999), Vector.get0Vector(), ground);
+    Vector there = PositionCalculator.onGround(new Vector(300000, -300000, 999999), Vector.get0Vector(), ground);
+
+    assertThat((double) here.getZ()).isCloseTo(ground.groundZ(-300000, 300000), within(0.5));
+    assertThat((double) there.getZ()).isCloseTo(ground.groundZ(300000, -300000), within(0.5));
+    assertThat(here.getZ()).isNotEqualTo(there.getZ());
+  }
+
+  @Test
+  void placeOnGround_isATechnicalEvent_andACarriedObjectIgnoresIt() {
+    // ground concept H2b: the start sets every object on the ground through its own technical event
+    assertThat(EventType.placeOnGround.getIndex()).isEqualTo(516);
+    assertThat(EventType.getEventType(516)).isEqualTo(EventType.placeOnGround);
+    assertThat(EventType.placeOnGround.isTechnical()).isTrue();
+    assertThat(org.socialworld.core.TechnicalEvent.PLACE_ON_GROUND.getEventType()).isEqualTo(EventType.placeOnGround);
+    // carried or inside a container: it follows its carrier instead (Q4)
+    assertThat(PositionCalculator.isIgnoredWhileCarried(EventType.placeOnGround, true)).isTrue();
+    assertThat(PositionCalculator.isIgnoredWhileCarried(EventType.placeOnGround, false)).isFalse();
+  }
+
+  @Test
+  void onGround_whoFlies_keepsZ() {
+    Vector placed = PositionCalculator.onGround(new Vector(0, 0, 5000), new Vector(0, 0, 3000), slopedGround());
+
+    assertVector(placed, 0, 0, 5000);
+  }
+
+  @Test
+  void onGround_withoutGround_orOutsideTheCell_keepsZ() {
+    assertVector(PositionCalculator.onGround(new Vector(0, 0, 1234), Vector.get0Vector(), WorldGround.none()), 0, 0, 1234);
+    assertVector(PositionCalculator.onGround(new Vector(400000, 0, 1234), Vector.get0Vector(), slopedGround()),
+        400000, 0, 1234);
+  }
+
+  @Test
+  void onGround_aFlatCellWithoutRaster_keepsZ() {
+    WorldGround noHeights = WorldGround.of(new GroundCell(new MacroMap(1, 1)));
+
+    assertVector(PositionCalculator.onGround(new Vector(0, 0, 1234), Vector.get0Vector(), noHeights), 0, 0, 1234);
+    assertThat(Collections.singletonList(noHeights.hasGround())).containsExactly(true);
   }
 }

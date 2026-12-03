@@ -33,6 +33,7 @@ import org.socialworld.core.Event;
 import org.socialworld.core.EventType;
 import org.socialworld.core.Simulation;
 import org.socialworld.core.SocialWorldThread;
+import org.socialworld.map.ground.WorldGround;
 import org.socialworld.objects.SimulationObject;
 import org.socialworld.objects.StateSimulationObject;
 import org.socialworld.objects.WriteAccessToSimulationObject;
@@ -260,6 +261,9 @@ public class PositionCalculator extends SocialWorldThread {
 		if (eventType == EventType.positionStep) {
 			return stepPosition(state, hiddenWriteAccess);
 		}
+		if (eventType == EventType.placeOnGround) {
+			return placeOnGround(state, hiddenWriteAccess);
+		}
 
 		Vector active = readVelocity(state, PropertyName.simobj_velocityActive);
 		Vector passive = readVelocity(state, PropertyName.simobj_velocityPassive);
@@ -339,6 +343,20 @@ public class PositionCalculator extends SocialWorldThread {
 		return returnSetPosition;
 	}
 
+	/**
+	 * Ground concept H2 (Z2, E6): who is on the ground has the height of the ground as z. Who flies (an active
+	 * velocity with a z part) keeps its z, and so does a position without ground or outside the cell (Q3, Q6).
+	 *
+	 * @return a new vector, the position itself is not changed
+	 */
+	static Vector onGround(Vector position, Vector activeVelocity, WorldGround ground) {
+		Vector result = new Vector(position);
+		if (activeVelocity.getZ() != 0) return result;
+		double z = ground.groundZ(position.getX(), position.getY());
+		if (!Double.isNaN(z)) result.setZ((float) z);
+		return result;
+	}
+
 	/** The position of a carried object: carrier + offset. */
 	static Vector followPosition(Vector carrierPosition, Vector offset) {
 		Vector position = new Vector(carrierPosition);
@@ -370,6 +388,8 @@ public class PositionCalculator extends SocialWorldThread {
 
 		Vector position = new Vector(positionOriginal.getVector(token));
 		position.add(scaled(sum, STEP_SECONDS));
+		// on the ground (ground concept H2, Z2): z is the height of the ground there, unless it flies
+		position = onGround(position, active, Simulation.getInstance().getGround());
 		Position newPosition = new Position(PropertyName.simobj_position, position);
 
 		int returnSetPosition = hiddenWriteAccess.setPosition(newPosition);
@@ -384,6 +404,27 @@ public class PositionCalculator extends SocialWorldThread {
 			System.out.println("MOVEDIR 4 step obj " + state.getObjectID() + " sum " + sum + " position " + position);
 		}
 		if (result != WriteAccessToSimulationObject.WRITE_ACCESS_RETURNS_SUCCESS) return result;
+		return POSITION_CALCULATOR_RETURNS_CHANGE;
+	}
+
+	/**
+	 * placeOnGround (ground concept H2b, Q5): z becomes the height of the ground, x and y stay; what the object
+	 * carries follows. Nothing changes without ground, outside the cell, for one that flies, or if z is right already.
+	 */
+	private int placeOnGround(StateSimulationObject state, HiddenSimulationObject hiddenWriteAccess) {
+		Position positionOriginal = getObjectRequester().requestPosition(token, state.getProperty(token, PropertyName.simobj_position), this);
+		if (positionOriginal.checkIsObjectNothing()) return POSITION_CALCULATOR_RETURNS_NO_CHANGE;
+
+		Vector position = new Vector(positionOriginal.getVector(token));
+		Vector placed = onGround(position, readVelocity(state, PropertyName.simobj_velocityActive),
+				Simulation.getInstance().getGround());
+		if (placed.getZ() == position.getZ()) return POSITION_CALCULATOR_RETURNS_NO_CHANGE;
+
+		Position newPosition = new Position(PropertyName.simobj_position, placed);
+		int returnSetPosition = hiddenWriteAccess.setPosition(newPosition);
+		if (returnSetPosition != WriteAccessToSimulationObject.WRITE_ACCESS_RETURNS_SUCCESS) return returnSetPosition;
+		updateObjectSearch(state.getObject(), positionOriginal, newPosition);
+		hiddenWriteAccess.letCarriedFollow();
 		return POSITION_CALCULATOR_RETURNS_CHANGE;
 	}
 

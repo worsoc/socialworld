@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): expressions, functions, knowledge, positions and vectors.
 
-**19 test classes, 128 tests.**
+**19 test classes, 134 tests.**
 
 ## Overview
 
@@ -20,7 +20,7 @@ Part of the [test overview](TESTS.md): expressions, functions, knowledge, positi
 | Calculation | `EventReactionDescriptionTest` | 4 | reaction rules as JSON for swpool_erd: readable tags, pair and one function, unknown event type | – |
 | Calculation | `EventInfluenceRulesFromDatabaseTest` | 1 | real rules with real arrays | no database or empty table |
 | Calculation | `PositionCalculatorSectorsTest` | 9 | whether a new position stays in the same search sectors | – |
-| Calculation | `PositionMovementTest` | 16 | technical position movement: impulse, friction and rest at 50 mm/s, bystander push 0.2 × v, blows (share of the intensity, away from the hitter, only the candidates event), time step, technical event types in their own block 512..527, no self-push | – |
+| Calculation | `PositionMovementTest` | 22 | technical position movement: impulse, friction and rest at 50 mm/s, bystander push 0.2 × v, blows (share of the intensity, away from the hitter, only the candidates event), time step, technical event types in their own block 512..527, no self-push, z on the ground after the step and at the start (ground concept H2) | – |
 | Calculation | `CarriedFollowTest` | 5 | carried objects take carrier + offset per place without drift, ignore every event but followCarrier, followCarrier is technical (514) | – |
 | Calculation | `InventoryCalculatorTest` | 10 | taking, dropping and switching: the hand (requested, else right, else left), the other hand, the reach of 1 m on the ground, the self inventory events; the own cluster inventory and what it may read; the start equipment only with the token core | – |
 | Calculation | `EatUpTest` | 3 | a meal that is over eats up what is eatable in the mouth: the technical event eatUp, what counts as eatable, removing from the search | partly: no database |
@@ -227,6 +227,12 @@ The technical position movement (movement concept 2026-11-19, steps M2 and M3): 
 | `onlyTheCandidatesEventOfABlowPushes_notTheTargetEvent` | targetWeapon… and targetPunch… (176-189) no longer change the position (B4), the candidates blows still do |
 | `blowImpulse_isAShareOfTheEventIntensity_withAnUpperLimit` | event intensity 5000 gives 500 mm/s for a fist (0.1) and 750 for a weapon (0.15); at most 3000, never negative, 0 for NaN (B3) |
 | `blowPushesAwayFromTheHitter_notAlongItsView` | the hitter looks east, the one hit stands north-east: pushed north-east (B2); standing on the hitter's place: along the blow |
+| `onGround_takesTheHeightOfTheGroundAsZ_inMillimeters` | ground concept H2 (Z2, 2026-12-01): after the step z is the height of the ground in mm (`WorldGround.groundZ`), x and y unchanged; the position given is not changed |
+| `onGround_followsTheSlope_fromStepToStep` | two places of different height in the cell give their own z |
+| `placeOnGround_isATechnicalEvent_andACarriedObjectIgnoresIt` | ground concept H2b: `placeOnGround` is the technical event 516 with its shared `TechnicalEvent`; a carried object (or one in a container) ignores it and follows its carrier |
+| `onGround_whoFlies_keepsZ` | an active velocity with a z part (E6) keeps z |
+| `onGround_withoutGround_orOutsideTheCell_keepsZ` | no ground (Q6) or outside the cell (Q3): z stays |
+| `onGround_aFlatCellWithoutRaster_keepsZ` | a cell without height raster has no height: z stays |
 
 - **Not checked:** the processing in `PositionCalculator` (it reads and writes the state of an object), the list of moving objects, the time step from `Simulation.nextTimeStep` and the stop at the end of a move in `ActionHandler`; they need a running simulation.
 

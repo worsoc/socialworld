@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): ground and volume (cubes) and the Map Creation Tool.
 
-**4 test classes, 42 tests.**
+**7 test classes, 71 tests.**
 
 ## Conventions
 
@@ -19,6 +19,9 @@ Part of the [test overview](TESTS.md): ground and volume (cubes) and the Map Cre
 | Map | `CubeTileAnalysisTest` | 10 | which tiles exist, their statistics and families | – |
 | Map | `CubeCatalogTest` | 11 | catalog equals `createTile`, `isFilled` | – |
 | MCT | `TileGridCubesTest` | 10 | map positions → cubes, against `LTileRaster` | – |
+| Ground | `GroundCellTest` | 12 | one cell of a GTE map as the ground of the simulation: origin, material per meter, height, inclination, loading a `.map` file, the fingerprint for `sw_world` | – |
+| Ground | `GroundConfigTest` | 8 | which ground `application.properties` names (`map.file`, `map.cell`), and no ground without it or when it cannot be loaded | – |
+| Ground | `WorldGroundTest` | 9 | the ground service: no ground anywhere without a cell, the cell's answers inside it, no ground outside; the notice when a saved world is loaded on another ground | – |
 
 ---
 
@@ -110,6 +113,58 @@ The catalog holds one tree per tile type (1/9 m for S and M, 1/3 m for L). The m
 
 - **Assumes:** a map grid has 9 × 9 tiles. The map counts from the top left to the bottom right, and inside the tile y points north.
 - **Not checked yet:** a real map with M and S tiles, because the generators only make L maps so far.
+
+---
+
+## Ground
+
+The ground of the simulation (ground concept H1, 2026-12-01; until H1a the ground logic was in the ACT's `ActionTerrain`): one macro cell of a GTE map (`.map`), 729 × 729 m, the origin of the simulation in its middle. The simulation counts x to the east and y to the north in millimetres, the GTE y to the south in metres. Material per square metre (meter delta before the meso field, 99 inherits), height from the `LTileRaster` of the cell plus its offset. Without a cell, and outside it, there is no ground. The maps are built in memory; two tests write a temporary `.map` file, nothing else.
+
+### `GroundCellTest`
+
+| Test | Checks |
+|---|---|
+| `putsTheOriginIntoTheMiddleOfTheCell` | without a chosen cell the middle cell of the map ([1,1] of 2 × 2); position 0 is 364.5 m into the cell; y to the north is y to the south in the GTE |
+| `showsOnlyTheChosenCell` | the material comes from the chosen cell only |
+| `takesTheMeterDeltaBeforeTheMesoField` | a meter delta wins over its meso field, the neighbouring metres keep the meso material |
+| `hasNoGroundOutsideTheCell` | beyond ±364.5 m there is no material (`NO_MATERIAL`) |
+| `readsTheHeightFromTheRasterPlusOffset` | height = raster height at the tile position + offset; NaN outside the cell and for a cell without raster |
+| `isFlatOnAFlatRaster` | a flat raster gives inclination 0, at the edge of the cell too (one-sided difference) |
+| `measuresTheInclinationAlongTheAxesOfTheSimulation` | on the real raster of `TileGridCubesTest`: the rise to the east and to the north and the inclination match the raster at many points |
+| `loadsACellFromAMapFileOfTheGte` | a map written by `GlobalTerrainExporter` and read again gives the same material and height; another cell without raster has no heights |
+| `refusesACellOutsideTheMap` | a cell outside the map is refused with an `IOException` naming it |
+| `fingerprint_isTheSameForTheSameCell_alsoReadFromAFile` | ground concept H1c (Q2): 64 hex digits (SHA-256 over material, raster and offset); the same cell gives the same fingerprint, also when read from a written `.map` |
+| `fingerprint_differsForAnotherCellOrAChangedCell` | another cell, one square meter of another material, another offset, another raster: each gives another fingerprint |
+| `fingerprint_ofACellWithoutRaster_differsFromOneWithRaster` | a cell without height raster has a fingerprint too, different from the same cell with a flat raster |
+
+### `GroundConfigTest`
+
+Decision Q1 (ground concept H1b, 2026-12-01): the map and its cell come from `application.properties`, the path holds only on one computer. Without the file (as in CI) or without `map.file` there is no ground and no error (Q6). The tests pass the properties directly and never read `application.properties`; maps are written to temporary files.
+
+| Test | Checks |
+|---|---|
+| `withoutProperties_noGround_notFailed` | no `application.properties`: no ground, not counted as a failure, the line says why |
+| `withoutMapFile_noGround_notFailed` | `map.file` missing or blank: no ground, not a failure |
+| `missingFile_noGround_failed` | `map.file` names no file: no ground, a failure naming the path |
+| `invalidCell_noGround_failed` | `map.cell` that is not `x,y`: no ground, a failure naming the text |
+| `cellOutsideTheMap_noGround_failed` | a cell outside the map: no ground, a failure naming the cell |
+| `fileAndCell_loadThatCell` | file and cell (blanks allowed) load that cell; the line names cell, map size and file name |
+| `fileWithoutCell_loadsTheMiddleCell` | without `map.cell` the cell in the middle of the map |
+| `parseCell_readsXY_emptyIsTheMiddle` | `"16,4"` is the cell, empty is the middle, anything else is refused |
+
+### `WorldGroundTest`
+
+| Test | Checks |
+|---|---|
+| `none_hasNoGroundAnywhere` | without a cell: no material, height NaN and no z (`groundZ`), no gradient, inclination NaN, "Boden: keiner", no fingerprint (NULL in `sw_world`) |
+| `ofNull_isNone` | a ground of no cell is the same as no ground |
+| `withACell_answersFromTheCell` | material, height (raster + offset), z in millimeters (`groundZ`, H2), gradient, inclination and the fingerprint come from the cell |
+| `withACell_hasNoGroundOutsideIt` | outside the cell there is no ground |
+| `describe_namesCellMapAndHeights` | the line for the console names the cell, the size of the map, the heights and the span |
+| `noticeOnLoad_silentForTheSameGround_orNoGroundAtAll` | ground concept H1d: the same fingerprint (another String object), or no ground on both sides, gives no notice |
+| `noticeOnLoad_namesBothGrounds_whenTheyDiffer` | two fingerprints: a notice with the first 12 digits of both, the world is loaded anyway |
+| `noticeOnLoad_savedWithoutGround_nowWithGround` | saved without ground, loaded with one: a notice naming the ground of now |
+| `noticeOnLoad_savedWithGround_nowWithout` | saved on a ground, loaded without one: a notice naming the saved ground |
 
 ---
 

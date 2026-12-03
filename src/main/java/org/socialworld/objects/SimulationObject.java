@@ -722,6 +722,16 @@ public abstract class SimulationObject implements IObjectSender, IObjectReceiver
 	}
 
 	/**
+	 * Sets the object on the ground (ground concept H2b, Q5, 2026-12-01): z becomes the height of the ground at its
+	 * place, what it carries follows. Called by the simulation for every object after creating or loading the world;
+	 * the object hands in its own write access as for stepPosition. A carried object, one inside a container, one
+	 * that flies or one without ground below keeps its position.
+	 */
+	public final void placeOnGround() {
+		this.state.calculateTechnicalPositionEvent(TechnicalEvent.PLACE_ON_GROUND);
+	}
+
+	/**
 	 * The own move action has ended or was interrupted: the active velocity becomes 0 (concept G4).
 	 * Only the own action handler may call it (P2, G2, 2026-11-24, as doAction); any other caller changes nothing.
 	 */

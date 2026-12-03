@@ -46,6 +46,8 @@ class WorldSavingTest {
 	private static final String KNIFE = "org.socialworld.objects.concrete.tools.Knife";
 	private static final String SHOE = "org.socialworld.objects.concrete.clothes.Shoe";
 	private static final LocalDateTime NOW = LocalDateTime.of(2026, 11, 30, 12, 0);
+	/** a fingerprint of a ground as GroundCell gives it: 64 hex digits (ground concept H1c) */
+	private static final String GROUND = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 
 	/** A human with a knife in the right hand and a left shoe on the ground, as the objects would write them. */
 	static WorldSaveData aSmallWorld() {
@@ -83,7 +85,7 @@ class WorldSavingTest {
 		InMemoryWorldStore store = new InMemoryWorldStore(501);
 
 		WorldSaving.Result result = WorldSaving.write(aSmallWorld(), new WorldSaving.Result(), store,
-				classesWithTheHuman(), 0L, NOW);
+				classesWithTheHuman(), 0L, NOW, GROUND);
 
 		assertThat(result.succeeded()).isTrue();
 		assertThat(store.steps).containsExactly("deleteMark", "clearObjectData", "newPosID", "insertPositions",
@@ -92,6 +94,8 @@ class WorldSavingTest {
 				"insertMark");
 		assertThat(store.hasMark).isTrue();
 		assertThat(store.markObjectCount).isEqualTo(3);
+		// the fingerprint of the ground goes into the mark (ground concept H1c)
+		assertThat(store.markGroundFingerprint).isEqualTo(GROUND);
 		assertThat(result.toString()).startsWith("World: 3 objects saved (0 not), 2 positions, 2 new classes");
 	}
 
@@ -105,7 +109,7 @@ class WorldSavingTest {
 	@Test
 	void savingTheRunningWorld_keepsTheTypes_andDeletesOnlyThoseOfObjectsNoLongerSaved() {
 		InMemoryWorldStore store = new InMemoryWorldStore(501);
-		assertThat(WorldSaving.write(aSmallWorld(), new WorldSaving.Result(), store, classesWithTheHuman(), 0L, NOW)
+		assertThat(WorldSaving.write(aSmallWorld(), new WorldSaving.Result(), store, classesWithTheHuman(), 0L, NOW, null)
 				.succeeded()).isTrue();
 		int[] typesOfTheHuman = store.types.get(ISaveData.TypesKind.influence).get(7);
 		// an apple of the start world, eaten in the run: its types are still in two of the tables
@@ -114,7 +118,7 @@ class WorldSavingTest {
 		store.steps.clear();
 
 		WorldSaving.Result result = WorldSaving.write(aSmallWorld(), keepingTypes(), store, classesWithTheHuman(),
-				45070L, NOW);
+				45070L, NOW, GROUND);
 
 		assertThat(result.succeeded()).isTrue();
 		assertThat(store.steps).containsExactly("deleteMark", "clearObjectDataButTypes", "newPosID", "insertPositions",
@@ -126,6 +130,7 @@ class WorldSavingTest {
 		assertThat(result.typeRowsDeleted).isEqualTo(2);
 		assertThat(result.toString()).endsWith("2 items, types kept (2 rows of objects no longer saved deleted)");
 		assertThat(store.markSimTime).isEqualTo(45070L);
+		assertThat(store.markGroundFingerprint).isEqualTo(GROUND);
 	}
 
 	@Test
@@ -133,7 +138,7 @@ class WorldSavingTest {
 		InMemoryWorldStore store = new InMemoryWorldStore(1);
 		store.failAt("deleteTypesOfObjectsNotSaved");
 
-		WorldSaving.Result result = WorldSaving.write(aSmallWorld(), keepingTypes(), store, classesWithTheHuman(), 0L, NOW);
+		WorldSaving.Result result = WorldSaving.write(aSmallWorld(), keepingTypes(), store, classesWithTheHuman(), 0L, NOW, null);
 
 		assertThat(result.failedAt).isEqualTo("deleting the types of objects no longer saved");
 		assertThat(store.steps).endsWith("insertAttributes", "deleteTypesOfObjectsNotSaved");
@@ -145,7 +150,7 @@ class WorldSavingTest {
 	void positions_getOwnPosIDs_wholeMillimeters_andTheirSearchLevels_anObjectWithoutHasNone() {
 		InMemoryWorldStore store = new InMemoryWorldStore(501);
 
-		WorldSaving.write(aSmallWorld(), new WorldSaving.Result(), store, classesWithTheHuman(), 0L, NOW);
+		WorldSaving.write(aSmallWorld(), new WorldSaving.Result(), store, classesWithTheHuman(), 0L, NOW, null);
 
 		assertThat(store.positions).hasSize(2);
 		assertThat(store.positions.get(0).posID).isEqualTo(501);
@@ -171,7 +176,7 @@ class WorldSavingTest {
 		InMemoryWorldStore store = new InMemoryWorldStore(1);
 		InMemoryClassStore classes = classesWithTheHuman();
 
-		WorldSaving.write(aSmallWorld(), new WorldSaving.Result(), store, classes, 0L, NOW);
+		WorldSaving.write(aSmallWorld(), new WorldSaving.Result(), store, classes, 0L, NOW, null);
 
 		SortedMap<Integer, String> entries = classes.readAll();
 		assertThat(entries).containsEntry(4, HUMAN).containsEntry(5, KNIFE).containsEntry(6, SHOE).hasSize(3);
@@ -192,7 +197,7 @@ class WorldSavingTest {
 		InMemoryWorldStore store = new InMemoryWorldStore(1);
 
 		WorldSaving.Result result = WorldSaving.write(aSmallWorld(), new WorldSaving.Result(), store,
-				classesWithTheHuman(), 0L, NOW);
+				classesWithTheHuman(), 0L, NOW, null);
 
 		assertThat(store.attributes.keySet()).containsExactly(7);
 		assertThat(store.attributes.get(7)).containsExactly(1, 2, 3, 4, 5, 6, 7, 8, 9);
@@ -217,7 +222,7 @@ class WorldSavingTest {
 		store.failAt("insertItemPlaces");
 
 		WorldSaving.Result result = WorldSaving.write(aSmallWorld(), new WorldSaving.Result(), store,
-				classesWithTheHuman(), 0L, NOW);
+				classesWithTheHuman(), 0L, NOW, null);
 
 		assertThat(result.succeeded()).isFalse();
 		assertThat(result.failedAt).isEqualTo("sw_item_place");
@@ -236,7 +241,7 @@ class WorldSavingTest {
 			}
 		};
 
-		WorldSaving.Result result = WorldSaving.write(aSmallWorld(), new WorldSaving.Result(), store, classes, 0L, NOW);
+		WorldSaving.Result result = WorldSaving.write(aSmallWorld(), new WorldSaving.Result(), store, classes, 0L, NOW, null);
 
 		assertThat(result.failedAt).startsWith("sw_class (sw_class: class_id 1");
 		assertThat(store.steps).containsExactly("deleteMark", "clearObjectData");
@@ -252,7 +257,7 @@ class WorldSavingTest {
 		toTarget.object(9, SimulationObject_Type.human, HUMAN);
 		InMemoryWorldStore store = new InMemoryWorldStore(1);
 
-		WorldSaving.Result result = WorldSaving.write(toTarget, new WorldSaving.Result(), store, classesWithTheHuman(), 0L, NOW);
+		WorldSaving.Result result = WorldSaving.write(toTarget, new WorldSaving.Result(), store, classesWithTheHuman(), 0L, NOW, null);
 
 		assertThat(result.withTestMatrix).isEqualTo(1);	// the second one has no matrix at all
 		assertThat(store.objects).extracting(o -> o.matrixFuncID).containsExactly(0, 0);

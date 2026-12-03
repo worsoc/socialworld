@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -35,6 +36,7 @@ import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JComponent;
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -52,6 +54,7 @@ import org.socialworld.attributes.ActualTime;
 import org.socialworld.attributes.Position;
 import org.socialworld.attributes.PropertyName;
 import org.socialworld.core.Simulation;
+import org.socialworld.map.ground.WorldGround;
 import org.socialworld.objects.Human;
 import org.socialworld.objects.Item;
 import org.socialworld.objects.SimulationObject;
@@ -87,6 +90,9 @@ public final class ActionCreationTool {
 	private final JLabel labelRange = new JLabel(" ");
 	private final JTextArea log = new JTextArea(9, 40);
 
+	/** the ground of the simulation as the map shows it, null without ground (ground concept H1b) */
+	private ActionTerrain terrain;
+
 	private Map<Integer, Point> positions = new HashMap<Integer, Point>();
 	private Map<Integer, ActionMode> running = new HashMap<Integer, ActionMode>();
 
@@ -103,6 +109,9 @@ public final class ActionCreationTool {
 	}
 
 	private void createAndShowFrame() {
+		WorldGround ground = Simulation.getInstance().getGround();
+		terrain = ground.hasGround() ? new ActionTerrain(ground) : null;
+
 		JFrame frame = new JFrame("Action Creation Tool");
 		frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 		frame.setContentPane(createContent());
@@ -117,8 +126,14 @@ public final class ActionCreationTool {
 		});
 
 		comboMode.setSelectedItem(ActionMode.sayScream);
+		map.setTerrain(terrain);
+		writeLog(Simulation.getInstance().getGround().describe());
+		String groundNotice = Simulation.getInstance().getGroundNotice();
+		if (groundNotice != null) writeLog(groundNotice);
 		frame.setVisible(true);
 		refresh();
+		// do the humans stand on the ground? (2026-12-01)
+		if (terrain != null) writeLog(terrain.describeHumans(positions));
 		timer.start();
 	}
 
@@ -174,6 +189,10 @@ public final class ActionCreationTool {
 		buttonFit.addActionListener(event -> map.fitToHumans());
 		JButton buttonItems = new JButton("Items und Inventar");
 		buttonItems.addActionListener(event -> showItems());
+		// the ground is the simulation's, from application.properties (ground concept H1b); here it is only shown or hidden
+		JCheckBox checkTerrain = new JCheckBox("Gelände zeigen", terrain != null);
+		checkTerrain.setEnabled(terrain != null);
+		checkTerrain.addActionListener(event -> map.setTerrain(checkTerrain.isSelected() ? terrain : null));
 
 		// one element per row, each as high as it needs (two-line labels); GridLayout would make all rows equally high
 		JPanel fields = new JPanel();
@@ -202,6 +221,7 @@ public final class ActionCreationTool {
 		buttons.add(buttonItems);
 		buttons.add(buttonCheck);
 		buttons.add(buttonFit);
+		buttons.add(checkTerrain);
 
 		JPanel column = new JPanel(new BorderLayout(0, 8));
 		column.add(fields, BorderLayout.NORTH);
@@ -363,10 +383,14 @@ public final class ActionCreationTool {
 		Human human = Simulation.getInstance().getObjectMaster().getHumans().get(id);
 		if (human == null) return;
 
+		int z;
 		try {
 			Position old = human.getPosition(token);
+			// on the ground at the new place (ground concept H2c), z unchanged without ground
+			int dz = ActionTerrain.zOffsetToGround(Simulation.getInstance().getGround(), target, old.getZ(token));
+			z = old.getZ(token) + dz;
 			human.relocate(token, old.getCopy(PropertyName.simobj_position,
-					target.x - old.getX(token), target.y - old.getY(token), 0));
+					target.x - old.getX(token), target.y - old.getY(token), dz));
 		}
 		catch (RuntimeException exception) {
 			exception.printStackTrace();
@@ -374,7 +398,8 @@ public final class ActionCreationTool {
 			return;
 		}
 
-		writeLog(String.format(Locale.ROOT, "Mensch %d versetzt nach x %.1f m, y %.1f m", id, target.x / 1000.0, target.y / 1000.0));
+		writeLog(String.format(Locale.ROOT, "Mensch %d versetzt nach x %.1f m, y %.1f m, z %.1f m", id, target.x / 1000.0,
+				target.y / 1000.0, z / 1000.0));
 		refresh();
 	}
 

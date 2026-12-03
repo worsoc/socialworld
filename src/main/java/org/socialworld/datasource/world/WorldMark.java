@@ -28,17 +28,25 @@ public final class WorldMark {
 	public final long simTime;
 	public final int objectCount;
 	public final int formatVersion;
+	/** the fingerprint of the ground the world was saved on, null for none (ground concept H1c, Q2) */
+	public final String groundFingerprint;
 
-	public WorldMark(String createdAt, long simTime, int objectCount, int formatVersion) {
+	public WorldMark(String createdAt, long simTime, int objectCount, int formatVersion, String groundFingerprint) {
 		this.createdAt = createdAt;
 		this.simTime = simTime;
 		this.objectCount = objectCount;
 		this.formatVersion = formatVersion;
+		this.groundFingerprint = groundFingerprint;
 	}
 
 	@Override
 	public String toString() {
 		return "saved " + createdAt + ", " + objectCount + " objects, simulation time " + simTime + " ms, format "
-				+ formatVersion;
+				+ formatVersion + ", " + (groundFingerprint == null ? "without ground" : "ground " + shortFingerprint(groundFingerprint));
+	}
+
+	/** the first 12 hex digits, enough to tell two grounds apart in a line */
+	public static String shortFingerprint(String fingerprint) {
+		return fingerprint.length() <= 12 ? fingerprint : fingerprint.substring(0, 12) + "…";
 	}
 }

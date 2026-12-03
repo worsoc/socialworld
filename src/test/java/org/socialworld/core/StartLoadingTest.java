@@ -121,7 +121,7 @@ class StartLoadingTest {
 		assertThat(rail.startPutToInventory(token, human, InventoryPlace.back, originals.get(3))).isTrue();
 		assertThat(rail.startPutIntoContainer(token, originals.get(3), originals.get(2))).isTrue();
 
-		assertThat(WorldSaving.save(originals, saved, classes, 0L, NOW).succeeded()).isTrue();
+		assertThat(WorldSaving.save(originals, saved, classes, 0L, NOW, null).succeeded()).isTrue();
 		return originals;
 	}
 
@@ -159,7 +159,7 @@ class StartLoadingTest {
 		assertThat(all).containsAll(loaded).doesNotContainAnyElementsOf(originals);
 		assertThat(all).isSortedAccordingTo(Comparator.comparingInt(SimulationObject::getObjectID));
 		InMemoryWorldStore savedAgain = new InMemoryWorldStore(1);
-		assertThat(WorldSaving.save(loaded, savedAgain, classes, 0L, NOW).succeeded()).isTrue();
+		assertThat(WorldSaving.save(loaded, savedAgain, classes, 0L, NOW, null).succeeded()).isTrue();
 
 		// F11 (save concept V2b): the velocities and the active move are not loaded, so they are not saved again
 		assertThat(result.notLoadedMotions).isEqualTo(3);
@@ -230,7 +230,7 @@ class StartLoadingTest {
 		create(master, SimulationObject_Type.item, "org.socialworld.objects.concrete.eatable.fruits.Apple", originals);
 		InMemoryClassStore classes = new InMemoryClassStore();
 		InMemoryWorldStore saved = new InMemoryWorldStore(1);
-		WorldSaving.save(originals, saved, classes, 0L, NOW);
+		WorldSaving.save(originals, saved, classes, 0L, NOW, null);
 		// the apple's class written as a human's: the checks of step 7b would stop this before
 		TableObject.WorldRow apple = saved.objects.remove(0);
 		saved.objects.add(new TableObject.WorldRow(apple.id, apple.type, classes.readAll().firstKey(), apple.position,

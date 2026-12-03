@@ -85,7 +85,7 @@ public interface WorldStore {
 	boolean insertItems(Map<Integer, Integer> sideByID);
 
 	/** Step 4, the last: the mark that there is a saved world. */
-	boolean insertMark(LocalDateTime createdAt, long simTime, int objectCount, int formatVersion);
+	boolean insertMark(LocalDateTime createdAt, long simTime, int objectCount, int formatVersion, String groundFingerprint);
 
 	// Loading (step 7a, 2026-11-30): each table read once and whole, in the form it was written in
 

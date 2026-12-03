@@ -84,7 +84,11 @@ final class StartCreation {
 	// save concept step 5 (2026-11-30): every object created, to save the start world
 	private final List<SimulationObject> createdObjects = new ArrayList<SimulationObject>();
 
-	StartCreation(ObjectMaster objectMaster, ObjectByPositionSearch searchByPosition) {
+	// the fingerprint of the ground for the mark in sw_world, null without ground (ground concept H1c)
+	private final String groundFingerprint;
+
+	StartCreation(ObjectMaster objectMaster, ObjectByPositionSearch searchByPosition, String groundFingerprint) {
+		this.groundFingerprint = groundFingerprint;
 		this.objectMaster = objectMaster;
 		this.searchByPosition = searchByPosition;
 	}
@@ -383,7 +387,7 @@ final class StartCreation {
 	 */
 	private void saveWorld() {
 		long start = System.currentTimeMillis();
-		WorldSaving.Result result = WorldSaving.saveStartWorld(createdObjects);
+		WorldSaving.Result result = WorldSaving.saveStartWorld(createdObjects, groundFingerprint);
 		String line = result + " (" + (System.currentTimeMillis() - start) / 1000 + " s)";
 		if (result.succeeded()) System.out.println(line);
 		else System.err.println(line);

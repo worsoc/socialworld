@@ -32,7 +32,7 @@ import org.socialworld.datasource.mariaDB.Table;
  */
 public class TableWorld extends Table {
 
-	public final  String 	ALL_COLUMNS 		=	" world_id, created_at, sim_time, object_count, format_version ";
+	public final  String 	ALL_COLUMNS 		=	" world_id, created_at, sim_time, object_count, format_version, ground_fingerprint ";
 
 	/** There is only one world for now (concept 9: several worlds later). */
 	public static final int WORLD_ID = 1;
@@ -44,6 +44,7 @@ public class TableWorld extends Table {
 	long simTime[];
 	int objectCount[];
 	int formatVersion[];
+	String groundFingerprint[];
 
 	@Override
 	protected String getTableName() {
@@ -63,6 +64,7 @@ public class TableWorld extends Table {
 		simTime = new long[rowCount];
 		objectCount = new int[rowCount];
 		formatVersion = new int[rowCount];
+		groundFingerprint = new String[rowCount];
 		int row = 0;
 		try {
 			while (rs.next()) {
@@ -71,6 +73,7 @@ public class TableWorld extends Table {
 				simTime[row] = rs.getLong(3);
 				objectCount[row] = rs.getInt(4);
 				formatVersion[row] = rs.getInt(5);
+				groundFingerprint[row] = rs.getString(6);
 				row++;
 			}
 		}
@@ -92,13 +95,14 @@ public class TableWorld extends Table {
 	}
 
 	/** @return the row that marks a saved world, for insert */
-	static String row(LocalDateTime createdAt, long simTime, int objectCount, int formatVersion) {
-		return SqlRows.row(WORLD_ID, createdAt.format(DATE_TIME), simTime, objectCount, formatVersion);
+	static String row(LocalDateTime createdAt, long simTime, int objectCount, int formatVersion, String groundFingerprint) {
+		return SqlRows.row(WORLD_ID, createdAt.format(DATE_TIME), simTime, objectCount, formatVersion, groundFingerprint);
 	}
 
 	/** Writes the mark; it is the last thing saving does. */
-	public void insert(LocalDateTime createdAt, long simTime, int objectCount, int formatVersion) {
-		insert("INSERT INTO sw_world (" + ALL_COLUMNS + ") VALUES " + row(createdAt, simTime, objectCount, formatVersion));
+	public void insert(LocalDateTime createdAt, long simTime, int objectCount, int formatVersion, String groundFingerprint) {
+		insert("INSERT INTO sw_world (" + ALL_COLUMNS + ") VALUES "
+				+ row(createdAt, simTime, objectCount, formatVersion, groundFingerprint));
 	}
 
 	public String getCreatedAt(int index) {
@@ -107,6 +111,11 @@ public class TableWorld extends Table {
 
 	public long getSimTime(int index) {
 		return simTime[index];
+	}
+
+	/** @return the fingerprint of the ground the world was saved on, null for none (ground concept H1c) */
+	public String getGroundFingerprint(int index) {
+		return groundFingerprint[index];
 	}
 
 	public int getObjectCount(int index) {

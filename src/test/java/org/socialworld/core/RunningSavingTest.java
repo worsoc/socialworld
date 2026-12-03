@@ -123,7 +123,7 @@ class RunningSavingTest {
 		}, objects -> {
 			sleepQuietly(50);
 			roundsWhileSaving.add(counting.rounds.get());
-			return WorldSaving.save(objects, store, new InMemoryClassStore(), 4711L, NOW);
+			return WorldSaving.save(objects, store, new InMemoryClassStore(), 4711L, NOW, null);
 		}, 2000);
 
 		assertThat(outcome.saved).isTrue();
@@ -164,7 +164,7 @@ class RunningSavingTest {
 		store.failAt("saveObjects");
 
 		RunningSaving.Outcome outcome = RunningSaving.save(ArrayList<SimulationObject>::new,
-				objects -> WorldSaving.save(objects, store, new InMemoryClassStore(), 0L, NOW), 2000);
+				objects -> WorldSaving.save(objects, store, new InMemoryClassStore(), 0L, NOW, null), 2000);
 
 		assertThat(outcome.saved).isFalse();
 		assertThat(outcome.line).contains("NOT saved, failed at sw_object",

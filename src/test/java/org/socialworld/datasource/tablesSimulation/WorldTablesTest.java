@@ -180,7 +180,10 @@ class WorldTablesTest {
 				new TableObjectDirection.Row(5, TableObjectDirection.KIND_VELOCITY_ACTIVE, 0.6f, 0.8f, 0f, 1200f))))
 				.containsExactly("(5, 2, 0.6, 0.8, 0.0, 1200.0)");
 
-		assertThat(TableWorld.row(LocalDateTime.of(2026, 11, 29, 14, 5, 9), 0L, 1194, 1))
-				.isEqualTo("(1, '2026-11-29 14:05:09', 0, 1194, 1)");
+		// without ground the fingerprint is NULL, with ground its 64 hex digits (ground concept H1c)
+		assertThat(TableWorld.row(LocalDateTime.of(2026, 11, 29, 14, 5, 9), 0L, 1194, 1, null))
+				.isEqualTo("(1, '2026-11-29 14:05:09', 0, 1194, 1, NULL)");
+		assertThat(TableWorld.row(LocalDateTime.of(2026, 11, 29, 14, 5, 9), 0L, 1194, 1, "00ff"))
+				.isEqualTo("(1, '2026-11-29 14:05:09', 0, 1194, 1, '00ff')");
 	}
 }

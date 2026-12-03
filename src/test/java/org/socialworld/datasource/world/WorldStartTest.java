@@ -28,7 +28,7 @@ import org.junit.jupiter.api.Test;
 class WorldStartTest {
 
 	private static WorldMark mark(int formatVersion) {
-		return new WorldMark("2026-11-30 11:01:02", 0L, 1214, formatVersion);
+		return new WorldMark("2026-11-30 11:01:02", 0L, 1214, formatVersion, null);
 	}
 
 	@Test
@@ -61,12 +61,13 @@ class WorldStartTest {
 		InMemoryWorldStore store = new InMemoryWorldStore(1);
 		assertThat(WorldStart.decide(store).creates()).isTrue();
 
-		store.insertMark(LocalDateTime.of(2026, 11, 30, 11, 1, 2), 0L, 1214, WorldSaving.FORMAT_VERSION);
+		store.insertMark(LocalDateTime.of(2026, 11, 30, 11, 1, 2), 0L, 1214, WorldSaving.FORMAT_VERSION, "ab12");
 		WorldStart.Decision decision = WorldStart.decide(store);
 
 		assertThat(decision.way).isEqualTo(WorldStart.Way.load);
 		assertThat(decision.mark.objectCount).isEqualTo(1214);
 		assertThat(decision.mark.formatVersion).isEqualTo(WorldSaving.FORMAT_VERSION);
+		assertThat(decision.mark.groundFingerprint).isEqualTo("ab12");
 
 		store.deleteMark();	// saving starts with this, and so does the DCT button "Welt verwerfen" (F8)
 		assertThat(WorldStart.decide(store).creates()).isTrue();

@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -32,6 +33,7 @@ public final class TechnicalEvent extends Event {
 	public static final TechnicalEvent ACTIVE_MOVE_STOP = new TechnicalEvent(EventType.activeMoveStop);
 	public static final TechnicalEvent FOLLOW_CARRIER = new TechnicalEvent(EventType.followCarrier);
 	public static final TechnicalEvent EAT_UP = new TechnicalEvent(EventType.eatUp);
+	public static final TechnicalEvent PLACE_ON_GROUND = new TechnicalEvent(EventType.placeOnGround);
 
 	private TechnicalEvent(EventType eventType) {
 		super(eventType, null /* no causer */, LOWEST_EVENT_PRIORITY, Position.getObjectNothing());

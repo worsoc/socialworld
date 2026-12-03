@@ -179,7 +179,7 @@ The table classes for saving the world (save concept, step 2, 2026-11-29): new `
 | `attributes_oneRowPerAttribute_inArray1_countedFrom1` | `sw_attribute`: one row per attribute, array_nr 1 (the one `LoadAnimal` reads), attrib_nr from 1; id 0 and no array are left out |
 | `attributes_areReadIntoOneArrayPerObject_asLongAsItsHighestAttribNr` | reading `sw_attribute` back (step 7a): one array per id in the order of attrib_nr, a gap stays 0, attrib_nr 0 is left out |
 | `aPosition_isWrittenInWholeMillimeters` | 1234.4 → 1234, 1234.5 → 1235, −0.4 → 0; pos_id 0 is left out |
-| `theOtherTables_writeTheirRows` | item side, item place (holder 0 left out), a direction (kind 2 = active velocity), the mark of the world with its date |
+| `theOtherTables_writeTheirRows` | item side, item place (holder 0 left out), a direction (kind 2 = active velocity), the mark of the world with its date; the fingerprint of the ground as NULL without ground and quoted with ground (ground concept H1c) |
 
 - **Needs:** no database.
 - **Not checked:** the statements against MariaDB (the schema of `speichern_1_neue_tabellen.sql`); reading (`select`) of the new classes.
@@ -245,7 +245,7 @@ Saving the world (save concept 6, step 5, 2026-11-30): the objects write themsel
 
 | Test | Checks |
 |---|---|
-| `theWorld_isWrittenInTheOrderOfTheConcept_andTheMarkComesLast` | delete the mark, empty the data, pos_id, positions, objects, attributes, the three type tables, directions, inventory, item places, items, last the mark with the number of objects; the console line |
+| `theWorld_isWrittenInTheOrderOfTheConcept_andTheMarkComesLast` | delete the mark, empty the data, pos_id, positions, objects, attributes, the three type tables, directions, inventory, item places, items, last the mark with the number of objects and the fingerprint of the ground (ground concept H1c); the console line |
 | `positions_getOwnPosIDs_wholeMillimeters_andTheirSearchLevels_anObjectWithoutHasNone` | pos_ids from the first free one on, rounded to whole mm, locBase9 and locBase25 as `Position` calculates them, also in `sw_object`; the carried knife has no position |
 | `theObjects_getTheirClassIDs_typeMassState2ActAndTheFuncIDOfTheMatrix` | the human keeps its class_id, the new classes get the highest + 1; type, mass, volume, state2act and matrix func_id in the row; 0 without matrix |
 | `theChildTables_getAttributesTypesDirectionsInventoryItemPlacesAndSides` | attributes and types per object, the directions with their kind, the right hand, the knife held (carried, offset), the sides as numbers (none 0, left 1) |
@@ -253,7 +253,7 @@ Saving the world (save concept 6, step 5, 2026-11-30): the objects write themsel
 | `sw_classThatFails_stopsSaving_beforeAnyObjectIsWritten` | a class that cannot be inserted stops saving after emptying, before positions and objects |
 | `aMatrixFromTheTestData_isCounted_andHasNoFuncID` | func_id 0 (a test matrix) is counted; an object without matrix is not |
 | `aValueBeforeTheObject_isRefused` | a value that comes before the object is an error |
-| `savingTheRunningWorld_keepsTheTypes_andDeletesOnlyThoseOfObjectsNoLongerSaved` | V2e: after a full save and an eaten apple with types in two tables, the running save empties all but the types, deletes the apple's types after `sw_object` (2 deleted), keeps the human's array as it was, writes no types; the console line ends with "types kept (2 rows of objects no longer saved deleted)"; `sim_time` in the mark |
+| `savingTheRunningWorld_keepsTheTypes_andDeletesOnlyThoseOfObjectsNoLongerSaved` | V2e: after a full save and an eaten apple with types in two tables, the running save empties all but the types, deletes the apple's types after `sw_object` (2 deleted), keeps the human's array as it was, writes no types; the console line ends with "types kept (2 rows of objects no longer saved deleted)"; `sim_time` and the fingerprint of the ground in the mark |
 | `deletingTheTypesOfObjectsNoLongerSaved_thatFails_stopsSaving_andTheMarkIsMissing` | V2e: a failing delete stops saving, the mark is missing, the line says where |
 
 - **Needs:** no database.
@@ -327,7 +327,7 @@ Load or create (save concept L13, steps 6 and 7e, 2026-11-30): `WorldStart.decid
 | `withoutAMark_theWorldIsCreated` | no mark: create, with the line for the console |
 | `aMarkOfTheCurrentFormat_isLoaded` | a mark of format 1: load; the line names date and objects |
 | `aMarkOfAnotherFormat_isNotLoaded` | another format version: create |
-| `theMarkWrittenBySaving_isTheOneTheStartReads` | with `InMemoryWorldStore`: no mark, then the mark of `insertMark` is read back, after `deleteMark` (as saving and the DCT button „Welt verwerfen“ do) none again |
+| `theMarkWrittenBySaving_isTheOneTheStartReads` | with `InMemoryWorldStore`: no mark, then the mark of `insertMark` is read back (with the fingerprint of the ground, ground concept H1c), after `deleteMark` (as saving and the DCT button „Welt verwerfen“ do) none again |
 
 - **Needs:** no database.
 - **Not checked:** `TableWorldStore.readMark` against MariaDB and the start itself (`Simulation.startSimulation`: load or create, refused for a world that cannot be loaded); that comes with the run, step 8.

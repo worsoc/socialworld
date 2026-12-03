@@ -55,6 +55,7 @@ public class InMemoryWorldStore implements WorldStore {
 	public long markSimTime;
 	public int markFormatVersion;
 	public String markCreatedAt;
+	public String markGroundFingerprint;
 
 	private final int firstPosID;
 	private String failAt;
@@ -77,7 +78,8 @@ public class InMemoryWorldStore implements WorldStore {
 	@Override
 	public WorldMark readMark() {
 		steps.add("readMark");
-		return hasMark ? new WorldMark(markCreatedAt, markSimTime, markObjectCount, markFormatVersion) : null;
+		return hasMark ? new WorldMark(markCreatedAt, markSimTime, markObjectCount, markFormatVersion,
+				markGroundFingerprint) : null;
 	}
 
 	@Override
@@ -233,13 +235,15 @@ public class InMemoryWorldStore implements WorldStore {
 	}
 
 	@Override
-	public boolean insertMark(LocalDateTime createdAt, long simTime, int objectCount, int formatVersion) {
+	public boolean insertMark(LocalDateTime createdAt, long simTime, int objectCount, int formatVersion,
+			String groundFingerprint) {
 		if (!step("insertMark")) return false;
 		hasMark = true;
 		markObjectCount = objectCount;
 		markSimTime = simTime;
 		markFormatVersion = formatVersion;
 		markCreatedAt = createdAt.toString();
+		markGroundFingerprint = groundFingerprint;
 		return true;
 	}
 }

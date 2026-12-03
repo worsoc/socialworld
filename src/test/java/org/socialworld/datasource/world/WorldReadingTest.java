@@ -42,13 +42,13 @@ import org.socialworld.objects.enums.EnumSide;
  */
 class WorldReadingTest {
 
-	private static final WorldMark MARK = new WorldMark("2026-11-30 11:01:02", 0L, 3, WorldSaving.FORMAT_VERSION);
+	private static final WorldMark MARK = new WorldMark("2026-11-30 11:01:02", 0L, 3, WorldSaving.FORMAT_VERSION, null);
 
 	/** The small world of WorldSavingTest, written into memory. */
 	private static InMemoryWorldStore written(InMemoryClassStore classes) {
 		InMemoryWorldStore store = new InMemoryWorldStore(501);
 		WorldSaving.Result result = WorldSaving.write(WorldSavingTest.aSmallWorld(), new WorldSaving.Result(), store,
-				classes, 0L, LocalDateTime.of(2026, 11, 30, 11, 1, 2));
+				classes, 0L, LocalDateTime.of(2026, 11, 30, 11, 1, 2), null);
 		assertThat(result.succeeded()).isTrue();
 		return store;
 	}

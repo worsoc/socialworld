@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2015  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -197,7 +198,9 @@ public enum EventType {
 	// a carried object takes the position of its carrier plus the offset (connection carried, 2026-11-23)
 	followCarrier(514),
 	// a meal is over: what is in the mouth is eaten up (inventory concept V6, 2026-11-23)
-	eatUp(515);
+	eatUp(515),
+	// the object is set on the ground: z = the height of the ground, at the start (ground concept H2b, 2026-12-01)
+	placeOnGround(516);
 
 	
 	
