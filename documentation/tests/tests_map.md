@@ -22,6 +22,7 @@ Part of the [test overview](TESTS.md): ground and volume (cubes) and the Map Cre
 | Ground | `GroundCellTest` | 12 | one cell of a GTE map as the ground of the simulation: origin, material per meter, height, inclination, loading a `.map` file, the fingerprint for `sw_world` | – |
 | Ground | `GroundConfigTest` | 8 | which ground `application.properties` names (`map.file`, `map.cell`), and no ground without it or when it cannot be loaded | – |
 | Ground | `WorldGroundTest` | 9 | the ground service: no ground anywhere without a cell, the cell's answers inside it, no ground outside; the notice when a saved world is loaded on another ground | – |
+| Ground | `GroundPhysicsTest` | 11 | how the ground acts on movement: speed factor and friction per material, Tobler's slope factor, the rise in the walking direction, which steps are blocked (steeper than 45°, from land into water) | – |
 
 ---
 
@@ -165,6 +166,24 @@ Decision Q1 (ground concept H1b, 2026-12-01): the map and its cell come from `ap
 | `noticeOnLoad_namesBothGrounds_whenTheyDiffer` | two fingerprints: a notice with the first 12 digits of both, the world is loaded anyway |
 | `noticeOnLoad_savedWithoutGround_nowWithGround` | saved without ground, loaded with one: a notice naming the ground of now |
 | `noticeOnLoad_savedWithGround_nowWithout` | saved on a ground, loaded without one: a notice naming the saved ground |
+
+### `GroundPhysicsTest`
+
+Ground concept H3a (section 10.7, 2026-12-03): the numbers and pure functions of `GroundPhysics`, not yet used by the movement. The values per material are placeholders; the tests check their order and the Tobler values, not every number.
+
+| Test | Checks |
+|---|---|
+| `everyMaterial_hasASpeedFactorAndAFriction` | every `GroundMaterial` has 0 < m ≤ 1 and 0 < μ < 1 |
+| `speedFactor_grassIsNormal_sandAndMudAreSlower` | grass 1, sand 0.7, mud 0.5, water the wading factor |
+| `withoutGround_speedFactorOne_frictionNaN` | `NO_MATERIAL` and unknown ids: m = 1, μ NaN (then the old damping applies) |
+| `unknownId_isNoGround_notWater` | an unknown id is no ground, not water (unlike the fallback of `GroundMaterial.fromGteId`); water and salt water are water |
+| `friction_iceSlidesFirst_grassHolds` | sliding angle atan μ: ice about 6°, grass about 31° |
+| `slopeFactor_followsTobler_flatIsOne` | flat 1, −5 % 1.19, +10 % 0.70, +30 % 0.35, −50 % 0.25; NaN counts as flat |
+| `slopeFactor_fastestSlightlyDownhill` | the maximum lies at −5 %, steeper uphill is slower |
+| `riseAlong_takesTheRiseInTheWalkingDirection` | rise along the direction, independent of its length; across the slope 0 |
+| `riseAlong_zeroWithoutGradientOrDirection` | no gradient or no direction gives 0 |
+| `isPassable_notSteeperThan45Degrees` | a rise of exactly ±1 may be walked, more not |
+| `isPassable_notFromLandIntoWater_butOutOfIt` | land → water blocked; water → land and water → water allowed (E11); no ground and leaving the cell allowed |
 
 ---
 

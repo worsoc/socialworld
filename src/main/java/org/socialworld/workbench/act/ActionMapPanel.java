@@ -50,7 +50,8 @@ import org.socialworld.visualize.SimColorConstants;
  * a human leaves it (see ActionMapFrame). Each human is coloured by its running action
  * (see ActionColors), a legend lists the actions running now.
  * With a GTE map (see ActionTerrain) the ground lies underneath: the material as colour, the slopes shaded
- * as if lit from the north west; the tooltip tells material, height and inclination under the mouse.
+ * as if lit from the north west; the tooltip tells material, height and inclination under the mouse, and how the
+ * material acts on movement (speed factor and friction, ground concept H3d).
  */
 final class ActionMapPanel extends JPanel {
 
@@ -147,7 +148,10 @@ final class ActionMapPanel extends JPanel {
 		int x = scale.toWorldX(event.getX());
 		int y = scale.toWorldY(event.getY());
 		StringBuilder text = new StringBuilder(String.format(Locale.GERMANY, "x %.1f m, y %.1f m: ", x / 1000.0, y / 1000.0));
-		text.append(ActionTerrain.nameOf(terrain.materialAt(x, y)));
+		int material = terrain.materialAt(x, y);
+		text.append(ActionTerrain.nameOf(material));
+		String physics = ActionTerrain.physicsOf(material);
+		if (!physics.isEmpty()) text.append(" (").append(physics).append(")");
 		double height = terrain.heightAt(x, y);
 		if (Double.isNaN(height)) {
 			text.append(", keine Höhe");

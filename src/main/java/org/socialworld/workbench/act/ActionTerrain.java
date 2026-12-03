@@ -28,6 +28,7 @@ import java.util.TreeMap;
 
 import org.socialworld.attributes.GroundMaterial;
 import org.socialworld.map.ground.GroundCell;
+import org.socialworld.map.ground.GroundPhysics;
 import org.socialworld.map.ground.WorldGround;
 import org.socialworld.tools.glblTerrainEditor.GTERenderColorPalette;
 
@@ -148,6 +149,17 @@ final class ActionTerrain {
 		if (material == NO_MATERIAL) return "kein Gelände";
 		GroundMaterial ground = GroundMaterial.fromGteId(material);
 		return ground == null ? "Material " + material : ground.toString();
+	}
+
+	/**
+	 * How the material acts on movement (ground concept H3d, E14): the speed factor m and the friction μ, for water
+	 * that it cannot be entered from land. Empty without ground.
+	 */
+	static String physicsOf(int material) {
+		double mu = GroundPhysics.friction(material);
+		if (Double.isNaN(mu)) return "";
+		String speed = String.format(Locale.GERMANY, "Tempo ×%.2f, μ %.2f", GroundPhysics.speedFactor(material), mu);
+		return GroundPhysics.isWater(material) ? "nicht betretbar, hinaus " + speed : speed;
 	}
 
 	int getMapWidthInCells() { return ground.getCell().getMapWidthInCells(); }

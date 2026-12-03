@@ -26,7 +26,7 @@ Part of the [test overview](TESTS.md): the dashboard and the Action Creation Too
 | ACT | `ActionMapScaleTest` | 11 | world position ↔ pixel on the range map, finding a human under the mouse | – |
 | ACT | `ActionMapFrameTest` | 9 | scrollable range map: scale fitted once and kept, area only grows, shift of the seen part | – |
 | ACT | `ActionColorsTest` | 13 | colour of a human by its running action: family colour from `ActionFamily`, darker for the stronger mode | – |
-| ACT | `ActionTerrainTest` | 6 | what the range map shows of the ground (shade, from `GroundCell`), the check of the humans on the cell, z on the ground when dragged | – |
+| ACT | `ActionTerrainTest` | 7 | what the range map shows of the ground (shade, from `GroundCell`), the check of the humans on the cell, z on the ground when dragged, speed factor and friction in the tooltip | – |
 
 ---
 
@@ -323,10 +323,11 @@ What the range map shows of the ground (2026-12-01; since ground concept H1b the
 | `takesTheGroundFromTheGroundCell` | material, height, inclination, "no material" outside and the cell numbers come from the `GroundCell` |
 | `shadesFlatGroundAndGroundWithoutHeightsWithOne` | shade 1 on flat ground, on a cell without height raster and outside the cell |
 | `zOffsetToGround_setsTheDraggedHumanOnTheGround` | ground concept H2c: a human dragged to a new place gets the height of the ground there as z; no change where there is no ground |
+| `physicsOf_namesSpeedFactorAndFriction_andWaterAsNotEnterable` | ground concept H3d (2026-12-03): the text for the tooltip names m and μ of the material ("Tempo ×1,00, μ 0,60" for grass), water as not enterable from land with its wading factor, nothing without ground |
 
 ---
 
 ## Not Covered
 
 - `SimDashboard` as a whole: window, timer, buttons and reading the position and the type of a human need a running program; only the model and the panels are tested. The same holds for the window of the types (`TypeOverviewWindow.show`) and reading the names from `characters.csv` there.
-- ACT as a whole: the window, refusing a busy human or an action already planned, inserting the action into the pipeline, ending a running action, checking the search tree (`SearchTreeCheck`) and moving a human by drag need a running simulation; only the request, the properties, the range, the scale and the area of the scrollable map are tested; scrolling the view, the button "Karte einpassen", the colours by running action with their legend, and the ground under the map (the ground taken from the simulation, the toggle "Gelände zeigen", the gray map without ground, the image shaded by the slope and the tooltip with material, height and inclination, `ActionTerrainImage`) need the window. The direct perform of the first version was checked by hand on 2026-11-10, the pipeline on 2026-11-11 (busy message and the say shown in the dashboard), ending a running action and the search tree check on 2026-11-11 as well (a human dragged far away is found there, and its scream reaches nobody).
+- ACT as a whole: the window, refusing a busy human or an action already planned, inserting the action into the pipeline, ending a running action, checking the search tree (`SearchTreeCheck`) and moving a human by drag need a running simulation; only the request, the properties, the range, the scale and the area of the scrollable map are tested; scrolling the view, the button "Karte einpassen", the colours by running action with their legend, and the ground under the map (the ground taken from the simulation, the toggle "Gelände zeigen", the gray map without ground, the image shaded by the slope and the tooltip with material, speed factor and friction, height and inclination, `ActionTerrainImage`) need the window. The direct perform of the first version was checked by hand on 2026-11-10, the pipeline on 2026-11-11 (busy message and the say shown in the dashboard), ending a running action and the search tree check on 2026-11-11 as well (a human dragged far away is found there, and its scream reaches nobody).

@@ -19,11 +19,13 @@
 package org.socialworld.calculation.application;
 
 
+import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.socialworld.GlobalSwitches;
 import org.socialworld.attributes.Direction;
+import org.socialworld.attributes.GroundMaterial;
 import org.socialworld.attributes.Position;
 import org.socialworld.attributes.PropertyName;
 import org.socialworld.calculation.Type;
@@ -33,6 +35,7 @@ import org.socialworld.core.Event;
 import org.socialworld.core.EventType;
 import org.socialworld.core.Simulation;
 import org.socialworld.core.SocialWorldThread;
+import org.socialworld.map.ground.GroundPhysics;
 import org.socialworld.map.ground.WorldGround;
 import org.socialworld.objects.SimulationObject;
 import org.socialworld.objects.StateSimulationObject;
@@ -65,7 +68,7 @@ public class PositionCalculator extends SocialWorldThread {
 	// movement concept (2026-11-19): events change only the velocities, the position changes only in the
 	// time step positionStep, once per second for every object whose velocity sum is not zero
 	static final float STEP_SECONDS = 1.0f;
-	// numbers N1-N3 (2026-11-20): the passive velocity halves per second (the ground may change it later);
+	// numbers N1-N3 (2026-11-20): the passive velocity halves per second (since H3b only without ground);
 	// a bystander gets 0.2 × the velocity of the mover as impulse; below 50 mm/s the passive velocity
 	// counts as rest, so that a push does not creep on for seconds with millimetre steps
 	static final float FRICTION_PER_SECOND = 0.5f;
@@ -372,11 +375,16 @@ public class PositionCalculator extends SocialWorldThread {
 		return carried && eventType != EventType.followCarrier;
 	}
 
-	/** The time step (positionStep): position += (active + passive) × 1 s, then the passive velocity is damped. */
+	/**
+	 * The time step (positionStep): position += (active as the ground allows it + passive) × 1 s, then the passive
+	 * velocity changes by slope and friction (or is damped). A step into the water or up or down more than 45° is
+	 * blocked (ground concept H3c, E10): the position stays, the passive velocity becomes 0, the active one stays.
+	 */
 	private int stepPosition(StateSimulationObject state, HiddenSimulationObject hiddenWriteAccess) {
 		Vector active = readVelocity(state, PropertyName.simobj_velocityActive);
 		Vector passive = readVelocity(state, PropertyName.simobj_velocityPassive);
 		Vector sum = sumOf(active, passive);
+		WorldGround ground = Simulation.getInstance().getGround();
 
 		if (sum.is000()) {
 			movingObjects.remove(state.getObject());
@@ -386,10 +394,21 @@ public class PositionCalculator extends SocialWorldThread {
 		Position positionOriginal = getObjectRequester().requestPosition(token, state.getProperty(token, PropertyName.simobj_position), this);
 		if (positionOriginal.checkIsObjectNothing()) return POSITION_CALCULATOR_RETURNS_NO_CHANGE;
 
-		Vector position = new Vector(positionOriginal.getVector(token));
-		position.add(scaled(sum, STEP_SECONDS));
+		Vector start = new Vector(positionOriginal.getVector(token));
+		// the own velocity as material and slope at the start allow it (H3c, F1: the active velocity itself stays)
+		Vector effectiveSum = sumOf(effectiveActive(active, start, ground), passive);
+		Vector position = new Vector(start);
+		position.add(scaled(effectiveSum, STEP_SECONDS));
+		if (isStepBlocked(start, position, active, ground)) {
+			if (GlobalSwitches.OUTPUT_DEBUG_MOVE_DIRECTION) {
+				System.out.println(stepDiagnosis(state.getObjectID(), start, position, active, passive, Vector.get0Vector(), true, ground));
+			}
+			int resultBlocked = writeVelocities(state, hiddenWriteAccess, active, Vector.get0Vector());
+			if (resultBlocked != WriteAccessToSimulationObject.WRITE_ACCESS_RETURNS_SUCCESS) return resultBlocked;
+			return POSITION_CALCULATOR_RETURNS_NO_CHANGE;
+		}
 		// on the ground (ground concept H2, Z2): z is the height of the ground there, unless it flies
-		position = onGround(position, active, Simulation.getInstance().getGround());
+		position = onGround(position, active, ground);
 		Position newPosition = new Position(PropertyName.simobj_position, position);
 
 		int returnSetPosition = hiddenWriteAccess.setPosition(newPosition);
@@ -398,13 +417,48 @@ public class PositionCalculator extends SocialWorldThread {
 		// what it carries goes with it (through the own write access, grant position)
 		hiddenWriteAccess.letCarriedFollow();
 
-		int result = writeVelocities(state, hiddenWriteAccess, active, damped(passive));
+		// the passive velocity for the next second: on the ground slope and friction of the material (H3b), else damped
+		Vector nextPassive = passiveAfterStep(passive, active, position, ground);
+		int result = writeVelocities(state, hiddenWriteAccess, active, nextPassive);
 
 		if (GlobalSwitches.OUTPUT_DEBUG_MOVE_DIRECTION) {
-			System.out.println("MOVEDIR 4 step obj " + state.getObjectID() + " sum " + sum + " position " + position);
+			System.out.println(stepDiagnosis(state.getObjectID(), start, position, active, passive, nextPassive, false, ground));
 		}
 		if (result != WriteAccessToSimulationObject.WRITE_ACCESS_RETURNS_SUCCESS) return result;
 		return POSITION_CALCULATOR_RETURNS_CHANGE;
+	}
+
+	/**
+	 * The diagnosis line MOVEDIR 4 of a step (behind GlobalSwitches.OUTPUT_DEBUG_MOVE_DIRECTION; ground concept H3,
+	 * 2026-12-03): the material at the start with its speed factor m, the rise in the walking direction with the Tobler
+	 * factor s, the wished and the effective own speed, the passive speed before and after, where it is now and
+	 * whether the step was blocked (and why). Speeds in mm/s (horizontal), positions in m.
+	 */
+	static String stepDiagnosis(int objectID, Vector start, Vector target, Vector active, Vector passive,
+			Vector nextPassive, boolean blocked, WorldGround ground) {
+		int material = ground.materialAt(start.getX(), start.getY());
+		boolean noGround = Double.isNaN(GroundPhysics.friction(material));
+		String materialName = noGround ? "no-ground" : GroundMaterial.fromGteId(material).toString();
+		double rise = GroundPhysics.riseAlong(ground.gradientAt(start.getX(), start.getY()), active.getX(), active.getY());
+		Vector effective = effectiveActive(active, start, ground);
+		Vector where = blocked ? start : target;
+
+		StringBuilder line = new StringBuilder(String.format(Locale.ROOT,
+				"MOVEDIR 4 step obj %d %s m %.2f rise %+.1f%% s %.2f want %.0f eff %.0f passive %.0f -> %.0f at (%.2f, %.2f, %.2f) m",
+				objectID, materialName, GroundPhysics.speedFactor(material), rise * 100, GroundPhysics.slopeFactor(rise),
+				horizontalSpeed(active), horizontalSpeed(effective), horizontalSpeed(passive), horizontalSpeed(nextPassive),
+				where.getX() / 1000.0, where.getY() / 1000.0, where.getZ() / 1000.0));
+		if (active.getZ() != 0) line.append(" flying");
+		if (blocked) {
+			int to = ground.materialAt(target.getX(), target.getY());
+			boolean intoWater = GroundPhysics.isWater(to) && !GroundPhysics.isWater(material);
+			line.append(intoWater ? " BLOCKED water" : " BLOCKED steep");
+		}
+		return line.toString();
+	}
+
+	private static double horizontalSpeed(Vector velocity) {
+		return Math.hypot(velocity.getX(), velocity.getY());
 	}
 
 	/**
@@ -505,7 +559,75 @@ public class PositionCalculator extends SocialWorldThread {
 		return BYSTANDER_PUSH_SHARE * moverVelocity;
 	}
 
-	/** Friction per second: the passive velocity × FRICTION_PER_SECOND, below MIN_SPEED it is rest. */
+	/**
+	 * The own velocity as the ground allows it (ground concept H3c, F1, F2): active × m(material) × s(rise in the
+	 * walking direction after Tobler), read where the step starts. Who flies (E6) keeps it; without ground and
+	 * outside the cell both factors are 1.
+	 */
+	static Vector effectiveActive(Vector active, Vector start, WorldGround ground) {
+		if (active.getZ() != 0) return active;
+		int material = ground.materialAt(start.getX(), start.getY());
+		double rise = GroundPhysics.riseAlong(ground.gradientAt(start.getX(), start.getY()), active.getX(), active.getY());
+		return scaled(active, (float) (GroundPhysics.speedFactor(material) * GroundPhysics.slopeFactor(rise)));
+	}
+
+	/**
+	 * Whether the step from start to target is blocked (H3c, F2, F5, E11): from land into the water, or more than 45°
+	 * up or down in the direction of the step (rise read at the start). Who flies is never blocked; without ground
+	 * nothing is blocked.
+	 */
+	static boolean isStepBlocked(Vector start, Vector target, Vector active, WorldGround ground) {
+		if (active.getZ() != 0) return false;
+		int from = ground.materialAt(start.getX(), start.getY());
+		int to = ground.materialAt(target.getX(), target.getY());
+		double rise = GroundPhysics.riseAlong(ground.gradientAt(start.getX(), start.getY()),
+				target.getX() - start.getX(), target.getY() - start.getY());
+		return !GroundPhysics.isPassable(from, to, rise);
+	}
+
+	/**
+	 * The passive velocity after a step (ground concept H3b, section 10.7, F3): where the object now stands on the
+	 * ground, the slope pulls it downhill and the friction μ of the material slows it ({@link #slidAndRubbed}).
+	 * Who flies (an active velocity with a z part, E6), and where there is no ground (no material, Q6), keeps the
+	 * old damping ({@link #damped}).
+	 *
+	 * @param position where the object stands after the step
+	 */
+	static Vector passiveAfterStep(Vector passive, Vector active, Vector position, WorldGround ground) {
+		if (active.getZ() != 0) return damped(passive);
+		double mu = GroundPhysics.friction(ground.materialAt(position.getX(), position.getY()));
+		if (Double.isNaN(mu)) return damped(passive);
+		return slidAndRubbed(passive, ground.gradientAt(position.getX(), position.getY()), mu);
+	}
+
+	/**
+	 * One second of gravity and friction on the ground (H3, H6 in one rule): the slope adds g × sin θ downhill, then
+	 * the friction takes μ × g × cos θ off the speed, at most down to 0. Flatter than atan μ the friction takes all of
+	 * the pull, nothing slides; steeper, the rest stays and the object slides downhill. Below MIN_SPEED it is rest.
+	 *
+	 * @param gradient rise to the east and to the north (m/m), null counts as flat
+	 * @param mu       friction of the material
+	 */
+	static Vector slidAndRubbed(Vector passive, double[] gradient, double mu) {
+		double rise = gradient == null ? 0 : Math.hypot(gradient[0], gradient[1]);
+		double inclination = Math.atan(rise);
+
+		Vector result = new Vector(passive);
+		if (rise > 0) {
+			// downhill is against the gradient
+			float pull = (float) (GroundPhysics.G_EARTH * Math.sin(inclination) * STEP_SECONDS);
+			Vector downhill = new Vector((float) (-gradient[0] / rise), (float) (-gradient[1] / rise), 0);
+			result = sumOf(result, scaled(downhill, pull));
+		}
+
+		float speed = length(result);
+		float rubbedOff = (float) (mu * GroundPhysics.G_EARTH * Math.cos(inclination) * STEP_SECONDS);
+		float remaining = speed - rubbedOff;
+		if (remaining < MIN_SPEED) return Vector.get0Vector();
+		return scaled(result, remaining / speed);
+	}
+
+	/** Friction per second without ground: the passive velocity × FRICTION_PER_SECOND, below MIN_SPEED it is rest. */
 	static Vector damped(Vector passive) {
 		Vector result = scaled(passive, FRICTION_PER_SECOND);
 		if (length(result) < MIN_SPEED) return Vector.get0Vector();

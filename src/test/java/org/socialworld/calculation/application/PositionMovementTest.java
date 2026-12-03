@@ -26,8 +26,10 @@ import java.util.Collections;
 
 import org.junit.jupiter.api.Test;
 import org.socialworld.calculation.geometry.Vector;
+import org.socialworld.attributes.GroundMaterial;
 import org.socialworld.core.EventType;
 import org.socialworld.map.ground.GroundCell;
+import org.socialworld.map.ground.GroundPhysics;
 import org.socialworld.map.ground.WorldGround;
 import org.socialworld.tools.glblTerrainEditor.MacroMap;
 import org.socialworld.tools.mct.LTileRaster;
@@ -231,9 +233,11 @@ public class PositionMovementTest {
 
   // ---------------------------------------------------------------- ground concept H2 (Z2)
 
+  private static final String SLOPED_RASTER = "L_2_0,L_0_0,L_10_-1,L_1_-1,L_17_-1,L_6_-2,L_8_-2,L_0_-2,L_14_-3,L_9_0,L_3_0,L_17_0,L_7_-1,L_11_-1,L_17_-1,L_2_-2,L_14_-3,L_9_-3,L_4_0,L_12_0,L_8_0,L_14_-1,L_12_-1,L_19_-1,L_19_-2,L_19_-3,L_16_-3,L_13_-1,L_14_-1,L_13_-1,L_10_-1,L_14_-2,L_8_-2,L_10_-3,L_11_-4,L_18_-3,L_7_-1,L_10_-1,L_4_-1,L_19_-1,L_19_-2,L_12_-3,L_19_-3,L_12_-4,L_16_-3,L_0_0,L_10_-1,L_14_-2,L_19_-2,L_19_-3,L_13_-4,L_10_-4,L_1_-4,L_6_-4,L_12_-1,L_19_-1,L_19_-2,L_19_-3,L_8_-4,L_5_-4,L_11_-4,L_6_-4,L_9_-4,L_13_-2,L_10_-2,L_10_-3,L_11_-4,L_2_-4,L_4_-4,L_13_-4,L_11_-4,L_18_-3,L_5_-2,L_10_-2,L_11_-3,L_2_-3,L_11_-4,L_3_-4,L_6_-4,L_12_-4,L_16_-3";
+
   /** the real raster of TileGridCubesTest, offset 100 m: a cell with slopes */
   private static WorldGround slopedGround() {
-    String raster = "L_2_0,L_0_0,L_10_-1,L_1_-1,L_17_-1,L_6_-2,L_8_-2,L_0_-2,L_14_-3,L_9_0,L_3_0,L_17_0,L_7_-1,L_11_-1,L_17_-1,L_2_-2,L_14_-3,L_9_-3,L_4_0,L_12_0,L_8_0,L_14_-1,L_12_-1,L_19_-1,L_19_-2,L_19_-3,L_16_-3,L_13_-1,L_14_-1,L_13_-1,L_10_-1,L_14_-2,L_8_-2,L_10_-3,L_11_-4,L_18_-3,L_7_-1,L_10_-1,L_4_-1,L_19_-1,L_19_-2,L_12_-3,L_19_-3,L_12_-4,L_16_-3,L_0_0,L_10_-1,L_14_-2,L_19_-2,L_19_-3,L_13_-4,L_10_-4,L_1_-4,L_6_-4,L_12_-1,L_19_-1,L_19_-2,L_19_-3,L_8_-4,L_5_-4,L_11_-4,L_6_-4,L_9_-4,L_13_-2,L_10_-2,L_10_-3,L_11_-4,L_2_-4,L_4_-4,L_13_-4,L_11_-4,L_18_-3,L_5_-2,L_10_-2,L_11_-3,L_2_-3,L_11_-4,L_3_-4,L_6_-4,L_12_-4,L_16_-3";
+    String raster = SLOPED_RASTER;
     MacroMap map = new MacroMap(1, 1);
     map.getCell(0, 0).setHeightRaster(LTileRaster.fromTokens(Arrays.asList(raster.split(","))), "test", 100);
     return WorldGround.of(new GroundCell(map));
@@ -297,5 +301,246 @@ public class PositionMovementTest {
 
     assertVector(PositionCalculator.onGround(new Vector(0, 0, 1234), Vector.get0Vector(), noHeights), 0, 0, 1234);
     assertThat(Collections.singletonList(noHeights.hasGround())).containsExactly(true);
+  }
+
+  // ---------------------------------------------------------------- ground concept H3b (friction and sliding)
+
+  private static final double ICE = GroundPhysics.friction(GroundMaterial.ice.getGteId());
+  private static final double GRASS = GroundPhysics.friction(GroundMaterial.grass.getGteId());
+
+  /** float arithmetic over several seconds: within a tenth of a millimeter per second */
+  private static void assertNear(Vector v, float x, float y, float z) {
+    assertThat(v.getX()).isCloseTo(x, within(0.1f));
+    assertThat(v.getY()).isCloseTo(y, within(0.1f));
+    assertThat(v.getZ()).isCloseTo(z, within(0.1f));
+  }
+
+  /** rise to the east of an inclination in degrees */
+  private static double[] eastRising(double degrees) {
+    return new double[] {Math.tan(Math.toRadians(degrees)), 0};
+  }
+
+  /** a flat cell, every meter of the given material */
+  private static WorldGround flatGroundOf(GroundMaterial material) {
+    MacroMap map = new MacroMap(1, 1);
+    map.getCell(0, 0).setHeightRaster(LTileRaster.fromTokens(Collections.nCopies(LTileRaster.TILE_COUNT, "L_0_2")),
+        "test", 3);
+    for (int mx = 0; mx < 81; mx++) {
+      for (int my = 0; my < 81; my++) map.getCell(0, 0).setMesoTerrainId(mx, my, material.getGteId());
+    }
+    return WorldGround.of(new GroundCell(map));
+  }
+
+  @Test
+  void slidAndRubbed_onFlatGrass_aPushIsGoneAfterOneSecond() {
+    // 0.6 × 9810 mm/s² takes off about 5.9 m/s per second
+    assertThat(PositionCalculator.slidAndRubbed(new Vector(3000, 0, 0), eastRising(0), GRASS).is000()).isTrue();
+    assertThat(PositionCalculator.slidAndRubbed(new Vector(280, 0, 0), eastRising(0), GRASS).is000()).isTrue();
+  }
+
+  @Test
+  void slidAndRubbed_onFlatIce_glidesOnAndEndsInRest() {
+    // μ 0.1: 981 mm/s less per second, the direction stays
+    Vector passive = PositionCalculator.slidAndRubbed(new Vector(0, 3000, 0), eastRising(0), ICE);
+    assertNear(passive, 0, 3000 - 981, 0);
+    passive = PositionCalculator.slidAndRubbed(passive, eastRising(0), ICE);
+    assertNear(passive, 0, 3000 - 2 * 981, 0);
+    passive = PositionCalculator.slidAndRubbed(passive, eastRising(0), ICE);
+    assertNear(passive, 0, 3000 - 3 * 981, 0); // 57 mm/s, still above MIN_SPEED
+    assertThat(PositionCalculator.slidAndRubbed(passive, eastRising(0), ICE).is000()).isTrue();
+  }
+
+  @Test
+  void slidAndRubbed_iceOnA10DegreeSlope_startsToSlideDownhill() {
+    // pull 9810 × sin 10° = 1703, friction 0.1 × 9810 × cos 10° = 966: 737 mm/s to the west (downhill)
+    Vector passive = PositionCalculator.slidAndRubbed(Vector.get0Vector(), eastRising(10), ICE);
+
+    assertThat(passive.getX()).isCloseTo(-737.4f, within(1f));
+    assertThat(passive.getY()).isCloseTo(0f, within(0.01f));
+    // the next second it is faster
+    assertThat(-PositionCalculator.slidAndRubbed(passive, eastRising(10), ICE).getX()).isCloseTo(2 * 737.4f, within(2f));
+  }
+
+  @Test
+  void slidAndRubbed_grassOnA10DegreeSlope_holds() {
+    // grass slides only from atan 0.6 = 31°
+    assertThat(PositionCalculator.slidAndRubbed(Vector.get0Vector(), eastRising(10), GRASS).is000()).isTrue();
+    assertThat(PositionCalculator.slidAndRubbed(Vector.get0Vector(), eastRising(30), GRASS).is000()).isTrue();
+    assertThat(PositionCalculator.slidAndRubbed(Vector.get0Vector(), eastRising(35), GRASS).getX()).isNegative();
+  }
+
+  @Test
+  void slidAndRubbed_withoutGradient_isFlat() {
+    assertNear(PositionCalculator.slidAndRubbed(new Vector(3000, 0, 0), null, ICE), 3000 - 981, 0, 0);
+  }
+
+  @Test
+  void passiveAfterStep_onIce_usesItsFriction() {
+    Vector passive = PositionCalculator.passiveAfterStep(new Vector(3000, 0, 0), Vector.get0Vector(), new Vector(0, 0, 0),
+        flatGroundOf(GroundMaterial.ice));
+
+    assertNear(passive, 3000 - 981, 0, 0);
+  }
+
+  @Test
+  void passiveAfterStep_withoutGround_outsideTheCell_orFlying_isDampedAsBefore() {
+    Vector push = new Vector(3000, 0, 0);
+    Vector halved = PositionCalculator.damped(push);
+    WorldGround ice = flatGroundOf(GroundMaterial.ice);
+
+    assertNear(PositionCalculator.passiveAfterStep(push, Vector.get0Vector(), new Vector(0, 0, 0), WorldGround.none()),
+        halved.getX(), 0, 0);
+    assertNear(PositionCalculator.passiveAfterStep(push, Vector.get0Vector(), new Vector(400000, 0, 0), ice),
+        halved.getX(), 0, 0);
+    assertNear(PositionCalculator.passiveAfterStep(push, new Vector(0, 0, 3000), new Vector(0, 0, 0), ice),
+        halved.getX(), 0, 0);
+    assertThat(halved.getX()).isEqualTo(1500f);
+  }
+
+  // ---------------------------------------------------------------- ground concept H3c (speed and blocked steps)
+
+  /** the sloped raster of slopedGround(), every meter grass */
+  private static WorldGround slopedGrassGround() {
+    MacroMap map = new MacroMap(1, 1);
+    map.getCell(0, 0).setHeightRaster(LTileRaster.fromTokens(Arrays.asList(SLOPED_RASTER.split(","))), "test", 100);
+    for (int mx = 0; mx < 81; mx++) {
+      for (int my = 0; my < 81; my++) map.getCell(0, 0).setMesoTerrainId(mx, my, GroundMaterial.grass.getGteId());
+    }
+    return WorldGround.of(new GroundCell(map));
+  }
+
+  /** flat; grass west of x = 4.5 m (meso columns 0..40), water east of it */
+  private static WorldGround shoreGround() {
+    MacroMap map = new MacroMap(1, 1);
+    map.getCell(0, 0).setHeightRaster(LTileRaster.fromTokens(Collections.nCopies(LTileRaster.TILE_COUNT, "L_0_2")),
+        "test", 3);
+    for (int mx = 0; mx < 81; mx++) {
+      GroundMaterial material = mx <= 40 ? GroundMaterial.grass : GroundMaterial.water;
+      for (int my = 0; my < 81; my++) map.getCell(0, 0).setMesoTerrainId(mx, my, material.getGteId());
+    }
+    return WorldGround.of(new GroundCell(map));
+  }
+
+  @Test
+  void effectiveActive_flatGrassIsFull_sandIsSlower() {
+    Vector walk = new Vector(1400, 0, 0);
+
+    assertNear(PositionCalculator.effectiveActive(walk, new Vector(0, 0, 0), flatGroundOf(GroundMaterial.grass)), 1400, 0, 0);
+    assertNear(PositionCalculator.effectiveActive(walk, new Vector(0, 0, 0), flatGroundOf(GroundMaterial.sand)), 980, 0, 0);
+  }
+
+  @Test
+  void effectiveActive_withoutGround_outsideTheCell_orFlying_isTheActiveVelocity() {
+    Vector walk = new Vector(1400, 0, 0);
+    Vector fly = new Vector(1400, 0, 500);
+    WorldGround sand = flatGroundOf(GroundMaterial.sand);
+
+    assertNear(PositionCalculator.effectiveActive(walk, new Vector(0, 0, 0), WorldGround.none()), 1400, 0, 0);
+    assertNear(PositionCalculator.effectiveActive(walk, new Vector(400000, 0, 0), sand), 1400, 0, 0);
+    assertNear(PositionCalculator.effectiveActive(fly, new Vector(0, 0, 0), sand), 1400, 0, 500);
+  }
+
+  @Test
+  void effectiveActive_uphillSlower_acrossTheSlopeFull_afterTobler() {
+    WorldGround ground = slopedGrassGround();
+    Vector here = aPlaceOnASlope(ground);
+    double[] gradient = ground.gradientAt(here.getX(), here.getY());
+    double rise = Math.hypot(gradient[0], gradient[1]);
+    assertThat(rise).as("the place lies on a slope").isGreaterThan(0.01);
+
+    // up along the gradient, down against it, and across it
+    Vector up = new Vector((float) (1400 * gradient[0] / rise), (float) (1400 * gradient[1] / rise), 0);
+    Vector down = scaledBy(up, -1);
+    Vector across = new Vector(-up.getY(), up.getX(), 0);
+
+    assertThat(PositionCalculator.length(PositionCalculator.effectiveActive(up, here, ground)))
+        .isCloseTo((float) (1400 * GroundPhysics.slopeFactor(rise)), within(0.5f));
+    assertThat(PositionCalculator.length(PositionCalculator.effectiveActive(down, here, ground)))
+        .isCloseTo((float) (1400 * GroundPhysics.slopeFactor(-rise)), within(0.5f));
+    assertThat(PositionCalculator.length(PositionCalculator.effectiveActive(across, here, ground)))
+        .isCloseTo(1400f, within(0.5f));
+    assertThat(PositionCalculator.length(PositionCalculator.effectiveActive(up, here, ground))).isLessThan(1400f);
+    assertThat(PositionCalculator.length(PositionCalculator.effectiveActive(down, here, ground))).isGreaterThan(1400f);
+  }
+
+  /** the first place on a 9 m grid inside the cell whose rise is more than 1 % (this raster has at most 1.7 %) */
+  private static Vector aPlaceOnASlope(WorldGround ground) {
+    for (int x = -300000; x <= 300000; x += 9000) {
+      for (int y = -300000; y <= 300000; y += 9000) {
+        double[] gradient = ground.gradientAt(x, y);
+        if (gradient != null && Math.hypot(gradient[0], gradient[1]) > 0.01) return new Vector(x, y, 0);
+      }
+    }
+    throw new AssertionError("the sloped raster has no slope");
+  }
+
+  private static Vector scaledBy(Vector v, float factor) {
+    return new Vector(v.getX() * factor, v.getY() * factor, v.getZ() * factor);
+  }
+
+  @Test
+  void isStepBlocked_fromLandIntoTheWater() {
+    WorldGround shore = shoreGround();
+    Vector walk = new Vector(1400, 0, 0);
+    assertThat(shore.materialAt(0, 0)).isEqualTo(GroundMaterial.grass.getGteId());
+    assertThat(shore.materialAt(10000, 0)).isEqualTo(GroundMaterial.water.getGteId());
+
+    assertThat(PositionCalculator.isStepBlocked(new Vector(0, 0, 0), new Vector(10000, 0, 0), walk, shore)).isTrue();
+    assertThat(PositionCalculator.isStepBlocked(new Vector(0, 0, 0), new Vector(-1400, 0, 0), walk, shore)).isFalse();
+  }
+
+  @Test
+  void isStepBlocked_notOutOfTheWater_norThroughIt() {
+    WorldGround shore = shoreGround();
+    Vector walk = new Vector(-1400, 0, 0);
+
+    assertThat(PositionCalculator.isStepBlocked(new Vector(10000, 0, 0), new Vector(0, 0, 0), walk, shore)).isFalse();
+    assertThat(PositionCalculator.isStepBlocked(new Vector(20000, 0, 0), new Vector(10000, 0, 0), walk, shore)).isFalse();
+  }
+
+  @Test
+  void isStepBlocked_never_whenFlying_orWithoutGround() {
+    Vector start = new Vector(0, 0, 0);
+    Vector intoTheWater = new Vector(10000, 0, 0);
+
+    assertThat(PositionCalculator.isStepBlocked(start, intoTheWater, new Vector(1400, 0, 300), shoreGround())).isFalse();
+    assertThat(PositionCalculator.isStepBlocked(start, intoTheWater, new Vector(1400, 0, 0), WorldGround.none())).isFalse();
+  }
+
+  @Test
+  void isStepBlocked_onTheSlopedGrass_notBelow45Degrees() {
+    WorldGround ground = slopedGrassGround();
+    Vector here = aPlaceOnASlope(ground);
+    assertThat(ground.inclinationAt(here.getX(), here.getY())).isLessThan(45);
+    Vector target = new Vector(here.getX() + 1400, here.getY(), 0);
+
+    assertThat(PositionCalculator.isStepBlocked(here, target, new Vector(1400, 0, 0), ground)).isFalse();
+  }
+
+  // ---------------------------------------------------------------- diagnosis line MOVEDIR 4 (H3, 2026-12-03)
+
+  @Test
+  void stepDiagnosis_namesMaterialFactorsSpeedsAndPosition() {
+    String line = PositionCalculator.stepDiagnosis(17, new Vector(0, 0, 0), new Vector(980, 0, 0), new Vector(1400, 0, 0),
+        Vector.get0Vector(), Vector.get0Vector(), false, flatGroundOf(GroundMaterial.sand));
+
+    assertThat(line).startsWith("MOVEDIR 4 step obj 17 sand m 0.70 rise +0.0% s 1.00 want 1400 eff 980 passive 0 -> 0 at (0.98, 0.00, ");
+    assertThat(line).doesNotContain("BLOCKED").doesNotContain("flying");
+  }
+
+  @Test
+  void stepDiagnosis_blockedAtTheShore_staysAtTheStart() {
+    String line = PositionCalculator.stepDiagnosis(5, new Vector(0, 0, 0), new Vector(10000, 0, 0), new Vector(1400, 0, 0),
+        new Vector(300, 0, 0), Vector.get0Vector(), true, shoreGround());
+
+    assertThat(line).contains(" grass m 1.00 ").contains("passive 300 -> 0").contains("at (0.00, 0.00, ").endsWith(" BLOCKED water");
+  }
+
+  @Test
+  void stepDiagnosis_withoutGround_andFlying() {
+    String line = PositionCalculator.stepDiagnosis(3, new Vector(0, 0, 0), new Vector(1400, 0, 500), new Vector(1400, 0, 500),
+        Vector.get0Vector(), Vector.get0Vector(), false, WorldGround.none());
+
+    assertThat(line).contains(" no-ground m 1.00 ").contains("want 1400 eff 1400").endsWith("at (1.40, 0.00, 0.50) m flying");
   }
 }

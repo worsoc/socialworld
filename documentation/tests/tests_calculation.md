@@ -20,7 +20,7 @@ Part of the [test overview](TESTS.md): expressions, functions, knowledge, positi
 | Calculation | `EventReactionDescriptionTest` | 4 | reaction rules as JSON for swpool_erd: readable tags, pair and one function, unknown event type | – |
 | Calculation | `EventInfluenceRulesFromDatabaseTest` | 1 | real rules with real arrays | no database or empty table |
 | Calculation | `PositionCalculatorSectorsTest` | 9 | whether a new position stays in the same search sectors | – |
-| Calculation | `PositionMovementTest` | 22 | technical position movement: impulse, friction and rest at 50 mm/s, bystander push 0.2 × v, blows (share of the intensity, away from the hitter, only the candidates event), time step, technical event types in their own block 512..527, no self-push, z on the ground after the step and at the start (ground concept H2) | – |
+| Calculation | `PositionMovementTest` | 36 | technical position movement: impulse, friction and rest at 50 mm/s, bystander push 0.2 × v, blows (share of the intensity, away from the hitter, only the candidates event), time step, technical event types in their own block 512..527, no self-push, z on the ground after the step and at the start (ground concept H2), friction μ of the material and sliding downhill (H3b), own speed by material and slope and blocked steps (H3c) | – |
 | Calculation | `CarriedFollowTest` | 5 | carried objects take carrier + offset per place without drift, ignore every event but followCarrier, followCarrier is technical (514) | – |
 | Calculation | `InventoryCalculatorTest` | 10 | taking, dropping and switching: the hand (requested, else right, else left), the other hand, the reach of 1 m on the ground, the self inventory events; the own cluster inventory and what it may read; the start equipment only with the token core | – |
 | Calculation | `EatUpTest` | 3 | a meal that is over eats up what is eatable in the mouth: the technical event eatUp, what counts as eatable, removing from the search | partly: no database |
@@ -214,7 +214,7 @@ The technical position movement (movement concept 2026-11-19, steps M2 and M3): 
 | `unit_hasLengthOne_andTheZeroVectorStaysZero` | the unit direction of (3,4,0) is (0.6,0.8,0); the zero vector stays zero with length 0 |
 | `impulse_isAddedOnce_toThePassiveVelocity` | passive (100,0,0) plus an impulse of 200 in direction (0,2,0) gives (100,200,0); the starting vector is not changed |
 | `impulseWithoutDirection_changesNothing` | an impulse without direction leaves the passive velocity as it is |
-| `friction_halvesThePassiveVelocityPerSecond_andEndsInRest` | friction 0.5 per second: 400 becomes 200; after 20 more seconds it is rest (below `MIN_SPEED`) |
+| `friction_halvesThePassiveVelocityPerSecond_andEndsInRest` | without ground (since H3b): friction 0.5 per second: 400 becomes 200; after 20 more seconds it is rest (below `MIN_SPEED`) |
 | `friction_restBelowFiftyMillimetersPerSecond` | `MIN_SPEED` is 50 mm/s (numbers N3, 2026-11-20): 120 halves to 60 and moves on, 60 halves to 30 and is rest |
 | `bystanderPush_isAFifthOfTheVelocityOfTheMover` | the push on a bystander is 0.2 × the velocity of the mover (N1): sneak 500 → 100, walk 1400 → 280, run 4000 → 800, standing 0 → 0 |
 | `stepMovesBySumTimesOneSecond` | the step is (active + passive) × 1 s |
@@ -233,6 +233,20 @@ The technical position movement (movement concept 2026-11-19, steps M2 and M3): 
 | `onGround_whoFlies_keepsZ` | an active velocity with a z part (E6) keeps z |
 | `onGround_withoutGround_orOutsideTheCell_keepsZ` | no ground (Q6) or outside the cell (Q3): z stays |
 | `onGround_aFlatCellWithoutRaster_keepsZ` | a cell without height raster has no height: z stays |
+| `slidAndRubbed_onFlatGrass_aPushIsGoneAfterOneSecond` | ground concept H3b (2026-12-03): on flat grass (μ 0.6, about 5.9 m/s off per second) a blow of 3000 mm/s and a bystander push of 280 mm/s are rest after one second |
+| `slidAndRubbed_onFlatIce_glidesOnAndEndsInRest` | on flat ice (μ 0.1) 3000 mm/s lose 981 per second in the same direction; 57 mm/s still move, then rest |
+| `slidAndRubbed_iceOnA10DegreeSlope_startsToSlideDownhill` | resting on ice at 10°: g × sin θ − μ × g × cos θ = 737 mm/s downhill (against the gradient), the next second about twice that |
+| `slidAndRubbed_grassOnA10DegreeSlope_holds` | grass holds at 10° and 30°, slides at 35° (atan 0.6 = 31°) |
+| `slidAndRubbed_withoutGradient_isFlat` | no gradient counts as flat: only friction |
+| `passiveAfterStep_onIce_usesItsFriction` | on a flat ice cell the step takes μ of ice |
+| `passiveAfterStep_withoutGround_outsideTheCell_orFlying_isDampedAsBefore` | no ground (Q6), outside the cell, or flying (E6): halved as before |
+| `effectiveActive_flatGrassIsFull_sandIsSlower` | ground concept H3c (2026-12-03): walking 1400 mm/s stays 1400 on flat grass and becomes 980 on sand (m 0.7) |
+| `effectiveActive_withoutGround_outsideTheCell_orFlying_isTheActiveVelocity` | no ground, outside the cell, or flying (E6): the active velocity unchanged |
+| `effectiveActive_uphillSlower_acrossTheSlopeFull_afterTobler` | at a place with more than 1 % rise (the test raster has at most 1.7 %): up along the gradient 1400 × s(rise), down 1400 × s(−rise), across 1400; up slower, down faster |
+| `isStepBlocked_fromLandIntoTheWater` | on a shore (grass west of 4.5 m, water east): a step into the water is blocked, one along the land is not |
+| `isStepBlocked_notOutOfTheWater_norThroughIt` | from the water to land and within the water nothing is blocked (E11) |
+| `isStepBlocked_never_whenFlying_orWithoutGround` | flying or without ground nothing is blocked |
+| `isStepBlocked_onTheSlopedGrass_notBelow45Degrees` | a step on a slope below 45° is not blocked; steeper than 45° only in `GroundPhysicsTest` (no such raster) |
 
 - **Not checked:** the processing in `PositionCalculator` (it reads and writes the state of an object), the list of moving objects, the time step from `Simulation.nextTimeStep` and the stop at the end of a move in `ActionHandler`; they need a running simulation.
 
