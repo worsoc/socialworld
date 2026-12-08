@@ -75,6 +75,7 @@ public abstract class PropPortionSet extends SimProperty {
 		// get the concrete numeric value property by taking apart the valueName
 		// valueName for portions consists of prefix "portion_" ,  PropPortionSer Property name, the property member name
 		//     for example: portion_Colour_silver, portion_Material_leather, portion_Nutrient_protein ...
+		//     since 2026-12-08 also the features of the appearance: portion_Gloss_matte, portion_Smell_musty ...
 
 		// take part the value name
 		List<String> valueNameParts = Arrays.asList(valueName.split("_"));
@@ -100,6 +101,30 @@ public abstract class PropPortionSet extends SimProperty {
 					break;
 				case "Taste":
 					prop = Taste.fromName(member);
+					break;
+				case "Gloss":
+					prop = Gloss.fromName(member);
+					break;
+				case "Brightness":
+					prop = Brightness.fromName(member);
+					break;
+				case "Wetness":
+					prop = Wetness.fromName(member);
+					break;
+				case "Smoothness":
+					prop = Smoothness.fromName(member);
+					break;
+				case "Hardness":
+					prop = Hardness.fromName(member);
+					break;
+				case "Temperature":
+					prop = Temperature.fromName(member);
+					break;
+				case "Sound":
+					prop = Sound.fromName(member);
+					break;
+				case "Smell":
+					prop = Smell.fromName(member);
 					break;
 				}
 				if (prop != null) {

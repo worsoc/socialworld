@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2021  Philipp Haack
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -59,8 +60,8 @@ public enum Colour implements IEnumProperty{
 	slateblue(19,106090205),
 	darkeslateblue(20,72061139),
 	royelblue(21,65105225),
-	blue(22,0000255),
-	mediumblue(23,0000205),
+	blue(22,255),
+	mediumblue(23,205),
 	darkeblue(24,139),
 	navy(25,128),
 	midnightblue(26,25025112),
@@ -83,7 +84,7 @@ public enum Colour implements IEnumProperty{
 	brown(43,165042042),
 	maroon(44,128000000),
 	lightcyan(45,224255255),
-	cyan(46,0255255),
+	cyan(46,255255),
 	aquamarine(47,127255212),
 	mediumaquamarine(48,102205170),
 	paletturquoise(49,175238238),
@@ -109,14 +110,14 @@ public enum Colour implements IEnumProperty{
 	lawngreen(69,124252000),
 	chartreuse(70,127255000),
 	limegreen(71,50205050),
-	lime(72,0255000),
+	lime(72,255000),
 	forestgreen(73,34139034),
 	green(74,128000),
-	darkgreen(75,0100000),
+	darkgreen(75,100000),
 	greenyellow(76,173255047),
 	yellowgreen(77,154205050),
-	springgreen(78,0255127),
-	mediumspringgreen(79,0250154),
+	springgreen(78,255127),
+	mediumspringgreen(79,250154),
 	lightgreen(80,144238144),
 	palegreen(81,152251152),
 	darkseagreen(82,143188143),
@@ -191,7 +192,7 @@ public enum Colour implements IEnumProperty{
 	dark_yellow1(151,204204000),
 	dark_yellow2(152,153153000),
 	dark_yellow3(153,102102000),
-	dark_yellow4(154,051051000),
+	dark_yellow4(154,51051000),
 	gainsboro(155,220220220);
 	
     private static final Map<String, Colour> NAME_CACHE = new HashMap<>();
@@ -375,6 +376,8 @@ public enum Colour implements IEnumProperty{
 	
 	
 	private int index;
+	// red, green and blue as one decimal number RRRGGGBBB, -1 for nothing; written without leading zeros since
+	// 2026-12-08, because Java reads a number with a leading zero as octal (blue 0000255 was 173)
 	private int rgb;
 	
 	private Colour(int index, int rgb) {
@@ -390,6 +393,21 @@ public enum Colour implements IEnumProperty{
 	 */
 	public int getIndex() {
 		return index;
+	}
+
+	/** @return the red part 0 .. 255, 0 for nothing (build plan B1.7, 2026-12-08: the brightness comes from it) */
+	public int getRed() {
+		return (rgb < 0) ? 0 : rgb / 1000000;
+	}
+
+	/** @return the green part 0 .. 255, 0 for nothing */
+	public int getGreen() {
+		return (rgb < 0) ? 0 : rgb / 1000 % 1000;
+	}
+
+	/** @return the blue part 0 .. 255, 0 for nothing */
+	public int getBlue() {
+		return (rgb < 0) ? 0 : rgb % 1000;
 	}
 
 	public int getLexemID() {

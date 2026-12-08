@@ -495,7 +495,7 @@ public class DataCreationTool {
 		frame.getContentPane().add(ButtonPath);
 		
 		
-		JButton buttonFillTablesForProperties = button("Fill 4 Props", "Schreibt die Wörter der Eigenschaften neu in sw_lexem und sw_word:", "Colour 10000.., Material 11000.., Nutrient 12000.., Taste 13000.. (löscht die Bereiche vorher).", "Nach Änderungen an diesen Enums drücken, mit frischem Build.");
+		JButton buttonFillTablesForProperties = button("Fill 4 Props", "Schreibt die Wörter der Eigenschaften neu in sw_lexem und sw_word:", "Colour 10000.., Material 11000.., Nutrient 12000.., Taste 13000.., die Merkmale Gloss 14000.. bis Smell 21000.. (löscht die Bereiche vorher).", "Nach Änderungen an diesen Enums drücken, mit frischem Build.");
 		buttonFillTablesForProperties.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) 
 			{

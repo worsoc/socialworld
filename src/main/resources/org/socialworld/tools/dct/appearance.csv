@@ -1,0 +1,82 @@
+# Appearance of the materials (appearance and features concept A4, 2026-12-06; build plan B1.6, 2026-12-08);
+# read by the AppearanceCatalog. Every material but nothing has exactly one line.
+# <material>;<colour>;<gloss>;<wetness>;<smoothness>;<hardness>;<temperature>;<sound>;<smell>
+# material = name of the enum Material (the same names as in composition.csv)
+# colour   = the natural colour of the material, a name of the enum Colour, never nothing; the colour of an instance
+#            comes from the palette of its class (palette.csv), and without a palette from the natural colours of the
+#            materials of its surface, by their shares (A5f)
+# the other columns = one value name of the enums Gloss, Wetness, Smoothness, Hardness, Temperature, Sound, Smell;
+#                     nothing = the feature kind does not apply (the hardness of a liquid)
+# The values describe the material as it is by itself: dry unless it is a liquid, undyed, at a moderate surrounding.
+# temperature = how warm the material feels to the touch (metal and stone feel cold, wool and fur warm),
+#               not its real temperature; that comes from the state (M5)
+# brightness is no column: it is computed from the visible colour (A5)
+# sound       = the sound when it is touched, handled or stepped on
+
+# wood and metal
+wood;tan;matte;dry;grippy;firm;lukewarm;silent;fresh
+iron;dimgray;satin;dry;smooth;hard;cold;clinking;odourless
+steel;darkgray;glossy;dry;smooth;hard;cold;clinking;odourless
+bronze;goldenrod;satin;dry;smooth;hard;cold;clinking;odourless
+copper;chocolate;glossy;dry;smooth;hard;cold;clinking;odourless
+tin;lightgray;satin;dry;smooth;firm;cold;clinking;odourless
+silver;silver;glossy;dry;smooth;hard;cold;clinking;odourless
+gold;gold;glossy;dry;smooth;firm;cold;clinking;odourless
+
+# fibres, textiles and animal materials for clothes
+linen;linen;matte;dry;grippy;soft;cool;rustling;odourless
+cotton;white;matte;dry;smooth;soft;lukewarm;silent;odourless
+wool;antiquewhite;matte;dry;rough;soft;warm;silent;musty
+silk;ivory;satin;dry;smooth;soft;cool;rustling;odourless
+hemp;wheat;matte;dry;rough;soft;lukewarm;rustling;musty
+felt;gray;matte;dry;grippy;yielding;warm;silent;musty
+straw;palegoldenrod;satin;dry;rough;yielding;lukewarm;rustling;musty
+fur;saddlebrown;satin;dry;smooth;soft;warm;silent;musty
+leather;sienna;satin;dry;smooth;yielding;lukewarm;silent;musty
+wax;moccasin;satin;dry;smooth;yielding;lukewarm;silent;sweetish
+
+# earth and stone
+clay;peru;matte;dry;grippy;firm;cool;silent;musty
+stone;gray;matte;dry;rough;hard;cool;silent;odourless
+glas;azure;glossy;dry;smooth;hard;cool;clinking;odourless
+
+# animal materials and writing
+bone;beige;matte;dry;smooth;hard;lukewarm;silent;odourless
+horn;darkkhaki;satin;dry;smooth;hard;lukewarm;silent;odourless
+feather;gainsboro;satin;dry;smooth;soft;warm;silent;odourless
+gut;bisque;satin;dry;smooth;yielding;lukewarm;silent;foul
+parchment;navajowhite;matte;dry;smooth;yielding;lukewarm;rustling;musty
+paper;whitesmoke;matte;dry;smooth;soft;lukewarm;rustling;odourless
+ink;black;glossy;wet;nothing;nothing;cool;splashing;odourless
+
+# raw materials and plants
+coal;black;matte;dry;rough;firm;lukewarm;crunching;smoky
+ore;darkslategray;matte;dry;rough;hard;cool;crunching;odourless
+plant;forestgreen;matte;dry;grippy;soft;cool;rustling;fresh
+
+# food and drink
+grain;wheat;matte;dry;rough;firm;lukewarm;rustling;musty
+meat;indianred;satin;damp;smooth;yielding;cool;silent;odourless
+fish;lightslategray;glossy;damp;slippery;yielding;cool;silent;odourless
+milk;white;satin;wet;nothing;nothing;cool;splashing;sweetish
+fruit;red;glossy;dry;smooth;yielding;cool;silent;sweetish
+vegetable;green;satin;dry;smooth;firm;cool;crunching;fresh
+water;lightcyan;mirror;wet;nothing;nothing;cool;splashing;odourless
+salt;white;matte;dry;rough;hard;cool;crunching;odourless
+honey;goldenrod;glossy;wet;nothing;nothing;lukewarm;silent;sweetish
+malt;peru;matte;dry;rough;firm;lukewarm;rustling;sweetish
+fat;oldlace;satin;damp;slippery;soft;lukewarm;silent;odourless
+
+# surface of living beings (concept A7, new materials); the colour of a living being comes from the palette of its
+# class (A5b); the natural colour here is used for things whose surface is skin or hair
+skin;peachpuff;satin;dry;smooth;yielding;warm;silent;musty
+hair;saddlebrown;satin;dry;smooth;soft;lukewarm;silent;musty
+
+# materials of the ground (concept M4, new materials); the ground reaches them through ground_surface.csv,
+# and things can be made of them too (a sack of sand, a block of ice, the ash of a fireplace)
+sand;burlywood;matte;dry;grippy;yielding;lukewarm;crunching;odourless
+soil;brown;matte;damp;grippy;yielding;cool;silent;musty
+ash;gray;matte;dry;smooth;soft;lukewarm;silent;smoky
+snow;white;satin;damp;smooth;soft;cold;crunching;fresh
+ice;aliceblue;glossy;damp;slippery;hard;cold;silent;odourless
+leaves;sienna;matte;dry;grippy;soft;lukewarm;rustling;musty

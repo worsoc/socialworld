@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2023  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -35,6 +36,15 @@ import org.socialworld.objects.statics.GetLexemIDHigherPartFromMapping;
 import org.socialworld.objects.statics.GetLexemIDLowerPartFromMapping;
 import org.socialworld.Constants;
 import org.socialworld.attributes.properties.Colour;
+import org.socialworld.attributes.properties.Brightness;
+import org.socialworld.attributes.properties.Gloss;
+import org.socialworld.attributes.properties.Hardness;
+import org.socialworld.attributes.properties.IEnumProperty;
+import org.socialworld.attributes.properties.Smell;
+import org.socialworld.attributes.properties.Smoothness;
+import org.socialworld.attributes.properties.Sound;
+import org.socialworld.attributes.properties.Temperature;
+import org.socialworld.attributes.properties.Wetness;
 import org.socialworld.attributes.properties.Material;
 import org.socialworld.attributes.properties.Nutrient;
 import org.socialworld.attributes.properties.Taste;
@@ -223,6 +233,30 @@ public class TableLexem extends Table {
 			insert(prop.getLexemID(),  0,  wordTypeAdjective);
 		}
 
+		// the features of the appearance (appearance and features concept A6, build plan B1.5, 2026-12-08),
+		// each in its own range like the properties above
+		for (IEnumProperty[] values : new IEnumProperty[][] {
+				Gloss.values(),
+				Brightness.values(),
+				Wetness.values(),
+				Smoothness.values(),
+				Hardness.values(),
+				Temperature.values(),
+				Sound.values(),
+				Smell.values()}) {
+			fillTableForFeature(values, wordTypeAdjective);
+		}
+
+	}
+
+	private void fillTableForFeature(IEnumProperty[] values, int wordTypeAdjective) {
+		int first = values[0].getLexemID();
+		String range = " lexem_id >= " + first + " and lexem_id < " + (first + Lexem.LEXEMID_RANGE_PROPERTIES_1);
+		delete("DELETE FROM sw_word WHERE " + range);
+		delete("DELETE FROM sw_lexem WHERE " + range);
+		for (IEnumProperty prop : values) {
+			insert(prop.getLexemID(),  0,  wordTypeAdjective);
+		}
 	}
 	
 	public void fillTableForSimObjects() {

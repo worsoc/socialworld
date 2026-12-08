@@ -93,7 +93,19 @@ public enum Material implements IEnumProperty {
 	salt(39, 2.17f, 20.0f, 0.0f, 0.0f, 0.0f, 0.0f, Constants.NEVER_IGNITES),
 	honey(40, 1.42f, 40.0f, 0.0f, 0.0f, 0.0f, 0.0f, 450.0f),
 	malt(41, 1.3f, 5.0f, 2.0f, 4.0f, 2.0f, 2.0f, 400.0f),
-	fat(42, 0.92f, 12.0f, 1.0f, 5.0f, 1.0f, 1.0f, 380.0f);
+	fat(42, 0.92f, 12.0f, 1.0f, 5.0f, 1.0f, 1.0f, 380.0f),
+
+	// surface of living beings (appearance and features concept A7, build plan B1.1, 2026-12-08)
+	skin(43, 1.1f, 15.0f, 3.0f, 5.0f, 3.0f, 3.0f, Constants.NEVER_IGNITES),
+	hair(44, 1.3f, 5.0f, 2.0f, 3.0f, 2.0f, 2.0f, 550.0f),
+
+	// the ground (appearance and features concept M4, build plan B1.1, 2026-12-08); loose stuff at its bulk density
+	sand(45, 1.6f, 0.1f, 5.0f, 10.0f, 5.0f, 5.0f, Constants.NEVER_IGNITES),
+	soil(46, 1.3f, 0.05f, 3.0f, 8.0f, 3.0f, 3.0f, Constants.NEVER_IGNITES),
+	ash(47, 0.6f, 0.1f, 0.0f, 0.0f, 0.0f, 0.0f, Constants.NEVER_IGNITES),
+	snow(48, 0.3f, 0.0f, 1.0f, 3.0f, 1.0f, 1.0f, Constants.NEVER_IGNITES),
+	ice(49, 0.92f, 0.5f, 20.0f, 15.0f, 20.0f, 15.0f, Constants.NEVER_IGNITES),
+	leaves(50, 0.3f, 0.1f, 1.0f, 3.0f, 1.0f, 1.0f, 250.0f);
 	
 	/** The ignition temperature of a stuff that does not burn: never reached, so the formulas need no special case. */
 	public static final float NEVER_IGNITES = Constants.NEVER_IGNITES;

@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): pools and tables, and the Data Creation Tool that fills them.
 
-**38 test classes, 262 tests.**
+**39 test classes, 266 tests.**
 
 ## Overview
 
@@ -14,6 +14,7 @@ Part of the [test overview](TESTS.md): pools and tables, and the Data Creation T
 | Data | `StartEquipmentCatalogTest` | 8 | equipment.csv: all 100 characters, kits as pieces with pairs, the material in brackets, more clothes first, barefoot, container and content apart, class names, totals | – |
 | Data | `CompositionCatalogTest` | 6 | composition.csv: every concrete item class and every body build of the humans has its composition, every recipe adds up to 100 with known materials, alternatives and spreads, mistakes named | – |
 | Data | `MassAssignmentTest` | 5 | the mass and volume of a new instance: the same per objectID in every run, within the spread and evenly spread, at least 1 g, volume from shares and densities, shares read from the set | – |
+| Data | `AppearanceCatalogTest` | 4 | appearance.csv: exactly one line for every material but nothing, values of the file read, nothing for a feature that does not apply, mistakes named | – |
 | Data | `MassCatalogTest` | 5 | mass.csv: every concrete item class and every body build has its mass, the same keys as composition.csv, the masses of the old code taken over, mass and spread read, mistakes named | – |
 | Data | `CompositionVariantsTest` | 5 | five variants per class: add up to 100, within the spread, alternatives take turns, the same catalog gives the same sets | – |
 | Data | `CompositionSetsTest` | 6 | what "Material-Sets aus Katalog" writes: five sets per class from ID 100 without gaps, each adds up to 100, the coupling class + variant -> set, the humans after all items, every name accepted by swkind_materialset | – |
@@ -348,6 +349,21 @@ The typical composition of the item classes (composition concept Z2, 2026-11-24)
 | `everyRecipe_addsUpTo100_withKnownMaterials` | every material is known, no spread larger than its share, every recipe adds up to 100 |
 | `alternatives_andSpreads_areRead` | comments and empty lines are skipped; `Bowl` has two alternatives; `linen:7±3` (also written `+-`) gives share 7 and spread 3; the main part is the largest |
 | `linesWithAMistake_areLeftOut_andNamed` | unknown class, unknown material, sum 90, share no number, missing field, a class twice, a material twice, unknown body build `Human.giant`: 8 problems, only the correct lines (`Oar`, `Human.wiry`) stay |
+
+- **Needs:** no database.
+
+### `AppearanceCatalogTest`
+
+`src/test/java/org/socialworld/datasource/createObjects/AppearanceCatalogTest.java`
+
+The appearance of the materials (appearance and features concept A4, build plan B1.6, 2026-12-08), read by `AppearanceCatalog` from appearance.csv next to composition.csv and mass.csv: `<material>;<colour>;<gloss>;<wetness>;<smoothness>;<hardness>;<temperature>;<sound>;<smell>`. The colour is the natural colour of the material and never nothing; a feature may be `nothing` when it does not apply (a liquid has no hardness). Brightness is no column, it comes from the colour.
+
+| Test | Checks |
+|---|---|
+| `theCatalog_isReadWithoutProblems_andHasEveryMaterialButNothing` | appearance.csv has no line with a mistake and a line for each of the 50 materials |
+| `theValuesOfTheFile_areRead` | iron dimgray, satin, hard, cold, clinking; water wet without smoothness and hardness; ice slippery, leaves rustling, skin warm; nothing has no entry |
+| `aLine_isRead_andNothingStandsForAFeatureThatDoesNotApply` | comments, empty lines and blanks around the fields are skipped; `nothing` is taken for a feature; a material without a line is named |
+| `linesWithAMistake_areLeftOut_andNamed` | missing field, unknown material, colour nothing, unknown gloss and smell (both named in one problem), a material twice: 5 problems, only clay stays |
 
 - **Needs:** no database.
 

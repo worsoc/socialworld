@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2014  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -43,6 +44,15 @@ public class Lexem {
 	public static final int OFFSET_LEXEMID_MATERIAL = 11000;
 	public static final int OFFSET_LEXEMID_NUTRIENT = 12000;
 	public static final int OFFSET_LEXEMID_TASTE = 13000;
+	// the features of the appearance (appearance and features concept A6, build plan B1.3, 2026-12-08)
+	public static final int OFFSET_LEXEMID_GLOSS = 14000;
+	public static final int OFFSET_LEXEMID_BRIGHTNESS = 15000;
+	public static final int OFFSET_LEXEMID_WETNESS = 16000;
+	public static final int OFFSET_LEXEMID_SMOOTHNESS = 17000;
+	public static final int OFFSET_LEXEMID_HARDNESS = 18000;
+	public static final int OFFSET_LEXEMID_TEMPERATURE = 19000;
+	public static final int OFFSET_LEXEMID_SOUND = 20000;
+	public static final int OFFSET_LEXEMID_SMELL = 21000;
 	
 	public static int newLexemID = 0;
 	

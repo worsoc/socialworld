@@ -34,10 +34,12 @@ import org.socialworld.datasource.mariaDB.DatabaseAssumptions;
 import org.socialworld.datasource.tablesSimulation.propertySets.TableMaterialSet;
 
 /**
- * The materials for the composition of the items (composition concept Z1, 2026-11-24): 43 values, nothing 0, then
+ * The materials for the composition of the items (composition concept Z1, 2026-11-24): 51 values, nothing 0, then
  * sorted by groups without gaps, every name and index once. And the portion of a member is
  * found again (before, every case of the switch fell through to Taste). Since 2026-11-26 every material carries
- * base values: density, value per kg, protection against the four blows and the ignition temperature.
+ * base values: density, value per kg, protection against the four blows and the ignition temperature. Since
+ * 2026-12-08 skin and hair (the surface of living beings) and the stuff of the ground follow at 43 .. 50 (appearance
+ * and features, build plan B1.1).
  */
 class MaterialTest {
 
@@ -61,22 +63,26 @@ class MaterialTest {
 		assertThat(Material.coal.getIndex()).isEqualTo(29);
 		assertThat(Material.grain.getIndex()).isEqualTo(32);
 		assertThat(Material.fat.getIndex()).isEqualTo(42);
+		assertThat(Material.skin.getIndex()).isEqualTo(43);
+		assertThat(Material.hair.getIndex()).isEqualTo(44);
+		assertThat(Material.sand.getIndex()).isEqualTo(45);
+		assertThat(Material.leaves.getIndex()).isEqualTo(50);
 		// the order of the enum is the order of the numbers
 		for (Material material : Material.values()) assertThat(material.ordinal()).as(material.name()).isEqualTo(material.getIndex());
 	}
 
 	@Test
-	void indices_runFrom0To42_withoutGaps_andGoBackAndForth() {
+	void indices_runFrom0To50_withoutGaps_andGoBackAndForth() {
 		Set<Integer> indices = new HashSet<>();
 		for (Material material : Material.values()) {
 			assertThat(indices.add(material.getIndex())).as(material.name()).isTrue();
 			assertThat(Material.getName(material.getIndex())).isSameAs(material);
 			assertThat(Material.fromName(material.name())).isSameAs(material);
 		}
-		assertThat(Material.values()).hasSize(43);
-		assertThat(Material.getMaxIndex()).isEqualTo(42);
-		for (int index = 0; index <= 42; index++) assertThat(indices).contains(index);
-		assertThat(Material.getName(43)).isSameAs(Material.nothing);
+		assertThat(Material.values()).hasSize(51);
+		assertThat(Material.getMaxIndex()).isEqualTo(50);
+		for (int index = 0; index <= 50; index++) assertThat(indices).contains(index);
+		assertThat(Material.getName(51)).isSameAs(Material.nothing);
 		assertThat(Material.fromName("unobtainium")).isSameAs(Material.nothing);
 	}
 
@@ -173,5 +179,18 @@ class MaterialTest {
 			assertThat(material.getProtectionAgainst(BlowKind.backhand)).as(material.name()).isEqualTo(material.getProtectionAgainstBackhand());
 		}
 		assertThat(BlowKind.values()).containsExactly(BlowKind.stab, BlowKind.club, BlowKind.stroke, BlowKind.backhand);
+	}
+
+	@Test
+	void theNewStuff_ofSurfaceAndGround_behavesLikeItsKind() {
+		// build plan B1.1 (2026-12-08): ice floats, snow and leaves are light, hair and leaves burn, the ground does not
+		assertThat(Material.ice.getDensity()).isLessThan(Material.water.getDensity());
+		assertThat(Material.snow.getDensity()).isLessThan(Material.ice.getDensity());
+		assertThat(Material.leaves.getDensity()).isLessThan(Material.wood.getDensity());
+		assertThat(Material.hair.canBurn()).isTrue();
+		assertThat(Material.leaves.canBurn()).isTrue();
+		for (Material material : new Material[] {Material.skin, Material.sand, Material.soil, Material.ash, Material.snow, Material.ice}) {
+			assertThat(material.canBurn()).as(material.name()).isFalse();
+		}
 	}
 }

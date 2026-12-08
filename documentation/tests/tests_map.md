@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): ground and volume (cubes) and the Map Creation Tool.
 
-**7 test classes, 71 tests.**
+**8 test classes, 82 tests.**
 
 ## Conventions
 

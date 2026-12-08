@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): expressions, functions, knowledge, positions and vectors.
 
-**19 test classes, 134 tests.**
+**19 test classes, 151 tests.**
 
 ## Overview
 
@@ -20,7 +20,7 @@ Part of the [test overview](TESTS.md): expressions, functions, knowledge, positi
 | Calculation | `EventReactionDescriptionTest` | 4 | reaction rules as JSON for swpool_erd: readable tags, pair and one function, unknown event type | – |
 | Calculation | `EventInfluenceRulesFromDatabaseTest` | 1 | real rules with real arrays | no database or empty table |
 | Calculation | `PositionCalculatorSectorsTest` | 9 | whether a new position stays in the same search sectors | – |
-| Calculation | `PositionMovementTest` | 36 | technical position movement: impulse, friction and rest at 50 mm/s, bystander push 0.2 × v, blows (share of the intensity, away from the hitter, only the candidates event), time step, technical event types in their own block 512..527, no self-push, z on the ground after the step and at the start (ground concept H2), friction μ of the material and sliding downhill (H3b), own speed by material and slope and blocked steps (H3c) | – |
+| Calculation | `PositionMovementTest` | 39 | technical position movement: impulse, friction and rest at 50 mm/s, bystander push 0.2 × v, blows (share of the intensity, away from the hitter, only the candidates event), time step, technical event types in their own block 512..527, no self-push, z on the ground after the step and at the start (ground concept H2), friction μ of the material and sliding downhill (H3b), own speed by material and slope and blocked steps (H3c), the diagnosis line MOVEDIR 4 (H3d) | – |
 | Calculation | `CarriedFollowTest` | 5 | carried objects take carrier + offset per place without drift, ignore every event but followCarrier, followCarrier is technical (514) | – |
 | Calculation | `InventoryCalculatorTest` | 10 | taking, dropping and switching: the hand (requested, else right, else left), the other hand, the reach of 1 m on the ground, the self inventory events; the own cluster inventory and what it may read; the start equipment only with the token core | – |
 | Calculation | `EatUpTest` | 3 | a meal that is over eats up what is eatable in the mouth: the technical event eatUp, what counts as eatable, removing from the search | partly: no database |
@@ -247,6 +247,9 @@ The technical position movement (movement concept 2026-11-19, steps M2 and M3): 
 | `isStepBlocked_notOutOfTheWater_norThroughIt` | from the water to land and within the water nothing is blocked (E11) |
 | `isStepBlocked_never_whenFlying_orWithoutGround` | flying or without ground nothing is blocked |
 | `isStepBlocked_onTheSlopedGrass_notBelow45Degrees` | a step on a slope below 45° is not blocked; steeper than 45° only in `GroundPhysicsTest` (no such raster) |
+| `stepDiagnosis_namesMaterialFactorsSpeedsAndPosition` | ground concept H3d (2026-12-03): the diagnosis line of a step names object, material, m, rise, Tobler factor, wanted and effective speed, passive speed before and after and the position; on sand `m 0.70 … want 1400 eff 980` |
+| `stepDiagnosis_blockedAtTheShore_staysAtTheStart` | a blocked step stays at the start, the passive speed goes to 0, the line ends with `BLOCKED water` |
+| `stepDiagnosis_withoutGround_andFlying` | without ground `no-ground m 1.00`, the speed unchanged; flying ends the line with `flying` |
 
 - **Not checked:** the processing in `PositionCalculator` (it reads and writes the state of an object), the list of moving objects, the time step from `Simulation.nextTimeStep` and the stop at the end of a move in `ActionHandler`; they need a running simulation.
 

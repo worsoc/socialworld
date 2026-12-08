@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): the dashboard and the Action Creation Tool: what shows or nudges the running simulation.
 
-**19 test classes, 221 tests.**
+**19 test classes, 222 tests.**
 
 ## Overview
 

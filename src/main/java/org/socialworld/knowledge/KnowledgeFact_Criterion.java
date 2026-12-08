@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2014  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -26,6 +27,9 @@ import org.socialworld.conversation.Tense;
 public enum KnowledgeFact_Criterion {
 	nothing(-1),
 	colour(0), material(1), nutrient(2), taste(3),
+	// the features of the appearance (appearance and features concept A6, build plan B1.2, 2026-12-08); the range of
+	// the properties (MAX_INDEX_PROPERTY, NUMBER_OF_KNOWLEDGE_FACT_CRITERION) is widened with the knowledge (B4)
+	gloss(4), brightness(5), wetness(6), smoothness(7), hardness(8), temperature(9), sound(10), smell(11),
 	relationUnaer(1000),
 	relationBinaer(2000),
 	relationTrinaer(3000);

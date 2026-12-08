@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): the running simulation core: start, attributes, core, actions, objects.
 
-**41 test classes, 188 tests.**
+**45 test classes, 208 tests.**
 
 ## Overview
 
@@ -10,8 +10,12 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 |---|---|--:|---|---|
 | Start | `SocialWorldTest` | 1 | the main program exists as a singleton | – |
 | Attributes | `AttributeArrayTest` | 5 | range 0..9999 and the display as 0..99 | – |
-| Attributes | `MaterialTest` | 9 | the 43 materials (nothing 0, then sorted by groups, no gaps), their base values (density, value per kg, protection, also per `BlowKind`, ignition temperature), the portion of a material in a set, the bound of the table of sets | no database (the table test) |
+| Attributes | `MaterialTest` | 10 | the 51 materials (nothing 0, then sorted by groups, no gaps), their base values (density, value per kg, protection, also per `BlowKind`, ignition temperature), the portion of a material in a set, the bound of the table of sets | no database (the table test) |
 | Attributes | `PropertyNameVelocityTest` | 2 | active and passive velocity as properties of the simulation object | – |
+| Attributes | `FeatureEnumsTest` | 4 | the 8 enums of the features of the appearance: values as in the concept, nothing 0, index = place, found again by index and name, words 14000 .. 21999 in ranges of their own, each names its criterion | – |
+| Attributes | `FeatureSetsTest` | 5 | the 8 sets of the features: main value = largest share, portion found by its value name, one object nothing per set, the property names 1105301 .. 1105372 | – |
+| Attributes | `AppearanceFeaturesTest` | 7 | the formula of the appearance: shares of the materials to the values of the features and the natural colours, nothing gives nothing, the lower value wins a tie, brightness from red, green, blue weighted by the shares; colours with a leading zero; every colour as in `SimColorConstants` | – (reads appearance.csv) |
+| Knowledge | `KnowledgeFact_CriterionTest` | 3 | the criteria of the knowledge facts: the features of the appearance at 4 .. 11, properties without tense, every index once | – |
 | Core | `TickRandomCacheTest` | 10 | random value per object and tick | – |
 | Core | `TickObjectCooldownTest` | 10 | own step of the matrix with an offset per object, cooldown of the effect on the attributes by criticality stage | – |
 | Core | `ActionHandlerTest` | 3 | a new action handler has no running action and nothing to stop | – |
@@ -82,12 +86,12 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 
 `src/test/java/org/socialworld/attributes/properties/MaterialTest.java`
 
-The materials for the composition of the items (composition concept Z1, 2026-11-24): `Material` has 43 values, nothing 0, then sorted by groups (wood and metals 1 .. 8, textiles 9 .. 18, earth and stone 19 .. 21, from animals and writing 22 .. 28, raw materials 29 .. 31, food 32 .. 42); the old numbers had no meaning yet, the words in sw_word have to be made again. Two bugs fixed with it: `PropPortionSet.getNumericValueProperty` fell through every case of its switch to Taste (no portion was ever found), `TableMaterialSet.getMaterialSet` checked `<=` instead of `<`. Since 2026-11-26 (concept value and protection from the material, step 1) every material carries base values: density in g/cm³ of the stuff itself, value per kg (relative, iron = 10, open to the top), protection against stab, club, stroke and backhand (0 .. 100) and the ignition temperature in °C; `NEVER_IGNITES` (positive infinity) for what does not burn, asked with `canBurn()`.
+The materials for the composition of the items (composition concept Z1, 2026-11-24): `Material` has 43 values, nothing 0, then sorted by groups (wood and metals 1 .. 8, textiles 9 .. 18, earth and stone 19 .. 21, from animals and writing 22 .. 28, raw materials 29 .. 31, food 32 .. 42, since 2026-12-08 surface of living beings 43 .. 44 and the ground 45 .. 50); the old numbers had no meaning yet, the words in sw_word have to be made again. Two bugs fixed with it: `PropPortionSet.getNumericValueProperty` fell through every case of its switch to Taste (no portion was ever found), `TableMaterialSet.getMaterialSet` checked `<=` instead of `<`. Since 2026-11-26 (concept value and protection from the material, step 1) every material carries base values: density in g/cm³ of the stuff itself, value per kg (relative, iron = 10, open to the top), protection against stab, club, stroke and backhand (0 .. 100) and the ignition temperature in °C; `NEVER_IGNITES` (positive infinity) for what does not burn, asked with `canBurn()`.
 
 | Test | Checks |
 |---|---|
-| `nothingIsZero_andTheGroupsFollowEachOther` | nothing 0, the first and last of the groups (wood 1, gold 8, linen 9, wax 18, clay 19, bone 22, coal 29, grain 32, fat 42), the order of the enum is the order of the numbers |
-| `indices_runFrom0To42_withoutGaps_andGoBackAndForth` | 43 values, every index once, 0 .. 42 without gaps, `getName` and `fromName` give the same material back, unknown ones give nothing |
+| `nothingIsZero_andTheGroupsFollowEachOther` | nothing 0, the first and last of the groups (wood 1, gold 8, linen 9, wax 18, clay 19, bone 22, coal 29, grain 32, fat 42, skin 43, hair 44, sand 45, leaves 50), the order of the enum is the order of the numbers |
+| `indices_runFrom0To50_withoutGaps_andGoBackAndForth` | 51 values, every index once, 0 .. 50 without gaps, `getName` and `fromName` give the same material back, unknown ones give nothing |
 | `theLexemIDs_stayInTheRangeOfTheMaterials` | every lexem ID lies in 11000 .. 11999 |
 | `thePortionOfAMaterial_isFound_andTheMainMaterialIsTheLargest` | a set steel 85, leather 8, wood 7: `portion_Material_steel` gives 85, wood 7, gold nothing; the main material is steel |
 | `theTableOfSets_givesNothingBehindItsLastPlace_insteadOfAnException` | `getMaterialSet(1000)` and `(-1)` give the nothing set |
@@ -95,6 +99,7 @@ The materials for the composition of the items (composition concept Z1, 2026-11-
 | `theBaseValues_keepTheOrderOfTheStuffs` | value gold > silver > iron > straw, gold to silver 10 .. 15; protection steel > iron > leather > wool; gold heavier than silver, wood lighter than water; straw ignites before wood, wood before wool |
 | `theProtectionPerKindOfBlow_isTheSameAsTheFourGetters` | `getProtectionAgainst(BlowKind)` gives for every material what the four getters give; `BlowKind` has stab, club, stroke, backhand in this order |
 | `whatDoesNotBurn_neverIgnites_andTheFormulaNeedsNoSpecialCase` | iron, gold, stone, glas, water, salt, ore and clay never ignite, wood, straw, linen, leather, paper and fat can burn; the S curve gives exactly 0 (not NaN) for `NEVER_IGNITES` |
+| `theNewStuff_ofSurfaceAndGround_behavesLikeItsKind` | the materials of build plan B1.1 (appearance and features, 2026-12-08): ice lighter than water, snow lighter than ice, leaves lighter than wood; hair and leaves burn, skin, sand, soil, ash, snow and ice do not |
 
 - **Needs:** the database for the last test (the table loads swset_material when it is created); without it the test skips itself.
 ### `PropertyNameVelocityTest`
@@ -107,6 +112,63 @@ The two velocities of the technical position movement (movement concept G1, step
 |---|---|
 | `velocities_arePropertiesOfTheSimulationObject` | `simobj_velocityActive` and `simobj_velocityPassive` have the type `simObjProp`; `toType(simObjProp)` keeps them and does not map them to `simobj_directionMove` |
 | `velocities_haveTheirOwnIndexes` | indexes 1001024 and 1001025; no index occurs twice in the block 1001xxx |
+
+### `FeatureEnumsTest`
+
+`src/test/java/org/socialworld/attributes/properties/FeatureEnumsTest.java`
+
+The eight enums of the features of the appearance (appearance and features concept A3, build plan B1.3, 2026-12-08): `Gloss`, `Brightness`, `Wetness`, `Smoothness`, `Hardness`, `Temperature`, `Sound`, `Smell`, made like `Taste`. Their words lie under lexem 14000 (gloss) to 21000 (smell) + index; the DCT button "Fill 4 Props" writes them.
+
+| Test | Checks |
+|---|---|
+| `theValues_followTheConcept_nothingFirst_andTheIndexIsThePlace` | the names in the order of the concept (for the scales from the lowest to the highest level), nothing 0, the index is the place in the enum, `getMaxIndex` is the last |
+| `indexAndName_areFoundAgain_andUnknownOnesGiveNothing` | `getName` and `fromName` give every value back; an index behind the last, -1 and an unknown name give nothing |
+| `theWords_lieInARangeOfTheirOwn_behindTheOldProperties` | the ranges follow taste (13000) in steps of 1000, every lexem ID lies in its range and occurs once, the last range ends below the relations (100000) |
+| `eachEnum_namesItsCriterionOfTheKnowledge` | `getResultingKFCs` gives exactly the criterion of its feature (gloss .. smell) |
+
+### `FeatureSetsTest`
+
+`src/test/java/org/socialworld/attributes/properties/FeatureSetsTest.java`
+
+The eight sets of the features of the appearance (appearance and features concept A2, build plan B1.4, 2026-12-08): `GlossSet` .. `SmellSet`, made like `TasteSet`. `PropPortionSet` finds the portion of their members (`portion_Gloss_matte` …). Their property names lie at 1105301 + 10 × k (list) and + 1 (main value) in the block of the appearance.
+
+| Test | Checks |
+|---|---|
+| `theNameOfTheSet_isTheNameOfItsEnum` | `getSetsPropertyName` is the simple name of the enum, as the lookup of the portion needs it |
+| `theMainValue_isTheMemberWithTheLargestShare` | with 30 and 70 the main value is the member with 70, also as property; the list property is valid |
+| `thePortionOfAMember_isFoundByItsValueName_andAMissingOneIsNot` | `portion_<Enum>_<member>` gives 30, `portion_<Enum>_nothing` is invalid |
+| `theObjectNothing_isOneForEachSet` | every set has its object nothing, a new set is not it |
+| `theTwoNamesOfEachSet_haveTheirOwnIndexes_inTheBlockOfTheAppearance` | the 16 names lie in 1105300 .. 1105399, each index once and found again, no other name in this range |
+
+### `AppearanceFeaturesTest`
+
+`src/test/java/org/socialworld/attributes/properties/AppearanceFeaturesTest.java`
+
+The formula of the appearance (appearance and features concept A2, A5, build plan B1.7, 2026-12-08): `AppearanceFeatures.of` gives every material of a surface with its share to the value it has for a feature (from appearance.csv through `AppearanceCatalog`, as `MaterialAppearance`); equal values add up; nothing, a material without a line and a share of 0 give nothing (E4). The brightness is 0.299 R + 0.587 G + 0.114 B, weighted by the shares of a colour set; below 85 dark, from 170 bright (E2). For it `Colour` got `getRed`, `getGreen`, `getBlue`; eight colours written with a leading zero (read by Java as octal) were corrected.
+
+| Test | Checks |
+|---|---|
+| `mud_isWetToThirtyPercent_andHasTheSmoothnessOfTheSoil` | soil 70 + water 30: damp 70, wet 30; grippy 70 and yielding as main values (water has none); cool 100; natural colours brown 70, lightcyan 30 |
+| `ofTwoValuesWithTheSameShare_theLowerOneIsTheMainValue` | iron 50 + wool 50: soft before hard |
+| `nothing_aMaterialWithoutALine_andNoShare_giveNothing` | only wood counts; an empty surface has no main value and brightness nothing |
+| `theBrightnessOfAColour_comesFromItsRedGreenAndBlue` | white 255, black 0, gray 128; the borders 84/85 and 169/170 |
+| `theBrightnessOfAColourSet_isWeightedByTheShares` | black and white half and half medium, 10 to 90 bright; ice bright, soil dark |
+| `theColoursWithALeadingZero_haveTheirRightParts` | blue, cyan, darkgreen, mediumspringgreen, dark_yellow4 have their parts; every colour 0 .. 255 per part |
+| `everyColour_hasTheSameRedGreenAndBlue_asItsColourOfTheDisplay` | for every colour but nothing red, green and blue in `Colour` are those of its constant in `SimColorConstants` (`getAWTColour`) |
+
+- **Needs:** appearance.csv in the resources; no database.
+
+### `KnowledgeFact_CriterionTest`
+
+`src/test/java/org/socialworld/knowledge/KnowledgeFact_CriterionTest.java`
+
+The criteria of the knowledge facts. Colour, material, nutrient and taste are 0 .. 3; since 2026-12-08 the features of the appearance follow at 4 .. 11 (appearance and features concept A6, build plan B1.2). The range of the properties in `KnowledgeFactPool` (`MAX_INDEX_PROPERTY`) is not widened yet; that is step B4.
+
+| Test | Checks |
+|---|---|
+| `theFeatures_followTheOldProperties_from4To11` | taste 3, then gloss 4, brightness 5, wetness 6, smoothness 7, hardness 8, temperature 9, sound 10, smell 11 |
+| `theFeatures_arePropertiesWithoutTense` | no feature is a relation, every feature has the tense `ignore` |
+| `everyIndex_belongsToOneCriterion_andIsFoundAgain` | no index twice, `getName` gives every criterion back, 12 gives null |
 
 - **Not checked:** writing the velocities (needs a running simulation), comes with M2.
 
