@@ -94,6 +94,20 @@ public final class AppearanceFeatures {
 		return features;
 	}
 
+	/**
+	 * The features of a surface set as StateAppearance holds it (build plan B2.6, 2026-12-09): the materials of the set
+	 * with their shares of the area; the object nothing and an empty set give empty sets of features.
+	 */
+	public static AppearanceFeatures of(MaterialSet surface, Function<Material, MaterialAppearance> table) {
+		Map<Material, Integer> shares = new EnumMap<>(Material.class);
+		if (surface != null) {
+			for (PairMemberPortion pair : surface.getPairs()) {
+				if (pair.getProperty() instanceof Material) shares.merge((Material) pair.getProperty(), pair.getPortion(), Integer::sum);
+			}
+		}
+		return of(shares, table);
+	}
+
 	private static <E extends Enum<E>> void sum(Map<E, Integer> sums, E value, E nothing, int share) {
 		if (value == null || value == nothing) return;
 		sums.merge(value, share, Integer::sum);

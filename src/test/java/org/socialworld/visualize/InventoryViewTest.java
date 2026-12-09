@@ -42,6 +42,7 @@ import org.socialworld.objects.access.HiddenHuman;
 import org.socialworld.objects.access.HiddenSimulationObject;
 import org.socialworld.attributes.properties.Material;
 import org.socialworld.attributes.properties.MaterialSet;
+import org.socialworld.objects.concrete.StateAppearance;
 import org.socialworld.objects.concrete.StateComposition;
 import org.socialworld.objects.concrete.clothes.overgarments.ChainMail;
 import org.socialworld.objects.concrete.containers.Purse;
@@ -220,6 +221,44 @@ class InventoryViewTest {
 		Coins gold = withMassAndMaterials(new Coins(), 50f, Material.gold, 100);
 		assertThat(InventoryView.properties(gold, AccessTokenVisualize.getValid()))
 				.containsExactly("Material: gold 100 %", "Masse: 50 g \u00B7 Volumen: 3 cm\u00B3", "Wert: 500");
+	}
+
+	/** A composition and a surface set, as StartCreation gives them (appearance build plan B2.7). */
+	private static Knife knifeWith(MaterialSet composition, MaterialSet surface) {
+		Knife knife = new Knife();
+		HiddenSimulationObject hidden = new HiddenSimulationObject(new WriteAccessToItem(knife, new StateItem()),
+				new GrantedAccessToProperty[] {GrantedAccessToProperty.all});
+		hidden.setSomething(StateComposition.class.getName(), StateComposition.METHODNAME_SET_MATERIAL_SET, composition);
+		hidden.setSomething(StateAppearance.class.getName(), StateAppearance.METHODNAME_SET_SURFACE_SET, surface);
+		return knife;
+	}
+
+	private static MaterialSet set(Object... materialsAndShares) {
+		MaterialSet set = new MaterialSet();
+		for (int i = 0; i < materialsAndShares.length; i += 2)
+			set.add((Material) materialsAndShares[i], (Integer) materialsAndShares[i + 1]);
+		return set;
+	}
+
+	@Test
+	void theSurfaceAndTheMainValuesOfTheFeatures_standAfterTheMaterial() {
+		DatabaseAssumptions.assumeDatabaseIsAvailable();
+		// appearance build plan B2.8 (2026-12-09): the surface is the composition (A7a) or a set of its own
+		Knife cloth = knifeWith(set(Material.linen, 60, Material.wool, 40), set(Material.linen, 60, Material.wool, 40));
+		assertThat(InventoryView.properties(cloth, AccessTokenVisualize.getValid())).startsWith(
+				"Material: linen 60 %, wool 40 %",
+				"Oberfl\u00E4che: wie Material",
+				"Merkmale: Glanz matte \u00B7 N\u00E4sse dry \u00B7 Gl\u00E4tte grippy \u00B7 H\u00E4rte soft \u00B7 W\u00E4rme cool"
+						+ " \u00B7 Klang rustling \u00B7 Geruch odourless");
+		Knife wrapped = knifeWith(set(Material.steel, 70, Material.wood, 30), set(Material.leather, 100));
+		assertThat(InventoryView.surfaceLine(wrapped, AccessTokenVisualize.getValid())).isEqualTo("Oberfl\u00E4che: leather 100 %");
+		assertThat(InventoryView.featureLine(wrapped, AccessTokenVisualize.getValid())).isEqualTo(
+				"Merkmale: Glanz satin \u00B7 N\u00E4sse dry \u00B7 Gl\u00E4tte smooth \u00B7 H\u00E4rte yielding \u00B7 W\u00E4rme lukewarm"
+						+ " \u00B7 Klang silent \u00B7 Geruch musty");
+		// without a surface set: no surface line and no feature line
+		Knife plain = withMaterials(new Knife(), Material.steel, 70, Material.wood, 30);
+		assertThat(InventoryView.surfaceLine(plain, AccessTokenVisualize.getValid())).isNull();
+		assertThat(InventoryView.featureLine(plain, AccessTokenVisualize.getValid())).isNull();
 	}
 
 	@Test

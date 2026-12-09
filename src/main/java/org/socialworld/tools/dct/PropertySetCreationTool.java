@@ -40,8 +40,11 @@ import org.socialworld.attributes.properties.Taste;
 import org.socialworld.datasource.tablesSimulation.TableObject;
 import org.socialworld.datasource.createObjects.CompositionCatalog;
 import org.socialworld.datasource.createObjects.CompositionSets;
+import org.socialworld.datasource.createObjects.SurfaceCatalog;
+import org.socialworld.datasource.createObjects.SurfaceSets;
 import org.socialworld.datasource.tablesSimulation.propertySets.TableColourSet;
 import org.socialworld.datasource.tablesSimulation.propertySets.TableKindMaterialSet;
+import org.socialworld.datasource.tablesSimulation.propertySets.TableKindSurfaceSet;
 import org.socialworld.datasource.tablesSimulation.propertySets.TableMaterialSet;
 import org.socialworld.datasource.tablesSimulation.propertySets.TableNutrientSet;
 import org.socialworld.datasource.tablesSimulation.propertySets.TableSet;
@@ -69,14 +72,15 @@ public class PropertySetCreationTool {
 	
 	
 	TextArea textInput = new TextArea();
-	JButton buttonGenerate = button("Generieren", "Erzeugt aus dem Text neue Sets der oben gewählten Art (Colour, Material, Nutrient, Taste)", "und hängt sie hinten an swset_colour / _material / _nutrient / _taste an.", "Material: neue Sets landen hinter den Katalog-Sets und werden", "vom nächsten „Material-Sets aus Katalog“ wieder gelöscht.");
+	JButton buttonGenerate = button("Generieren", "Erzeugt aus dem Text neue Sets der oben gewählten Art (Colour, Material, Nutrient, Taste)", "und hängt sie hinten an swset_colour / _material / _nutrient / _taste an.", "Material: neue Sets landen hinter den Oberflächen-Sets (ab 1000) und werden", "vom nächsten „Oberflächen aus Katalog“ wieder gelöscht.");
 
 	JButton buttonFillStatesWithSets = button("FillStates", "Vergibt pro Objekt-ID (Menschen ab 1, Items ab 30001) reihum Sets und leert die Tabellen vorher:", "swstate_appearance (15 Farb-Sets) und swstate_eatable (Nährstoff, Geschmack) für alle,", "swstate_composition leert es nur (die füllt die Simulation beim Start). Vorher FillObject.");
 
 	JButton buttonFillObjectWithDummy = button("FillObject", "Legt in sw_object die fehlenden Zeilen an (Menschen ab 1, Items ab 30001).", "Löscht nichts. Nötig vor FillStates.");
 
 	JButton buttonClearComposition = button("Zusammensetzung leeren", "Leert swstate_composition (fragt vorher).", "Nicht mehr nötig vor einem Lauf: Seit 2026-11-26 leert der Start der Simulation die Tabelle selbst,", "denn das Laden der States ist noch nicht fertig. Danach leitet die Simulation", "die Zusammensetzung jeder Instanz aus swkind_materialset ab und speichert sie hier.");
-	JButton buttonMaterialSetsFromCatalog = button("Material-Sets aus Katalog", "Liest composition.csv und schreibt 5 Varianten pro Klasse:", "die Sets ab 100 in swset_material und die Zuordnung Klasse + Variante → Set in swkind_materialset.", "Löscht vorher die Sets ab 100 und alle Zuordnungen; die Sets unter 100 bleiben.");
+	JButton buttonMaterialSetsFromCatalog = button("Material-Sets aus Katalog", "Liest composition.csv und schreibt 5 Varianten pro Klasse:", "die Sets ab 100 in swset_material und die Zuordnung Klasse + Variante → Set in swkind_materialset.", "Löscht vorher die Sets 100 .. 999 und alle Zuordnungen; die Sets unter 100 und die Oberflächen ab 1000 bleiben.");
+	JButton buttonSurfaceSetsFromCatalog = button("Oberflächen aus Katalog", "Liest surface.csv und schreibt 5 Varianten pro Schlüssel (Human, Klasse, Klasse/Material):", "die Sets ab 1000 in swset_material und die Zuordnung Schlüssel + Variante → Set in swkind_surfaceset.", "Löscht vorher die Sets 1000 .. 1999 und alle Zuordnungen von swkind_surfaceset.", "Ein Gegenstand ohne Zeile bekommt beim Start die Oberfläche seiner Zusammensetzung.");
 
 	private String[] comboBoxSetsEntrys = {
 			    "Colour", "Material", "Nutrient", "Taste"  };
@@ -316,6 +320,10 @@ public class PropertySetCreationTool {
 		buttonFillObjectWithDummy.setBounds(938, 430, 77, 26);
 		frame.getContentPane().add(buttonFillObjectWithDummy);
 
+		buttonSurfaceSetsFromCatalog.addActionListener(event -> writeSurfaceSetsFromCatalog());
+		buttonSurfaceSetsFromCatalog.setBounds(938, 280, 177, 26);
+		frame.getContentPane().add(buttonSurfaceSetsFromCatalog);
+
 		buttonMaterialSetsFromCatalog.addActionListener(event -> writeMaterialSetsFromCatalog());
 		buttonMaterialSetsFromCatalog.setBounds(938, 330, 177, 26);
 		frame.getContentPane().add(buttonMaterialSetsFromCatalog);
@@ -387,7 +395,8 @@ public class PropertySetCreationTool {
 
 		TableMaterialSet tableMaterialSet = TableMaterialSet.getInstance();
 		TableKindMaterialSet tableKinds = new TableKindMaterialSet();
-		tableMaterialSet.deleteFromSetID(CompositionSets.FIRST_SET_ID);
+		// only its own range since 2026-12-09: the surfaces lie behind it from 1000 on (appearance build plan B2.4)
+		tableMaterialSet.deleteSetIDs(CompositionSets.FIRST_SET_ID, CompositionSets.MAX_SET_ID - 1);
 		tableKinds.clear();
 		for (CompositionSets.SetRow row : plan.sets) {
 			tableMaterialSet.insert(row.setID, row.lfdNr, row.material, row.share);
@@ -407,6 +416,54 @@ public class PropertySetCreationTool {
 		}
 		System.out.println("Material-Sets: " + catalog.classNames().size() + " classes, " + plan.kinds.size() + " sets ("
 				+ CompositionSets.FIRST_SET_ID + " .. " + plan.lastSetID + "), " + plan.sets.size() + " rows in swset_material ("
+				+ secondsSince(start) + " s)");
+	}
+
+	///////////////////////////////
+	// surface sets from the catalog (appearance build plan B2.4, 2026-12-09)
+	///////////////////////////////
+
+	/**
+	 * Reads surface.csv and writes its variants as material sets from ID 1000 on and the coupling key + variant ->
+	 * set into swkind_surfaceset; before, the sets 1000 .. 1999 and all couplings are deleted. The sets of the
+	 * composition (100 .. 999) stay. Nothing is written if the catalog has problems or the sets do not fit.
+	 */
+	private void writeSurfaceSetsFromCatalog() {
+		long start = System.currentTimeMillis();
+		SurfaceCatalog catalog = SurfaceCatalog.getInstance();
+		if (!catalog.getProblems().isEmpty()) {
+			for (String problem : catalog.getProblems()) System.out.println("Oberflächen: " + problem);
+			System.out.println("Oberflächen: nothing written, surface.csv has " + catalog.getProblems().size() + " problems");
+			return;
+		}
+		SurfaceSets plan = SurfaceSets.plan(catalog);
+		if (!plan.fits()) {
+			System.out.println("Oberflächen: nothing written, the last set " + plan.lastSetID + " does not fit below " + SurfaceSets.MAX_SET_ID);
+			return;
+		}
+
+		TableMaterialSet tableMaterialSet = TableMaterialSet.getInstance();
+		TableKindSurfaceSet tableKinds = new TableKindSurfaceSet();
+		tableMaterialSet.deleteSetIDs(SurfaceSets.FIRST_SET_ID, SurfaceSets.MAX_SET_ID - 1);
+		tableKinds.clear();
+		for (CompositionSets.SetRow row : plan.sets) {
+			tableMaterialSet.insert(row.setID, row.lfdNr, row.material, row.share);
+		}
+		for (CompositionSets.KindRow row : plan.kinds) {
+			tableKinds.insert(row.className, row.variant, row.setID);
+		}
+
+		sets.removeAll();
+		java.util.Map<Integer, String> texts = new java.util.HashMap<>();
+		for (CompositionSets.SetRow row : plan.sets) {
+			String part = Material.getName(row.material).name() + " " + row.share;
+			texts.merge(row.setID, part, (a, b) -> a + ", " + b);
+		}
+		for (CompositionSets.KindRow row : plan.kinds) {
+			sets.add(row.className + " " + row.variant + " (" + row.setID + "): " + texts.get(row.setID));
+		}
+		System.out.println("Oberflächen: " + catalog.keys().size() + " keys, " + plan.kinds.size() + " sets ("
+				+ SurfaceSets.FIRST_SET_ID + " .. " + plan.lastSetID + "), " + plan.sets.size() + " rows in swset_material ("
 				+ secondsSince(start) + " s)");
 	}
 

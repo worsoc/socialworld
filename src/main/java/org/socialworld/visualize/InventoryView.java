@@ -146,6 +146,10 @@ final class InventoryView {
 		List<String> lines = new ArrayList<String>();
 		String materials = materialLine(object, token);
 		if (materials != null) lines.add(materials);
+		String surface = surfaceLine(object, token);
+		if (surface != null) lines.add(surface);
+		String features = featureLine(object, token);
+		if (features != null) lines.add(features);
 		String mass = massLine(object, token);
 		if (mass != null) lines.add(mass);
 		if (object instanceof IValuable)
@@ -169,8 +173,48 @@ final class InventoryView {
 
 	/** "Material: steel 92 %, wood 5 %, leather 3 %", largest share first; null without a composition. */
 	static String materialLine(SimulationObject object, IAccessToken token) {
-		ValueProperty vpSet = object.getStateProperty(token, PropertyName.stateComposition,
-				PropertyName.stateComposition_materialSet, PropertyName.stateComposition_materialSet.name());
+		String shares = sharesOf(object, token, PropertyName.stateComposition, PropertyName.stateComposition_materialSet);
+		return (shares == null) ? null : "Material: " + shares;
+	}
+
+	/**
+	 * "Oberfl\u00E4che: leather 97 %, iron 3 %", or "Oberfl\u00E4che: wie Material" if it is the composition (A7a);
+	 * null without a surface set (appearance build plan B2.8, 2026-12-09).
+	 */
+	static String surfaceLine(SimulationObject object, IAccessToken token) {
+		String surface = sharesOf(object, token, PropertyName.stateAppearance, PropertyName.stateAppearance_surfaceSet);
+		if (surface == null) return null;
+		String composition = sharesOf(object, token, PropertyName.stateComposition, PropertyName.stateComposition_materialSet);
+		return "Oberfl\u00E4che: " + (surface.equals(composition) ? "wie Material" : surface);
+	}
+
+	// the features in the order of the concept (7a.2), with a short German name; the brightness follows with B3
+	private static final PropertyName[] FEATURES = {PropertyName.stateAppearance_mainGloss,
+			PropertyName.stateAppearance_mainWetness, PropertyName.stateAppearance_mainSmoothness,
+			PropertyName.stateAppearance_mainHardness, PropertyName.stateAppearance_mainTemperature,
+			PropertyName.stateAppearance_mainSound, PropertyName.stateAppearance_mainSmell};
+	private static final String[] FEATURE_NAMES = {"Glanz", "N\u00E4sse", "Gl\u00E4tte", "H\u00E4rte", "W\u00E4rme",
+			"Klang", "Geruch"};
+
+	/**
+	 * "Merkmale: Glanz satin \u00B7 N\u00E4sse dry \u00B7 \u2026", the main value of every feature of the surface
+	 * (E4); a feature without a main value is left out, null if none has one.
+	 */
+	static String featureLine(SimulationObject object, IAccessToken token) {
+		StringBuilder line = new StringBuilder();
+		for (int i = 0; i < FEATURES.length; i++) {
+			Object main = object.getStateProperty(token, PropertyName.stateAppearance, FEATURES[i], FEATURES[i].name())
+					.getObject(token, Type.enumProp);
+			if (!(main instanceof Enum)) continue;
+			if (line.length() > 0) line.append(" \u00B7 ");
+			line.append(FEATURE_NAMES[i]).append(' ').append(((Enum<?>) main).name());
+		}
+		return (line.length() == 0) ? null : "Merkmale: " + line;
+	}
+
+	/** "steel 92 %, wood 5 %, leather 3 %" of a material set of a state, largest share first; null without one. */
+	private static String sharesOf(SimulationObject object, IAccessToken token, PropertyName state, PropertyName setName) {
+		ValueProperty vpSet = object.getStateProperty(token, state, setName, setName.name());
 		Object set = vpSet.getObject(token, Type.simObjProp);
 		if (!(set instanceof MaterialSet)) return null;
 		List<Object[]> shares = new ArrayList<Object[]>();
@@ -184,7 +228,7 @@ final class InventoryView {
 		}
 		if (shares.isEmpty()) return null;
 		shares.sort(Comparator.comparingInt((Object[] pair) -> (Integer) pair[1]).reversed());
-		StringBuilder line = new StringBuilder("Material: ");
+		StringBuilder line = new StringBuilder();
 		for (int i = 0; i < shares.size(); i++) {
 			if (i > 0) line.append(", ");
 			line.append(((Material) shares.get(i)[0]).name()).append(' ').append(shares.get(i)[1]).append(" %");

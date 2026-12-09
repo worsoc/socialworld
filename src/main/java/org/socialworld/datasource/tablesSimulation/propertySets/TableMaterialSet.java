@@ -30,7 +30,9 @@ public class TableMaterialSet extends TableSet {
 
 	public final  String 	ALL_COLUMNS 		=	" material_set_id, lfd_nr, material, share ";
 
-	private final int MATERIAL_SETS_ARRAY_MAX_COUNT = 1000;
+	// 2000 since 2026-12-09: the sets of the surfaces follow the catalog sets from ID 1000 on (appearance build plan
+	// B2.3, E3); CompositionSets.MAX_SET_ID and SurfaceSets.MAX_SET_ID say the same
+	private final int MATERIAL_SETS_ARRAY_MAX_COUNT = 2000;
 	
 	private static TableMaterialSet instance;
 	
@@ -154,9 +156,12 @@ public class TableMaterialSet extends TableSet {
 		}
 	}
 
-	/** Deletes the sets from the ID on (the button "Material-Sets aus Katalog" writes them anew, 2026-11-24). */
-	public void deleteFromSetID(int firstSetID) {
-		delete("DELETE FROM " + getTableName() + " WHERE material_set_id >= " + firstSetID);
+	/**
+	 * Deletes the sets from firstSetID up to lastSetID, both included (2026-12-09: the catalog of the composition and
+	 * the catalog of the surfaces each write their own range anew, appearance build plan B2.4).
+	 */
+	public void deleteSetIDs(int firstSetID, int lastSetID) {
+		delete("DELETE FROM " + getTableName() + " WHERE material_set_id BETWEEN " + firstSetID + " AND " + lastSetID);
 	}
 
 	public int getMaterial(int index) {
@@ -179,7 +184,8 @@ public class TableMaterialSet extends TableSet {
 */
 	public MaterialSet getMaterialSet(int material_set_id) {
 		// < since 2026-11-24 (with <= the ID 1000 would have been out of the array)
-		if (material_set_id >= 0 && material_set_id < materialSets.length) {
+		// an empty place (no set with this ID) gives nothing, not null (2026-12-09)
+		if (material_set_id >= 0 && material_set_id < materialSets.length && materialSets[material_set_id] != null) {
 			return materialSets[material_set_id];
 		}
 		return MaterialSet.getObjectNothing();
@@ -199,6 +205,8 @@ public class TableMaterialSet extends TableSet {
 		if (lfd_nr.length > 0) {
 			for (int row = 0; row < lfd_nr.length; row++) {
 				id  = this.material_set_id[row];
+				// a set behind the array is left out instead of breaking the load (2026-12-09)
+				if (id >= materialSets.length) break;
 				if (id > lastID) {
 					materialSets[lastID] = materialSet;
 					lastID = id;
@@ -208,7 +216,8 @@ public class TableMaterialSet extends TableSet {
 				share = this.share[row];
 				materialSet.add(Material.getName(colour), share);
 			}
-			materialSets[id] = materialSet;
+			// the last set read: lastID is the ID of the set being collected, also after a break
+			materialSets[lastID] = materialSet;
 		}
 		
 		unlock(lockingID);

@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): pools and tables, and the Data Creation Tool that fills them.
 
-**39 test classes, 266 tests.**
+**42 test classes, 278 tests.**
 
 ## Overview
 
@@ -15,8 +15,11 @@ Part of the [test overview](TESTS.md): pools and tables, and the Data Creation T
 | Data | `CompositionCatalogTest` | 6 | composition.csv: every concrete item class and every body build of the humans has its composition, every recipe adds up to 100 with known materials, alternatives and spreads, mistakes named | – |
 | Data | `MassAssignmentTest` | 5 | the mass and volume of a new instance: the same per objectID in every run, within the spread and evenly spread, at least 1 g, volume from shares and densities, shares read from the set | – |
 | Data | `AppearanceCatalogTest` | 4 | appearance.csv: exactly one line for every material but nothing, values of the file read, nothing for a feature that does not apply, mistakes named | – |
+| Data | `SurfaceCatalogTest` | 4 | surface.csv: read without problems, Human with skin and hair, every item key has a composition, the three kinds of keys, mistakes named | – |
 | Data | `MassCatalogTest` | 5 | mass.csv: every concrete item class and every body build has its mass, the same keys as composition.csv, the masses of the old code taken over, mass and spread read, mistakes named | – |
 | Data | `CompositionVariantsTest` | 5 | five variants per class: add up to 100, within the spread, alternatives take turns, the same catalog gives the same sets | – |
+| Data | `SurfaceAssignmentTest` | 4 | which surface set a new instance gets: Human for the humans, class/material before class, objectID % variants, the right piece of a pair like the left one, without a line the composition, without a composition none | – |
+| Data | `SurfaceSetsTest` | 4 | what "Oberflächen aus Katalog" writes: five sets per key of surface.csv from ID 1000, behind the composition, each adds up to 100, keys accepted by swkind_surfaceset | – |
 | Data | `CompositionSetsTest` | 6 | what "Material-Sets aus Katalog" writes: five sets per class from ID 100 without gaps, each adds up to 100, the coupling class + variant -> set, the humans after all items, every name accepted by swkind_materialset | – |
 | Data | `BodyBuildCatalogTest` | 3 | the body builds of characters.csv for the running simulation: all 100 read, the same as the DCT reads, default and problems | – |
 | Data | `CompositionAssignmentTest` | 7 | which set a new instance gets from swkind_materialset: item by class, human by its build, variant objectID % n, with a material only its variants, the right piece of a pair the set of the left, no template no set; the private setter the simulation calls | – |
@@ -367,6 +370,21 @@ The appearance of the materials (appearance and features concept A4, build plan 
 
 - **Needs:** no database.
 
+### `SurfaceCatalogTest`
+
+`src/test/java/org/socialworld/datasource/createObjects/SurfaceCatalogTest.java`
+
+The surfaces of the objects (appearance and features concept A7, A7a, build plan B2.2, 2026-12-09), read by `SurfaceCatalog` from surface.csv: the recipes of composition.csv (`CompositionCatalog.parseRecipe`), but shares of the area. Keys: `Human` for every human (E1), the simple name of an item class, or `<class>/<material>` for the instances with this main material. An item without a line has the surface of its composition (A7a).
+
+| Test | Checks |
+|---|---|
+| `theCatalog_isReadWithoutProblems_andHasTheHuman` | surface.csv has no line with a mistake; `Human` is skin and hair |
+| `everyItemKey_belongsToAClassWithAComposition` | the class of every item key has a line in composition.csv, because only an instance with a composition gets a surface |
+| `theThreeKindsOfKeys_areRead` | `Human`, `Jug` and `Hat/straw` are read; share and spread, two alternatives; an unknown key gives an empty list; `keyOf(Hat, straw)` |
+| `linesWithAMistake_areLeftOut_andNamed` | missing recipe, unknown class (also before `/`), unknown material after `/`, `Human.wiry` (only `Human` stands for the humans), shares not adding up to 100, a key twice: 7 problems, only `Bucket` stays |
+
+- **Needs:** no database.
+
 ### `MassCatalogTest`
 
 `src/test/java/org/socialworld/datasource/createObjects/MassCatalogTest.java`
@@ -433,6 +451,36 @@ What the button "Material-Sets aus Katalog" of the PropertySetCreationTool write
 | `everyNameOfThePlan_isAcceptedBySwkindMaterialset` | `TableKindMaterialSet.isValidClassName` accepts every name of the plan, also `Human.<build>` with its dot (until 2026-11-25 the humans were left out without a word); a name with a quote and `null` are refused |
 
 - **Not checked:** the writing itself (it needs the database, and tests do not write into it).
+- **Needs:** no database.
+
+### `SurfaceAssignmentTest`
+
+`src/test/java/org/socialworld/datasource/createObjects/SurfaceAssignmentTest.java`
+
+Which surface set a new instance gets (appearance and features concept A7a, A7c, build plan B2.5, 2026-12-09), `SurfaceAssignment.choose`: a human by the key `Human`, an item first by `<class>/<main material of its composition>`, then by its class; variant objectID % number of variants; the right piece of a pair takes the set of the left one (`CompositionAssignment.setID` with partner); without a line the material set of the composition (A7a), without a composition none. The source (catalog, composition, none) is given with the set.
+
+| Test | Checks |
+|---|---|
+| `aHuman_takesTheKeyHuman_whateverItsComposition` | object 7 gets variant 2 of `Human` |
+| `anItem_takesClassAndMaterialBeforeTheClass` | a straw hat takes `Hat/straw`, a felt hat (no `Hat/felt`) takes `Hat` |
+| `withoutALine_theSurfaceIsTheComposition_andWithoutACompositionThereIsNone` | an apron without line gets its composition set 180 (source composition); without composition no set (source none) |
+| `theRightPieceOfAPair_takesTheSurfaceOfTheLeftOne` | the right boot takes the set of the left one; a partner set that is no variant of the key does not count |
+
+- **Needs:** no database.
+
+### `SurfaceSetsTest`
+
+`src/test/java/org/socialworld/datasource/createObjects/SurfaceSetsTest.java`
+
+The plan of the surface sets (appearance and features concept A7, build plan B2.3, 2026-12-09): `SurfaceSets.plan` makes five variants per key of surface.csv with `CompositionVariants`, as material sets from ID 1000 on (`CompositionSets.MAX_SET_ID`), and the coupling key + variant -> set for swkind_surfaceset (`TableKindSurfaceSet`). `TableMaterialSet` holds sets up to 1999 (E3).
+
+| Test | Checks |
+|---|---|
+| `theSetsOfTheSurfaces_followTheSetsOfTheComposition_andFitIntoTheTable` | the first surface set is 1000, the last fits below 2000, the plan of the composition ends below 1000 |
+| `everyKey_getsFiveVariants_withAValidKey_andEverySetAddsUpTo100` | five variants per key of surface.csv, every key valid for the table, every set adds up to 100 |
+| `theKeys_areNumberedInTheOrderOfTheFile_andTheIDsAreUnique` | Human 1000 .. 1004, Hat/straw 1005 .. 1009, no ID twice |
+| `onlyLettersDigitsUnderscoreAndSlash_goIntoTheTable` | `Hat/straw` and `Human` are valid, a quote or null not |
+
 - **Needs:** no database.
 
 ### `BodyBuildCatalogTest`

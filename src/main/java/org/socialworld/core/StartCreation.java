@@ -38,9 +38,12 @@ import org.socialworld.datasource.createObjects.CompositionAssignment;
 import org.socialworld.datasource.createObjects.MassAssignment;
 import org.socialworld.datasource.createObjects.MassCatalog;
 import org.socialworld.datasource.createObjects.StartEquipmentCatalog;
+import org.socialworld.datasource.createObjects.SurfaceAssignment;
 import org.socialworld.datasource.tablesSimulation.propertySets.TableKindMaterialSet;
+import org.socialworld.datasource.tablesSimulation.propertySets.TableKindSurfaceSet;
 import org.socialworld.datasource.tablesSimulation.propertySets.TableMaterialSet;
 import org.socialworld.datasource.tablesSimulation.states.CacheTableStateComposition;
+import org.socialworld.datasource.tablesSimulation.states.TableStateAppearance;
 import org.socialworld.datasource.tablesSimulation.states.TableStateComposition;
 import org.socialworld.datasource.world.WorldSaving;
 import org.socialworld.objects.Human;
@@ -51,6 +54,7 @@ import org.socialworld.objects.SimulationObject_Type;
 import org.socialworld.objects.access.HiddenHuman;
 import org.socialworld.objects.access.HiddenItem;
 import org.socialworld.objects.access.HiddenSimulationObject;
+import org.socialworld.objects.concrete.StateAppearance;
 import org.socialworld.objects.concrete.StateComposition;
 import org.socialworld.objects.enums.EnumSide;
 import org.socialworld.objects.properties.IContainer;
@@ -75,6 +79,12 @@ final class StartCreation {
 	private int compositionsWithoutSet = 0;
 	private int compositionsWithoutMaterial = 0;	// a piece asked for a material that no variant has (step 2)
 	private int lastDerivedSetID = CompositionAssignment.NO_SET;	// for the right piece of a pair
+
+	// appearance build plan B2.7 (2026-12-09): the surface set of every new instance, saved after the creation into
+	// the row of swstate_appearance that FillStates made
+	private final List<int[]> surfaceRows = new ArrayList<int[]>();
+	private final int[] surfacesBySource = new int[SurfaceAssignment.Source.values().length];
+	private int lastSurfaceSetID = CompositionAssignment.NO_SET;	// for the right piece of a pair
 
 	// mass concept step 4 (2026-11-28): mass and volume of every new instance, after its composition
 	private int massesSet = 0;
@@ -176,6 +186,7 @@ final class StartCreation {
 
 		saveWorld();
 		saveCompositions();
+		saveSurfaces();
 		for (String problem : MassCatalog.getInstance().getProblems()) System.err.println("MassCatalog: " + problem);
 		System.out.println("Mass: " + massesSet + " instances with mass from mass.csv (" + volumesZero
 				+ " of them with volume 0, no composition), " + massesWithoutEntry + " without an entry");
@@ -309,6 +320,7 @@ final class StartCreation {
 				createdObject = incompleteObject.getObject();
 				if (createdObject.isSimulationObject()) {
 					MaterialSet set = deriveComposition(incompleteObject, simulationObjectType, fullClassName, material, partnerSetID);
+					deriveSurface(incompleteObject, simulationObjectType, fullClassName, lastDerivedSetID, partnerSetID);
 					deriveMass(incompleteObject, simulationObjectType, fullClassName, set);
 					this.searchByPosition.addObject(createdObject);
 					this.createdObjects.add(createdObject);
@@ -348,6 +360,31 @@ final class StartCreation {
 				StateComposition.METHODNAME_SET_MATERIAL_SET, set);
 		compositionRows.add(new int[] {objectID, setID});
 		return set;
+	}
+
+	/**
+	 * The surface of a new instance (appearance and features concept A7a, A7c, build plan B2.7, 2026-12-09), chosen by
+	 * SurfaceAssignment from swkind_surfaceset: Human for a human, else class/main material of its composition, then
+	 * the class; without a line the set of its composition; without a composition none. The set goes into
+	 * StateAppearance at once (which derives the features), the row is saved after the creation (saveSurfaces).
+	 * The right piece of a pair takes the surface of the left one: a partner set is only given to the right piece,
+	 * and only right after its left piece was made (equip), so the last surface is the one of the left piece.
+	 */
+	private void deriveSurface(IncompleteSimulationObject incompleteObject, SimulationObject_Type type,
+			String fullClassName, int compositionSetID, int partnerCompositionSetID) {
+		int objectID = incompleteObject.getObject().getObjectID();
+		boolean isHuman = (type == SimulationObject_Type.human);
+		Material mainMaterial = (compositionSetID == CompositionAssignment.NO_SET) ? Material.nothing : mainMaterialOf(compositionSetID);
+		int partner = (partnerCompositionSetID == CompositionAssignment.NO_SET) ? CompositionAssignment.NO_SET : lastSurfaceSetID;
+		SurfaceAssignment.Choice choice = SurfaceAssignment.choose(CompositionAssignment.simpleName(fullClassName), isHuman,
+				mainMaterial, TableKindSurfaceSet.getInstance()::getSurfaceSetIDs, objectID, compositionSetID, partner);
+		lastSurfaceSetID = choice.setID;
+		surfacesBySource[choice.source.ordinal()]++;
+		if (choice.source == SurfaceAssignment.Source.none) return;
+		MaterialSet surface = TableMaterialSet.getInstance().getMaterialSet(choice.setID);
+		incompleteObject.getHiddenObject().setSomething(StateAppearance.class.getName(),
+				StateAppearance.METHODNAME_SET_SURFACE_SET, surface);
+		surfaceRows.add(new int[] {objectID, choice.setID});
 	}
 
 	/**
@@ -391,6 +428,25 @@ final class StartCreation {
 		String line = result + " (" + (System.currentTimeMillis() - start) / 1000 + " s)";
 		if (result.succeeded()) System.out.println(line);
 		else System.err.println(line);
+	}
+
+	/**
+	 * Writes the surface sets into swstate_appearance (B2.7, 2026-12-09): first every surface_set_id to NULL, then one
+	 * UPDATE per instance into the row FillStates made; says how many arrived and where they came from.
+	 */
+	private void saveSurfaces() {
+		long start = System.currentTimeMillis();
+		TableStateAppearance table = TableStateAppearance.getInstance();
+		table.clearSurfaceSetIDs();
+		for (int[] row : surfaceRows) table.updateSurfaceSetID(row[0], row[1]);
+		int saved = table.countSurfaceSetIDs();
+		System.out.println("Surface: " + surfacesBySource[SurfaceAssignment.Source.catalog.ordinal()] + " from surface.csv (swkind_surfaceset), "
+				+ surfacesBySource[SurfaceAssignment.Source.composition.ordinal()] + " from the composition, "
+				+ surfacesBySource[SurfaceAssignment.Source.none.ordinal()] + " without; " + saved + " of " + surfaceRows.size()
+				+ " saved in swstate_appearance (" + (System.currentTimeMillis() - start) / 1000 + " s)");
+		if (saved < surfaceRows.size()) {
+			System.out.println("Surface: WARNING, rows are missing (no row in swstate_appearance for the ID? press FillStates)");
+		}
 	}
 
 	/** Writes the derived compositions into swstate_composition, one row per instance, and says how many arrived. */

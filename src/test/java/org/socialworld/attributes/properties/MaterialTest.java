@@ -112,9 +112,11 @@ class MaterialTest {
 	@Test
 	void theTableOfSets_givesNothingBehindItsLastPlace_insteadOfAnException() {
 		DatabaseAssumptions.assumeDatabaseIsAvailable();	// the table loads swset_material when it is created
-		// before 2026-11-24 the check was <= and the ID 1000 ran out of the array
-		assertThat(TableMaterialSet.getInstance().getMaterialSet(1000).checkIsObjectNothing()).isTrue();
+		// before 2026-11-24 the check was <= and the last ID ran out of the array; since 2026-12-09 the table holds
+		// sets up to 1999 (the surfaces from 1000 on), and an empty place gives nothing instead of null
+		assertThat(TableMaterialSet.getInstance().getMaterialSet(2000).checkIsObjectNothing()).isTrue();
 		assertThat(TableMaterialSet.getInstance().getMaterialSet(-1).checkIsObjectNothing()).isTrue();
+		assertThat(TableMaterialSet.getInstance().getMaterialSet(1999).checkIsObjectNothing()).isTrue();
 	}
 
 	@Test

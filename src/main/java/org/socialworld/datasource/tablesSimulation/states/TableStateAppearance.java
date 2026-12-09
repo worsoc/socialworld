@@ -1,3 +1,21 @@
+/*
+ * Social World
+ * Copyright (C) 2023  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.datasource.tablesSimulation.states;
 
 import java.sql.ResultSet;
@@ -10,7 +28,9 @@ import org.socialworld.attributes.ActualTime;
 import org.socialworld.attributes.Dimension;
 import org.socialworld.attributes.PropertyName;
 import org.socialworld.attributes.properties.ColourSet;
+import org.socialworld.attributes.properties.MaterialSet;
 import org.socialworld.datasource.tablesSimulation.propertySets.TableColourSet;
+import org.socialworld.datasource.tablesSimulation.propertySets.TableMaterialSet;
 import org.socialworld.objects.concrete.StateAppearance;
 
 public class TableStateAppearance extends TableState {
@@ -18,7 +38,7 @@ public class TableStateAppearance extends TableState {
 	public final  String 	ALL_COLUMNS 		=	" id, width_m, width_mm, height_m, height_mm, depth_m, depth_mm, "
 			+ "colour_set_id_1, colour_set_id_2, colour_set_id_3, colour_set_id_4, colour_set_id_5, colour_set_id_6, colour_set_id_7, "
 			+ "colour_set_id_8, colour_set_id_9, colour_set_id_10, colour_set_id_11, colour_set_id_12, colour_set_id_13, colour_set_id_14, "
-			+ "colour_set_id_15 ";
+			+ "colour_set_id_15, surface_set_id ";
 
 	private static List<TableStateAppearance> instances = new ArrayList<TableStateAppearance>();
 
@@ -58,6 +78,11 @@ public class TableStateAppearance extends TableState {
 	protected int colour_set_id_13[];
 	protected int colour_set_id_14[];
 	protected int colour_set_id_15[];
+	// the surface set of the object (appearance build plan B2.6, 2026-12-09), NO_SURFACE_SET for NULL
+	protected int surface_set_id[];
+
+	/** surface_set_id is NULL: the object has no surface set (yet). */
+	public static final int NO_SURFACE_SET = -1;
 
 	@Override
 	protected String getTableName() {
@@ -117,6 +142,7 @@ public class TableStateAppearance extends TableState {
 		colour_set_id_13 = new int[rowCount];
 		colour_set_id_14 = new int[rowCount];
 		colour_set_id_15 = new int[rowCount];
+		surface_set_id = new int[rowCount];
 
 		try {
 			while (rs.next()) {
@@ -143,6 +169,8 @@ public class TableStateAppearance extends TableState {
 				colour_set_id_13[row] = rs.getInt(20);
 				colour_set_id_14[row] = rs.getInt(21);
 				colour_set_id_15[row] = rs.getInt(22);
+				surface_set_id[row] = rs.getInt(23);
+				if (rs.wasNull()) surface_set_id[row] = NO_SURFACE_SET;
 				
 				row++;
 			}
@@ -179,6 +207,23 @@ public class TableStateAppearance extends TableState {
 		}
 	}
 	
+	/** Sets the surface set of the object (appearance build plan B2.6, 2026-12-09). */
+	public void updateSurfaceSetID(int id, int surfaceSetID) {
+		if (id > 0 && surfaceSetID >= 0) {
+			update("UPDATE " + getTableName() + " SET surface_set_id = " + surfaceSetID + " WHERE id = " + id);
+		}
+	}
+
+	/** Sets surface_set_id of every row to NULL: a new creation sets the surfaces anew (B2.7, 2026-12-09). */
+	public void clearSurfaceSetIDs() {
+		update("UPDATE " + getTableName() + " SET surface_set_id = NULL");
+	}
+
+	/** @return the rows that have a surface set */
+	public int countSurfaceSetIDs() {
+		return selectScalarInt("SELECT COUNT(*) FROM " + getTableName() + " WHERE surface_set_id IS NOT NULL");
+	}
+
 	public void updateHeight(int id, short height_m, short height_mm) {
 		String statement;
 			
@@ -316,6 +361,14 @@ public class TableStateAppearance extends TableState {
 		return set;
 	}
 	
+	/** The surface set of the row from swset_material, the object nothing for none (B2.6, 2026-12-09). */
+	public MaterialSet getSurfaceSetFromRow(int row) {
+		if (row >= 0 && row < id.length && surface_set_id[row] != NO_SURFACE_SET) {
+			return TableMaterialSet.getInstance().getMaterialSet(surface_set_id[row]);
+		}
+		return MaterialSet.getObjectNothing();
+	}
+
 	public Dimension getDimensionFromRow(int row) {
 		Dimension dimension = Dimension.getObjectNothing();
 		if (row >= 0 && row < id.length) {

@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): the running simulation core: start, attributes, core, actions, objects.
 
-**45 test classes, 208 tests.**
+**46 test classes, 213 tests.**
 
 ## Overview
 
@@ -14,7 +14,7 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Attributes | `PropertyNameVelocityTest` | 2 | active and passive velocity as properties of the simulation object | – |
 | Attributes | `FeatureEnumsTest` | 4 | the 8 enums of the features of the appearance: values as in the concept, nothing 0, index = place, found again by index and name, words 14000 .. 21999 in ranges of their own, each names its criterion | – |
 | Attributes | `FeatureSetsTest` | 5 | the 8 sets of the features: main value = largest share, portion found by its value name, one object nothing per set, the property names 1105301 .. 1105372 | – |
-| Attributes | `AppearanceFeaturesTest` | 7 | the formula of the appearance: shares of the materials to the values of the features and the natural colours, nothing gives nothing, the lower value wins a tie, brightness from red, green, blue weighted by the shares; colours with a leading zero; every colour as in `SimColorConstants` | – (reads appearance.csv) |
+| Attributes | `AppearanceFeaturesTest` | 8 | the formula of the appearance: shares of the materials (or a surface set) to the values of the features and the natural colours, nothing gives nothing, the lower value wins a tie, brightness from red, green, blue weighted by the shares; colours with a leading zero; every colour as in `SimColorConstants` | – (reads appearance.csv) |
 | Knowledge | `KnowledgeFact_CriterionTest` | 3 | the criteria of the knowledge facts: the features of the appearance at 4 .. 11, properties without tense, every index once | – |
 | Core | `TickRandomCacheTest` | 10 | random value per object and tick | – |
 | Core | `TickObjectCooldownTest` | 10 | own step of the matrix with an offset per object, cooldown of the effect on the attributes by criticality stage | – |
@@ -47,6 +47,7 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Objects | `AllItemsInitStateTest` | 3 | every concrete item (found in the package) gets its states, food the eatable too, and can be created with its state | no database (the last two) |
 | Objects | `CarriedConnectionTest` | 3 | the connection carried: offset (0 by default, a copy), carrier and carried find each other in their lists | – |
 | Objects | `ContainersAndGoodsCatalogTest` | 5 | the 11 containers and 13 valuables, devotional, writing and pastime goods: created without database, lexeme value, capacity, jewellery and bag, abilities | – |
+| Objects | `StateAppearanceSurfaceTest` | 4 | the surface of `StateAppearance`: the private setter the simulation calls, the object nothing stays untouched, the features follow the surface set and are read by their property names, every feature but the brightness has a set and a main value | no database |
 | Objects | `SimulationObjectMaterialSharesTest` | 2 | the protected getters for the material shares of an instance: empty without composition, the shares of the set, an unmodifiable copy | no database (the test with a set) |
 | Objects | `SimulationObjectMassTest` | 4 | mass and volume as properties of the simulation object (own indexes), written only with the grant `mass`, 0 before and for a prototype without state | no database (the two tests with states) |
 | Objects | `ItemMaterialFormulasTest` | 5 | the overridable formulas of `Item`: value = mass x material x craft factor, protection = material x form factor per kind of blow (cut at 100), the S curve of igniting and its weighting over shares and time | no database (the three tests with a set) |
@@ -94,7 +95,7 @@ The materials for the composition of the items (composition concept Z1, 2026-11-
 | `indices_runFrom0To50_withoutGaps_andGoBackAndForth` | 51 values, every index once, 0 .. 50 without gaps, `getName` and `fromName` give the same material back, unknown ones give nothing |
 | `theLexemIDs_stayInTheRangeOfTheMaterials` | every lexem ID lies in 11000 .. 11999 |
 | `thePortionOfAMaterial_isFound_andTheMainMaterialIsTheLargest` | a set steel 85, leather 8, wood 7: `portion_Material_steel` gives 85, wood 7, gold nothing; the main material is steel |
-| `theTableOfSets_givesNothingBehindItsLastPlace_insteadOfAnException` | `getMaterialSet(1000)` and `(-1)` give the nothing set |
+| `theTableOfSets_givesNothingBehindItsLastPlace_insteadOfAnException` | `getMaterialSet(2000)` and `(-1)` give the nothing set; since 2026-12-09 the table holds sets up to 1999 (surfaces from 1000), and an empty place (1999) gives nothing instead of null |
 | `everyMaterialButNothing_hasADensity_andTheBaseValuesStayInTheirRanges` | every material but nothing: density above 0, value not negative, the four protections in 0 .. 100, an ignition temperature in 100 .. 1000 °C if it burns; nothing has density 0, value 0 and does not burn |
 | `theBaseValues_keepTheOrderOfTheStuffs` | value gold > silver > iron > straw, gold to silver 10 .. 15; protection steel > iron > leather > wool; gold heavier than silver, wood lighter than water; straw ignites before wood, wood before wool |
 | `theProtectionPerKindOfBlow_isTheSameAsTheFourGetters` | `getProtectionAgainst(BlowKind)` gives for every material what the four getters give; `BlowKind` has stab, club, stroke, backhand in this order |
@@ -149,6 +150,7 @@ The formula of the appearance (appearance and features concept A2, A5, build pla
 | Test | Checks |
 |---|---|
 | `mud_isWetToThirtyPercent_andHasTheSmoothnessOfTheSoil` | soil 70 + water 30: damp 70, wet 30; grippy 70 and yielding as main values (water has none); cool 100; natural colours brown 70, lightcyan 30 |
+| `aSurfaceSet_givesTheSameFeatures_asItsShares` | `of(MaterialSet, …)`, the way of `StateAppearance` (B2.6, 2026-12-09): soil 70 + water 30 as a set gives damp, wet 30, brown 70; the object nothing and null give empty sets |
 | `ofTwoValuesWithTheSameShare_theLowerOneIsTheMainValue` | iron 50 + wool 50: soft before hard |
 | `nothing_aMaterialWithoutALine_andNoShare_giveNothing` | only wood counts; an empty surface has no main value and brightness nothing |
 | `theBrightnessOfAColour_comesFromItsRedGreenAndBlue` | white 255, black 0, gray 128; the borders 84/85 and 169/170 |
@@ -533,6 +535,21 @@ The connections of `objects/connections` (from 2023, unused until 2026-11-23) ca
 
 - **Needs:** a reachable database, it only reads: the base constructor calls `init()`, and `StateAppearance.init` loads `CacheTableStateAppearance` from MariaDB. Without a database it is skipped (`DatabaseAssumptions.assumeDatabaseIsAvailable`, 2026-11-24, after it failed on GitHub CI with a NullPointerException).
 
+
+### `StateAppearanceSurfaceTest`
+
+`src/test/java/org/socialworld/objects/concrete/StateAppearanceSurfaceTest.java`
+
+The surface of `StateAppearance` (appearance and features concept A2, A7c, build plan B2.6, 2026-12-09). The state holds the surface set (saved in `swstate_appearance.surface_set_id`, read in `init`) and the features derived from it with appearance.csv (`AppearanceFeatures.of(MaterialSet, …)`, not saved). The simulation sets the set of a new instance through `HiddenSimulationObject.setSomething` and the private `setSurfaceSet`, like `StateComposition.setMaterialSet`. New property names: `stateAppearance_surfaceSet` (1105051), per feature `stateAppearance_<feature>Set` (1105061 ..) and `stateAppearance_main<Feature>` (1105071 ..); the brightness (1105062, 1105072) follows with the colours (B3). The state is built by its private constructor, as the object nothing is.
+
+| Test | Checks |
+|---|---|
+| `theStateAppearance_hasThePrivateSetter_thatTheSimulationCalls` | exactly one `setSurfaceSet(MaterialSet)`, private |
+| `theSetter_leavesTheSharedObjectNothingAlone` | setting iron on the object nothing changes nothing; it has no main hardness |
+| `theFeatures_followTheSurfaceSet_andAreReadByTheirNames` | linen 60 + wool 40: surface set, main gloss, main hardness soft, smell set; then iron: main hardness hard |
+| `everyFeatureButTheBrightness_hasASetAndAMainValue` | the 14 names belong to `stateAppearance`; no name for the brightness yet |
+
+- **Needs:** appearance.csv in the resources; no database.
 
 ### `AllItemsInitStateTest`
 

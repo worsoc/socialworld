@@ -1,0 +1,19 @@
+# Surface of the objects (appearance and features concept A7, A7a; build plan B2.2, 2026-12-09); read by the
+# SurfaceCatalog.
+# <key>;<recipe>|<recipe>...   the same recipes as in composition.csv, but the shares are shares of the AREA (what
+#                              one sees and touches), not of the mass
+# key = Human                  every human, whatever its body build
+#     | <class>                simple name of the item class
+#     | <class>/<material>     only the instances whose composition has this main material (Hat/straw)
+# An item without a line has the surface of its composition (A7a): a line is only needed where the surface differs
+# from the mass. A living being always has a line. The DCT button "Oberflächen aus Katalog" makes 5 variants per line.
+
+# living beings
+Human;skin:85+-5,hair:15+-5
+
+# items whose surface differs from their mass
+Boot;leather:97+-2,iron:3+-2
+Jug;glas:80+-10,clay:20+-10
+Bucket;wood:75+-5,iron:25+-5
+LongSword;steel:85+-5,leather:15+-5
+ShortSword;steel:80+-5,leather:20+-5

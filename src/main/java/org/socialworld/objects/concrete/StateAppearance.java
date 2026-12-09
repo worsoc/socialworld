@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2014  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -26,11 +27,14 @@ import org.socialworld.attributes.ActualTime;
 import org.socialworld.attributes.Dimension;
 import org.socialworld.attributes.PropertyName;
 import org.socialworld.attributes.PropertyProtection;
+import org.socialworld.attributes.properties.AppearanceFeatures;
 import org.socialworld.attributes.properties.ColourSet;
+import org.socialworld.attributes.properties.MaterialSet;
 import org.socialworld.calculation.Type;
 import org.socialworld.calculation.ValueProperty;
 import org.socialworld.core.IAccessToken;
 import org.socialworld.core.ReturnCode;
+import org.socialworld.datasource.createObjects.AppearanceCatalog;
 import org.socialworld.datasource.tablesSimulation.states.CacheTableStateAppearance;
 import org.socialworld.knowledge.KnowledgeFact_Criterion;
 import org.socialworld.objects.SimulationObject;
@@ -48,8 +52,17 @@ public class StateAppearance extends State {
 
 	public static final String METHODNAME_GET_MAIN_COLOR = "getMainColour";
 
+	/** The setter of the surface set, called by reflection through HiddenSimulationObject.setSomething (B2.6). */
+	public static final String METHODNAME_SET_SURFACE_SET = "setSurfaceSet";
+
 	private Dimension dimension;
 	private List<ColourSet> colourSets;
+
+	// the surface (appearance and features concept A7c, build plan B2.6, 2026-12-09): the materials of the surface
+	// with their shares of the area, saved in swstate_appearance.surface_set_id; the features are derived from it
+	// with appearance.csv when it is set, and not saved (A2)
+	private MaterialSet surfaceSet;
+	private AppearanceFeatures features;
 
 	private PropertyName[] colourSetPropNames;
 
@@ -122,6 +135,7 @@ public class StateAppearance extends State {
 		if (this.dimension == null) {
 			this.dimension = Dimension.getObjectNothing();
 		}
+		initSurface();
 
 	}
 	
@@ -144,6 +158,7 @@ public class StateAppearance extends State {
 		if (this.dimension == null) {
 			this.dimension = Dimension.getObjectNothing();
 		}
+		initSurface();
 		
 	}
 
@@ -177,6 +192,8 @@ public class StateAppearance extends State {
 			}
 			
 			this.dimension = tableState.getDimensionFromRow(rowTable);
+			this.surfaceSet = tableState.getSurfaceSetFromRow(rowTable);
+			deriveFeatures();
 			
 		}
 		if (GlobalSwitches.OUTPUT_CREATE_OBJECT_DETAILS) System.out.println("Erstellen SimObj > StateAppearance.init() vor returnFromInit() " + ActualTime.asTime().toString());
@@ -193,6 +210,31 @@ public class StateAppearance extends State {
 			this.colourSets.add((ColourSet) original.colourSets.get(i).copyForProperty(token));
 		}
 		this.dimension = (Dimension) original.dimension.copyForProperty(token);
+		this.surfaceSet = (MaterialSet) original.surfaceSet.copyForProperty(token);
+		// the features are only read: every access gives a copy of the set
+		this.features = original.features;
+	}
+
+	// init() runs in the constructor of State, before the constructor of this class: only what is still empty
+	private void initSurface() {
+		if (this.surfaceSet == null) this.surfaceSet = MaterialSet.getObjectNothing();
+		if (this.features == null) deriveFeatures();
+	}
+
+	private void deriveFeatures() {
+		this.features = AppearanceFeatures.of(this.surfaceSet, AppearanceCatalog.getInstance()::get);
+	}
+
+	/**
+	 * Called by reflection through HiddenSimulationObject.setSomething (METHODNAME_SET_SURFACE_SET), with the write
+	 * guard of the object: StartCreation sets the surface set of a new instance (appearance build plan B2.6/B2.7,
+	 * 2026-12-09), like StateComposition.setMaterialSet. Private, so that no other class sets it directly. The
+	 * features are derived anew. The object nothing is shared and is never changed.
+	 */
+	private void setSurfaceSet(MaterialSet surfaceSet) {
+		if (checkIsObjectNothing() || surfaceSet == null) return;
+		this.surfaceSet = surfaceSet;
+		deriveFeatures();
 	}
 
 	protected  void initPropertyName() {
@@ -289,6 +331,38 @@ public class StateAppearance extends State {
 			
 		case stateAppearance_dimension:
 			return new ValueProperty(Type.simObjProp, valueName, this.dimension.copyForProperty(token));
+
+		// the surface and its features (appearance build plan B2.6, 2026-12-09)
+		case stateAppearance_surfaceSet:
+			return new ValueProperty(Type.simObjProp, valueName, this.surfaceSet.copyForProperty(token));
+		case stateAppearance_glossSet:
+			return new ValueProperty(Type.simObjProp, valueName, this.features.getGlossSet().copyForProperty(token));
+		case stateAppearance_mainGloss:
+			return this.features.getGlossSet().getProperty(token, PropertyName.glossSet_mainGloss, valueName);
+		case stateAppearance_wetnessSet:
+			return new ValueProperty(Type.simObjProp, valueName, this.features.getWetnessSet().copyForProperty(token));
+		case stateAppearance_mainWetness:
+			return this.features.getWetnessSet().getProperty(token, PropertyName.wetnessSet_mainWetness, valueName);
+		case stateAppearance_smoothnessSet:
+			return new ValueProperty(Type.simObjProp, valueName, this.features.getSmoothnessSet().copyForProperty(token));
+		case stateAppearance_mainSmoothness:
+			return this.features.getSmoothnessSet().getProperty(token, PropertyName.smoothnessSet_mainSmoothness, valueName);
+		case stateAppearance_hardnessSet:
+			return new ValueProperty(Type.simObjProp, valueName, this.features.getHardnessSet().copyForProperty(token));
+		case stateAppearance_mainHardness:
+			return this.features.getHardnessSet().getProperty(token, PropertyName.hardnessSet_mainHardness, valueName);
+		case stateAppearance_temperatureSet:
+			return new ValueProperty(Type.simObjProp, valueName, this.features.getTemperatureSet().copyForProperty(token));
+		case stateAppearance_mainTemperature:
+			return this.features.getTemperatureSet().getProperty(token, PropertyName.temperatureSet_mainTemperature, valueName);
+		case stateAppearance_soundSet:
+			return new ValueProperty(Type.simObjProp, valueName, this.features.getSoundSet().copyForProperty(token));
+		case stateAppearance_mainSound:
+			return this.features.getSoundSet().getProperty(token, PropertyName.soundSet_mainSound, valueName);
+		case stateAppearance_smellSet:
+			return new ValueProperty(Type.simObjProp, valueName, this.features.getSmellSet().copyForProperty(token));
+		case stateAppearance_mainSmell:
+			return this.features.getSmellSet().getProperty(token, PropertyName.smellSet_mainSmell, valueName);
 
 		default:
 			return ValueProperty.getInvalid();

@@ -180,7 +180,8 @@ public final class CompositionCatalog {
 		return catalog;
 	}
 
-	private static Recipe parseRecipe(String text, String where, List<String> problems) {
+	// package-wide since 2026-12-09: the SurfaceCatalog reads the same recipes (appearance build plan B2.2, E6)
+	static Recipe parseRecipe(String text, String where, List<String> problems) {
 		List<Part> parts = new ArrayList<>();
 		int sum = 0;
 		for (String partText : text.split(",", -1)) {

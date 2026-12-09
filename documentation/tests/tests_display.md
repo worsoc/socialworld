@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): the dashboard and the Action Creation Tool: what shows or nudges the running simulation.
 
-**19 test classes, 222 tests.**
+**19 test classes, 223 tests.**
 
 ## Overview
 
@@ -16,7 +16,7 @@ Part of the [test overview](TESTS.md): the dashboard and the Action Creation Too
 | Display | `AutomaticSelectionTest` | 13 | the detail column follows the largest change | – |
 | Display | `PictureSequenceTest` | 9 | figures and timing of the picture sequence in the action grid | – |
 | Display | `TypeOverviewTest` | 5 | overview of the types: which human has which type, number of humans per type | – |
-| Display | `InventoryViewTest` | 10 | the data of the inventory window: slot texts, counts, contents of containers, dress, reading with the token of the display, the properties of an item in the tooltip (with mass and volume) | no database (the 4 tests with states) |
+| Display | `InventoryViewTest` | 11 | the data of the inventory window: slot texts, counts, contents of containers, dress, reading with the token of the display, the properties of an item in the tooltip (with mass and volume, surface and features) | no database (the 5 tests with states) |
 | Display | `InventorySlotLayoutTest` | 3 | the slots of the inventory window: one per place inside the panel, no overlap, own labels, figure looks at the viewer | – |
 | ACT | `ActionRequestTest` | 9 | values and checks of an action request, duration included | – |
 | ACT | `ActionSenderTest` | 6 | properties of the action given into the pipeline, invalid requests are not given, no stop for an invalid causer | – |
@@ -154,6 +154,7 @@ The data of the inventory window behind the button "Inventar" of the dashboard (
 | `read_withTheTokenOfTheDisplay_seesThePlacesAndTheContents` | a human with state: knife in the right hand, purse with coins at the belt, bread in the mouth; read with the visualize token sees the three places and the coins |
 | `read_withAnotherToken_seesNothing` | with a token of the cluster position nothing is occupied |
 | `theTooltip_showsThePropertiesBetweenTheItemAndTheContents` | the property lines stand after the item and before the contents; a slot without properties has no such lines |
+| `theSurfaceAndTheMainValuesOfTheFeatures_standAfterTheMaterial` | appearance build plan B2.8 (2026-12-09): linen 60 + wool 40 as composition and surface gives "Oberfläche: wie Material" and "Merkmale: Glanz matte · Nässe dry · Glätte grippy · Härte soft · Wärme cool · Klang rustling · Geruch odourless"; a knife with a leather surface "Oberfläche: leather 100 %" and the features of leather; without a surface set neither line. Needs `TableState` to give no row for an ID without one (since 2026-12-09: before, such an ID got row 0, the first object of the table) |
 | `massAndVolume_standAfterTheMaterial_aSmallVolumeAsBelow1_andNoLineWithoutMass` | a gold ring of 5 g: material, "Masse: 5 g · Volumen: <1 cm³", "Wert: 100"; a knife without mass has no mass line |
 | `aProbability_isShownInWholePercent` | 0 → "0 %", 0.001 → "<1 %", 0.2997 → "30 %", 1 → "100 %" |
 | `read_givesThePropertiesOfTheItem_withTheTokenOfTheDisplay` | a knife of steel 70 / wood 30 in the right hand: exactly "Material: steel 70 %, wood 30 %" and "Brennt: ja · 300 °C, 10 s: 30 %" (no value, no protection) |

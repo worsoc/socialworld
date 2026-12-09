@@ -84,6 +84,22 @@ class AppearanceFeaturesTest {
 	}
 
 	@Test
+	void aSurfaceSet_givesTheSameFeatures_asItsShares() {
+		// the way of StateAppearance (build plan B2.6, 2026-12-09): the shares come from the material set
+		MaterialSet surface = new MaterialSet();
+		surface.add(Material.soil, 70);
+		surface.add(Material.water, 30);
+		AppearanceFeatures mud = AppearanceFeatures.of(surface, TABLE);
+		assertThat(mud.getWetnessSet().getMain()).isSameAs(Wetness.damp);
+		assertThat(portion(mud.getWetnessSet(), "Wetness", "wet")).isEqualTo(30);
+		assertThat(portion(mud.getNaturalColourSet(), "Colour", "brown")).isEqualTo(70);
+
+		// the object nothing and null give empty sets
+		assertThat(AppearanceFeatures.of(MaterialSet.getObjectNothing(), TABLE).getSmellSet().getMain()).isNull();
+		assertThat(AppearanceFeatures.of((MaterialSet) null, TABLE).getGlossSet().getMain()).isNull();
+	}
+
+	@Test
 	void ofTwoValuesWithTheSameShare_theLowerOneIsTheMainValue() {
 		AppearanceFeatures half = AppearanceFeatures.of(shares(Material.iron, 50, Material.wool, 50), TABLE);
 		// iron hard, wool soft: soft comes first in the enum
