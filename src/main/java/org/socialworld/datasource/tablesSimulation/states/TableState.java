@@ -1,4 +1,24 @@
+/*
+ * Social World
+ * Copyright (C) 2025  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.datasource.tablesSimulation.states;
+
+import java.util.Arrays;
 
 import org.socialworld.GlobalSwitches;
 import org.socialworld.attributes.ActualTime;
@@ -19,6 +39,9 @@ public  abstract class TableState extends Table {
 		
 		select(SELECT_ALL_COLUMNS, "", " ORDER BY id"); 
 		
+		// since 2026-12-09: an ID without a row of its own gives -1 (no row); before, the array started with 0 and such
+		// an ID got row 0, the values of the first object of the table (found with appearance build plan B2.8)
+		Arrays.fill(mapId2Index, -1);
 		if (this.id.length > 0) {
 			isFilledMapId2Index = true;
 			for (int index = 0; index < this.id.length; index++) {
