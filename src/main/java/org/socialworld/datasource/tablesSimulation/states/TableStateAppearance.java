@@ -232,31 +232,6 @@ public class TableStateAppearance extends TableState {
 
 	}
 
-	public void insert(int id) {
-		String statement;
-			
-		if (id > 0) {
-			
-			statement 	= "INSERT INTO " + getTableName() + " (id) VALUES (" + id + ")";
-			
-			insert(statement);
-		}
-	}
-
-	public void updateColourSetID(int id, int colourSetColumnNr, int coloursetid) {
-		String statement;
-			
-		if (id > 0 && colourSetColumnNr > 0 && colourSetColumnNr <= StateAppearance.COUNT_COLOUR_SETS) {
-	
-
-			statement 	= "UPDATE " + getTableName() + " SET " +
-					"colour_set_id_" + colourSetColumnNr + " = " + coloursetid  + " " +
-					"WHERE id = " + id  ;
-			
-			update(statement);
-		}
-	}
-	
 	/** @return the value list of one row, e.g. "(30001, 2000, 2000, NULL, …, 412)"; none as NULL */
 	static String valuesOf(Row row) {
 		Object[] values = new Object[17];
