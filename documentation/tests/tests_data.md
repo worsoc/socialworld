@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): pools and tables, and the Data Creation Tool that fills them.
 
-**46 test classes, 292 tests.**
+**51 test classes, 315 tests.**
 
 ## Overview
 
@@ -18,6 +18,11 @@ Part of the [test overview](TESTS.md): pools and tables, and the Data Creation T
 | Data | `SurfaceCatalogTest` | 4 | surface.csv: read without problems, Human with skin and hair, every item key has a composition, the three kinds of keys, mistakes named | – |
 | Data | `MassCatalogTest` | 5 | mass.csv: every concrete item class and every body build has its mass, the same keys as composition.csv, the masses of the old code taken over, mass and spread read, mistakes named | – |
 | Data | `CompositionVariantsTest` | 5 | five variants per class: add up to 100, within the spread, alternatives take turns, the same catalog gives the same sets | – |
+| Data | `AppearanceRowsTest` | 3 | the rows the start writes into swstate_appearance for a new world: colours per surface, NULL behind them and for none, surface set NULL without | – |
+| Data | `ColourAssignmentTest` | 5 | which colour set every surface of a new instance gets: palette variant by objectID for all surfaces, natural = ID of the surface set, none without surface, the most exact line, human phenotypes with following surfaces, the right piece of a pair like the left | – |
+| Data | `ColourSetsTest` | 5 | plan of the colour sets: palette sets from 2000 with one swkind_colourset row per alternative (natural without set), natural colour sets with the ID of their surface set, colours of the materials by share, same colours added up, mistakes named | – |
+| Data | `ColourSetTablesTest` | 4 | swkind_colourset row with NULL for natural, valid keys; reading; TableMaterialSet.readRows of a range, fresh and ordered; TableColourSet holds IDs up to 3999, an empty place gives nothing | reading and TableColourSet |
+| Data | `PaletteCatalogTest` | 6 | palette.csv: the project's file without problems, phenotypes of the same length, alternatives (colour set with shares or natural), keys by class, material and surface, surface names from PropertyName, mistakes named | – |
 | Data | `CatalogFileReadersTest` | 2 | the simulation reads no catalog file: `<Catalog>.fromFile(` and the resource paths of the catalog files occur in the main sources only in tools.dct and the six catalogs | – |
 | Data | `CatalogCheckTest` | 3 | the check before "Kataloge in DB": the project's files may be written; a body build without Human.<build> in mass.csv or composition.csv is named; problems of a file carry its name | – |
 | Data | `CatalogRowsTest` | 6 | file → rows → catalog gives the file's catalog for appearance, mass, body build, start equipment (simple class names in the rows); the numbers of Part and Side; empty and unreadable rows are named | – |
@@ -457,6 +462,84 @@ What the button "Material-Sets aus Katalog" of the PropertySetCreationTool write
 - **Not checked:** the writing itself (it needs the database, and tests do not write into it).
 - **Needs:** no database.
 
+### `AppearanceRowsTest`
+
+`src/test/java/org/socialworld/datasource/tablesSimulation/states/AppearanceRowsTest.java`
+
+The rows the start writes into `swstate_appearance` for a new world (appearance build plan B3.6, F3, 2026-12-14): `TableStateAppearance.Row(id, surface set, colour sets)` and `valuesOf(row)`. The k-th surface goes into `colour_set_id_k`; the columns behind the surfaces, a surface without colour (`NO_COLOUR_SET`) and an object without surface set (`NO_SURFACE_SET`) give NULL.
+
+| Test | Checks |
+|---|---|
+| `aRow_givesTheColoursOfItsSurfaces_andNullBehindThemAndForNone` | an item with 6 surfaces: the value list with NULL in column 3 and 7 .. 15; `colourSetID` outside the surfaces gives none |
+| `aRowWithoutSurface_givesNullForTheSurfaceSet_andTheColumnsMatchTheValues` | no colours, no surface: NULL; as many values as `START_COLUMNS` |
+| `theRowCopiesItsColours` | changing the array afterwards does not change the row |
+
+- **Needs:** no database.
+
+### `ColourAssignmentTest`
+
+`src/test/java/org/socialworld/datasource/createObjects/ColourAssignmentTest.java`
+
+Which colour set every colour surface of a new instance gets (appearance build plan B3.5, F1, F4, 2026-12-14): `ColourAssignment.choose(class, isHuman, main material of the surface, surfaces, lines of swkind_colourset, objectID, surface set, partner)`. Per surface the most exact line: class/material.surface, class.surface, the same for the surface it follows (head, breast, back, tail, legs, arms → skin; beard → hair), then class/material.all, class.all. Variant `objectID % number of variants`. Natural or no line → the natural colour set with the ID of the surface set; without surface set none. The right piece of a pair takes the colours of the left one. The lines come from `PaletteSets.plan` of a small palette, as the button writes them.
+
+| Test | Checks |
+|---|---|
+| `aClassWithAPalette_drawsItsVariantByTheObjectID_forAllSurfaces` | Shirt natural / white / navy for objectIDs 30000, 30001, 30002; the same set on all six surfaces |
+| `withoutALine_theNaturalColourSetHasTheIdOfTheSurfaceSet_andWithoutASurfaceThereIsNone` | a knife without line: its surface set 412; without surface set: NO_SET, none |
+| `theMostExactLineWins_classMaterialBeforeClass_surfaceBeforeAll` | Hat, Hat/straw (natural), Hat.lowerside, Hat/felt.upperside |
+| `aHuman_getsOnePhenotype_andTheOtherSurfacesFollowSkinAndHair` | the k-th alternative of skin, hair and eye; head … arms like the skin, beard like the hair |
+| `theRightPieceOfAPair_takesTheColoursOfTheLeftOne` | the right glove gets the choice of the left one |
+
+- **Needs:** no database.
+
+### `ColourSetsTest`
+
+`src/test/java/org/socialworld/datasource/createObjects/ColourSetsTest.java`
+
+The plan of the colour sets that the button "Farbpaletten aus Katalog" writes (appearance build plan B3.3, F1, F2, F7, 2026-12-14). `PaletteSets.plan(PaletteCatalog)`: every alternative that is not `natural` becomes a colour set from ID 2000 on; every alternative a row of swkind_colourset (class key without surface, surface or `all`, variant, set ID or null for natural). `NaturalColourSets.plan(surface rows, natural colour)`: for every surface set (100 .. 1999) the colour set of the natural colours of its materials by share, with the same ID (F1).
+
+| Test | Checks |
+|---|---|
+| `thePaletteOfTheProject_givesSetsFrom2000_andOneKindRowPerAlternative` | the real palette.csv: one kind row per alternative, sets from 2000, fits below 4000, 18 rows for Human, none natural |
+| `natural_hasNoSet_andTheSurfaceComesFromTheKey` | Hat natural / black, Hat/straw natural, Boot.lowerside gray 70 + black 30: rows, set IDs 2000 and 2001, the rows of the set |
+| `theNaturalColourSet_hasTheIdOfItsSurfaceSet_andTheColoursOfItsMaterialsByShare` | the example of the concept: leather 90, wood 5, iron 5 → 1003: sienna 90, tan 5, dimgray 5 (appearance.csv) |
+| `materialsOfTheSameNaturalColour_areAddedUp` | iron 60 + steel 10 (both dimgray) + wood 30 → dimgray 70, tan 30 |
+| `aSetOutsideTheRange_orAMaterialWithoutNaturalColour_isLeftOutAndNamed` | 44 and 2000 outside, a material without natural colour: the set is left out and named, the others stay |
+
+- **Needs:** the catalog files in the resources; no database.
+
+### `ColourSetTablesTest`
+
+`src/test/java/org/socialworld/datasource/tablesSimulation/propertySets/ColourSetTablesTest.java`
+
+The tables of the colour sets (appearance build plan B3.3, 2026-12-14): `TableKindColourSet` (swkind_colourset with a `Row`, `write`, `getColourSetIDs`, `count`) and `TableColourSet`, which since B3.3 holds sets up to 3999 (F2), gives nothing for an empty place and can delete a range of set IDs.
+
+| Test | Checks |
+|---|---|
+| `aRowOfSwkindColourset_withNullForNatural` | value lists; natural as NULL; class keys and surfaces that may go into the SQL |
+| `reading_givesAsManyRowsAsCounted_andNoLineForAnUnknownKey` | reading the table; an unknown key gives no variants |
+| `theRowsOfARangeOfMaterialSets_areReadFresh_inTheOrderOfSetAndLfdNr` | `TableMaterialSet.readRows(1000, 1999)` (B3.4: the button reads the surface sets fresh): only IDs of the range, ordered by set and lfd_nr |
+| `theColourSets_holdIDsUpTo3999_andAnEmptyPlaceGivesNothing` | -1, 4000 and the empty 3999 give nothing; the old set 1 is there |
+
+- **Needs:** the database for the reading tests (they skip without); they only read.
+
+### `PaletteCatalogTest`
+
+`src/test/java/org/socialworld/datasource/createObjects/PaletteCatalogTest.java`
+
+The colour palettes (appearance and features concept A5a, A5b; build plan B3.2, 2026-12-14): `palette.csv`, read by `PaletteCatalog.fromFile()` (only DCT and tests). A line `<key>;<alternative>|…`; an alternative is a colour set `<colour>:<share>,…` (sum 100) or `natural`. Keys: `<class>`, `<class>/<material>`, each optionally `.<surface>`; the surfaces are the endings of the `PropertyName` `stateAppearance_colour…` in lower case. `Human` has no `natural` and no line by material; its lines have the same number of alternatives (phenotypes).
+
+| Test | Checks |
+|---|---|
+| `theFileOfTheProject_hasNoProblems_andItsPhenotypesFit` | the real file: no problems; Human.skin, .hair, .eye of the same length, without natural; Hat/straw only natural |
+| `anAlternative_isAColourSetWithShares_orNatural` | Cloak: natural, darkgreen 100, gray 70 + black 30 |
+| `keys_byClassMaterialAndSurface` | Hat, Hat/straw, Boot.lowerside, Hat/felt.upperside; the class of a key |
+| `theSurfaces_areTheEndingsOfThePropertyNames` | frontside, skin, eye; not the surface set; 20 surfaces |
+| `mistakes_areNamed_andTheOtherLinesAreRead` | unknown class, material, surface, colour; shares not 100; a colour twice; no share; Human by material; Human natural; a key twice; the good lines stay |
+| `thePhenotypesOfALivingBeing_needLinesOfTheSameLength` | Human.hair shorter than Human.skin is named |
+
+- **Needs:** the file in the resources; no database.
+
 ### `CatalogFileReadersTest`
 
 `src/test/java/org/socialworld/datasource/createObjects/CatalogFileReadersTest.java`
@@ -465,8 +548,8 @@ Principle 2 of the catalogs in the DB (build plan C6, 2026-12-09): the simulatio
 
 | Test | Checks |
 |---|---|
-| `fromFileOfACatalog_isCalledOnlyByTheDctAndTheCatalogs` | a call `<Catalog>.fromFile(` of one of the six catalogs stands only in `tools.dct` or in a catalog (StartEquipmentCatalog reads composition.csv along); the DCT has at least one; `fromFile` of the MCT (maps) is another method and not searched |
-| `theCatalogFiles_areNamedOnlyByTheDctAndTheCatalogs` | the resource path `tools/dct/<name>.csv"` of appearance, mass, characters, equipment, composition, surface stands only in `tools.dct` or a catalog; mentions in messages (CatalogCheck) are no path |
+| `fromFileOfACatalog_isCalledOnlyByTheDctAndTheCatalogs` | a call `<Catalog>.fromFile(` of one of the seven catalogs (since B3.2 also `PaletteCatalog`) stands only in `tools.dct` or in a catalog (StartEquipmentCatalog reads composition.csv along); the DCT has at least one; `fromFile` of the MCT (maps) is another method and not searched |
+| `theCatalogFiles_areNamedOnlyByTheDctAndTheCatalogs` | the resource path `tools/dct/<name>.csv"` of appearance, mass, characters, equipment, composition, surface, palette stands only in `tools.dct` or a catalog; mentions in messages (CatalogCheck) are no path |
 
 - **Not checked:** a reading through another route (a hand-built path, reflection).
 - **Needs:** the sources in `src/main/java`; no database.

@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -38,6 +39,7 @@ final class InventoryWindow {
 	private JFrame frame;
 	private final InventoryFigurePanel figure = new InventoryFigurePanel();
 	private final JLabel summary = new JLabel(" ");
+	private final JLabel appearance = new JLabel(" ");	// skin, hair, eyes (B3.8, 2026-12-14)
 	private final JTextArea contents = new JTextArea(6, 40);
 	private String shownContents = null;
 
@@ -56,8 +58,13 @@ final class InventoryWindow {
 		contents.setEditable(false);
 		contents.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
 
+		appearance.setBorder(BorderFactory.createEmptyBorder(0, 8, 6, 8));
+		JPanel lines = new JPanel(new BorderLayout());
+		lines.add(summary, BorderLayout.NORTH);
+		lines.add(appearance, BorderLayout.SOUTH);
+
 		JPanel bottom = new JPanel(new BorderLayout());
-		bottom.add(summary, BorderLayout.NORTH);
+		bottom.add(lines, BorderLayout.NORTH);
 		bottom.add(new JScrollPane(contents), BorderLayout.CENTER);
 
 		JPanel content = new JPanel(new BorderLayout());
@@ -77,6 +84,7 @@ final class InventoryWindow {
 		frame.setTitle(view.title());
 		figure.setView(view);
 		summary.setText(view.summary());
+		appearance.setText(view.humanAppearance());
 		String text = String.join("\n", view.contentLines());
 		// only on a change, so that the list keeps its scroll position
 		if (!text.equals(shownContents)) {

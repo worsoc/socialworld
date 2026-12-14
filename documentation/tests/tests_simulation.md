@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): the running simulation core: start, attributes, core, actions, objects.
 
-**48 test classes, 219 tests.**
+**48 test classes, 221 tests.**
 
 ## Overview
 
@@ -14,7 +14,7 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Attributes | `PropertyNameVelocityTest` | 2 | active and passive velocity as properties of the simulation object | – |
 | Attributes | `FeatureEnumsTest` | 4 | the 8 enums of the features of the appearance: values as in the concept, nothing 0, index = place, found again by index and name, words 14000 .. 21999 in ranges of their own, each names its criterion | – |
 | Attributes | `FeatureSetsTest` | 5 | the 8 sets of the features: main value = largest share, portion found by its value name, one object nothing per set, the property names 1105301 .. 1105372 | – |
-| Attributes | `AppearanceFeaturesTest` | 8 | the formula of the appearance: shares of the materials (or a surface set) to the values of the features and the natural colours, nothing gives nothing, the lower value wins a tie, brightness from red, green, blue weighted by the shares; colours with a leading zero; every colour as in `SimColorConstants` | – (reads appearance.csv) |
+| Attributes | `AppearanceFeaturesTest` | 10 | the formula of the appearance: shares of the materials (or a surface set) to the values of the features and the natural colours, nothing gives nothing, the lower value wins a tie, brightness from red, green, blue weighted by the shares; colours with a leading zero; every colour as in `SimColorConstants`; the brightness of all colour surfaces and the main brightness from the main colour (B3.7) | – (reads appearance.csv) |
 | Knowledge | `KnowledgeFact_CriterionTest` | 3 | the criteria of the knowledge facts: the features of the appearance at 4 .. 11, properties without tense, every index once | – |
 | Core | `TickRandomCacheTest` | 10 | random value per object and tick | – |
 | Core | `TickObjectCooldownTest` | 10 | own step of the matrix with an offset per object, cooldown of the effect on the attributes by criticality stage | – |
@@ -157,6 +157,8 @@ The formula of the appearance (appearance and features concept A2, A5, build pla
 | `nothing_aMaterialWithoutALine_andNoShare_giveNothing` | only wood counts; an empty surface has no main value and brightness nothing |
 | `theBrightnessOfAColour_comesFromItsRedGreenAndBlue` | white 255, black 0, gray 128; the borders 84/85 and 169/170 |
 | `theBrightnessOfAColourSet_isWeightedByTheShares` | black and white half and half medium, 10 to 90 bright; ice bright, soil dark |
+| `theBrightnessOfAllSurfaces_isTheMeanOfTheSurfacesWithColour_inPercent` | B3.7, F5: `brightnessSetOf` over white, white/black, an empty surface and peru: bright 50, medium 33, dark 17; only empty surfaces give an empty set |
+| `theMainBrightness_isThatOfTheMainColour_notOfTheLargestShareOfAllSurfaces` | `mainBrightnessOf`: navy 70 / white 30 dark, bisque bright, nothing and null give nothing |
 | `theColoursWithALeadingZero_haveTheirRightParts` | blue, cyan, darkgreen, mediumspringgreen, dark_yellow4 have their parts; every colour 0 .. 255 per part |
 | `everyColour_hasTheSameRedGreenAndBlue_asItsColourOfTheDisplay` | for every colour but nothing red, green and blue in `Colour` are those of its constant in `SimColorConstants` (`getAWTColour`) |
 

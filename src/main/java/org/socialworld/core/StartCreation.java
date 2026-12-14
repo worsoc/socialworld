@@ -29,19 +29,26 @@ import org.socialworld.actions.handle.InventoryPlace;
 import org.socialworld.actions.handle.StartEquipment;
 import org.socialworld.attributes.ActualTime;
 import org.socialworld.attributes.Position;
+import org.socialworld.attributes.PropertyName;
+import org.socialworld.attributes.properties.ColourSet;
 import org.socialworld.attributes.properties.Material;
 import org.socialworld.attributes.properties.MaterialSet;
 import org.socialworld.calculation.application.InventoryCalculator;
 import org.socialworld.collections.ObjectByPositionSearch;
 import org.socialworld.datasource.createObjects.BodyBuildCatalog;
+import org.socialworld.datasource.createObjects.ColourAssignment;
 import org.socialworld.datasource.createObjects.CompositionAssignment;
 import org.socialworld.datasource.createObjects.MassAssignment;
 import org.socialworld.datasource.createObjects.MassCatalog;
+import org.socialworld.datasource.createObjects.PaletteCatalog;
 import org.socialworld.datasource.createObjects.StartEquipmentCatalog;
 import org.socialworld.datasource.createObjects.SurfaceAssignment;
+import org.socialworld.datasource.tablesSimulation.propertySets.TableColourSet;
+import org.socialworld.datasource.tablesSimulation.propertySets.TableKindColourSet;
 import org.socialworld.datasource.tablesSimulation.propertySets.TableKindMaterialSet;
 import org.socialworld.datasource.tablesSimulation.propertySets.TableKindSurfaceSet;
 import org.socialworld.datasource.tablesSimulation.propertySets.TableMaterialSet;
+import org.socialworld.datasource.tablesSimulation.states.CacheTableStateAppearance;
 import org.socialworld.datasource.tablesSimulation.states.CacheTableStateComposition;
 import org.socialworld.datasource.tablesSimulation.states.TableStateAppearance;
 import org.socialworld.datasource.tablesSimulation.states.TableStateComposition;
@@ -80,11 +87,13 @@ final class StartCreation {
 	private int compositionsWithoutMaterial = 0;	// a piece asked for a material that no variant has (step 2)
 	private int lastDerivedSetID = CompositionAssignment.NO_SET;	// for the right piece of a pair
 
-	// appearance build plan B2.7 (2026-12-09): the surface set of every new instance, saved after the creation into
-	// the row of swstate_appearance that FillStates made
-	private final List<int[]> surfaceRows = new ArrayList<int[]>();
+	// appearance build plan B2.7 (2026-12-09) and B3.6 (2026-12-14): the surface set and the colour sets of every new
+	// instance; the start emptied swstate_appearance (F3), the rows are written after the creation (saveAppearances)
+	private final List<TableStateAppearance.Row> appearanceRows = new ArrayList<TableStateAppearance.Row>();
 	private final int[] surfacesBySource = new int[SurfaceAssignment.Source.values().length];
 	private int lastSurfaceSetID = CompositionAssignment.NO_SET;	// for the right piece of a pair
+	private final int[] coloursBySource = new int[ColourAssignment.Source.values().length];	// counted per surface
+	private ColourAssignment.Choice lastColours = null;	// for the right piece of a pair
 
 	// mass concept step 4 (2026-11-28): mass and volume of every new instance, after its composition
 	private int massesSet = 0;
@@ -127,6 +136,26 @@ final class StartCreation {
 	 */
 	int rowsInCompositionTable() {
 		return CacheTableStateComposition.getInstance().rowCount();
+	}
+
+	/**
+	 * Appearance build plan B3.6 (F3, 2026-12-14): when a new world is created, the start replaces the state of the
+	 * old world in swstate_appearance, as WorldSaving does with the sw_ tables and the start with
+	 * swstate_composition. Loading and saving in the run leave it as it is. The table is emptied directly, before the
+	 * cache of the states is read.
+	 *
+	 * @return the rows that were in swstate_appearance, 0 if it was empty already
+	 */
+	int clearAppearanceTable() {
+		TableStateAppearance table = TableStateAppearance.getInstance();
+		int rowsBefore = table.countRows()[0];
+		if (rowsBefore > 0) table.clear();
+		return rowsBefore;
+	}
+
+	/** @return the rows in the cache of swstate_appearance; more than 0 means it was read before the table was emptied */
+	int rowsInAppearanceTable() {
+		return CacheTableStateAppearance.getInstance().rowCount();
 	}
 
 	/** Creates the humans, their start equipment and the apples, and saves the composition of every instance. */
@@ -186,7 +215,7 @@ final class StartCreation {
 
 		saveWorld();
 		saveCompositions();
-		saveSurfaces();
+		saveAppearances();
 		for (String problem : MassCatalog.getInstance().getProblems()) System.err.println("MassCatalog: " + problem);
 		System.out.println("Mass: " + massesSet + " instances with mass from mass.csv (" + volumesZero
 				+ " of them with volume 0, no composition), " + massesWithoutEntry + " without an entry");
@@ -366,7 +395,8 @@ final class StartCreation {
 	 * The surface of a new instance (appearance and features concept A7a, A7c, build plan B2.7, 2026-12-09), chosen by
 	 * SurfaceAssignment from swkind_surfaceset: Human for a human, else class/main material of its composition, then
 	 * the class; without a line the set of its composition; without a composition none. The set goes into
-	 * StateAppearance at once (which derives the features), the row is saved after the creation (saveSurfaces).
+	 * StateAppearance at once (which derives the features); with its colours (deriveColours) it makes the row of
+	 * swstate_appearance, saved after the creation (saveAppearances).
 	 * The right piece of a pair takes the surface of the left one: a partner set is only given to the right piece,
 	 * and only right after its left piece was made (equip), so the last surface is the one of the left piece.
 	 */
@@ -380,11 +410,47 @@ final class StartCreation {
 				mainMaterial, TableKindSurfaceSet.getInstance()::getSurfaceSetIDs, objectID, compositionSetID, partner);
 		lastSurfaceSetID = choice.setID;
 		surfacesBySource[choice.source.ordinal()]++;
-		if (choice.source == SurfaceAssignment.Source.none) return;
-		MaterialSet surface = TableMaterialSet.getInstance().getMaterialSet(choice.setID);
+		if (choice.source != SurfaceAssignment.Source.none) {
+			MaterialSet surface = TableMaterialSet.getInstance().getMaterialSet(choice.setID);
+			incompleteObject.getHiddenObject().setSomething(StateAppearance.class.getName(),
+					StateAppearance.METHODNAME_SET_SURFACE_SET, surface);
+		}
+		boolean rightPiece = (partnerCompositionSetID != CompositionAssignment.NO_SET);
+		ColourAssignment.Choice colours = deriveColours(incompleteObject, isHuman, fullClassName, choice.setID,
+				rightPiece ? lastColours : null);
+		lastColours = colours;
+		int[] colourSetIDs = new int[colours.size()];
+		ColourSet[] colourSets = new ColourSet[colours.size()];
+		for (int i = 0; i < colours.size(); i++) {
+			colourSetIDs[i] = colours.setID(i);
+			colourSets[i] = (colourSetIDs[i] == ColourAssignment.NO_SET) ? ColourSet.getObjectNothing()
+					: TableColourSet.getInstance().getColourSet(colourSetIDs[i]);
+		}
+		// B3.7 (2026-12-14): the colours go into StateAppearance at once (which derives the brightness), as the surface
 		incompleteObject.getHiddenObject().setSomething(StateAppearance.class.getName(),
-				StateAppearance.METHODNAME_SET_SURFACE_SET, surface);
-		surfaceRows.add(new int[] {objectID, choice.setID});
+				StateAppearance.METHODNAME_SET_COLOUR_SETS, colourSets);
+		int surfaceSetID = (choice.source == SurfaceAssignment.Source.none) ? TableStateAppearance.NO_SURFACE_SET : choice.setID;
+		appearanceRows.add(new TableStateAppearance.Row(objectID, surfaceSetID, colourSetIDs));
+	}
+
+	/**
+	 * The colours of a new instance (appearance and features concept A5a, A5b; build plan B3.5, B3.6, 2026-12-14),
+	 * chosen per colour surface by ColourAssignment from swkind_colourset: the palette of its class, else the natural
+	 * colour set of its surface set (same ID). The right piece of a pair takes the colours of the left one.
+	 */
+	private ColourAssignment.Choice deriveColours(IncompleteSimulationObject incompleteObject, boolean isHuman,
+			String fullClassName, int surfaceSetID, ColourAssignment.Choice partner) {
+		SimulationObject object = incompleteObject.getObject();
+		List<String> surfaces = new ArrayList<String>();
+		for (PropertyName name : object.getUsedStateAppearanceColourPropertyNames()) {
+			if (surfaces.size() < StateAppearance.COUNT_COLOUR_SETS) surfaces.add(PaletteCatalog.surfaceName(name));
+		}
+		Material mainSurfaceMaterial = (surfaceSetID == CompositionAssignment.NO_SET) ? Material.nothing : mainMaterialOf(surfaceSetID);
+		ColourAssignment.Choice choice = ColourAssignment.choose(CompositionAssignment.simpleName(fullClassName), isHuman,
+				mainSurfaceMaterial, surfaces, TableKindColourSet.getInstance()::getColourSetIDs, object.getObjectID(),
+				surfaceSetID, partner);
+		for (int i = 0; i < choice.size(); i++) coloursBySource[choice.source(i).ordinal()]++;
+		return choice;
 	}
 
 	/**
@@ -431,21 +497,26 @@ final class StartCreation {
 	}
 
 	/**
-	 * Writes the surface sets into swstate_appearance (B2.7, 2026-12-09): first every surface_set_id to NULL, then one
-	 * UPDATE per instance into the row FillStates made; says how many arrived and where they came from.
+	 * Writes the appearance of every instance of the new world into swstate_appearance, which the start emptied
+	 * (B3.6, F3): one whole row with the colour sets and the surface set. Says where the surfaces and the colours come
+	 * from and how many rows arrived.
 	 */
-	private void saveSurfaces() {
+	private void saveAppearances() {
 		long start = System.currentTimeMillis();
 		TableStateAppearance table = TableStateAppearance.getInstance();
-		table.clearSurfaceSetIDs();
-		for (int[] row : surfaceRows) table.updateSurfaceSetID(row[0], row[1]);
-		int saved = table.countSurfaceSetIDs();
+		int written = table.write(appearanceRows);
+		int[] counted = table.countRows();
+		long seconds = (System.currentTimeMillis() - start) / 1000;
 		System.out.println("Surface: " + surfacesBySource[SurfaceAssignment.Source.catalog.ordinal()] + " from surface.csv (swkind_surfaceset), "
 				+ surfacesBySource[SurfaceAssignment.Source.composition.ordinal()] + " from the composition, "
-				+ surfacesBySource[SurfaceAssignment.Source.none.ordinal()] + " without; " + saved + " of " + surfaceRows.size()
-				+ " saved in swstate_appearance (" + (System.currentTimeMillis() - start) / 1000 + " s)");
-		if (saved < surfaceRows.size()) {
-			System.out.println("Surface: WARNING, rows are missing (no row in swstate_appearance for the ID? press FillStates)");
+				+ surfacesBySource[SurfaceAssignment.Source.none.ordinal()] + " without; " + counted[1] + " of " + appearanceRows.size()
+				+ " saved in swstate_appearance (" + seconds + " s)");
+		System.out.println("Colour: " + coloursBySource[ColourAssignment.Source.palette.ordinal()] + " surfaces from palette.csv (swkind_colourset), "
+				+ coloursBySource[ColourAssignment.Source.natural.ordinal()] + " natural (colour set of the surface set), "
+				+ coloursBySource[ColourAssignment.Source.none.ordinal()] + " without; " + counted[0] + " of " + appearanceRows.size()
+				+ " rows in swstate_appearance");
+		if (written < 0 || counted[0] < appearanceRows.size()) {
+			System.out.println("Surface, colour: WARNING, rows are missing in swstate_appearance (" + written + " written)");
 		}
 	}
 

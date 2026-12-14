@@ -43,6 +43,9 @@ import org.socialworld.datasource.createObjects.BodyBuildCatalog;
 import org.socialworld.datasource.createObjects.CatalogCheck;
 import org.socialworld.datasource.createObjects.CompositionCatalog;
 import org.socialworld.datasource.createObjects.MassCatalog;
+import org.socialworld.datasource.createObjects.NaturalColourSets;
+import org.socialworld.datasource.createObjects.PaletteCatalog;
+import org.socialworld.datasource.createObjects.PaletteSets;
 import org.socialworld.datasource.createObjects.StartEquipmentCatalog;
 import org.socialworld.datasource.createObjects.CompositionSets;
 import org.socialworld.datasource.createObjects.SurfaceCatalog;
@@ -52,13 +55,13 @@ import org.socialworld.datasource.tablesSimulation.catalogs.TableCatBodyBuild;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatMass;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatStartEquipment;
 import org.socialworld.datasource.tablesSimulation.propertySets.TableColourSet;
+import org.socialworld.datasource.tablesSimulation.propertySets.TableKindColourSet;
 import org.socialworld.datasource.tablesSimulation.propertySets.TableKindMaterialSet;
 import org.socialworld.datasource.tablesSimulation.propertySets.TableKindSurfaceSet;
 import org.socialworld.datasource.tablesSimulation.propertySets.TableMaterialSet;
 import org.socialworld.datasource.tablesSimulation.propertySets.TableNutrientSet;
 import org.socialworld.datasource.tablesSimulation.propertySets.TableSet;
 import org.socialworld.datasource.tablesSimulation.propertySets.TableTasteSet;
-import org.socialworld.datasource.tablesSimulation.states.TableStateAppearance;
 import org.socialworld.datasource.tablesSimulation.states.TableStateComposition;
 import org.socialworld.datasource.tablesSimulation.states.TableStateEatable;
 
@@ -81,14 +84,15 @@ public class PropertySetCreationTool {
 	
 	
 	TextArea textInput = new TextArea();
-	JButton buttonGenerate = button("Generieren", "Erzeugt aus dem Text neue Sets der oben gewählten Art (Colour, Material, Nutrient, Taste)", "und hängt sie hinten an swset_colour / _material / _nutrient / _taste an.", "Material: neue Sets landen hinter den Oberflächen-Sets (ab 1000) und werden", "vom nächsten „Oberflächen aus Katalog“ wieder gelöscht.");
+	JButton buttonGenerate = button("Generieren", "Erzeugt aus dem Text neue Sets der oben gewählten Art (Colour, Material, Nutrient, Taste)", "und hängt sie hinten an swset_colour / _material / _nutrient / _taste an.", "Material: neue Sets landen hinter den Oberflächen-Sets (ab 1000) und werden", "vom nächsten „Oberflächen aus Katalog“ wieder gelöscht.", "Colour: neue Sets landen hinter den Palettensätzen (ab 2000) und werden vom nächsten", "„Farbpaletten aus Katalog“ wieder gelöscht.");
 
-	JButton buttonFillStatesWithSets = button("FillStates", "Vergibt pro Objekt-ID (Menschen ab 1, Items ab 30001) reihum Sets und leert die Tabellen vorher:", "swstate_appearance (15 Farb-Sets) und swstate_eatable (Nährstoff, Geschmack) für alle,", "swstate_composition leert es nur (die füllt die Simulation beim Start). Vorher FillObject.");
+	JButton buttonFillStatesWithSets = button("FillStates", "Vergibt pro Objekt-ID (Menschen ab 1, Items ab 30001) reihum Sets und leert die Tabellen vorher:", "swstate_eatable (Nährstoff, Geschmack) für alle; swstate_composition leert es nur (die füllt die Simulation beim Start).", "swstate_appearance fasst es nicht an: Farben und Oberflächen schreibt der Start einer neuen Welt. Vorher FillObject.");
 
 	JButton buttonFillObjectWithDummy = button("FillObject", "Legt in sw_object die fehlenden Zeilen an (Menschen ab 1, Items ab 30001).", "Löscht nichts. Nötig vor FillStates.");
 
 	JButton buttonClearComposition = button("Zusammensetzung leeren", "Leert swstate_composition (fragt vorher).", "Nicht mehr nötig vor einem Lauf: Seit 2026-11-26 leert der Start der Simulation die Tabelle selbst,", "denn das Laden der States ist noch nicht fertig. Danach leitet die Simulation", "die Zusammensetzung jeder Instanz aus swkind_materialset ab und speichert sie hier.");
 	JButton buttonMaterialSetsFromCatalog = button("Material-Sets aus Katalog", "Liest composition.csv und schreibt 5 Varianten pro Klasse:", "die Sets ab 100 in swset_material und die Zuordnung Klasse + Variante → Set in swkind_materialset.", "Löscht vorher die Sets 100 .. 999 und alle Zuordnungen; die Sets unter 100 und die Oberflächen ab 1000 bleiben.");
+	JButton buttonColourPalettesFromCatalog = button("Farbpaletten aus Katalog", "Liest palette.csv, appearance.csv und die Oberflächensätze 100 .. 1999 aus swset_material und schreibt in swset_colour:", "je Oberflächensatz den Naturfarbsatz mit derselben ID (Farben der Materialien nach Anteil),", "ab 2000 die Palettensätze, und die Zuordnung Klasse + Fläche + Variante → Satz in swkind_colourset (natural ohne Satz).", "Löscht vorher die Farbsätze 100 .. 3999 und alle Zeilen von swkind_colourset; die alten Sätze unter 100 bleiben.", "Vorher „Material-Sets aus Katalog“ und „Oberflächen aus Katalog“, wenn die Oberflächen nicht aktuell sind.");
 	JButton buttonCatalogsIntoDatabase = button("Kataloge in DB", "Liest appearance.csv, mass.csv, characters.csv (Körperbau) und equipment.csv und schreibt ihr Abbild", "in swcat_appearance, swcat_mass, swcat_bodybuild und swcat_startequipment; die Simulation liest nur diese Tabellen.", "Alles oder nichts: Hat eine Datei ein Problem oder fehlt zu einem Körperbau Human.<build> in mass.csv", "oder composition.csv, wird nichts geschrieben. Leert vorher die vier Tabellen.");
 	JButton buttonSurfaceSetsFromCatalog = button("Oberflächen aus Katalog", "Liest surface.csv und schreibt 5 Varianten pro Schlüssel (Human, Klasse, Klasse/Material):", "die Sets ab 1000 in swset_material und die Zuordnung Schlüssel + Variante → Set in swkind_surfaceset.", "Löscht vorher die Sets 1000 .. 1999 und alle Zuordnungen von swkind_surfaceset.", "Ein Gegenstand ohne Zeile bekommt beim Start die Oberfläche seiner Zusammensetzung.");
 
@@ -225,64 +229,13 @@ public class PropertySetCreationTool {
 			    int maxSetID_2;
 			    int setID_1;
 			    int setID_2;
-			    int setID_3;
-			    int setID_4;
-			    int setID_5;
-			    int setID_6;
-			    int setID_7;
-			    int setID_8;
-			    int setID_9;
-			    int setID_10;
-			    int setID_11;
-			    int setID_12;
-			    int setID_13;
-			    int setID_14;
-			    int setID_15;
 			    
 			    // feedback on the console (2026-11-23): the button works in the Swing thread, the window waits until the end
 			    long start = System.currentTimeMillis();
 			    System.out.println("FillStates: start, " + totalIds + " IDs (humans from " + FIRST_HUMAN_ID + ", items from " + FIRST_ITEM_ID + ")");
 
-			    TableStateAppearance tableAppearance = TableStateAppearance.getInstance();
-			    tableAppearance.clear();
-			    maxSetID_1 = tableAppearance.getNewID("swset_colour", "colour_set_id") - 1;
-			    
-			    // Für jede ID aus dem Array ausführen
-			    for (int id : activeIds) {
-			        setID_1 = (id % maxSetID_1);
-			        setID_2 = ((id + 1) % maxSetID_1);
-			        setID_3 = ((id + 3) % maxSetID_1);
-			        setID_4 = ((id + 5) % maxSetID_1);
-			        setID_5 = ((id + 7) % maxSetID_1);
-			        setID_6 = ((id + 11) % maxSetID_1);
-			        setID_7 = ((id + 13) % maxSetID_1);
-			        setID_8 = ((id + 17) % maxSetID_1);
-			        setID_9 = ((id + 19) % maxSetID_1);
-			        setID_10 = ((id + 23) % maxSetID_1);
-			        setID_11 = ((id + 29) % maxSetID_1);
-			        setID_12 = ((id + 31) % maxSetID_1);
-			        setID_13 = ((id + 37) % maxSetID_1);
-			        setID_14 = ((id + 41) % maxSetID_1);
-			        setID_15 = ((id + 43) % maxSetID_1);
-			        tableAppearance.insert(id);
-			        tableAppearance.updateColourSetID(id,  1, setID_1);
-			        tableAppearance.updateColourSetID(id,  2, setID_2);
-			        tableAppearance.updateColourSetID(id,  3, setID_3);
-			        tableAppearance.updateColourSetID(id,  4, setID_4);
-			        tableAppearance.updateColourSetID(id,  5, setID_5);
-			        tableAppearance.updateColourSetID(id,  6, setID_6);
-			        tableAppearance.updateColourSetID(id,  7, setID_7);
-			        tableAppearance.updateColourSetID(id,  8, setID_8);
-			        tableAppearance.updateColourSetID(id,  9, setID_9);
-			        tableAppearance.updateColourSetID(id,  10, setID_10);
-			        tableAppearance.updateColourSetID(id,  11, setID_11);
-			        tableAppearance.updateColourSetID(id,  12, setID_12);
-			        tableAppearance.updateColourSetID(id,  13, setID_13);
-			        tableAppearance.updateColourSetID(id,  14, setID_14);
-			        tableAppearance.updateColourSetID(id,  15, setID_15);
-			    }
-			    
-			    reportRows("FillStates: swstate_appearance (" + secondsSince(start) + " s)", tableAppearance);
+			    // no appearance any more (appearance build plan B3.6, F3, 2026-12-14): the start writes swstate_appearance
+			    // for a new world itself, with the colours of palette.csv and the surfaces of surface.csv
 
 			    // no composition any more (body build concept B4, 2026-11-25): swstate_composition belongs to the
 			    // simulation, which derives it per instance from swkind_materialset at its start (humans too) and
@@ -337,6 +290,10 @@ public class PropertySetCreationTool {
 		buttonMaterialSetsFromCatalog.addActionListener(event -> writeMaterialSetsFromCatalog());
 		buttonMaterialSetsFromCatalog.setBounds(938, 330, 177, 26);
 		frame.getContentPane().add(buttonMaterialSetsFromCatalog);
+
+		buttonColourPalettesFromCatalog.addActionListener(event -> writeColourPalettesFromCatalog());
+		buttonColourPalettesFromCatalog.setBounds(938, 530, 177, 26);
+		frame.getContentPane().add(buttonColourPalettesFromCatalog);
 
 		buttonCatalogsIntoDatabase.addActionListener(event -> writeCatalogsIntoDatabase());
 		buttonCatalogsIntoDatabase.setBounds(938, 480, 177, 26);
@@ -479,6 +436,64 @@ public class PropertySetCreationTool {
 		System.out.println("Oberflächen: " + catalog.keys().size() + " keys, " + plan.kinds.size() + " sets ("
 				+ SurfaceSets.FIRST_SET_ID + " .. " + plan.lastSetID + "), " + plan.sets.size() + " rows in swset_material ("
 				+ secondsSince(start) + " s)");
+	}
+
+	/**
+	 * Writes the colour sets of the catalogs (appearance build plan B3.4, 2026-12-14): for every surface set
+	 * (swset_material 100 .. 1999, read fresh) the natural colour set with the same ID (F1), the palette sets of
+	 * palette.csv from 2000 on, and swkind_colourset. All or nothing: nothing is written if palette.csv or
+	 * appearance.csv has problems, a surface set has a material without natural colour, or the sets do not fit.
+	 */
+	private void writeColourPalettesFromCatalog() {
+		long start = System.currentTimeMillis();
+		PaletteCatalog palette = PaletteCatalog.fromFile();
+		AppearanceCatalog appearance = AppearanceCatalog.fromFile();
+		java.util.List<String> problems = new java.util.ArrayList<>();
+		for (String problem : palette.getProblems()) problems.add("palette.csv: " + problem);
+		for (String problem : appearance.getProblems()) problems.add("appearance.csv: " + problem);
+		PaletteSets paletteSets = PaletteSets.plan(palette);
+		if (!paletteSets.fits()) problems.add("the last palette set " + paletteSets.lastSetID + " does not fit below " + PaletteSets.MAX_SET_ID);
+
+		java.util.List<NaturalColourSets.SurfaceRow> surfaceRows = new java.util.ArrayList<>();
+		for (TableMaterialSet.Row row : TableMaterialSet.getInstance().readRows(NaturalColourSets.FIRST_SET_ID, NaturalColourSets.MAX_SET_ID - 1)) {
+			surfaceRows.add(new NaturalColourSets.SurfaceRow(row.setID, Material.getName(row.material), row.share));
+		}
+		NaturalColourSets naturalSets = NaturalColourSets.plan(surfaceRows,
+				material -> appearance.get(material) == null ? null : appearance.get(material).colour);
+		problems.addAll(naturalSets.problems);
+		if (!problems.isEmpty()) {
+			for (String problem : problems) System.out.println("Farbpaletten: " + problem);
+			System.out.println("Farbpaletten: nothing written, " + problems.size() + " problems");
+			return;
+		}
+
+		TableColourSet tableColourSet = TableColourSet.getInstance();
+		TableKindColourSet tableKinds = new TableKindColourSet();
+		tableColourSet.deleteSetIDs(NaturalColourSets.FIRST_SET_ID, PaletteSets.MAX_SET_ID - 1);
+		tableKinds.clear();
+		for (PaletteSets.ColourRow row : naturalSets.sets) tableColourSet.insert(row.setID, row.lfdNr, row.colour, row.share);
+		for (PaletteSets.ColourRow row : paletteSets.sets) tableColourSet.insert(row.setID, row.lfdNr, row.colour, row.share);
+		java.util.List<TableKindColourSet.Row> kindRows = new java.util.ArrayList<>();
+		for (PaletteSets.KindRow row : paletteSets.kinds) {
+			kindRows.add(new TableKindColourSet.Row(row.classKey, row.surface, row.variant, row.setID));
+		}
+		int kindsWritten = tableKinds.write(kindRows);
+
+		sets.removeAll();
+		java.util.Map<Integer, String> texts = new java.util.HashMap<>();
+		for (PaletteSets.ColourRow row : paletteSets.sets) {
+			texts.merge(row.setID, Colour.getName(row.colour).name() + " " + row.share, (a, b) -> a + ", " + b);
+		}
+		for (PaletteSets.KindRow row : paletteSets.kinds) {
+			sets.add(row.classKey + " " + row.surface + " " + row.variant + ": "
+					+ (row.setID == null ? "natural" : "(" + row.setID + ") " + texts.get(row.setID)));
+		}
+		System.out.println("Farbpaletten: " + naturalSets.count + " natural colour sets (IDs of the surface sets "
+				+ NaturalColourSets.FIRST_SET_ID + " .. " + (NaturalColourSets.MAX_SET_ID - 1) + ", " + naturalSets.sets.size()
+				+ " rows), " + (paletteSets.lastSetID - PaletteSets.FIRST_SET_ID + 1) + " palette sets (" + PaletteSets.FIRST_SET_ID
+				+ " .. " + paletteSets.lastSetID + ", " + paletteSets.sets.size() + " rows), "
+				+ (kindsWritten < 0 ? "swkind_colourset FAILED" : kindsWritten + " of " + kindRows.size() + " rows in swkind_colourset")
+				+ " (" + secondsSince(start) + " s)");
 	}
 
 	/**

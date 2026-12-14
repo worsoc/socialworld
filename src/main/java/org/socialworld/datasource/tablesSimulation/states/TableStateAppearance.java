@@ -29,6 +29,7 @@ import org.socialworld.attributes.Dimension;
 import org.socialworld.attributes.PropertyName;
 import org.socialworld.attributes.properties.ColourSet;
 import org.socialworld.attributes.properties.MaterialSet;
+import org.socialworld.datasource.mariaDB.SqlRows;
 import org.socialworld.datasource.tablesSimulation.propertySets.TableColourSet;
 import org.socialworld.datasource.tablesSimulation.propertySets.TableMaterialSet;
 import org.socialworld.objects.concrete.StateAppearance;
@@ -83,6 +84,40 @@ public class TableStateAppearance extends TableState {
 
 	/** surface_set_id is NULL: the object has no surface set (yet). */
 	public static final int NO_SURFACE_SET = -1;
+	/**
+	 * colour_set_id_k is NULL: the surface has no colour set (2026-12-14, B3.6). Before, NULL was read as 0, the old
+	 * colour set 0; that did not show while "FillStates" filled all 15 columns, since B3.6 the start fills only the
+	 * columns of the surfaces an object has.
+	 */
+	public static final int NO_COLOUR_SET = -1;
+
+	/** The columns the start writes for a new world (B3.6): the colour sets of the surfaces and the surface set. */
+	static final String START_COLUMNS = "id, colour_set_id_1, colour_set_id_2, colour_set_id_3, colour_set_id_4, "
+			+ "colour_set_id_5, colour_set_id_6, colour_set_id_7, colour_set_id_8, colour_set_id_9, colour_set_id_10, "
+			+ "colour_set_id_11, colour_set_id_12, colour_set_id_13, colour_set_id_14, colour_set_id_15, surface_set_id";
+
+	/**
+	 * One row as the start writes it for a new world (appearance build plan B3.6, F3, 2026-12-14): the colour set of
+	 * the k-th colour surface of the object in colour_set_id_k, NO_COLOUR_SET for none and for the columns behind its
+	 * surfaces; the surface set, NO_SURFACE_SET for none. Both go into the table as NULL. The dimensions stay empty.
+	 */
+	public static final class Row {
+		public final int id;
+		public final int surfaceSetID;
+		private final int[] colourSetIDs;
+
+		/** @param colourSetIDs the colour sets of the surfaces in the order of the columns, at most 15 */
+		public Row(int id, int surfaceSetID, int[] colourSetIDs) {
+			this.id = id;
+			this.surfaceSetID = surfaceSetID;
+			this.colourSetIDs = colourSetIDs.clone();
+		}
+
+		/** @return the colour set of column k (1 .. 15), NO_COLOUR_SET for none */
+		public int colourSetID(int column) {
+			return (column >= 1 && column <= colourSetIDs.length) ? colourSetIDs[column - 1] : NO_COLOUR_SET;
+		}
+	}
 
 	@Override
 	protected String getTableName() {
@@ -155,20 +190,35 @@ public class TableStateAppearance extends TableState {
 				depth_m[row] = rs.getShort(6);
 				depth_mm[row] = rs.getShort(7);
 				colour_set_id_1[row] = rs.getInt(8);
+				if (rs.wasNull()) colour_set_id_1[row] = NO_COLOUR_SET;
 				colour_set_id_2[row] = rs.getInt(9);
+				if (rs.wasNull()) colour_set_id_2[row] = NO_COLOUR_SET;
 				colour_set_id_3[row] = rs.getInt(10);
+				if (rs.wasNull()) colour_set_id_3[row] = NO_COLOUR_SET;
 				colour_set_id_4[row] = rs.getInt(11);
+				if (rs.wasNull()) colour_set_id_4[row] = NO_COLOUR_SET;
 				colour_set_id_5[row] = rs.getInt(12);
+				if (rs.wasNull()) colour_set_id_5[row] = NO_COLOUR_SET;
 				colour_set_id_6[row] = rs.getInt(13);
+				if (rs.wasNull()) colour_set_id_6[row] = NO_COLOUR_SET;
 				colour_set_id_7[row] = rs.getInt(14);
+				if (rs.wasNull()) colour_set_id_7[row] = NO_COLOUR_SET;
 				colour_set_id_8[row] = rs.getInt(15);
+				if (rs.wasNull()) colour_set_id_8[row] = NO_COLOUR_SET;
 				colour_set_id_9[row] = rs.getInt(16);
+				if (rs.wasNull()) colour_set_id_9[row] = NO_COLOUR_SET;
 				colour_set_id_10[row] = rs.getInt(17);
+				if (rs.wasNull()) colour_set_id_10[row] = NO_COLOUR_SET;
 				colour_set_id_11[row] = rs.getInt(18);
+				if (rs.wasNull()) colour_set_id_11[row] = NO_COLOUR_SET;
 				colour_set_id_12[row] = rs.getInt(19);
+				if (rs.wasNull()) colour_set_id_12[row] = NO_COLOUR_SET;
 				colour_set_id_13[row] = rs.getInt(20);
+				if (rs.wasNull()) colour_set_id_13[row] = NO_COLOUR_SET;
 				colour_set_id_14[row] = rs.getInt(21);
+				if (rs.wasNull()) colour_set_id_14[row] = NO_COLOUR_SET;
 				colour_set_id_15[row] = rs.getInt(22);
+				if (rs.wasNull()) colour_set_id_15[row] = NO_COLOUR_SET;
 				surface_set_id[row] = rs.getInt(23);
 				if (rs.wasNull()) surface_set_id[row] = NO_SURFACE_SET;
 				
@@ -207,21 +257,36 @@ public class TableStateAppearance extends TableState {
 		}
 	}
 	
-	/** Sets the surface set of the object (appearance build plan B2.6, 2026-12-09). */
-	public void updateSurfaceSetID(int id, int surfaceSetID) {
-		if (id > 0 && surfaceSetID >= 0) {
-			update("UPDATE " + getTableName() + " SET surface_set_id = " + surfaceSetID + " WHERE id = " + id);
+	/** @return the value list of one row, e.g. "(30001, 2000, 2000, NULL, …, 412)"; none as NULL */
+	static String valuesOf(Row row) {
+		Object[] values = new Object[17];
+		values[0] = row.id;
+		for (int column = 1; column <= 15; column++) {
+			int setID = row.colourSetID(column);
+			values[column] = (setID == NO_COLOUR_SET) ? null : (Object) setID;
 		}
+		values[16] = (row.surfaceSetID == NO_SURFACE_SET) ? null : (Object) row.surfaceSetID;
+		return SqlRows.row(values);
 	}
 
-	/** Sets surface_set_id of every row to NULL: a new creation sets the surfaces anew (B2.7, 2026-12-09). */
-	public void clearSurfaceSetIDs() {
-		update("UPDATE " + getTableName() + " SET surface_set_id = NULL");
+	/**
+	 * Writes the rows of a new world in blocks (B3.6, F3): the start has emptied the table before (clear), so the
+	 * rows of the old world are gone.
+	 *
+	 * @return the rows written, -1 if a statement failed
+	 */
+	public int write(List<Row> rows) {
+		List<String> values = new ArrayList<String>();
+		for (Row row : rows) {
+			if (row.id > 0) values.add(valuesOf(row));
+		}
+		return insertRows(START_COLUMNS, values, "");
 	}
 
-	/** @return the rows that have a surface set */
-	public int countSurfaceSetIDs() {
-		return selectScalarInt("SELECT COUNT(*) FROM " + getTableName() + " WHERE surface_set_id IS NOT NULL");
+	/** @return the rows in the table, and how many of them have a surface set: {rows, with surface} */
+	public int[] countRows() {
+		return new int[] {selectScalarInt("SELECT COUNT(*) FROM " + getTableName()),
+				selectScalarInt("SELECT COUNT(*) FROM " + getTableName() + " WHERE surface_set_id IS NOT NULL")};
 	}
 
 	public void updateHeight(int id, short height_m, short height_mm) {

@@ -88,7 +88,7 @@ public enum PropertyName {
 	stateAppearance_colourInside(1105017),
 	stateAppearance_colourSkin(1105021),
 	stateAppearance_colourHair(1105022),
-	stateAppearance_colourBeard(110523),
+	stateAppearance_colourBeard(1105023),
 	stateAppearance_colourEye(1105024),
 	stateAppearance_colourHead(1105031),
 	stateAppearance_colourBreast(1105032),
@@ -100,9 +100,10 @@ public enum PropertyName {
 	stateAppearance_colourFruit(1105042),
 	stateAppearance_colourBlossom(1105043),
 	// since 2026-12-09 (appearance build plan B2.6): the surface set and per feature its set and main value;
-	// the brightness (1105062, 1105072) comes from the colour and follows with the colours (B3)
+	// the brightness (1105062, 1105072) comes from the colours (build plan B3.7, 2026-12-14)
 	stateAppearance_surfaceSet(1105051),
 	stateAppearance_glossSet(1105061),
+	stateAppearance_brightnessSet(1105062),
 	stateAppearance_wetnessSet(1105063),
 	stateAppearance_smoothnessSet(1105064),
 	stateAppearance_hardnessSet(1105065),
@@ -110,6 +111,7 @@ public enum PropertyName {
 	stateAppearance_soundSet(1105067),
 	stateAppearance_smellSet(1105068),
 	stateAppearance_mainGloss(1105071),
+	stateAppearance_mainBrightness(1105072),
 	stateAppearance_mainWetness(1105073),
 	stateAppearance_mainSmoothness(1105074),
 	stateAppearance_mainHardness(1105075),

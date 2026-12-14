@@ -284,6 +284,18 @@ public class Simulation extends SocialWorldThread {
 			this.startCreation = null;
 			return false;
 		}
+		// appearance build plan B3.6 (F3, 2026-12-14): a new world replaces the appearance of the old one as well;
+		// the start writes whole rows (colours and surface), "FillStates" no longer does
+		int clearedAppearance = this.startCreation.clearAppearanceTable();
+		if (clearedAppearance > 0) System.out.println("swstate_appearance emptied at the start (" + clearedAppearance
+				+ " rows of the last world); colours and surfaces are chosen anew.");
+		int appearanceRows = this.startCreation.rowsInAppearanceTable();
+		if (appearanceRows > 0) {
+			System.out.println("Start refused: the cache of swstate_appearance still holds " + appearanceRows
+					+ " rows (read before the table was emptied). Start again.");
+			this.startCreation = null;
+			return false;
+		}
 		return true;
 	}
 	

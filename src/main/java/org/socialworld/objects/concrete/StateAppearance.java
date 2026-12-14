@@ -28,6 +28,8 @@ import org.socialworld.attributes.Dimension;
 import org.socialworld.attributes.PropertyName;
 import org.socialworld.attributes.PropertyProtection;
 import org.socialworld.attributes.properties.AppearanceFeatures;
+import org.socialworld.attributes.properties.Brightness;
+import org.socialworld.attributes.properties.BrightnessSet;
 import org.socialworld.attributes.properties.ColourSet;
 import org.socialworld.attributes.properties.MaterialSet;
 import org.socialworld.calculation.Type;
@@ -54,6 +56,8 @@ public class StateAppearance extends State {
 
 	/** The setter of the surface set, called by reflection through HiddenSimulationObject.setSomething (B2.6). */
 	public static final String METHODNAME_SET_SURFACE_SET = "setSurfaceSet";
+	/** The setter of the colour sets, called by reflection through HiddenSimulationObject.setSomething (B3.7). */
+	public static final String METHODNAME_SET_COLOUR_SETS = "setColourSets";
 
 	private Dimension dimension;
 	private List<ColourSet> colourSets;
@@ -63,6 +67,10 @@ public class StateAppearance extends State {
 	// with appearance.csv when it is set, and not saved (A2)
 	private MaterialSet surfaceSet;
 	private AppearanceFeatures features;
+	// the brightness follows from the colours (build plan B3.7, F5, 2026-12-14), derived, not saved; no initializer:
+	// init() runs in the constructor of State, before the fields of this class would be set
+	private BrightnessSet brightnesses;
+	private Brightness mainBrightness;
 
 	private PropertyName[] colourSetPropNames;
 
@@ -194,6 +202,7 @@ public class StateAppearance extends State {
 			this.dimension = tableState.getDimensionFromRow(rowTable);
 			this.surfaceSet = tableState.getSurfaceSetFromRow(rowTable);
 			deriveFeatures();
+			deriveBrightness();
 			
 		}
 		if (GlobalSwitches.OUTPUT_CREATE_OBJECT_DETAILS) System.out.println("Erstellen SimObj > StateAppearance.init() vor returnFromInit() " + ActualTime.asTime().toString());
@@ -211,14 +220,43 @@ public class StateAppearance extends State {
 		}
 		this.dimension = (Dimension) original.dimension.copyForProperty(token);
 		this.surfaceSet = (MaterialSet) original.surfaceSet.copyForProperty(token);
-		// the features are only read: every access gives a copy of the set
+		// the features and the brightness are only read: every access gives a copy of the set
 		this.features = original.features;
+		this.brightnesses = original.brightnesses;
+		this.mainBrightness = original.mainBrightness;
 	}
 
 	// init() runs in the constructor of State, before the constructor of this class: only what is still empty
 	private void initSurface() {
 		if (this.surfaceSet == null) this.surfaceSet = MaterialSet.getObjectNothing();
 		if (this.features == null) deriveFeatures();
+		if (this.brightnesses == null) deriveBrightness();
+	}
+
+	/**
+	 * The brightness follows from the colours of all surfaces (build plan B3.7, F5, 2026-12-14): the set over all
+	 * colours with their shares, the main value from the main colour (that of the first surface, as getMainColour).
+	 * Same formula for all, so in the code (AppearanceFeatures), not in a rule.
+	 */
+	private void deriveBrightness() {
+		this.brightnesses = AppearanceFeatures.brightnessSetOf(this.colourSets);
+		this.mainBrightness = this.colourSets.isEmpty() ? Brightness.nothing
+				: AppearanceFeatures.mainBrightnessOf(this.colourSets.get(0));
+	}
+
+	/**
+	 * Called by reflection through HiddenSimulationObject.setSomething (METHODNAME_SET_COLOUR_SETS), with the write
+	 * guard of the object: StartCreation sets the colour sets of a new instance (appearance build plan B3.7,
+	 * 2026-12-14), the k-th set for the k-th colour surface of the object, as in the columns of swstate_appearance.
+	 * Private, so that no other class sets them directly. A set beyond the surfaces is left out, a missing one stays
+	 * as it was. The brightness is derived anew. The object nothing is shared and is never changed.
+	 */
+	private void setColourSets(ColourSet[] sets) {
+		if (checkIsObjectNothing() || sets == null) return;
+		for (int i = 0; i < sets.length && i < this.colourSets.size(); i++) {
+			this.colourSets.set(i, (sets[i] == null) ? ColourSet.getObjectNothing() : sets[i]);
+		}
+		deriveBrightness();
 	}
 
 	/**
@@ -342,6 +380,10 @@ public class StateAppearance extends State {
 		// the surface and its features (appearance build plan B2.6, 2026-12-09)
 		case stateAppearance_surfaceSet:
 			return new ValueProperty(Type.simObjProp, valueName, this.surfaceSet.copyForProperty(token));
+		case stateAppearance_brightnessSet:
+			return new ValueProperty(Type.simObjProp, valueName, this.brightnesses.copyForProperty(token));
+		case stateAppearance_mainBrightness:
+			return new ValueProperty(Type.enumProp, valueName, this.mainBrightness);
 		case stateAppearance_glossSet:
 			return new ValueProperty(Type.simObjProp, valueName, this.features.getGlossSet().copyForProperty(token));
 		case stateAppearance_mainGloss:
@@ -400,6 +442,7 @@ public class StateAppearance extends State {
 		case stateAppearance_colourFruit:
 		case stateAppearance_colourBlossom:
 			this.colourSets.set(mapCSPN2CSN(propName),getObjectRequester().requestColourSet(token, property, this) );
+			deriveBrightness();	// the brightness follows the colours (B3.7, 2026-12-14)
 			break;
 		case stateAppearance_dimension:
 			this.dimension = getObjectRequester().requestDimension(token, property, this);

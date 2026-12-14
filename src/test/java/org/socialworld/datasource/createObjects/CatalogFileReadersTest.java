@@ -41,7 +41,7 @@ import org.junit.jupiter.api.Test;
 class CatalogFileReadersTest {
 
 	private static final Path MAIN = Paths.get("src/main/java");
-	private static final String CATALOGS = "(AppearanceCatalog|MassCatalog|BodyBuildCatalog|StartEquipmentCatalog|CompositionCatalog|SurfaceCatalog)";
+	private static final String CATALOGS = "(AppearanceCatalog|MassCatalog|BodyBuildCatalog|StartEquipmentCatalog|CompositionCatalog|SurfaceCatalog|PaletteCatalog)";
 	private static final Pattern CALL = Pattern.compile(CATALOGS + "\\s*\\.\\s*fromFile\\s*\\(");
 	private static final Pattern CATALOG_FILE = Pattern.compile(".*/datasource/createObjects/" + CATALOGS + "\\.java");
 
@@ -61,7 +61,7 @@ class CatalogFileReadersTest {
 
 	@Test
 	void theCatalogFiles_areNamedOnlyByTheDctAndTheCatalogs() throws IOException {
-		Pattern fileName = Pattern.compile("tools/dct/(appearance|mass|characters|equipment|composition|surface)\\.csv\"");
+		Pattern fileName = Pattern.compile("tools/dct/(appearance|mass|characters|equipment|composition|surface|palette)\\.csv\"");
 		List<String> namers;
 		try (Stream<Path> files = Files.walk(MAIN)) {
 			namers = files.filter(file -> file.toString().endsWith(".java"))

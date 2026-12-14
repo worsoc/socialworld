@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2022  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -33,7 +34,9 @@ public class TableColourSet extends TableSet {
 
 	public final  String 	ALL_COLUMNS 		=	" colour_set_id, lfd_nr, colour, share ";
 
-	private final int COLOUR_SETS_ARRAY_MAX_COUNT = 1000;
+	// 4000 since 2026-12-14 (appearance build plan B3.3, F2): the old sets 0 .. 44, the natural colour sets 100 .. 1999
+	// with the IDs of their surface sets, the palette sets from 2000 on
+	private final int COLOUR_SETS_ARRAY_MAX_COUNT = 4000;
 	
 	private static TableColourSet instance;
 	
@@ -176,10 +179,20 @@ public class TableColourSet extends TableSet {
 	}
 */
 	public ColourSet getColourSet(int colour_set_id) {
-		if (colour_set_id >= 0 && colour_set_id <= colourSets.length) {
+		// < and an empty place gives nothing, like TableMaterialSet (2026-12-14, B3.3): with <= the ID 4000 would have
+		// been out of the array, and the places between the ranges are empty
+		if (colour_set_id >= 0 && colour_set_id < colourSets.length && colourSets[colour_set_id] != null) {
 			return colourSets[colour_set_id];
 		}
 		return ColourSet.getObjectNothing();
+	}
+
+	/**
+	 * Deletes the sets from firstSetID up to lastSetID, both included (2026-12-14, B3.4: "Farbpaletten aus Katalog"
+	 * writes the natural colour sets and the palette sets anew, the old sets below 100 stay).
+	 */
+	public void deleteSetIDs(int firstSetID, int lastSetID) {
+		delete("DELETE FROM " + getTableName() + " WHERE colour_set_id BETWEEN " + firstSetID + " AND " + lastSetID);
 	}
 
 	private void load() {
@@ -196,6 +209,8 @@ public class TableColourSet extends TableSet {
 		if (lfd_nr.length > 0) {
 			for (int row = 0; row < lfd_nr.length; row++) {
 				id  = this.colour_set_id[row];
+				// a set behind the array is left out instead of breaking the load (2026-12-14, like TableMaterialSet)
+				if (id >= colourSets.length) break;
 				if (id > lastID) {
 					colourSets[lastID] = colourSet;
 					lastID = id;
@@ -205,7 +220,8 @@ public class TableColourSet extends TableSet {
 				share = this.share[row];
 				colourSet.add(Colour.getName(colour), share);
 			}
-			colourSets[id] = colourSet;
+			// the last set read: lastID is the ID of the set being collected, also after a break
+			colourSets[lastID] = colourSet;
 		}
 		
 		unlock(lockingID);

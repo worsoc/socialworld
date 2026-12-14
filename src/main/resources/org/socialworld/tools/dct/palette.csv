@@ -1,0 +1,33 @@
+# Colour palettes of the classes (appearance and features concept A5, A5a, A5b; build plan B3.2, 2026-12-14); read by
+# the PaletteCatalog. The DCT button "Farbpaletten aus Katalog" makes the colour sets and swkind_colourset from it.
+# <key>;<alternative>|<alternative>...
+# alternative = <colour>:<share>,<colour>:<share>...   a colour set, names of Colour, shares in percent, sum 100
+#             | natural                                the natural colour of the surface (colours of its materials,
+#                                                      from appearance.csv, by share); not for living beings
+# key = <class>                    simple name of the item class, or Human
+#     | <class>/<material>         only the instances whose surface has this main material (Hat/straw)
+#     | <class>.<surface>          only this surface (frontside, backside, leftside, rightside, upperside, lowerside;
+#     | <class>/<material>.<surface>   for humans skin, hair, eye, ...)
+# The most exact line wins: class/material before class, surface before all surfaces. Every instance draws one
+# variant by its object ID for all its surfaces. A thing without a line has its natural colour.
+# Living beings: the lines of the surfaces of a class have the same number of alternatives; the k-th alternative of
+# every line belongs together (a phenotype), so skin, hair and eyes fit. Head, breast, back, tail, legs and arms
+# follow the skin, the beard follows the hair (B3, F4).
+
+# living beings: phenotypes
+Human.skin;bisque:100|peachpuff:100|burlywood:100|peru:100|sienna:100|saddlebrown:100
+Human.hair;wheat:100|goldenrod:100|sienna:100|saddlebrown:100|black:100|black:100
+Human.eye;lightblue:100|cadetblue:100|darkolivegreen:100|saddlebrown:100|saddlebrown:100|black:100
+
+# clothes of dyed cloth
+Shirt;natural|white:100|navy:100|saddlebrown:100
+Dress;natural|white:100|maroon:100|darkgreen:100|navy:100
+Tunic;natural|maroon:100|darkgreen:100|navy:100
+Cloak;natural|darkgreen:100|maroon:100|gray:70,black:30
+Headscarf;natural|white:100|maroon:100
+Hat;natural|black:100|maroon:100
+Hat/straw;natural
+Hood;natural|darkgreen:100|gray:100
+
+# fruits
+Apple;red:100|green:100|yellow:100|red:70,yellow:30

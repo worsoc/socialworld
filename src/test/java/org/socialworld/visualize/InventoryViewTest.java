@@ -41,6 +41,9 @@ import org.socialworld.objects.WriteAccessToItem;
 import org.socialworld.objects.access.GrantedAccessToProperty;
 import org.socialworld.objects.access.HiddenHuman;
 import org.socialworld.objects.access.HiddenSimulationObject;
+import org.socialworld.attributes.PropertyName;
+import org.socialworld.attributes.properties.Colour;
+import org.socialworld.attributes.properties.ColourSet;
 import org.socialworld.attributes.properties.Material;
 import org.socialworld.attributes.properties.MaterialSet;
 import org.socialworld.objects.concrete.StateAppearance;
@@ -232,6 +235,48 @@ class InventoryViewTest {
 		hidden.setSomething(StateComposition.class.getName(), StateComposition.METHODNAME_SET_MATERIAL_SET, composition);
 		hidden.setSomething(StateAppearance.class.getName(), StateAppearance.METHODNAME_SET_SURFACE_SET, surface);
 		return knife;
+	}
+
+	/** A knife with the colour sets of its six surfaces, as StartCreation sets them (B3.7). */
+	private static Knife knifeWithColours(ColourSet... surfaces) {
+		Knife knife = new Knife();
+		new HiddenSimulationObject(new WriteAccessToItem(knife, new StateItem()),
+				new GrantedAccessToProperty[] {GrantedAccessToProperty.all})
+				.setSomething(StateAppearance.class.getName(), StateAppearance.METHODNAME_SET_COLOUR_SETS, surfaces);
+		return knife;
+	}
+
+	private static ColourSet colours(Object... coloursAndShares) {
+		ColourSet set = new ColourSet();
+		for (int i = 0; i < coloursAndShares.length; i += 2)
+			set.add((Colour) coloursAndShares[i], (Integer) coloursAndShares[i + 1]);
+		return set;
+	}
+
+	@Test
+	void theColours_standCollectedPerSurface_andTheBrightnessAmongTheFeatures() {
+		DatabaseAssumptions.assumeDatabaseIsAvailable();	// a state reads its CacheTableState... from the database
+		// appearance build plan B3.8 (F6, 2026-12-14)
+		ColourSet navy = colours(Colour.navy, 100);
+		Knife allNavy = knifeWithColours(navy, navy, navy, navy, navy, navy);
+		assertThat(InventoryView.colourLine(allNavy, AccessTokenVisualize.getValid())).isEqualTo("Farbe: navy 100 %");
+		assertThat(InventoryView.featureLine(allNavy, AccessTokenVisualize.getValid())).isEqualTo("Merkmale: Helligkeit dark");
+
+		Knife mixed = knifeWithColours(navy, navy, colours(Colour.black, 30, Colour.white, 70), navy, navy, ColourSet.getObjectNothing());
+		assertThat(InventoryView.colourLine(mixed, AccessTokenVisualize.getValid()))
+				.isEqualTo("Farbe: vorne, hinten, rechts, oben navy 100 % \u00B7 links white 70 %, black 30 %");
+
+		Knife none = withMaterials(new Knife(), Material.steel, 100);	// a state, but no colours
+		assertThat(InventoryView.colourLine(none, AccessTokenVisualize.getValid())).isNull();
+		assertThat(InventoryView.featureLine(none, AccessTokenVisualize.getValid())).isNull();
+	}
+
+	@Test
+	void theSurfaces_haveAShortGermanName() {
+		assertThat(InventoryView.surfaceName(PropertyName.stateAppearance_colourFrontside)).isEqualTo("vorne");
+		assertThat(InventoryView.surfaceName(PropertyName.stateAppearance_colourSkin)).isEqualTo("Haut");
+		assertThat(InventoryView.surfaceName(PropertyName.stateAppearance_colourBeard)).isEqualTo("Bart");
+		assertThat(InventoryView.surfaceName(PropertyName.stateAppearance_colourEye)).isEqualTo("Augen");
 	}
 
 	private static MaterialSet set(Object... materialsAndShares) {

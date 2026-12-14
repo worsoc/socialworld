@@ -149,6 +149,37 @@ class AppearanceFeaturesTest {
 		assertThat(AppearanceFeatures.brightnessOf(soil)).isSameAs(Brightness.dark);
 	}
 
+	private static ColourSet colours(Object... colourAndShare) {
+		ColourSet set = new ColourSet();
+		for (int i = 0; i < colourAndShare.length; i += 2) set.add((Colour) colourAndShare[i], (Integer) colourAndShare[i + 1]);
+		return set;
+	}
+
+	private static Map<Brightness, Integer> sharesOf(BrightnessSet set) {
+		Map<Brightness, Integer> shares = new EnumMap<>(Brightness.class);
+		for (PairMemberPortion pair : set.getPairs()) shares.put((Brightness) pair.getProperty(), pair.getPortion());
+		return shares;
+	}
+
+	@Test
+	void theBrightnessOfAllSurfaces_isTheMeanOfTheSurfacesWithColour_inPercent() {
+		// B3.7, F5: white bright, black dark, peru (147) medium; the empty surface counts nothing
+		BrightnessSet set = AppearanceFeatures.brightnessSetOf(java.util.Arrays.asList(
+				colours(Colour.white, 100), colours(Colour.white, 50, Colour.black, 50), ColourSet.getObjectNothing(),
+				colours(Colour.peru, 100)));
+		assertThat(sharesOf(set)).containsOnly(Map.entry(Brightness.bright, 50), Map.entry(Brightness.dark, 17),
+				Map.entry(Brightness.medium, 33));
+		assertThat(sharesOf(AppearanceFeatures.brightnessSetOf(java.util.Arrays.asList(ColourSet.getObjectNothing())))).isEmpty();
+	}
+
+	@Test
+	void theMainBrightness_isThatOfTheMainColour_notOfTheLargestShareOfAllSurfaces() {
+		assertThat(AppearanceFeatures.mainBrightnessOf(colours(Colour.navy, 70, Colour.white, 30))).isSameAs(Brightness.dark);
+		assertThat(AppearanceFeatures.mainBrightnessOf(colours(Colour.bisque, 100))).isSameAs(Brightness.bright);
+		assertThat(AppearanceFeatures.mainBrightnessOf(ColourSet.getObjectNothing())).isSameAs(Brightness.nothing);
+		assertThat(AppearanceFeatures.mainBrightnessOf(null)).isSameAs(Brightness.nothing);
+	}
+
 	@Test
 	void theColoursWithALeadingZero_haveTheirRightParts() {
 		// Java reads 0000255 as octal (173) and 051051000 as well; since 2026-12-08 they are written without leading zeros

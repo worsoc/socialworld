@@ -20,6 +20,8 @@ package org.socialworld.datasource.tablesSimulation.propertySets;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.socialworld.GlobalSwitches;
 import org.socialworld.attributes.ActualTime;
@@ -162,6 +164,40 @@ public class TableMaterialSet extends TableSet {
 	 */
 	public void deleteSetIDs(int firstSetID, int lastSetID) {
 		delete("DELETE FROM " + getTableName() + " WHERE material_set_id BETWEEN " + firstSetID + " AND " + lastSetID);
+	}
+
+	/** One row of a material set as it stands in the table. */
+	public static final class Row {
+		public final int setID;
+		public final int lfdNr;
+		public final int material;
+		public final int share;
+
+		Row(int setID, int lfdNr, int material, int share) {
+			this.setID = setID;
+			this.lfdNr = lfdNr;
+			this.material = material;
+			this.share = share;
+		}
+	}
+
+	/**
+	 * Reads the rows of the sets from firstSetID up to lastSetID, both included, fresh from the table, not from the
+	 * sets loaded at the start (2026-12-14, appearance build plan B3.4: the natural colour sets are made from the
+	 * surface sets, which a button in the same DCT window may just have written anew).
+	 *
+	 * @return the rows in the order of set ID and lfd_nr
+	 */
+	public List<Row> readRows(int firstSetID, int lastSetID) {
+		long lockingID = lockWithWait();
+		select(SELECT_ALL_COLUMNS, " WHERE material_set_id BETWEEN " + firstSetID + " AND " + lastSetID,
+				" ORDER BY material_set_id, lfd_nr");
+		List<Row> rows = new ArrayList<Row>();
+		for (int row = 0; row < lfd_nr.length; row++) {
+			rows.add(new Row(material_set_id[row], lfd_nr[row], material[row], share[row]));
+		}
+		unlock(lockingID);
+		return rows;
 	}
 
 	public int getMaterial(int index) {

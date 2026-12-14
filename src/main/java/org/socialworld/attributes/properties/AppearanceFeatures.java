@@ -19,6 +19,7 @@
 package org.socialworld.attributes.properties;
 
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
@@ -162,5 +163,41 @@ public final class AppearanceFeatures {
 		}
 		if (total == 0) return Brightness.nothing;
 		return brightnessOf((int) Math.round((double) weighted / total));
+	}
+
+	/**
+	 * The brightness of all colour surfaces of an object (build plan B3.7, F5, 2026-12-14): every colour of every
+	 * surface gives its share to the level of its brightness; every surface with colours counts the same, so the
+	 * sums are divided by the number of such surfaces and stay in percent (rounded). Surfaces without colours count
+	 * nothing; without any colour the set is empty.
+	 */
+	public static BrightnessSet brightnessSetOf(List<ColourSet> surfaces) {
+		Map<Brightness, Integer> sums = new EnumMap<>(Brightness.class);
+		int surfacesWithColour = 0;
+		for (ColourSet surface : surfaces) {
+			if (surface == null) continue;
+			boolean hasColour = false;
+			for (PairMemberPortion pair : surface.getPairs()) {
+				if (!(pair.getProperty() instanceof Colour) || pair.getProperty() == Colour.nothing || pair.getPortion() <= 0) continue;
+				sums.merge(brightnessOf(brightnessValueOf((Colour) pair.getProperty())), pair.getPortion(), Integer::sum);
+				hasColour = true;
+			}
+			if (hasColour) surfacesWithColour++;
+		}
+		BrightnessSet set = new BrightnessSet();
+		for (Map.Entry<Brightness, Integer> entry : sums.entrySet()) {
+			set.add(entry.getKey(), (int) Math.round((double) entry.getValue() / surfacesWithColour));
+		}
+		return set;
+	}
+
+	/**
+	 * @return the brightness of the main colour of a colour set (F5: the main value of the brightness of an object is
+	 *         that of its main colour), nothing without colour
+	 */
+	public static Brightness mainBrightnessOf(ColourSet colourSet) {
+		Object main = (colourSet == null) ? null : colourSet.getMain();
+		if (!(main instanceof Colour) || main == Colour.nothing) return Brightness.nothing;
+		return brightnessOf(brightnessValueOf((Colour) main));
 	}
 }
