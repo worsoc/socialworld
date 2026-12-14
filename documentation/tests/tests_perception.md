@@ -2,26 +2,40 @@
 
 Part of the [test overview](TESTS.md): perception paths and the Perception Creation Tool.
 
-**8 test classes, 95 tests.**
+**9 test classes, 101 tests.**
 
 ## Overview
 
 | Area | Test class | Tests | Checks | Skipped when |
 |---|---|--:|---|---|
-| PCT | `PerceptionGenerationTest` | 10 | generated perception paths | – |
+| PCT | `PerceptionGenerationTest` | 13 | generated perception paths; since B4.5 the paths to the eight features | – |
+| PCT | `SimulationMetaInformationFeaturesTest` | 2 | the meta information knows the eight features as classes of values (B4.4) | – |
 | PCT | `PerceptionPathCatalogTest` | 12 | filters of the path catalog | – |
 | PCT | `PerceptionDescriptionComposerTest` | 10 | paths → JSON | partly: no `swpool_epd.sql` |
 | PCT | `PerceptionDescriptionReaderTest` | 14 | JSON → paths, round trip | – |
 | PCT | `PerceptionEditorTest` | 29 | the logic of the dialog: open, change, save, clear | – |
 | PCT | `PerceptionSlotListTest` | 7 | slot input such as `3-18/5` | – |
 | PCT | `PerceptionSqlExportTest` | 5 | SQL export, nothing gets overwritten | partly: no `swpool_epd.sql` |
-| PCT | `PerceptionCreationToolTest` | 8 | store, table, texts, dialog | dialog: no screen |
+| PCT | `PerceptionCreationToolTest` | 9 | store, table, texts, copying, dialog | dialog: no screen |
 
 ---
 
 ## PCT: Perception Creation Tool
 
 All PCT tests use the event `percipientExistsDistance5000` (index 508) and the causer as subject, unless they say otherwise.
+
+### `SimulationMetaInformationFeaturesTest`
+
+`src/test/java/org/socialworld/tools/SimulationMetaInformationFeaturesTest.java`
+
+The meta information knows the eight features of the appearance as classes of values, like `Colour` and `Material` (appearance build plan B4.4, 2026-12-14): a path of the PCT may end on them, every one gives its own criterion only, and they are knowledge of a property only.
+
+| Test | Checks |
+|---|---|
+| `everyFeature_givesItsOwnCriterion_andNoOther` | `checkClassForReturnableKFCs("Gloss", gloss)` … `("Smell", smell)` true, with colour false |
+| `everyFeature_hasTheMethodThatEndsAPath_andIsAPropertyOnly` | `getPropMethodsMetaInfosForClass` not empty, `checkIsKFCPropertyOnly` true; Colour as before, StateAppearance not |
+
+- **Needs:** no database.
 
 ### `PerceptionGenerationTest`
 
@@ -37,6 +51,9 @@ All PCT tests use the event `percipientExistsDistance5000` (index 508) and the c
 | `valuePaths_knowTheirResultType` / `resultType_ofAValuePathIsTheClassAtItsEnd` | value paths know their type (`statePerceptible_cuboid` → `SWType_31`) |
 | `propertyPaths_haveNoResultType_becauseTheirTypeIsImplicit` | property paths have no type |
 | `subject_decidesTheStartOfThePath` | with the target as subject, the paths start at `event_target` |
+| `everyFeatureOfTheAppearance_hasPropertyPaths` | B4.5 (2026-12-14): there are paths for every criterion 4 .. 11 |
+| `aFeaturePath_endsOnTheMainValueOfItsFeature` | every path of a feature ends on `GETProp(stateAppearance_main…)` of that feature (F1: main value, not set) |
+| `propertyPaths_containTheGlossOfTheCauser_andOfItsCap` | the gloss of the causer itself and, over `stateInventory` (F2), of its cap |
 
 - **Assumes:** paths end on the enum, because `KnowledgeProperty.translateToLexem` needs the enum.
 
@@ -142,6 +159,7 @@ The input field for several slots, with 100 slots (0–99).
 | Store | example data has 40 rows; events stay apart; saving overwrites; `loadAll` hands out a copy |
 | Table | the columns of a property path and of a value path with its type |
 | Texts | `formatPath` with the note `[not in the meta information]`; value with its type |
+| Copying | 2026-12-14: the button "Pfad kopieren" copies kind, value name and path (as in the table) separated by tabs, one line per selected row; a missing row is left out |
 | Dialog | `PerceptionCreationTool` can be built and says "not the database" in its title; **skipped without a screen** |
 
 ---

@@ -27,8 +27,8 @@ import org.socialworld.conversation.Tense;
 public enum KnowledgeFact_Criterion {
 	nothing(-1),
 	colour(0), material(1), nutrient(2), taste(3),
-	// the features of the appearance (appearance and features concept A6, build plan B1.2, 2026-12-08); the range of
-	// the properties (MAX_INDEX_PROPERTY, NUMBER_OF_KNOWLEDGE_FACT_CRITERION) is widened with the knowledge (B4)
+	// the features of the appearance (appearance and features concept A6, build plan B1.2, 2026-12-08); since B4.1
+	// (2026-12-14) the range of the properties reaches them (MAX_INDEX_PROPERTY)
 	gloss(4), brightness(5), wetness(6), smoothness(7), hardness(8), temperature(9), sound(10), smell(11),
 	relationUnaer(1000),
 	relationBinaer(2000),
@@ -39,7 +39,9 @@ public enum KnowledgeFact_Criterion {
 	 * The constants are used for iteration about all criteria 
 	 */
 	public static final int MIN_INDEX_PROPERTY = 0;
-	public static final int MAX_INDEX_PROPERTY = 1;
+	// 11 since 2026-12-14 (build plan B4.1, A6 (3)): colour, material, nutrient, taste and the eight features of the
+	// appearance; before, it was 1, and KnowledgeFactPool put 2 .. 11 into the branch of the relations (index -998)
+	public static final int MAX_INDEX_PROPERTY = 11;
 	public static final int MIN_INDEX_RELATION_UNAER = 1000;
 	public static final int MAX_INDEX_RELATION_UNAER = 1000;
 	public static final int MIN_INDEX_RELATION_BINAER = 2000;
@@ -47,7 +49,7 @@ public enum KnowledgeFact_Criterion {
 	public static final int MIN_INDEX_RELATION_TRINAER = 3000;
 	public static final int MAX_INDEX_RELATION_TRINAER = 3000;
 	
-	public static final int NUMBER_OF_KNOWLEDGE_FACT_CRITERION = 2;
+	public static final int NUMBER_OF_KNOWLEDGE_FACT_CRITERION = 12;	// the properties 0 .. 11 (B4.1)
 
 	/**
 	 * The constant holds the offset that must be added to criterion's index for getting the word ID (word search tree ID)

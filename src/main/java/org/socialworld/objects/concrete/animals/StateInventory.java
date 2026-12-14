@@ -83,7 +83,11 @@ public class StateInventory extends State {
 	
 	private static KnowledgeFact_Criterion[] resultingKFCs = new KnowledgeFact_Criterion[] {
 			KnowledgeFact_Criterion.colour,
-			KnowledgeFact_Criterion.material
+			KnowledgeFact_Criterion.material,
+			// the eight features of the appearance (build plan B4.3, 2026-12-14), so that the PCT finds paths to them
+			KnowledgeFact_Criterion.gloss, KnowledgeFact_Criterion.brightness, KnowledgeFact_Criterion.wetness,
+			KnowledgeFact_Criterion.smoothness, KnowledgeFact_Criterion.hardness, KnowledgeFact_Criterion.temperature,
+			KnowledgeFact_Criterion.sound, KnowledgeFact_Criterion.smell
 		};
 
 	public static List<KnowledgeFact_Criterion> getResultingKFCs() {

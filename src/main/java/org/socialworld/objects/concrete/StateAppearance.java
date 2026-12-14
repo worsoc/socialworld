@@ -80,7 +80,18 @@ public class StateAppearance extends State {
 	//////////////////  static instance for meta information    ///////////////////////////////
 	///////////////////////////////////////////////////////////////////////////////////////////
 
-	private static StringTupel[] propertiesMetaInfos = new StringTupel[]{};
+	// the main values of the eight features (build plan B4.2, F1, 2026-12-14): a perception path ends on the main
+	// value, as the colour ends on the main colour; the sets with their shares have no word and are not offered
+	private static StringTupel[] propertiesMetaInfos = new StringTupel[]{
+		new StringTupel(new String[] {"Gloss", PropertyName.stateAppearance_mainGloss.name(), PropertyName.stateAppearance_mainGloss.toString()}),
+		new StringTupel(new String[] {"Brightness", PropertyName.stateAppearance_mainBrightness.name(), PropertyName.stateAppearance_mainBrightness.toString()}),
+		new StringTupel(new String[] {"Wetness", PropertyName.stateAppearance_mainWetness.name(), PropertyName.stateAppearance_mainWetness.toString()}),
+		new StringTupel(new String[] {"Smoothness", PropertyName.stateAppearance_mainSmoothness.name(), PropertyName.stateAppearance_mainSmoothness.toString()}),
+		new StringTupel(new String[] {"Hardness", PropertyName.stateAppearance_mainHardness.name(), PropertyName.stateAppearance_mainHardness.toString()}),
+		new StringTupel(new String[] {"Temperature", PropertyName.stateAppearance_mainTemperature.name(), PropertyName.stateAppearance_mainTemperature.toString()}),
+		new StringTupel(new String[] {"Sound", PropertyName.stateAppearance_mainSound.name(), PropertyName.stateAppearance_mainSound.toString()}),
+		new StringTupel(new String[] {"Smell", PropertyName.stateAppearance_mainSmell.name(), PropertyName.stateAppearance_mainSmell.toString()})
+	};
 	private static StringTupel[] propMethodsMetaInfos = new StringTupel[] {
 				new StringTupel(new String[] {"Colour", METHODNAME_GET_MAIN_COLOR, VALUENAME_MAIN_COLOR})
 				};
@@ -101,8 +112,12 @@ public class StateAppearance extends State {
 		return listOfPropMethodMetaInfo;
 	}
 	
+	// since B4.2 (2026-12-14) also the eight features, in the order of the criteria 4 .. 11
 	private static KnowledgeFact_Criterion[] resultingKFCs = new KnowledgeFact_Criterion[] {
-						KnowledgeFact_Criterion.colour
+						KnowledgeFact_Criterion.colour,
+						KnowledgeFact_Criterion.gloss, KnowledgeFact_Criterion.brightness, KnowledgeFact_Criterion.wetness,
+						KnowledgeFact_Criterion.smoothness, KnowledgeFact_Criterion.hardness, KnowledgeFact_Criterion.temperature,
+						KnowledgeFact_Criterion.sound, KnowledgeFact_Criterion.smell
 					};
 	
 	public static List<KnowledgeFact_Criterion> getResultingKFCs() {

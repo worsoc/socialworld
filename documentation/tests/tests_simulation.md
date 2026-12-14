@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): the running simulation core: start, attributes, core, actions, objects.
 
-**48 test classes, 221 tests.**
+**50 test classes, 228 tests.**
 
 ## Overview
 
@@ -16,6 +16,7 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Attributes | `FeatureSetsTest` | 5 | the 8 sets of the features: main value = largest share, portion found by its value name, one object nothing per set, the property names 1105301 .. 1105372 | – |
 | Attributes | `AppearanceFeaturesTest` | 10 | the formula of the appearance: shares of the materials (or a surface set) to the values of the features and the natural colours, nothing gives nothing, the lower value wins a tie, brightness from red, green, blue weighted by the shares; colours with a leading zero; every colour as in `SimColorConstants`; the brightness of all colour surfaces and the main brightness from the main colour (B3.7) | – (reads appearance.csv) |
 | Knowledge | `KnowledgeFact_CriterionTest` | 3 | the criteria of the knowledge facts: the features of the appearance at 4 .. 11, properties without tense, every index once | – |
+| Knowledge | `KnowledgeFactPoolTest` | 3 | the pool holds the property criteria 0 .. 11, the features and nutrient/taste too (B4.1) | – |
 | Core | `TickRandomCacheTest` | 10 | random value per object and tick | – |
 | Core | `TickObjectCooldownTest` | 10 | own step of the matrix with an offset per object, cooldown of the effect on the attributes by criticality stage | – |
 | Core | `ActionHandlerTest` | 3 | a new action handler has no running action and nothing to stop | – |
@@ -49,6 +50,7 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Objects | `AllItemsInitStateTest` | 3 | every concrete item (found in the package) gets its states, food the eatable too, and can be created with its state | no database (the last two) |
 | Objects | `CarriedConnectionTest` | 3 | the connection carried: offset (0 by default, a copy), carrier and carried find each other in their lists | – |
 | Objects | `ContainersAndGoodsCatalogTest` | 5 | the 11 containers and 13 valuables, devotional, writing and pastime goods: created without database, lexeme value, capacity, jewellery and bag, abilities | – |
+| Objects | `StateAppearanceKnowledgeTest` | 4 | the criteria and the meta information of `StateAppearance`: colour and the eight features, the main values with their enum classes (B4.2); animals, items and the inventory report the features too (B4.3) | – |
 | Objects | `StateAppearanceSurfaceTest` | 4 | the surface of `StateAppearance`: the private setter the simulation calls, the object nothing stays untouched, the features follow the surface set and are read by their property names, every feature but the brightness has a set and a main value | no database |
 | Objects | `SimulationObjectMaterialSharesTest` | 2 | the protected getters for the material shares of an instance: empty without composition, the shares of the set, an unmodifiable copy | no database (the test with a set) |
 | Objects | `SimulationObjectMassTest` | 4 | mass and volume as properties of the simulation object (own indexes), written only with the grant `mass`, 0 before and for a prototype without state | no database (the two tests with states) |
@@ -182,6 +184,20 @@ The criteria of the knowledge facts. Colour, material, nutrient and taste are 0 
 
 ## Core
 
+
+### `KnowledgeFactPoolTest`
+
+`src/test/java/org/socialworld/knowledge/KnowledgeFactPoolTest.java`
+
+The pool of the knowledge facts holds one list per property criterion 0 .. 11 (appearance build plan B4.1, A6 (3), 2026-12-14). Before, `MAX_INDEX_PROPERTY` was 1 and the criteria 2 .. 11 fell into the branch of the relations (index -998).
+
+| Test | Checks |
+|---|---|
+| `theRangeOfTheProperties_reachesTheLastFeature` | `MAX_INDEX_PROPERTY` = index of `smell` (11), 12 property criteria |
+| `everyPropertyCriterion_findsItsListInThePool_andGetsTheSamePropertyBack` | every criterion 0 .. 11: `getPropertyFromPool` gives a property of that criterion, the second call the same |
+| `aFactForWords_isAPropertyOfItsCriterion_forTheFeaturesToo` | `getFactForLexems` for taste, gloss, brightness, smell gives a `KnowledgeProperty` of that criterion |
+
+- **Needs:** no database.
 ### `TickRandomCacheTest`
 
 `src/test/java/org/socialworld/core/TickRandomCacheTest.java`
@@ -585,6 +601,21 @@ The surface of `StateAppearance` (appearance and features concept A2, A7c, build
 
 - **Needs:** for `theFeatures_followTheSurfaceSet_andAreReadByTheirNames` a filled `swcat_appearance` (skips otherwise, `assumeTablesAreFilled`); the other tests no database.
 
+
+### `StateAppearanceKnowledgeTest`
+
+`src/test/java/org/socialworld/objects/concrete/StateAppearanceKnowledgeTest.java`
+
+What `StateAppearance` tells the perception about itself (appearance build plan B4.2, F1, 2026-12-14): the criteria colour and the eight features, and in its meta information the main value of every feature with the class of its enum, so that a path of the PCT can end on it.
+
+| Test | Checks |
+|---|---|
+| `theStateReportsTheColourAndTheEightFeatures` | `getResultingKFCs` holds colour and gloss .. smell, not material |
+| `theMetaInformation_namesTheMainValueOfEveryFeature_withTheClassOfItsEnum` | `Gloss stateAppearance_mainGloss` … `Smell stateAppearance_mainSmell`; no entry ends on a set (F1) |
+| `animalsItemsAndTheInventory_reportTheFeaturesToo_soThatThePathSearchEntersThem` | B4.3 (F2): `Animal`, `Item` and `StateInventory` report gloss .. smell besides their colour and material |
+| `theMainColour_staysAMethodOfTheState` | the method `getMainColour` of class `Colour` stays in the method meta information |
+
+- **Needs:** no database.
 ### `AllItemsInitStateTest`
 
 `src/test/java/org/socialworld/objects/concrete/AllItemsInitStateTest.java`

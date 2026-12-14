@@ -1,3 +1,21 @@
+/*
+ * Social World
+ * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.tools.pct;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -110,5 +128,23 @@ public class PerceptionCreationToolTest {
 
     assertThat(tool.getTitle()).contains("not the database");
     tool.dispose();
+  }
+
+  // ---------------------------------------------------------------------------
+  // copying paths (2026-12-14)
+  // ---------------------------------------------------------------------------
+
+  @Test
+  void copyText_givesKindValueNameAndPath_oneLinePerSelectedRow() {
+    PerceptionPathTableModel model = new PerceptionPathTableModel(CATALOG);
+    model.setPaths(Arrays.asList(
+        new PerceptionPath(4, "mainGloss", "", Arrays.asList("GETVal(event_params)", "GETProp(stateAppearance)", "GETProp(stateAppearance_mainGloss)")),
+        new PerceptionPath(0, "mainColour", "", Arrays.asList("GETVal(event_params)", "GETFctVal(getMainColour)"))));
+    assertThat(model.copyText(new int[] {0})).isEqualTo(
+        "gloss\tmainGloss\tGETVal(event_params).GETProp(stateAppearance).GETProp(stateAppearance_mainGloss)");
+    assertThat(model.copyText(new int[] {1, 0}).split("\n")).hasSize(2);
+    assertThat(model.copyText(new int[] {1, 0})).startsWith("colour\tmainColour\t");
+    // a row that is not there is left out
+    assertThat(model.copyText(new int[] {5})).isEmpty();
   }
 }

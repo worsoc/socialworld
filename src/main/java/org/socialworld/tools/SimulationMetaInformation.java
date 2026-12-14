@@ -2,6 +2,7 @@
 /*
 * Social World
 * Copyright (C) 2022  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -32,6 +33,14 @@ import org.socialworld.attributes.Position;
 import org.socialworld.attributes.SVVector;
 import org.socialworld.attributes.properties.Colour;
 import org.socialworld.attributes.properties.Material;
+import org.socialworld.attributes.properties.Gloss;
+import org.socialworld.attributes.properties.Brightness;
+import org.socialworld.attributes.properties.Wetness;
+import org.socialworld.attributes.properties.Smoothness;
+import org.socialworld.attributes.properties.Hardness;
+import org.socialworld.attributes.properties.Temperature;
+import org.socialworld.attributes.properties.Sound;
+import org.socialworld.attributes.properties.Smell;
 import org.socialworld.calculation.Type;
 import org.socialworld.knowledge.KnowledgeFact_Criterion;
 import org.socialworld.objects.Animal;
@@ -180,6 +189,15 @@ public class SimulationMetaInformation {
 			switch (className) {
 			case "Colour":	result = Colour.getPropMethodsMetaInfos(); break;
 			case "Material":	result = Material.getPropMethodsMetaInfos(); break;
+			// the features of the appearance end a path like the colour (build plan B4.4, 2026-12-14)
+			case "Gloss":	result = Gloss.getPropMethodsMetaInfos(); break;
+			case "Brightness":	result = Brightness.getPropMethodsMetaInfos(); break;
+			case "Wetness":	result = Wetness.getPropMethodsMetaInfos(); break;
+			case "Smoothness":	result = Smoothness.getPropMethodsMetaInfos(); break;
+			case "Hardness":	result = Hardness.getPropMethodsMetaInfos(); break;
+			case "Temperature":	result = Temperature.getPropMethodsMetaInfos(); break;
+			case "Sound":	result = Sound.getPropMethodsMetaInfos(); break;
+			case "Smell":	result = Smell.getPropMethodsMetaInfos(); break;
 			case "Inventory":	result = Inventory.getPropMethodsMetaInfos(); break;
 			case "StateAppearance":	result = StateAppearance.getPropMethodsMetaInfos(); break;
 			case "StateComposition":	result = StateComposition.getPropMethodsMetaInfos(); break;
@@ -266,6 +284,15 @@ public class SimulationMetaInformation {
 				switch (className) {
 					case "Colour":	returnableKFCs = Colour.getResultingKFCs(); break;
 					case "Material":	returnableKFCs = Material.getResultingKFCs(); break;
+					// the features of the appearance (build plan B4.4, 2026-12-14)
+					case "Gloss":	returnableKFCs = Gloss.getResultingKFCs(); break;
+					case "Brightness":	returnableKFCs = Brightness.getResultingKFCs(); break;
+					case "Wetness":	returnableKFCs = Wetness.getResultingKFCs(); break;
+					case "Smoothness":	returnableKFCs = Smoothness.getResultingKFCs(); break;
+					case "Hardness":	returnableKFCs = Hardness.getResultingKFCs(); break;
+					case "Temperature":	returnableKFCs = Temperature.getResultingKFCs(); break;
+					case "Sound":	returnableKFCs = Sound.getResultingKFCs(); break;
+					case "Smell":	returnableKFCs = Smell.getResultingKFCs(); break;
 					case "Inventory":	returnableKFCs = Inventory.getResultingKFCs(); break;
 					case "Direction":	returnableKFCs = Direction.getResultingKFCs(); break;
 					case "Position":	returnableKFCs = Position.getResultingKFCs(); break;
@@ -303,6 +330,15 @@ public class SimulationMetaInformation {
 		switch (className) {
 			case "Colour":	return true;
 			case "Material":	return true;
+			// the features of the appearance are knowledge of a property only, like the colour (B4.4, 2026-12-14)
+			case "Gloss":	return true;
+			case "Brightness":	return true;
+			case "Wetness":	return true;
+			case "Smoothness":	return true;
+			case "Hardness":	return true;
+			case "Temperature":	return true;
+			case "Sound":	return true;
+			case "Smell":	return true;
 			default:
 				return false;
 		}

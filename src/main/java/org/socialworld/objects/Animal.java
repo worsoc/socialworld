@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2014  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -84,6 +85,10 @@ public abstract class Animal extends SimulationObject implements ISeer, IRunning
 
 	private static KnowledgeFact_Criterion[] resultingKFCs = new KnowledgeFact_Criterion[] {
 			KnowledgeFact_Criterion.colour,
+			// the eight features of the appearance (build plan B4.3, 2026-12-14), so that the PCT finds paths to them
+			KnowledgeFact_Criterion.gloss, KnowledgeFact_Criterion.brightness, KnowledgeFact_Criterion.wetness,
+			KnowledgeFact_Criterion.smoothness, KnowledgeFact_Criterion.hardness, KnowledgeFact_Criterion.temperature,
+			KnowledgeFact_Criterion.sound, KnowledgeFact_Criterion.smell
 		};
 
 	public static List<KnowledgeFact_Criterion> getResultingKFCs() {

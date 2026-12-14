@@ -1,3 +1,21 @@
+/*
+ * Social World
+ * Copyright (C) 2023  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.tools.pct;
 
 import java.awt.BorderLayout;
@@ -9,6 +27,8 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Insets;
+import java.awt.Toolkit;
+import java.awt.datatransfer.StringSelection;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.ArrayList;
@@ -84,6 +104,8 @@ public class PerceptionCreationTool extends JFrame {
 	private final JSpinner threshold = new JSpinner(new SpinnerNumberModel(PerceptionEditor.DEFAULT_RELEVANCE_THRESHOLD, 1, Integer.MAX_VALUE, 1));
 	private final JTextField otherSlots = new JTextField();
 	private final JButton addButton = new JButton("Add selected paths \u2192");
+	// 2026-12-14: copies the selected paths into the clipboard, as their column is often too narrow to read them
+	private final JButton copyButton = new JButton("Pfad kopieren");
 	private final JButton removeButton = new JButton("Remove");
 	private final JButton saveButton = new JButton("Save");
 	private final JButton clearButton = new JButton("Clear slot");
@@ -267,10 +289,16 @@ public class PerceptionCreationTool extends JFrame {
 		pathsTable.getColumnModel().getColumn(4).setPreferredWidth(500);
 
 		addButton.addActionListener(e -> addPaths());
+		copyButton.setToolTipText("Kopiert die markierten Pfade in die Zwischenablage: je Zeile Art, Wertname und Pfad");
+		copyButton.addActionListener(e -> copyPaths());
+
+		JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 4, 0));
+		buttons.add(copyButton);
+		buttons.add(addButton);
 
 		JPanel south = new JPanel(new BorderLayout());
 		south.add(countOfPaths, BorderLayout.WEST);
-		south.add(addButton, BorderLayout.EAST);
+		south.add(buttons, BorderLayout.EAST);
 
 		JPanel panel = new JPanel(new BorderLayout());
 		panel.add(createFilterPanel(), BorderLayout.NORTH);
@@ -503,6 +531,18 @@ public class PerceptionCreationTool extends JFrame {
 		}
 		openSlot(editor.getEventType(), slot);
 		status.setText(" Slot " + slot + " cleared (" + store.getDescription() + ")");
+	}
+
+	private void copyPaths() {
+		int[] viewRows = pathsTable.getSelectedRows();
+		if (viewRows.length == 0) {
+			status.setText(" No path selected to copy");
+			return;
+		}
+		int[] modelRows = new int[viewRows.length];
+		for (int i = 0; i < viewRows.length; i++) modelRows[i] = pathsTable.convertRowIndexToModel(viewRows[i]);
+		Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(pathsModel.copyText(modelRows)), null);
+		status.setText(" " + viewRows.length + (viewRows.length == 1 ? " path" : " paths") + " copied to the clipboard");
 	}
 
 	private void addPaths() {
