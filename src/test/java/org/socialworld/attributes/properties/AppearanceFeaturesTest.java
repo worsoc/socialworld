@@ -45,7 +45,7 @@ class AppearanceFeaturesTest {
 		public SimulationCluster getSimulationCluster() { return SimulationCluster.attributeArray; }
 	};
 
-	private static final Function<Material, MaterialAppearance> TABLE = AppearanceCatalog.getInstance()::get;
+	private static final Function<Material, MaterialAppearance> TABLE = AppearanceCatalog.fromFile()::get;
 
 	private static Map<Material, Integer> shares(Object... materialAndShare) {
 		Map<Material, Integer> shares = new EnumMap<>(Material.class);

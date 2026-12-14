@@ -40,7 +40,7 @@ class StartEquipmentCatalogTest {
 
 	@Test
 	void theFile_hasAll100Characters_andNoProblems() {
-		StartEquipmentCatalog catalog = StartEquipmentCatalog.load();
+		StartEquipmentCatalog catalog = StartEquipmentCatalog.fromFile();
 		assertThat(catalog.getProblems()).isEmpty();
 		assertThat(catalog.size()).isEqualTo(100);
 		for (int no = 1; no <= 100; no++) assertThat(catalog.get(no)).as("character " + no).isNotNull();
@@ -48,7 +48,7 @@ class StartEquipmentCatalogTest {
 
 	@Test
 	void theFarmer_getsKitK1AsPieces_shoesAndSocksAsPairs() {
-		Entry farmer = StartEquipmentCatalog.load().get(1);
+		Entry farmer = StartEquipmentCatalog.fromFile().get(1);
 		// his clogs (more clothes, step 4 of item class or composition) come first and later take the place of the shoes
 		assertThat(simple(farmer.clothes)).containsExactly("Clogs(left)", "Clogs(right)", "Shirt[linen]", "WorkTrousers",
 				"Shoe(left)", "Shoe(right)", "Sock(left)", "Sock(right)", "Hat[straw]");
@@ -59,10 +59,10 @@ class StartEquipmentCatalogTest {
 	// item class or composition, step 2 (2026-11-25): the material in brackets, checked against composition.csv
 	@Test
 	void aPiece_namesItsMaterial_inBrackets_andItIsChecked() {
-		Entry smith = StartEquipmentCatalog.load().get(31);
+		Entry smith = StartEquipmentCatalog.fromFile().get(31);
 		assertThat(smith.clothes.get(0).material).isSameAs(Material.leather);
 		assertThat(simple(smith.clothes).subList(0, 2)).containsExactly("Glove[leather](left)", "Glove[leather](right)");
-		Entry carpenter = StartEquipmentCatalog.load().get(5);
+		Entry carpenter = StartEquipmentCatalog.fromFile().get(5);
 		assertThat(carpenter.clothes.get(0).material).as("Shirt[linen]").isSameAs(Material.linen);
 		assertThat(carpenter.clothes.get(1).material).as("WorkTrousers without brackets").isSameAs(Material.nothing);
 		StartEquipmentCatalog parsed = StartEquipmentCatalog.parse(List.of("kit;K1;Hat[gold],Hat[unobtainium],Hat[felt],Cap",
@@ -75,14 +75,14 @@ class StartEquipmentCatalogTest {
 
 	@Test
 	void moreClothes_comeFirst() {
-		Entry merchant = StartEquipmentCatalog.load().get(48);
+		Entry merchant = StartEquipmentCatalog.fromFile().get(48);
 		assertThat(simple(merchant.clothes).get(0)).isEqualTo("Cloak[fur]");
 		assertThat(simple(merchant.clothes)).contains("Cloak[wool]");	// left out later, when the fur cloak has the place
 	}
 
 	@Test
 	void barefoot_leavesOutShoesAndSocks() {
-		Entry cowherdGirl = StartEquipmentCatalog.load().get(33);
+		Entry cowherdGirl = StartEquipmentCatalog.fromFile().get(33);
 		assertThat(cowherdGirl.barefoot).isTrue();
 		assertThat(simple(cowherdGirl.clothes)).noneMatch(p -> p.startsWith("Shoe") || p.startsWith("Sock"));
 		assertThat(simple(cowherdGirl.clothes)).contains("Dress[linen]", "Apron[linen]", "Headscarf");
@@ -90,10 +90,10 @@ class StartEquipmentCatalogTest {
 
 	@Test
 	void aContainerWithContent_isTheContainer_andTheContentApart() {
-		Entry barmaid = StartEquipmentCatalog.load().get(16);
+		Entry barmaid = StartEquipmentCatalog.fromFile().get(16);
 		assertThat(barmaid.items).containsExactly("org.socialworld.objects.concrete.containers.Jug");
 		assertThat(barmaid.contents).containsExactly("org.socialworld.objects.concrete.eatable.liquids.Beer");
-		Entry shepherd = StartEquipmentCatalog.load().get(9);
+		Entry shepherd = StartEquipmentCatalog.fromFile().get(9);
 		assertThat(shepherd.contents).containsExactly("org.socialworld.objects.concrete.eatable.Water");
 	}
 
@@ -108,7 +108,7 @@ class StartEquipmentCatalogTest {
 
 	@Test
 	void totals_asCountedInTheConcept() {
-		StartEquipmentCatalog catalog = StartEquipmentCatalog.load();
+		StartEquipmentCatalog catalog = StartEquipmentCatalog.fromFile();
 		int clothes = 0, items = 0, contents = 0;
 		for (int no = 1; no <= 100; no++) {
 			clothes += catalog.get(no).clothes.size();

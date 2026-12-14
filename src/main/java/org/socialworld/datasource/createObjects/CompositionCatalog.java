@@ -104,17 +104,14 @@ public final class CompositionCatalog {
 		}
 	}
 
-	private static CompositionCatalog instance;
-
 	private final Map<String, List<Recipe>> recipes = new LinkedHashMap<>();
 	private final List<String> problems = new ArrayList<>();
 
-	public static synchronized CompositionCatalog getInstance() {
-		if (instance == null) instance = load();
-		return instance;
-	}
-
-	static CompositionCatalog load() {
+	/**
+	 * Reads the file (catalogs in the DB, K7, build plan C3, 2026-12-09): only the DCT and the tests read a catalog
+	 * file. This catalog has no image in the DB; the DCT draws its sets from it ("Material-Sets aus Katalog").
+	 */
+	public static CompositionCatalog fromFile() {
 		List<String> lines = new ArrayList<>();
 		try (InputStream in = CompositionCatalog.class.getResourceAsStream(RESOURCE)) {
 			if (in == null) {

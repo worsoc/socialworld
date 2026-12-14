@@ -66,7 +66,7 @@ class AllItemsInitStateTest {
 	void allConcreteItems_areFound_asManyAsCompositionCsvNames() throws Exception {
 		List<Class<? extends Item>> items = concreteItems();
 		long withoutTestClasses = items.stream().filter(type -> !type.getSimpleName().startsWith("Test")).count();
-		long inTheCatalog = CompositionCatalog.getInstance().classNames().stream()
+		long inTheCatalog = CompositionCatalog.fromFile().classNames().stream()
 				.filter(name -> !CompositionCatalog.isHumanKey(name)).count();
 		assertThat(withoutTestClasses).isEqualTo(inTheCatalog).isGreaterThan(90);
 	}

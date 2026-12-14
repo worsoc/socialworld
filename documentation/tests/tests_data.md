@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): pools and tables, and the Data Creation Tool that fills them.
 
-**42 test classes, 278 tests.**
+**46 test classes, 292 tests.**
 
 ## Overview
 
@@ -18,6 +18,10 @@ Part of the [test overview](TESTS.md): pools and tables, and the Data Creation T
 | Data | `SurfaceCatalogTest` | 4 | surface.csv: read without problems, Human with skin and hair, every item key has a composition, the three kinds of keys, mistakes named | – |
 | Data | `MassCatalogTest` | 5 | mass.csv: every concrete item class and every body build has its mass, the same keys as composition.csv, the masses of the old code taken over, mass and spread read, mistakes named | – |
 | Data | `CompositionVariantsTest` | 5 | five variants per class: add up to 100, within the spread, alternatives take turns, the same catalog gives the same sets | – |
+| Data | `CatalogFileReadersTest` | 2 | the simulation reads no catalog file: `<Catalog>.fromFile(` and the resource paths of the catalog files occur in the main sources only in tools.dct and the six catalogs | – |
+| Data | `CatalogCheckTest` | 3 | the check before "Kataloge in DB": the project's files may be written; a body build without Human.<build> in mass.csv or composition.csv is named; problems of a file carry its name | – |
+| Data | `CatalogRowsTest` | 6 | file → rows → catalog gives the file's catalog for appearance, mass, body build, start equipment (simple class names in the rows); the numbers of Part and Side; empty and unreadable rows are named | – |
+| Data | `TableCatTest` | 3 | the tables of the catalogs (swcat_): value list of a row with escaped text, the columns, reading as many rows as counted | the reading test |
 | Data | `SurfaceAssignmentTest` | 4 | which surface set a new instance gets: Human for the humans, class/material before class, objectID % variants, the right piece of a pair like the left one, without a line the composition, without a composition none | – |
 | Data | `SurfaceSetsTest` | 4 | what "Oberflächen aus Katalog" writes: five sets per key of surface.csv from ID 1000, behind the composition, each adds up to 100, keys accepted by swkind_surfaceset | – |
 | Data | `CompositionSetsTest` | 6 | what "Material-Sets aus Katalog" writes: five sets per class from ID 100 without gaps, each adds up to 100, the coupling class + variant -> set, the humans after all items, every name accepted by swkind_materialset | – |
@@ -452,6 +456,66 @@ What the button "Material-Sets aus Katalog" of the PropertySetCreationTool write
 
 - **Not checked:** the writing itself (it needs the database, and tests do not write into it).
 - **Needs:** no database.
+
+### `CatalogFileReadersTest`
+
+`src/test/java/org/socialworld/datasource/createObjects/CatalogFileReadersTest.java`
+
+Principle 2 of the catalogs in the DB (build plan C6, 2026-12-09): the simulation reads no catalog file. A search in `src/main/java` (the working directory of the tests is the project root).
+
+| Test | Checks |
+|---|---|
+| `fromFileOfACatalog_isCalledOnlyByTheDctAndTheCatalogs` | a call `<Catalog>.fromFile(` of one of the six catalogs stands only in `tools.dct` or in a catalog (StartEquipmentCatalog reads composition.csv along); the DCT has at least one; `fromFile` of the MCT (maps) is another method and not searched |
+| `theCatalogFiles_areNamedOnlyByTheDctAndTheCatalogs` | the resource path `tools/dct/<name>.csv"` of appearance, mass, characters, equipment, composition, surface stands only in `tools.dct` or a catalog; mentions in messages (CatalogCheck) are no path |
+
+- **Not checked:** a reading through another route (a hand-built path, reflection).
+- **Needs:** the sources in `src/main/java`; no database.
+
+### `CatalogCheckTest`
+
+`src/test/java/org/socialworld/datasource/createObjects/CatalogCheckTest.java`
+
+The check before the DCT button "Kataloge in DB" writes the four `swcat_` tables (catalogs in the DB, K5, build plan C4, 2026-12-09): all or nothing. `CatalogCheck.problems` collects the problems of appearance.csv, mass.csv, characters.csv, equipment.csv and composition.csv, each with its file, and checks jointly that every body build of characters.csv has `Human.<build>` in mass.csv and in composition.csv.
+
+| Test | Checks |
+|---|---|
+| `theFilesOfTheProject_mayBeWritten` | the five files of the project give no problem |
+| `aBodyBuildWithoutItsHumanLine_inMassOrComposition_isNamed` | mass without Human.gaunt and an empty composition: gaunt named for both, average for composition only |
+| `theProblemsOfAFile_areNamedWithTheFile` | an empty appearance: every problem starts with "appearance.csv: " |
+
+- **Not checked:** the button itself (Swing, writes the DB); that is the run after C4.
+- **Needs:** the catalog files in the resources; no database.
+
+### `CatalogRowsTest`
+
+`src/test/java/org/socialworld/datasource/createObjects/CatalogRowsTest.java`
+
+The image of the catalogs in the DB (catalogs in the DB, K3, K7, build plan C3, 2026-12-09). Every catalog reads its file with `fromFile()` (only DCT and tests); `AppearanceCatalog`, `MassCatalog`, `BodyBuildCatalog` and `StartEquipmentCatalog` build `getInstance()` from their `swcat_` table through `fromRows`, and give their rows with `toRows`. `CompositionCatalog` and `SurfaceCatalog` have no image and no `getInstance()` any more. Equipment rows carry part and side as numbers of `StartEquipmentCatalog.Part` (clothes 1, item 2, content 3) and `Side` (none 0, left 1, right 2).
+
+| Test | Checks |
+|---|---|
+| `appearance_fileRowsCatalog_givesTheSameCatalog` | every material: colour and the seven features unchanged after the round trip |
+| `mass_fileRowsCatalog_givesTheSameCatalog` | every key: grams and spread unchanged |
+| `bodyBuild_fileRowsCatalog_givesTheSameCatalog` | the 100 characters keep their build |
+| `startEquipment_fileRowsCatalog_givesTheSameCatalog_withSimpleNamesInTheRows` | no row holds a full class name; clothes (class, side, material), items and contents of every character unchanged; no check against composition.csv when reading rows |
+| `theNumbersOfPartAndSide_areFixed` | the fixed numbers; an unknown number gives null |
+| `emptyRows_andRowsThatCannotBeRead_areNamed` | an empty table is named "… is empty"; unknown material, mass out of range, unknown build, unknown class, part, side, material are left out and named |
+
+- **Needs:** the catalog files in the resources; no database.
+
+### `TableCatTest`
+
+`src/test/java/org/socialworld/datasource/tablesSimulation/catalogs/TableCatTest.java`
+
+The tables of the catalogs (catalogs in the DB, K2, build plan C2, 2026-12-09): `TableCatAppearance`, `TableCatMass`, `TableCatBodyBuild`, `TableCatStartEquipment` for `swcat_appearance`, `swcat_mass`, `swcat_bodybuild`, `swcat_startequipment`. Each has a `Row`, `write` (in blocks through `insertRows`), `readAll`, `count`; only the DCT writes them.
+
+| Test | Checks |
+|---|---|
+| `theValueListOfARow_hasTheColumnsInTheirOrder_andEscapesText` | the value list of a row of every table; a quote in a name is doubled (`SqlRows.literal`) |
+| `theColumns_areThoseOfTheTables` | the column lists match the SQL of the build plan (E5) |
+| `reading_givesAsManyRowsAsTheTableCounts` | `readAll` gives `count()` rows for every table; only reads |
+
+- **Needs:** the database for the reading test (skips without).
 
 ### `SurfaceAssignmentTest`
 

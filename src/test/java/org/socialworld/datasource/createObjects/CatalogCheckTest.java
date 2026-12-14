@@ -1,0 +1,61 @@
+/*
+ * Social World
+ * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
+package org.socialworld.datasource.createObjects;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+import org.socialworld.datasource.tablesSimulation.catalogs.TableCatMass;
+
+/**
+ * The check before "Kataloge in DB" (catalogs in the DB, K5, build plan C4, 2026-12-09), without the database.
+ */
+class CatalogCheckTest {
+
+	@Test
+	void theFilesOfTheProject_mayBeWritten() {
+		assertThat(CatalogCheck.problems(AppearanceCatalog.fromFile(), MassCatalog.fromFile(), BodyBuildCatalog.fromFile(),
+				StartEquipmentCatalog.fromFile(), CompositionCatalog.fromFile())).isEmpty();
+	}
+
+	@Test
+	void aBodyBuildWithoutItsHumanLine_inMassOrComposition_isNamed() {
+		List<TableCatMass.Row> withoutGaunt = new ArrayList<>();
+		for (TableCatMass.Row row : MassCatalog.fromFile().toRows()) {
+			if (!row.className.equals("Human.gaunt")) withoutGaunt.add(row);
+		}
+		List<String> problems = CatalogCheck.problems(AppearanceCatalog.fromFile(), MassCatalog.fromRows(withoutGaunt),
+				BodyBuildCatalog.fromFile(), StartEquipmentCatalog.fromFile(), CompositionCatalog.parse(Collections.emptyList()));
+		assertThat(problems).contains("mass.csv: no line Human.gaunt for the body build of characters.csv",
+				"composition.csv: no line Human.gaunt for the body build of characters.csv",
+				"composition.csv: no line Human.average for the body build of characters.csv");
+		assertThat(problems).doesNotContain("mass.csv: no line Human.average for the body build of characters.csv");
+	}
+
+	@Test
+	void theProblemsOfAFile_areNamedWithTheFile() {
+		List<String> problems = CatalogCheck.problems(AppearanceCatalog.parse(Collections.emptyList()), MassCatalog.fromFile(),
+				BodyBuildCatalog.fromFile(), StartEquipmentCatalog.fromFile(), CompositionCatalog.fromFile());
+		assertThat(problems).isNotEmpty().allMatch(problem -> problem.startsWith("appearance.csv: no line for the material "));
+	}
+}

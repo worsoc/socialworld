@@ -46,7 +46,7 @@ class ItemBurningFromMaterialTest {
 
 	@Test
 	void everyItemClassWithABurnableMaterialInItsRecipe_isBurnable() throws Exception {
-		CompositionCatalog catalog = CompositionCatalog.getInstance();
+		CompositionCatalog catalog = CompositionCatalog.fromFile();
 		List<String> missing = new ArrayList<>();
 		for (Class<? extends Item> type : ConcreteItemClasses.find()) {
 			if (!catalog.classNames().contains(type.getSimpleName())) continue;	// test classes

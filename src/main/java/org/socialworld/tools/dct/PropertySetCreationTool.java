@@ -38,10 +38,19 @@ import org.socialworld.attributes.properties.Material;
 import org.socialworld.attributes.properties.Nutrient;
 import org.socialworld.attributes.properties.Taste;
 import org.socialworld.datasource.tablesSimulation.TableObject;
+import org.socialworld.datasource.createObjects.AppearanceCatalog;
+import org.socialworld.datasource.createObjects.BodyBuildCatalog;
+import org.socialworld.datasource.createObjects.CatalogCheck;
 import org.socialworld.datasource.createObjects.CompositionCatalog;
+import org.socialworld.datasource.createObjects.MassCatalog;
+import org.socialworld.datasource.createObjects.StartEquipmentCatalog;
 import org.socialworld.datasource.createObjects.CompositionSets;
 import org.socialworld.datasource.createObjects.SurfaceCatalog;
 import org.socialworld.datasource.createObjects.SurfaceSets;
+import org.socialworld.datasource.tablesSimulation.catalogs.TableCatAppearance;
+import org.socialworld.datasource.tablesSimulation.catalogs.TableCatBodyBuild;
+import org.socialworld.datasource.tablesSimulation.catalogs.TableCatMass;
+import org.socialworld.datasource.tablesSimulation.catalogs.TableCatStartEquipment;
 import org.socialworld.datasource.tablesSimulation.propertySets.TableColourSet;
 import org.socialworld.datasource.tablesSimulation.propertySets.TableKindMaterialSet;
 import org.socialworld.datasource.tablesSimulation.propertySets.TableKindSurfaceSet;
@@ -80,6 +89,7 @@ public class PropertySetCreationTool {
 
 	JButton buttonClearComposition = button("Zusammensetzung leeren", "Leert swstate_composition (fragt vorher).", "Nicht mehr nötig vor einem Lauf: Seit 2026-11-26 leert der Start der Simulation die Tabelle selbst,", "denn das Laden der States ist noch nicht fertig. Danach leitet die Simulation", "die Zusammensetzung jeder Instanz aus swkind_materialset ab und speichert sie hier.");
 	JButton buttonMaterialSetsFromCatalog = button("Material-Sets aus Katalog", "Liest composition.csv und schreibt 5 Varianten pro Klasse:", "die Sets ab 100 in swset_material und die Zuordnung Klasse + Variante → Set in swkind_materialset.", "Löscht vorher die Sets 100 .. 999 und alle Zuordnungen; die Sets unter 100 und die Oberflächen ab 1000 bleiben.");
+	JButton buttonCatalogsIntoDatabase = button("Kataloge in DB", "Liest appearance.csv, mass.csv, characters.csv (Körperbau) und equipment.csv und schreibt ihr Abbild", "in swcat_appearance, swcat_mass, swcat_bodybuild und swcat_startequipment; die Simulation liest nur diese Tabellen.", "Alles oder nichts: Hat eine Datei ein Problem oder fehlt zu einem Körperbau Human.<build> in mass.csv", "oder composition.csv, wird nichts geschrieben. Leert vorher die vier Tabellen.");
 	JButton buttonSurfaceSetsFromCatalog = button("Oberflächen aus Katalog", "Liest surface.csv und schreibt 5 Varianten pro Schlüssel (Human, Klasse, Klasse/Material):", "die Sets ab 1000 in swset_material und die Zuordnung Schlüssel + Variante → Set in swkind_surfaceset.", "Löscht vorher die Sets 1000 .. 1999 und alle Zuordnungen von swkind_surfaceset.", "Ein Gegenstand ohne Zeile bekommt beim Start die Oberfläche seiner Zusammensetzung.");
 
 	private String[] comboBoxSetsEntrys = {
@@ -328,6 +338,10 @@ public class PropertySetCreationTool {
 		buttonMaterialSetsFromCatalog.setBounds(938, 330, 177, 26);
 		frame.getContentPane().add(buttonMaterialSetsFromCatalog);
 
+		buttonCatalogsIntoDatabase.addActionListener(event -> writeCatalogsIntoDatabase());
+		buttonCatalogsIntoDatabase.setBounds(938, 480, 177, 26);
+		frame.getContentPane().add(buttonCatalogsIntoDatabase);
+
 		buttonClearComposition.addActionListener(event -> clearComposition());
 		buttonClearComposition.setBounds(938, 380, 177, 26);
 		frame.getContentPane().add(buttonClearComposition);
@@ -381,7 +395,7 @@ public class PropertySetCreationTool {
 	 */
 	private void writeMaterialSetsFromCatalog() {
 		long start = System.currentTimeMillis();
-		CompositionCatalog catalog = CompositionCatalog.getInstance();
+		CompositionCatalog catalog = CompositionCatalog.fromFile();
 		if (!catalog.getProblems().isEmpty()) {
 			for (String problem : catalog.getProblems()) System.out.println("Material-Sets: " + problem);
 			System.out.println("Material-Sets: nothing written, composition.csv has " + catalog.getProblems().size() + " problems");
@@ -430,7 +444,7 @@ public class PropertySetCreationTool {
 	 */
 	private void writeSurfaceSetsFromCatalog() {
 		long start = System.currentTimeMillis();
-		SurfaceCatalog catalog = SurfaceCatalog.getInstance();
+		SurfaceCatalog catalog = SurfaceCatalog.fromFile();
 		if (!catalog.getProblems().isEmpty()) {
 			for (String problem : catalog.getProblems()) System.out.println("Oberflächen: " + problem);
 			System.out.println("Oberflächen: nothing written, surface.csv has " + catalog.getProblems().size() + " problems");
@@ -465,6 +479,47 @@ public class PropertySetCreationTool {
 		System.out.println("Oberflächen: " + catalog.keys().size() + " keys, " + plan.kinds.size() + " sets ("
 				+ SurfaceSets.FIRST_SET_ID + " .. " + plan.lastSetID + "), " + plan.sets.size() + " rows in swset_material ("
 				+ secondsSince(start) + " s)");
+	}
+
+	/**
+	 * Writes the image of the four catalogs into the swcat_ tables (catalogs in the DB, K5, build plan C4,
+	 * 2026-12-09): reads the files, checks them together (CatalogCheck), and only if all is well empties and writes
+	 * the four tables; no transaction. Reports the rows per table.
+	 */
+	private void writeCatalogsIntoDatabase() {
+		long start = System.currentTimeMillis();
+		AppearanceCatalog appearance = AppearanceCatalog.fromFile();
+		MassCatalog mass = MassCatalog.fromFile();
+		BodyBuildCatalog bodyBuild = BodyBuildCatalog.fromFile();
+		StartEquipmentCatalog equipment = StartEquipmentCatalog.fromFile();
+		CompositionCatalog composition = CompositionCatalog.fromFile();
+		java.util.List<String> problems = CatalogCheck.problems(appearance, mass, bodyBuild, equipment, composition);
+		if (!problems.isEmpty()) {
+			for (String problem : problems) System.out.println("Kataloge: " + problem);
+			System.out.println("Kataloge: nothing written, " + problems.size() + " problems");
+			return;
+		}
+
+		TableCatAppearance tableAppearance = new TableCatAppearance();
+		TableCatMass tableMass = new TableCatMass();
+		TableCatBodyBuild tableBodyBuild = new TableCatBodyBuild();
+		TableCatStartEquipment tableEquipment = new TableCatStartEquipment();
+		tableAppearance.clear();
+		tableMass.clear();
+		tableBodyBuild.clear();
+		tableEquipment.clear();
+		String written = reportCatalog(TableCatAppearance.TABLE_NAME, tableAppearance.write(appearance.toRows()), tableAppearance.count())
+				+ ", " + reportCatalog(TableCatMass.TABLE_NAME, tableMass.write(mass.toRows()), tableMass.count())
+				+ ", " + reportCatalog(TableCatBodyBuild.TABLE_NAME, tableBodyBuild.write(bodyBuild.toRows()), tableBodyBuild.count())
+				+ ", " + reportCatalog(TableCatStartEquipment.TABLE_NAME, tableEquipment.write(equipment.toRows()), tableEquipment.count());
+		System.out.println("Kataloge: " + written + " (" + secondsSince(start) + " s)");
+	}
+
+	/** @return "swcat_mass 118 rows", or the failure if a statement failed or the count differs */
+	private static String reportCatalog(String table, int written, int counted) {
+		if (written < 0) return table + " FAILED (" + counted + " rows in the table)";
+		if (written != counted) return table + " " + counted + " rows, but " + written + " written";
+		return table + " " + counted + " rows";
 	}
 
 	///////////////////////////////

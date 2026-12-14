@@ -88,6 +88,8 @@ public class Simulation extends SocialWorldThread {
 	private volatile boolean worldReady = false;
 	// the wall clock at the first second of the run, 0 before it; sim_time of a running save counts from here (F12)
 	private volatile long firstSecondAt = 0;
+	// the notice that second 0 came before the world was ready is printed once
+	private boolean startPostponedAnnounced = false;
 
 	// ground concept H1b (2026-12-01): the ground from application.properties, loaded first in startSimulation;
 	// none before that and without a map (Q6). Never changed afterwards, so every thread may read it.
@@ -147,8 +149,8 @@ public class Simulation extends SocialWorldThread {
 	 * Loads the saved world or creates a new one, asked by the mark in sw_world (save concept steps 6 and 7e,
 	 * 2026-11-30). Loading happens before the threads start, so a world that cannot be loaded starts nothing.
 	 *
-	 * @return false if the simulation did not start: the saved world cannot be loaded, or the cache of
-	 *         swstate_composition was read before the table was emptied
+	 * @return false if the simulation did not start: a needed catalog table is empty, the saved world cannot be
+	 *         loaded, or the cache of swstate_composition was read before the table was emptied
 	 */
 	public boolean startSimulation() {
 
@@ -160,6 +162,12 @@ public class Simulation extends SocialWorldThread {
 
 		WorldStart.Decision world = WorldStart.decide();
 		System.out.println(world.reason);
+		// the catalogs come from the swcat_ tables (catalogs in the DB, K6, build plan C5, 2026-12-09)
+		String catalogRefusal = StartCatalogs.refusalInDatabase(world.creates());
+		if (catalogRefusal != null) {
+			System.out.println(catalogRefusal);
+			return false;
+		}
 		if (world.creates()) {
 			if (!prepareCreation()) return false;
 		}
@@ -314,11 +322,26 @@ public class Simulation extends SocialWorldThread {
 	    System.out.println("Genutzter Heap-Speicher: " + (memoryUsed / 1024 / 1024) + " MB");
 	}
 
+	/**
+	 * The run starts at second 0 of a minute, but only when the world is ready (2026-12-14): created or loaded and
+	 * the rule pools read (worldReady, set at the end of startSimulation). The threads of the simulation are started
+	 * before the world is created, so a second 0 that came during creating would otherwise let the masters and the
+	 * ticks work on a half built world. If the world is not ready at second 0, the run waits for the next full minute;
+	 * if it is ready, nothing changes.
+	 */
+	static boolean startsNow(byte secondOfTheActualMinute, boolean worldReady) {
+		return secondOfTheActualMinute == 0 && worldReady;
+	}
+
 	private void waitForStartTime() {
 		Time time = ActualTime.asTime();
 		byte secondOfTheActualMinute = time.getSecond();
 		
-		if (secondOfTheActualMinute == 0) {
+		if (secondOfTheActualMinute == 0 && !this.worldReady && !this.startPostponedAnnounced) {
+			System.out.println("Second 0, but the world is not ready yet (creating or loading, rule pools): the run starts at the next full minute.");
+			this.startPostponedAnnounced = true;
+		}
+		if (startsNow(secondOfTheActualMinute, this.worldReady)) {
 			sleepTime = 1000;
 			run = true;
 			this.firstSecondAt = System.currentTimeMillis();

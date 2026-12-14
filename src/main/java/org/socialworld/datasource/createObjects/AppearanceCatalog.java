@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.IntFunction;
 
 import org.socialworld.attributes.properties.Colour;
 import org.socialworld.attributes.properties.Gloss;
@@ -42,6 +43,7 @@ import org.socialworld.attributes.properties.Smoothness;
 import org.socialworld.attributes.properties.Sound;
 import org.socialworld.attributes.properties.Temperature;
 import org.socialworld.attributes.properties.Wetness;
+import org.socialworld.datasource.tablesSimulation.catalogs.TableCatAppearance;
 
 /**
  * The appearance of the materials (appearance and features concept A4, build plan B1.6, 2026-12-08), read from
@@ -56,6 +58,10 @@ import org.socialworld.attributes.properties.Wetness;
  * Brightness is no column, it comes from the colour. A line with a mistake is left out and named in the problems,
  * the other lines are read all the same; a material without a line is a problem too. The values of a line are a
  * {@link MaterialAppearance}.
+ * <p>
+ * A material table, not a start catalog (catalogs in the DB, principle 8, K9, 2026-12-09): the simulation reads its
+ * image swcat_appearance when creating, when loading and in the run, because the features of a surface are derived
+ * from it and not saved. The start catalogs (mass, body build, start equipment) are read only when creating.
  */
 public final class AppearanceCatalog {
 
@@ -69,12 +75,30 @@ public final class AppearanceCatalog {
 	private final Map<Material, MaterialAppearance> entries = new EnumMap<>(Material.class);
 	private final List<String> problems = new ArrayList<>();
 
+	/**
+	 * The catalog of the simulation: built from swcat_appearance once (catalogs in the DB, K7, build plan C3,
+	 * 2026-12-09). Without a database, or with an empty table, the catalog is empty and says so in its problems.
+	 */
 	public static synchronized AppearanceCatalog getInstance() {
-		if (instance == null) instance = load();
+		if (instance == null) instance = fromDatabase();
 		return instance;
 	}
 
-	static AppearanceCatalog load() {
+	private static AppearanceCatalog fromDatabase() {
+		try {
+			return fromRows(new TableCatAppearance().readAll());
+		} catch (RuntimeException e) {
+			AppearanceCatalog empty = new AppearanceCatalog();
+			empty.problems.add(TableCatAppearance.TABLE_NAME + " not readable: " + e);
+			return empty;
+		}
+	}
+
+	/**
+	 * Reads the file (catalogs in the DB, K7, build plan C3, 2026-12-09): only the DCT and the tests read a catalog
+	 * file; the simulation reads swcat_appearance.
+	 */
+	public static AppearanceCatalog fromFile() {
 		List<String> lines = new ArrayList<>();
 		try (InputStream in = AppearanceCatalog.class.getResourceAsStream(RESOURCE)) {
 			if (in == null) {
@@ -155,6 +179,64 @@ public final class AppearanceCatalog {
 		if (name.equals(NOTHING)) return nothing;
 		E value = fromName.apply(name);
 		if (value == nothing) wrong.add(kind + " " + name);
+		return value;
+	}
+
+	/** @return the rows of swcat_appearance, one per material in the order of the enum, the values as numbers */
+	public List<TableCatAppearance.Row> toRows() {
+		List<TableCatAppearance.Row> rows = new ArrayList<>();
+		for (Map.Entry<Material, MaterialAppearance> entry : entries.entrySet()) {
+			MaterialAppearance a = entry.getValue();
+			rows.add(new TableCatAppearance.Row(entry.getKey().getIndex(), a.colour.getIndex(), a.gloss.getIndex(),
+					a.wetness.getIndex(), a.smoothness.getIndex(), a.hardness.getIndex(), a.temperature.getIndex(),
+					a.sound.getIndex(), a.smell.getIndex()));
+		}
+		return rows;
+	}
+
+	/**
+	 * The catalog from the rows of swcat_appearance. A row with an unknown number is left out and named; a material
+	 * without a row is named, as for the file.
+	 */
+	static AppearanceCatalog fromRows(List<TableCatAppearance.Row> rows) {
+		AppearanceCatalog catalog = new AppearanceCatalog();
+		if (rows.isEmpty()) catalog.problems.add(TableCatAppearance.TABLE_NAME + " is empty");
+		for (TableCatAppearance.Row row : rows) {
+			String where = TableCatAppearance.TABLE_NAME + " material " + row.material;
+			Material material = Material.getName(row.material);
+			Colour colour = Colour.getName(row.colour);
+			List<String> wrong = new ArrayList<>();
+			if (material == Material.nothing) wrong.add("material " + row.material);
+			if (colour == Colour.nothing) wrong.add("colour " + row.colour);
+			Gloss gloss = byIndex(row.gloss, Gloss::getName, Gloss.nothing, "gloss", wrong);
+			Wetness wetness = byIndex(row.wetness, Wetness::getName, Wetness.nothing, "wetness", wrong);
+			Smoothness smoothness = byIndex(row.smoothness, Smoothness::getName, Smoothness.nothing, "smoothness", wrong);
+			Hardness hardness = byIndex(row.hardness, Hardness::getName, Hardness.nothing, "hardness", wrong);
+			Temperature temperature = byIndex(row.temperature, Temperature::getName, Temperature.nothing, "temperature", wrong);
+			Sound sound = byIndex(row.sound, Sound::getName, Sound.nothing, "sound", wrong);
+			Smell smell = byIndex(row.smell, Smell::getName, Smell.nothing, "smell", wrong);
+			if (!wrong.isEmpty()) {
+				catalog.problems.add(where + ": unknown " + String.join(", ", wrong));
+				continue;
+			}
+			catalog.entries.put(material,
+					new MaterialAppearance(colour, gloss, wetness, smoothness, hardness, temperature, sound, smell));
+		}
+		if (!rows.isEmpty()) {
+			for (Material material : Material.values()) {
+				if (material != Material.nothing && !catalog.entries.containsKey(material)) {
+					catalog.problems.add("no row for the material " + material);
+				}
+			}
+		}
+		return catalog;
+	}
+
+	/** @return the value of the number; a number that is not the one of nothing but gives nothing is added to wrong */
+	private static <E extends IEnumProperty> E byIndex(int index, IntFunction<E> getName, E nothing, String kind,
+			List<String> wrong) {
+		E value = getName.apply(index);
+		if (value == nothing && index != nothing.getIndex()) wrong.add(kind + " " + index);
 		return value;
 	}
 

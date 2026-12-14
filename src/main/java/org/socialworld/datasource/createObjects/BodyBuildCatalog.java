@@ -28,8 +28,10 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeSet;
 
 import org.socialworld.attributes.BodyBuild;
+import org.socialworld.datasource.tablesSimulation.catalogs.TableCatBodyBuild;
 
 /**
  * The body build of the characters (body build concept B3, 2026-11-25), read from characters.csv for the running
@@ -49,12 +51,30 @@ public final class BodyBuildCatalog {
 	private final Map<Integer, BodyBuild> builds = new HashMap<>();
 	private final List<String> problems = new ArrayList<>();
 
+	/**
+	 * The catalog of the simulation: built from swcat_bodybuild once (catalogs in the DB, K7, build plan C3, 2026-12-09).
+	 * Without a database, or with an empty table, the catalog is empty and says so in its problems.
+	 */
 	public static synchronized BodyBuildCatalog getInstance() {
-		if (instance == null) instance = load();
+		if (instance == null) instance = fromDatabase();
 		return instance;
 	}
 
-	static BodyBuildCatalog load() {
+	private static BodyBuildCatalog fromDatabase() {
+		try {
+			return fromRows(new TableCatBodyBuild().readAll());
+		} catch (RuntimeException e) {
+			BodyBuildCatalog empty = new BodyBuildCatalog();
+			empty.problems.add(TableCatBodyBuild.TABLE_NAME + " not readable: " + e);
+			return empty;
+		}
+	}
+
+	/**
+	 * Reads the file (catalogs in the DB, K7, build plan C3, 2026-12-09): only the DCT and the tests read a catalog
+	 * file; the simulation reads swcat_bodybuild.
+	 */
+	public static BodyBuildCatalog fromFile() {
 		List<String> lines = new ArrayList<>();
 		try (InputStream in = BodyBuildCatalog.class.getResourceAsStream(RESOURCE)) {
 			if (in == null) {
@@ -96,6 +116,29 @@ public final class BodyBuildCatalog {
 				}
 			}
 			catalog.builds.put(number, build);
+		}
+		return catalog;
+	}
+
+	/** @return the rows of swcat_bodybuild, one per character in the order of the numbers, the build by name */
+	public List<TableCatBodyBuild.Row> toRows() {
+		List<TableCatBodyBuild.Row> rows = new ArrayList<>();
+		for (Integer number : new TreeSet<>(builds.keySet())) {
+			rows.add(new TableCatBodyBuild.Row(number, builds.get(number).name()));
+		}
+		return rows;
+	}
+
+	/** The catalog from the rows of swcat_bodybuild; a row with an unknown build is left out and named. */
+	static BodyBuildCatalog fromRows(List<TableCatBodyBuild.Row> rows) {
+		BodyBuildCatalog catalog = new BodyBuildCatalog();
+		if (rows.isEmpty()) catalog.problems.add(TableCatBodyBuild.TABLE_NAME + " is empty");
+		for (TableCatBodyBuild.Row row : rows) {
+			try {
+				catalog.builds.put(row.characterNo, BodyBuild.fromName(row.build));
+			} catch (IllegalArgumentException e) {
+				catalog.problems.add(TableCatBodyBuild.TABLE_NAME + " character " + row.characterNo + ": " + e.getMessage());
+			}
 		}
 		return catalog;
 	}

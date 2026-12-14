@@ -36,7 +36,7 @@ import org.socialworld.datasource.createObjects.CompositionVariants.Variant;
  */
 class CompositionVariantsTest {
 
-	private static final CompositionCatalog CATALOG = CompositionCatalog.load();
+	private static final CompositionCatalog CATALOG = CompositionCatalog.fromFile();
 
 	@Test
 	void everyClass_getsFiveVariants_thatAddUpTo100_withinTheSpread() {

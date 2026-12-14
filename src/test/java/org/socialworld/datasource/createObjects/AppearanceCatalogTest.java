@@ -48,14 +48,14 @@ class AppearanceCatalogTest {
 
 	@Test
 	void theCatalog_isReadWithoutProblems_andHasEveryMaterialButNothing() {
-		AppearanceCatalog catalog = AppearanceCatalog.load();
+		AppearanceCatalog catalog = AppearanceCatalog.fromFile();
 		assertThat(catalog.getProblems()).isEmpty();
 		assertThat(catalog.materials()).hasSize(Material.values().length - 1).doesNotContain(Material.nothing);
 	}
 
 	@Test
 	void theValuesOfTheFile_areRead() {
-		AppearanceCatalog catalog = AppearanceCatalog.load();
+		AppearanceCatalog catalog = AppearanceCatalog.fromFile();
 		MaterialAppearance iron = catalog.get(Material.iron);
 		assertThat(iron.colour).isSameAs(Colour.dimgray);
 		assertThat(iron.gloss).isSameAs(Gloss.satin);

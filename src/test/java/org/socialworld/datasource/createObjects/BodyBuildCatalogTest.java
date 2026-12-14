@@ -36,14 +36,14 @@ class BodyBuildCatalogTest {
 
 	@Test
 	void theCatalog_isReadWithoutProblems_andHasAll100Characters() {
-		BodyBuildCatalog catalog = BodyBuildCatalog.load();
+		BodyBuildCatalog catalog = BodyBuildCatalog.fromFile();
 		assertThat(catalog.getProblems()).isEmpty();
 		assertThat(catalog.size()).isEqualTo(100);
 	}
 
 	@Test
 	void everyCharacter_hasTheBuildThatTheDctReads() {
-		BodyBuildCatalog catalog = BodyBuildCatalog.load();
+		BodyBuildCatalog catalog = BodyBuildCatalog.fromFile();
 		for (AttributeCharacter character : AttributeCharacterCatalog.load().getCharacters()) {
 			assertThat(catalog.get(character.getNumber())).as(character.getName()).isSameAs(character.getBuild());
 		}

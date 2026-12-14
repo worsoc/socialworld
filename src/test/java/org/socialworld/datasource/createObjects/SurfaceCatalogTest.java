@@ -36,7 +36,7 @@ class SurfaceCatalogTest {
 
 	@Test
 	void theCatalog_isReadWithoutProblems_andHasTheHuman() {
-		SurfaceCatalog catalog = SurfaceCatalog.load();
+		SurfaceCatalog catalog = SurfaceCatalog.fromFile();
 		assertThat(catalog.getProblems()).isEmpty();
 		assertThat(catalog.keys()).contains(SurfaceCatalog.HUMAN_KEY);
 		Recipe human = catalog.get(SurfaceCatalog.HUMAN_KEY).get(0);
@@ -47,8 +47,8 @@ class SurfaceCatalogTest {
 	@Test
 	void everyItemKey_belongsToAClassWithAComposition() {
 		// a surface without a composition would never be drawn: only instances with a composition get one
-		CompositionCatalog composition = CompositionCatalog.load();
-		for (String key : SurfaceCatalog.load().keys()) {
+		CompositionCatalog composition = CompositionCatalog.fromFile();
+		for (String key : SurfaceCatalog.fromFile().keys()) {
 			if (key.equals(SurfaceCatalog.HUMAN_KEY)) continue;
 			String className = key.contains(SurfaceCatalog.MATERIAL_SEPARATOR)
 					? key.substring(0, key.indexOf(SurfaceCatalog.MATERIAL_SEPARATOR)) : key;

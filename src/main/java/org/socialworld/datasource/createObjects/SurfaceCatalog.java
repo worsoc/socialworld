@@ -54,8 +54,6 @@ public final class SurfaceCatalog {
 	/** Separates the class from the main material in a key (Hat/straw). */
 	public static final String MATERIAL_SEPARATOR = "/";
 
-	private static SurfaceCatalog instance;
-
 	private final Map<String, List<Recipe>> recipes = new LinkedHashMap<>();
 	private final List<String> problems = new ArrayList<>();
 
@@ -64,12 +62,11 @@ public final class SurfaceCatalog {
 		return className + MATERIAL_SEPARATOR + mainMaterial.name();
 	}
 
-	public static synchronized SurfaceCatalog getInstance() {
-		if (instance == null) instance = load();
-		return instance;
-	}
-
-	static SurfaceCatalog load() {
+	/**
+	 * Reads the file (catalogs in the DB, K7, build plan C3, 2026-12-09): only the DCT and the tests read a catalog
+	 * file. This catalog has no image in the DB; the DCT draws its sets from it ("Oberflächen aus Katalog").
+	 */
+	public static SurfaceCatalog fromFile() {
 		List<String> lines = new ArrayList<>();
 		try (InputStream in = SurfaceCatalog.class.getResourceAsStream(RESOURCE)) {
 			if (in == null) {

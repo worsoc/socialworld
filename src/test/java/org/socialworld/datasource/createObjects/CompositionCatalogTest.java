@@ -40,12 +40,12 @@ class CompositionCatalogTest {
 
 	@Test
 	void theCatalog_isReadWithoutProblems() {
-		assertThat(CompositionCatalog.load().getProblems()).isEmpty();
+		assertThat(CompositionCatalog.fromFile().getProblems()).isEmpty();
 	}
 
 	@Test
 	void everyConcreteItemClass_hasItsComposition_andTheCatalogNoOther() throws Exception {
-		CompositionCatalog catalog = CompositionCatalog.load();
+		CompositionCatalog catalog = CompositionCatalog.fromFile();
 		List<String> missing = new ArrayList<>();
 		List<String> classes = new ArrayList<>();
 		for (Class<? extends Item> type : ConcreteItemClasses.find()) {
@@ -65,7 +65,7 @@ class CompositionCatalogTest {
 	// body build concept B2 (2026-11-25): the humans are in the catalog as Human.<build>
 	@Test
 	void everyBodyBuild_hasItsRecipe_andNoOtherHumanIsThere() {
-		CompositionCatalog catalog = CompositionCatalog.load();
+		CompositionCatalog catalog = CompositionCatalog.fromFile();
 		List<String> humanKeys = new ArrayList<>();
 		for (String name : catalog.classNames()) {
 			if (CompositionCatalog.isHumanKey(name)) humanKeys.add(name);
@@ -80,7 +80,7 @@ class CompositionCatalogTest {
 
 	@Test
 	void everyRecipe_addsUpTo100_withKnownMaterials() {
-		CompositionCatalog catalog = CompositionCatalog.load();
+		CompositionCatalog catalog = CompositionCatalog.fromFile();
 		for (String className : catalog.classNames()) {
 			for (Recipe recipe : catalog.get(className)) {
 				int sum = 0;

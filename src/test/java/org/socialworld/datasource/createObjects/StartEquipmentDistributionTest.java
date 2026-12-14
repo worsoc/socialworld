@@ -57,7 +57,7 @@ class StartEquipmentDistributionTest {
 
 	@Test
 	void all100_areEquipped_nothingFallsToTheFeet_liquidsAreInTheirContainers() throws Exception {
-		StartEquipmentCatalog catalog = StartEquipmentCatalog.load();
+		StartEquipmentCatalog catalog = StartEquipmentCatalog.fromFile();
 		int placed = 0, leftOut = 0, dropped = 0, breads = 0, inContainers = 0, liquidsIn = 0;
 		List<String> liquidsWithout = new ArrayList<>();
 		List<String> droppedNames = new ArrayList<>();

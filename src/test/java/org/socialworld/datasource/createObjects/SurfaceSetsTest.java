@@ -38,19 +38,19 @@ class SurfaceSetsTest {
 
 	@Test
 	void theSetsOfTheSurfaces_followTheSetsOfTheComposition_andFitIntoTheTable() {
-		SurfaceSets plan = SurfaceSets.plan(SurfaceCatalog.load());
+		SurfaceSets plan = SurfaceSets.plan(SurfaceCatalog.fromFile());
 		assertThat(SurfaceSets.FIRST_SET_ID).isEqualTo(CompositionSets.MAX_SET_ID).isEqualTo(1000);
 		assertThat(plan.kinds).isNotEmpty();
 		assertThat(plan.kinds.get(0).setID).isEqualTo(SurfaceSets.FIRST_SET_ID);
 		assertThat(plan.fits()).isTrue();
 		assertThat(plan.lastSetID).isEqualTo(SurfaceSets.FIRST_SET_ID + plan.kinds.size() - 1);
 		// the composition stays below: its plan ends before the surfaces begin
-		assertThat(CompositionSets.plan(CompositionCatalog.load()).lastSetID).isLessThan(SurfaceSets.FIRST_SET_ID);
+		assertThat(CompositionSets.plan(CompositionCatalog.fromFile()).lastSetID).isLessThan(SurfaceSets.FIRST_SET_ID);
 	}
 
 	@Test
 	void everyKey_getsFiveVariants_withAValidKey_andEverySetAddsUpTo100() {
-		SurfaceCatalog catalog = SurfaceCatalog.load();
+		SurfaceCatalog catalog = SurfaceCatalog.fromFile();
 		SurfaceSets plan = SurfaceSets.plan(catalog);
 		Map<String, Integer> variants = new HashMap<>();
 		for (CompositionSets.KindRow kind : plan.kinds) {

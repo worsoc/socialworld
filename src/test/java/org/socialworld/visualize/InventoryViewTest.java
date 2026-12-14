@@ -31,6 +31,7 @@ import org.socialworld.calculation.SimulationCluster;
 import org.socialworld.core.IAccessToken;
 import org.socialworld.datasource.createObjects.MassAssignment;
 import org.socialworld.datasource.mariaDB.DatabaseAssumptions;
+import org.socialworld.datasource.tablesSimulation.catalogs.TableCatAppearance;
 import org.socialworld.objects.Human;
 import org.socialworld.objects.SimulationObject_Type;
 import org.socialworld.objects.StateHuman;
@@ -243,6 +244,8 @@ class InventoryViewTest {
 	@Test
 	void theSurfaceAndTheMainValuesOfTheFeatures_standAfterTheMaterial() {
 		DatabaseAssumptions.assumeDatabaseIsAvailable();
+		// the features come from swcat_appearance (catalogs in the DB, C3, 2026-12-09)
+		DatabaseAssumptions.assumeTablesAreFilled(TableCatAppearance::new);
 		// appearance build plan B2.8 (2026-12-09): the surface is the composition (A7a) or a set of its own
 		Knife cloth = knifeWith(set(Material.linen, 60, Material.wool, 40), set(Material.linen, 60, Material.wool, 40));
 		assertThat(InventoryView.properties(cloth, AccessTokenVisualize.getValid())).startsWith(

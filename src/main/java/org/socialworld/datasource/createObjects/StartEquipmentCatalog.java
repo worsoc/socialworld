@@ -28,15 +28,18 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
+import java.util.TreeSet;
 
 import org.socialworld.attributes.properties.Material;
+import org.socialworld.datasource.tablesSimulation.catalogs.TableCatStartEquipment;
 import org.socialworld.objects.concrete.clothes.Glove;
 import org.socialworld.objects.concrete.clothes.Shoe;
 import org.socialworld.objects.concrete.clothes.Sock;
 
 /**
  * The start equipment of the 100 characters (inventory concept V3, 2026-11-23), read from equipment.csv next to
- * characters.csv (later from the database, D6):
+ * characters.csv; since 2026-12-09 the simulation reads its image swcat_startequipment (catalogs in the DB):
  * <ul>
  * <li>{@code kit;<name>;<clothes>} a set of clothes; a shoe, sock or glove stands for a pair</li>
  * <li>{@code <no>;<kit>;<more clothes>;<items>;<flags>} the equipment of character no; {@code Container(Liquid)} is
@@ -62,7 +65,53 @@ public final class StartEquipmentCatalog {
 		"plantparts", "animalparts", "solids"
 	};
 
-	public enum Side { none, left, right }
+	/**
+	 * The side of a piece; since 2026-12-09 with a fixed number for swcat_startequipment (catalogs in the DB, E4),
+	 * which does not depend on the order of the values.
+	 */
+	public enum Side {
+		none(0), left(1), right(2);
+
+		private final int index;
+
+		Side(int index) {
+			this.index = index;
+		}
+
+		public int getIndex() {
+			return index;
+		}
+
+		/** @return the side with this number, null for an unknown number (none is a real side) */
+		public static Side getName(int index) {
+			for (Side side : values()) if (side.index == index) return side;
+			return null;
+		}
+	}
+
+	/**
+	 * Which list of an Entry a row of swcat_startequipment belongs to (catalogs in the DB, E4, 2026-12-09), with a
+	 * fixed number; the Entry keeps its three lists, the part is only needed for the rows.
+	 */
+	public enum Part {
+		clothes(1), item(2), content(3);
+
+		private final int index;
+
+		Part(int index) {
+			this.index = index;
+		}
+
+		public int getIndex() {
+			return index;
+		}
+
+		/** @return the part with this number, null for an unknown number */
+		public static Part getName(int index) {
+			for (Part part : values()) if (part.index == index) return part;
+			return null;
+		}
+	}
 
 	/** One piece of clothing with its side (left and right for the pairs) and the material asked for, if any. */
 	public static final class Piece {
@@ -89,6 +138,7 @@ public final class StartEquipmentCatalog {
 		public final List<Piece> clothes;
 		public final List<String> items;
 		public final List<String> contents;		// the liquids in the containers (they come with V5)
+		/** only from the file; it is applied already (no shoes, no socks), so the rows of the DB do not carry it */
 		public final boolean barefoot;
 		Entry(int number, List<Piece> clothes, List<String> items, List<String> contents, boolean barefoot) {
 			this.number = number;
@@ -104,12 +154,34 @@ public final class StartEquipmentCatalog {
 	private final Map<Integer, Entry> entries = new HashMap<>();
 	private final List<String> problems = new ArrayList<>();
 
+	// the composition the pieces with a material are checked against; only when reading the file
+	private CompositionCatalog composition;
+
+	/**
+	 * The catalog of the simulation: built from swcat_startequipment once (catalogs in the DB, K7, build plan C3,
+	 * 2026-12-09). Without a database, or with an empty table, the catalog is empty and says so in its problems.
+	 */
 	public static synchronized StartEquipmentCatalog getInstance() {
-		if (instance == null) instance = load();
+		if (instance == null) instance = fromDatabase();
 		return instance;
 	}
 
-	static StartEquipmentCatalog load() {
+	private static StartEquipmentCatalog fromDatabase() {
+		try {
+			return fromRows(new TableCatStartEquipment().readAll());
+		} catch (RuntimeException e) {
+			StartEquipmentCatalog empty = new StartEquipmentCatalog();
+			empty.problems.add(TableCatStartEquipment.TABLE_NAME + " not readable: " + e);
+			return empty;
+		}
+	}
+
+	/**
+	 * Reads the file (catalogs in the DB, K7, build plan C3, 2026-12-09): only the DCT and the tests read a catalog
+	 * file; the simulation reads swcat_startequipment. A piece with a material is checked against composition.csv,
+	 * which is read along.
+	 */
+	public static StartEquipmentCatalog fromFile() {
 		List<String> lines = new ArrayList<>();
 		try (InputStream in = StartEquipmentCatalog.class.getResourceAsStream(RESOURCE)) {
 			if (in == null) {
@@ -129,7 +201,12 @@ public final class StartEquipmentCatalog {
 	}
 
 	static StartEquipmentCatalog parse(List<String> lines) {
+		return parse(lines, CompositionCatalog.fromFile());
+	}
+
+	static StartEquipmentCatalog parse(List<String> lines, CompositionCatalog composition) {
 		StartEquipmentCatalog catalog = new StartEquipmentCatalog();
+		catalog.composition = composition;
 		Map<String, List<String>> kits = new HashMap<>();
 		List<String[]> characters = new ArrayList<>();
 
@@ -216,8 +293,8 @@ public final class StartEquipmentCatalog {
 	}
 
 	/** @return whether one of the alternatives of the class in composition.csv has this main material */
-	private static boolean hasAlternativeOf(String simpleName, Material material) {
-		for (CompositionCatalog.Recipe recipe : CompositionCatalog.getInstance().get(simpleName)) {
+	private boolean hasAlternativeOf(String simpleName, Material material) {
+		for (CompositionCatalog.Recipe recipe : composition.get(simpleName)) {
 			if (recipe.parts.get(recipe.indexOfMain()).material == material) return true;
 		}
 		return false;
@@ -260,6 +337,71 @@ public final class StartEquipmentCatalog {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * @return the rows of swcat_startequipment (catalogs in the DB, K3): per character in the order of the numbers
+	 *         first the clothes, then the items, then the contents, each in its order; the class as simple name
+	 */
+	public List<TableCatStartEquipment.Row> toRows() {
+		List<TableCatStartEquipment.Row> rows = new ArrayList<>();
+		for (Integer number : new TreeSet<>(entries.keySet())) {
+			Entry entry = entries.get(number);
+			int lfdNr = 0;
+			for (Piece piece : entry.clothes) {
+				rows.add(new TableCatStartEquipment.Row(number, ++lfdNr, Part.clothes.getIndex(), simpleName(piece.className),
+						piece.side.getIndex(), piece.material.getIndex()));
+			}
+			for (String className : entry.items) {
+				rows.add(new TableCatStartEquipment.Row(number, ++lfdNr, Part.item.getIndex(), simpleName(className),
+						Side.none.getIndex(), Material.nothing.getIndex()));
+			}
+			for (String className : entry.contents) {
+				rows.add(new TableCatStartEquipment.Row(number, ++lfdNr, Part.content.getIndex(), simpleName(className),
+						Side.none.getIndex(), Material.nothing.getIndex()));
+			}
+		}
+		return rows;
+	}
+
+	/**
+	 * The catalog from the rows of swcat_startequipment (K3): the simple class names are resolved as for the file
+	 * (fullClassName); there is no check against composition.csv, the DCT did it before writing. A row with an
+	 * unknown class, part, side or material is left out and named.
+	 */
+	static StartEquipmentCatalog fromRows(List<TableCatStartEquipment.Row> rows) {
+		StartEquipmentCatalog catalog = new StartEquipmentCatalog();
+		if (rows.isEmpty()) catalog.problems.add(TableCatStartEquipment.TABLE_NAME + " is empty");
+		Map<Integer, List<Piece>> clothes = new TreeMap<>();
+		Map<Integer, List<String>> items = new HashMap<>();
+		Map<Integer, List<String>> contents = new HashMap<>();
+		for (TableCatStartEquipment.Row row : rows) {
+			String where = TableCatStartEquipment.TABLE_NAME + " character " + row.characterNo + " row " + row.lfdNr;
+			clothes.computeIfAbsent(row.characterNo, n -> new ArrayList<>());
+			String className = fullClassName(row.className);
+			Part part = Part.getName(row.part);
+			Side side = Side.getName(row.side);
+			Material material = Material.getName(row.material);
+			if (className == null || part == null || side == null
+					|| (material == Material.nothing && row.material != Material.nothing.getIndex())) {
+				catalog.problems.add(where + ": unknown " + (className == null ? "item class " + row.className
+						: part == null ? "part " + row.part : side == null ? "side " + row.side : "material " + row.material));
+				continue;
+			}
+			if (part == Part.clothes) clothes.get(row.characterNo).add(new Piece(className, side, material));
+			else if (part == Part.item) items.computeIfAbsent(row.characterNo, n -> new ArrayList<>()).add(className);
+			else contents.computeIfAbsent(row.characterNo, n -> new ArrayList<>()).add(className);
+		}
+		for (Map.Entry<Integer, List<Piece>> entry : clothes.entrySet()) {
+			int number = entry.getKey();
+			catalog.entries.put(number, new Entry(number, entry.getValue(),
+					items.getOrDefault(number, new ArrayList<>()), contents.getOrDefault(number, new ArrayList<>()), false));
+		}
+		return catalog;
+	}
+
+	private static String simpleName(String fullClassName) {
+		return fullClassName.substring(fullClassName.lastIndexOf('.') + 1);
 	}
 
 	/**

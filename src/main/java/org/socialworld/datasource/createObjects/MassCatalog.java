@@ -31,6 +31,7 @@ import java.util.Map;
 import java.util.Set;
 
 import org.socialworld.attributes.BodyBuild;
+import org.socialworld.datasource.tablesSimulation.catalogs.TableCatMass;
 
 /**
  * The typical mass of the item classes and of the humans by body build (mass concept D4, D6, step 3, 2026-11-27),
@@ -71,12 +72,30 @@ public final class MassCatalog {
 	private final Map<String, Entry> entries = new LinkedHashMap<>();
 	private final List<String> problems = new ArrayList<>();
 
+	/**
+	 * The catalog of the simulation: built from swcat_mass once (catalogs in the DB, K7, build plan C3, 2026-12-09).
+	 * Without a database, or with an empty table, the catalog is empty and says so in its problems.
+	 */
 	public static synchronized MassCatalog getInstance() {
-		if (instance == null) instance = load();
+		if (instance == null) instance = fromDatabase();
 		return instance;
 	}
 
-	static MassCatalog load() {
+	private static MassCatalog fromDatabase() {
+		try {
+			return fromRows(new TableCatMass().readAll());
+		} catch (RuntimeException e) {
+			MassCatalog empty = new MassCatalog();
+			empty.problems.add(TableCatMass.TABLE_NAME + " not readable: " + e);
+			return empty;
+		}
+	}
+
+	/**
+	 * Reads the file (catalogs in the DB, K7, build plan C3, 2026-12-09): only the DCT and the tests read a catalog
+	 * file; the simulation reads swcat_mass.
+	 */
+	public static MassCatalog fromFile() {
 		List<String> lines = new ArrayList<>();
 		try (InputStream in = MassCatalog.class.getResourceAsStream(RESOURCE)) {
 			if (in == null) {
@@ -145,6 +164,33 @@ public final class MassCatalog {
 				continue;
 			}
 			catalog.entries.put(className, new Entry(grams, spread));
+		}
+		return catalog;
+	}
+
+	/** @return the rows of swcat_mass, one per key in the order of the file */
+	public List<TableCatMass.Row> toRows() {
+		List<TableCatMass.Row> rows = new ArrayList<>();
+		for (Map.Entry<String, Entry> entry : entries.entrySet()) {
+			rows.add(new TableCatMass.Row(entry.getKey(), entry.getValue().grams, entry.getValue().spreadPercent));
+		}
+		return rows;
+	}
+
+	/**
+	 * The catalog from the rows of swcat_mass. The DCT checked the rows before writing them; only what cannot be an
+	 * entry (mass below 1 g, spread out of 0 .. MAX_SPREAD) is left out and named.
+	 */
+	static MassCatalog fromRows(List<TableCatMass.Row> rows) {
+		MassCatalog catalog = new MassCatalog();
+		if (rows.isEmpty()) catalog.problems.add(TableCatMass.TABLE_NAME + " is empty");
+		for (TableCatMass.Row row : rows) {
+			if (row.mass < 1 || row.spread < 0 || row.spread > MAX_SPREAD) {
+				catalog.problems.add(TableCatMass.TABLE_NAME + " " + row.className + ": mass " + row.mass + ", spread "
+						+ row.spread + " out of range");
+				continue;
+			}
+			catalog.entries.put(row.className, new Entry(row.mass, row.spread));
 		}
 		return catalog;
 	}

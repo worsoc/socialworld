@@ -36,12 +36,14 @@ import org.socialworld.attributes.properties.MaterialSet;
 import org.socialworld.attributes.properties.Smell;
 import org.socialworld.calculation.ValueProperty;
 import org.socialworld.core.IAccessToken;
+import org.socialworld.datasource.mariaDB.DatabaseAssumptions;
+import org.socialworld.datasource.tablesSimulation.catalogs.TableCatAppearance;
 
 /**
  * The surface of StateAppearance (appearance and features concept A7c, A2, build plan B2.6, 2026-12-09): the
  * private setter the simulation calls through setSomething, the features derived from the surface set, and the read
  * access by the new property names. Without the database: the state is built by its private constructor, as the
- * object nothing is.
+ * object nothing is. The features come from swcat_appearance: the test that reads them needs the filled table.
  */
 class StateAppearanceSurfaceTest {
 
@@ -92,6 +94,8 @@ class StateAppearanceSurfaceTest {
 
 	@Test
 	void theFeatures_followTheSurfaceSet_andAreReadByTheirNames() throws Exception {
+		// since 2026-12-09 the state reads the table of the appearance from swcat_appearance (catalogs in the DB, C3)
+		DatabaseAssumptions.assumeTablesAreFilled(TableCatAppearance::new);
 		StateAppearance state = withoutTable();
 		MaterialSet linenAndWool = new MaterialSet();
 		linenAndWool.add(Material.linen, 60);

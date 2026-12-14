@@ -221,6 +221,13 @@ public class StateAppearance extends State {
 		if (this.features == null) deriveFeatures();
 	}
 
+	/**
+	 * The features follow from the surface set through the table of the appearance, swcat_appearance (catalogs in the
+	 * DB, principle 8, K9, 2026-12-09). It is a material table, not a start catalog: it holds what holds for every
+	 * piece of a material, always (like the values in the enum Material), so it is read when creating, when loading
+	 * and in the run. The state of the instance is its surface set, which is saved; the features are derived, not
+	 * saved, so a correction of appearance.csv (after "Kataloge in DB") holds for saved worlds as well.
+	 */
 	private void deriveFeatures() {
 		this.features = AppearanceFeatures.of(this.surfaceSet, AppearanceCatalog.getInstance()::get);
 	}

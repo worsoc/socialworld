@@ -36,7 +36,7 @@ import org.socialworld.datasource.tablesSimulation.propertySets.TableKindMateria
  */
 class CompositionSetsTest {
 
-	private static final CompositionCatalog CATALOG = CompositionCatalog.load();
+	private static final CompositionCatalog CATALOG = CompositionCatalog.fromFile();
 	private static final CompositionSets PLAN = CompositionSets.plan(CATALOG);
 
 	@Test

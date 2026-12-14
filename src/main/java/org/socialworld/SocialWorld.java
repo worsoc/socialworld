@@ -20,6 +20,7 @@ package org.socialworld;
 
 
 import org.socialworld.actions.AbstractAction;
+import org.socialworld.attributes.ActualTime;
 import org.socialworld.attributes.AttributeArray;
 import org.socialworld.core.RunningSaving;
 import org.socialworld.core.Simulation;
@@ -53,6 +54,27 @@ public class SocialWorld  {
 	}
 */	
 	
+	/**
+	 * TEMPORARY test aid (2026-12-14), to be removed again: the start waits until this second of the minute, so
+	 * second 0 comes a few seconds later, while the world is still being created or loaded. It shows that the run
+	 * then waits for the next full minute (Simulation.startsNow, worldReady). -1 switches it off.
+	 */
+	private static final int TEST_START_AT_SECOND = 45;
+
+	private static void waitForTestStartSecond() {
+		if (TEST_START_AT_SECOND < 0) return;
+		System.out.println("TEST: the start waits for second " + TEST_START_AT_SECOND + " (SocialWorld.TEST_START_AT_SECOND)");
+		while (ActualTime.asTime().getSecond() != TEST_START_AT_SECOND) {
+			try {
+				Thread.sleep(100);
+			} catch (InterruptedException e) {
+				Thread.currentThread().interrupt();
+				return;
+			}
+		}
+		System.out.println("TEST: waited, the start begins at " + java.time.LocalTime.now().withNano(0));
+	}
+
 	public static void main(String[] args)
 	{
 		//System.out.println("Headless: " + java.awt.GraphicsEnvironment.isHeadless());
@@ -84,6 +106,7 @@ public class SocialWorld  {
 		
 //		test();
 		
+		waitForTestStartSecond();
 		if (!simulation.startSimulation()) {
 			// refused at the start (e.g. the cache of swstate_composition was read before the start emptied the table,
 			// body build concept 9.1); the reason is in the console

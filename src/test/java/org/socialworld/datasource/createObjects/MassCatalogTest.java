@@ -37,24 +37,24 @@ class MassCatalogTest {
 
 	@Test
 	void theCatalog_isReadWithoutProblems() {
-		assertThat(MassCatalog.load().getProblems()).isEmpty();
+		assertThat(MassCatalog.fromFile().getProblems()).isEmpty();
 	}
 
 	@Test
 	void everyConcreteItemClass_andEveryBodyBuild_hasItsMass_andTheCatalogNoOther() throws Exception {
-		MassCatalog catalog = MassCatalog.load();
+		MassCatalog catalog = MassCatalog.fromFile();
 		List<String> expected = new ArrayList<>();
 		for (Class<? extends Item> type : ConcreteItemClasses.find()) expected.add(type.getSimpleName());
 		for (BodyBuild build : BodyBuild.values()) expected.add(CompositionCatalog.humanKey(build));
 
 		assertThat(catalog.classNames()).containsExactlyInAnyOrderElementsOf(expected);
 		// the same keys as the composition, so every instance that gets a composition gets a mass too
-		assertThat(catalog.classNames()).containsExactlyInAnyOrderElementsOf(CompositionCatalog.load().classNames());
+		assertThat(catalog.classNames()).containsExactlyInAnyOrderElementsOf(CompositionCatalog.fromFile().classNames());
 	}
 
 	@Test
 	void theOldMasses_areTakenOver() {
-		MassCatalog catalog = MassCatalog.load();
+		MassCatalog catalog = MassCatalog.fromFile();
 		assertThat(catalog.get("Hammer").grams).isEqualTo(800);
 		assertThat(catalog.get("Axe").grams).isEqualTo(1800);
 		assertThat(catalog.get("Knife").grams).isEqualTo(150);

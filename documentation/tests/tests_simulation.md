@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): the running simulation core: start, attributes, core, actions, objects.
 
-**46 test classes, 213 tests.**
+**48 test classes, 219 tests.**
 
 ## Overview
 
@@ -23,6 +23,8 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Core | `ActionEventTimingTest` | 9 | fixed intervals between the events of a running action, one event for single actions | – |
 | Core | `ObjectMasterRemoveTest` | 3 | only a valid token of the cluster inventory may take objects out of the simulation | – |
 | Core | `StartLoadingTest` | 4 | loading builds and links the saved objects anew: created and equipped, saved into memory, read, built, linked and saved again give the same rows; a class that is not of the type is not built; a saved offset other than the place's and a held object on no place are problems | no database |
+| Core | `SimulationStartTimeTest` | 2 | the run starts at second 0 only when the world is ready; at any other second never | – |
+| Core | `StartCatalogsTest` | 4 | the catalog tables a start needs (creating all four swcat_, loading swcat_appearance) and the refusal line for an empty or unreadable one | – |
 | Core | `RunningSavingTest` | 4 | saving the running world: the objects are collected and saved while the threads stand at the gate, then they go on; a thread that does not stop means nothing is saved; a failing step and an exception are reported, and the threads go on | – |
 | Core | `SocialWorldThreadPauseTest` | 4 | the gate of the pause: `pauseAll` stops every loop at its gate, `resumeAll` lets them go on; a thread that does not come to the gate lets the pause fail and the others go on; a stopped thread is not waited for; a thread of the simulation cannot pause all | – |
 | Core | `ObjectMasterIdRangeTest` | 11 | every type keeps to its band of 10000 IDs; beyond it the simulation stops; the perception jumps from band to band; the highest given ID counts only types with objects | – |
@@ -302,6 +304,36 @@ Taking an object out of the simulation belongs to the `ObjectMaster` since 2026-
 
 - **Not checked:** a running or finished action and ending one by `requestStop()`, because starting an action needs a simulation object and the display.
 
+### `SimulationStartTimeTest`
+
+`src/test/java/org/socialworld/core/SimulationStartTimeTest.java`
+
+The threads of the simulation start before the world is created and before the rule pools are read; `waitForStartTime` waits for second 0. Since 2026-12-14 it starts the run there only when `worldReady` is set (end of `startSimulation`); a second 0 during creating or loading postpones the start to the next full minute and prints that once. The decision is `Simulation.startsNow(second, worldReady)`.
+
+| Test | Checks |
+|---|---|
+| `atSecond0_theRunStartsOnlyWhenTheWorldIsReady` | second 0: starts with a ready world, not without |
+| `atAnyOtherSecond_theRunDoesNotStart` | seconds 1 .. 59: never, ready or not |
+
+- **Not checked:** the waiting itself and the notice (thread and clock); a run started around second 40 with "Welt verwerfen" shows it.
+- **Needs:** no database.
+
+### `StartCatalogsTest`
+
+`src/test/java/org/socialworld/core/StartCatalogsTest.java`
+
+The simulation reads no catalog file (catalogs in the DB, K6, build plan C5, 2026-12-09): right after `WorldStart.decide`, `Simulation.startSimulation` asks `StartCatalogs.refusalInDatabase` and does not start if a needed `swcat_` table is empty or cannot be read. Creating needs `swcat_appearance`, `swcat_mass`, `swcat_bodybuild`, `swcat_startequipment`; loading only `swcat_appearance`.
+
+| Test | Checks |
+|---|---|
+| `creatingNeedsAllFour_loadingOnlyTheAppearance` | the two lists in their order |
+| `allFilled_refusesNothing` | no refusal when every table has rows |
+| `anEmptyNeededTable_refusesTheStart_withItsName` | empty swcat_mass: "Start refused: swcat_mass is empty. Press \"Kataloge in DB\" in the DCT." when creating, nothing when loading |
+| `aTableThatCannotBeRead_refusesTheStart_also` | a count below 0: "… cannot be read …" |
+
+- **Not checked:** the counting in the database (`refusalInDatabase`) and the refusal in the running start; that is a run with an empty table.
+- **Needs:** no database.
+
 ### `RunningSavingTest`
 
 `src/test/java/org/socialworld/core/RunningSavingTest.java`
@@ -540,7 +572,7 @@ The connections of `objects/connections` (from 2023, unused until 2026-11-23) ca
 
 `src/test/java/org/socialworld/objects/concrete/StateAppearanceSurfaceTest.java`
 
-The surface of `StateAppearance` (appearance and features concept A2, A7c, build plan B2.6, 2026-12-09). The state holds the surface set (saved in `swstate_appearance.surface_set_id`, read in `init`) and the features derived from it with appearance.csv (`AppearanceFeatures.of(MaterialSet, …)`, not saved). The simulation sets the set of a new instance through `HiddenSimulationObject.setSomething` and the private `setSurfaceSet`, like `StateComposition.setMaterialSet`. New property names: `stateAppearance_surfaceSet` (1105051), per feature `stateAppearance_<feature>Set` (1105061 ..) and `stateAppearance_main<Feature>` (1105071 ..); the brightness (1105062, 1105072) follows with the colours (B3). The state is built by its private constructor, as the object nothing is.
+The surface of `StateAppearance` (appearance and features concept A2, A7c, build plan B2.6, 2026-12-09). The state holds the surface set (saved in `swstate_appearance.surface_set_id`, read in `init`) and the features derived from it with the table of the appearance (since 2026-12-09 from `swcat_appearance`, catalogs in the DB C3) (`AppearanceFeatures.of(MaterialSet, …)`, not saved). The simulation sets the set of a new instance through `HiddenSimulationObject.setSomething` and the private `setSurfaceSet`, like `StateComposition.setMaterialSet`. New property names: `stateAppearance_surfaceSet` (1105051), per feature `stateAppearance_<feature>Set` (1105061 ..) and `stateAppearance_main<Feature>` (1105071 ..); the brightness (1105062, 1105072) follows with the colours (B3). The state is built by its private constructor, as the object nothing is.
 
 | Test | Checks |
 |---|---|
@@ -549,7 +581,7 @@ The surface of `StateAppearance` (appearance and features concept A2, A7c, build
 | `theFeatures_followTheSurfaceSet_andAreReadByTheirNames` | linen 60 + wool 40: surface set, main gloss, main hardness soft, smell set; then iron: main hardness hard |
 | `everyFeatureButTheBrightness_hasASetAndAMainValue` | the 14 names belong to `stateAppearance`; no name for the brightness yet |
 
-- **Needs:** appearance.csv in the resources; no database.
+- **Needs:** for `theFeatures_followTheSurfaceSet_andAreReadByTheirNames` a filled `swcat_appearance` (skips otherwise, `assumeTablesAreFilled`); the other tests no database.
 
 ### `AllItemsInitStateTest`
 
