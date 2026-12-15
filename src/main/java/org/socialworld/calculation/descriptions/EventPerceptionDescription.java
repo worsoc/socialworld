@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2020  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -17,13 +18,20 @@
  */
 package org.socialworld.calculation.descriptions;
 
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 
 import org.socialworld.calculation.Expression;
 import org.socialworld.calculation.expressions.CreateKnowledgeElementExpression;
 import org.socialworld.calculation.functions.FunctionByExpression;
 import org.socialworld.core.EventType;
+import org.socialworld.datasource.createObjects.EventSensesCatalog;
+import org.socialworld.datasource.createObjects.InterpretationCatalog;
 import org.socialworld.datasource.parsing.JsonEventPerceptionDescription;
+import org.socialworld.datasource.parsing.JsonExtractionStep;
+import org.socialworld.knowledge.KnowledgeFact_Criterion;
+import org.socialworld.knowledge.MaterialInterpretation;
 import com.google.gson.Gson;
 
 public class EventPerceptionDescription extends DescriptionBase {
@@ -62,12 +70,20 @@ public class EventPerceptionDescription extends DescriptionBase {
 			return;
 		}
 		
+		// the senses of the event and the tuned numbers, only for rules with an interpretation (build plan M11 N9)
+		Set<KnowledgeFact_Criterion> perceivable = EnumSet.noneOf(KnowledgeFact_Criterion.class);
+		MaterialInterpretation.Parameters parameters = null;
+		if (hasInterpretation()) {
+			if (this.eventType != null) perceivable = EventSensesCatalog.getInstance().features(this.eventType);
+			parameters = parametersOf(InterpretationCatalog.getInstance());
+		}
+
 		// 2. Wir gehen die geladenen JSON-Entries durch (analog zu den Reactions)
 		for (EventPerceptionDescriptionEntry entry : this.entrys) {
 			
 			// 3. Native Erzeugung der EINEN, kombinierten Gesamt-Expression für dieses Entry
 			// Hier übergeben wir das Entry an unseren neuen, fetten GSON-Konstruktor
-			Expression startExpression = new CreateKnowledgeElementExpression(entry);
+			Expression startExpression = new CreateKnowledgeElementExpression(entry, perceivable, parameters);
 			
 			// 4. Die lauffähige Funktion allokationsfrei in der Basisklasse registrieren
 			if (startExpression.isValid()) {
@@ -76,6 +92,27 @@ public class EventPerceptionDescription extends DescriptionBase {
 		}
 	}
 	
+	/** @return true if an extraction of an entry has the category "interpretation" */
+	private boolean hasInterpretation() {
+		for (EventPerceptionDescriptionEntry entry : this.entrys) {
+			if (entry == null || entry.extractions == null) continue;
+			for (JsonExtractionStep step : entry.extractions) {
+				if (step != null && "interpretation".equals(step.category)) return true;
+			}
+		}
+		return false;
+	}
+
+	/** @return the tuned numbers of the interpretation (F1); null if one is missing */
+	static MaterialInterpretation.Parameters parametersOf(InterpretationCatalog catalog) {
+		double k = catalog.get(InterpretationCatalog.EXPERIENCE_DAMPING);
+		double threshold = catalog.get(InterpretationCatalog.THRESHOLD);
+		double weight = catalog.get(InterpretationCatalog.NEIGHBOUR_WEIGHT);
+		double distance = catalog.get(InterpretationCatalog.COLOUR_DISTANCE);
+		if (Double.isNaN(k) || Double.isNaN(threshold) || Double.isNaN(weight) || Double.isNaN(distance)) return null;
+		return new MaterialInterpretation.Parameters(k, threshold, weight, distance);
+	}
+
 	/**
 	 * Ermittelt das Maximum aus den String-Entries und gleicht es mit dem 
 	 * int-Feld des Top-Level-Objekts für die Wahrnehmung ab.

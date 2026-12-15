@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -36,6 +37,10 @@ import org.socialworld.objects.NoSimulationObject;
 import org.socialworld.objects.SimulationObject;
 import org.socialworld.objects.StateAnimal;
 import org.socialworld.objects.access.HiddenAnimal;
+import org.socialworld.objects.WriteAccessToSimulationObject;
+import org.socialworld.attributes.properties.Material;
+import org.socialworld.datasource.createObjects.InterpretationCatalog;
+import org.socialworld.knowledge.MaterialEncounter;
 
 /**
  * Changes the own inventory by the events of taking and dropping (inventory concept V4, 2026-11-23).
@@ -51,6 +56,10 @@ import org.socialworld.objects.access.HiddenAnimal;
  * set (V5):     an item of a hand goes to a place: onto it if it fits and is free, else into the container there.
  * get (V5):     an item on a place or in a container of the holder (or the object on a place) goes into a free hand.
  * If a condition is not met, nothing happens (debug line with OUTPUT_DEBUG_INVENTORY).
+ * <p>
+ * Taking, getting and eating up teach the holder the material of the thing (concept appearance and features 7b.6,
+ * D2, F4, build plan M11 N10): one encounter with its main material and all its features. Dropping, switching and
+ * setting teach nothing: the thing was in the hand before.
  */
 public final class InventoryCalculator implements IObjectReceiver {
 
@@ -62,6 +71,9 @@ public final class InventoryCalculator implements IObjectReceiver {
 
 	private static InventoryCalculator instance;
 	private static AccessTokenInventoryCalculator token = AccessTokenInventoryCalculator.getValid();
+
+	/** the cap of the images (swcat_interpretation, D6); 0: not read yet, -1: missing, nothing is learned */
+	private int imageCap = 0;
 
 	private InventoryCalculator() {
 	}
@@ -129,7 +141,8 @@ public final class InventoryCalculator implements IObjectReceiver {
 		if (hand == InventoryPlace.noWhere) return noChange("take: no free hand for item " + item.getObjectID(), holder);
 
 		if (!hiddenWriteAccess.putToInventory(hand, item)) return noChange("take: put refused", holder);
-		debug("take: " + holder.getObjectID() + " takes " + item.getObjectID() + " into " + hand);
+		boolean learned = learnFrom(hiddenWriteAccess, item, imageCap());
+		debug("take: " + holder.getObjectID() + " takes " + item.getObjectID() + " into " + hand + (learned ? ", learned" : ""));
 		return INVENTORY_CALCULATOR_RETURNS_CHANGED;
 	}
 
@@ -156,9 +169,35 @@ public final class InventoryCalculator implements IObjectReceiver {
 		if (!isEatenUp(food)) return noChange("eatUp: nothing eatable in the mouth", holder);
 		SimulationObject removed = hiddenWriteAccess.removeFromInventory(InventoryPlace.mouth);
 		if (removed != food) return noChange("eatUp: remove refused", holder);
+		learnFrom(hiddenWriteAccess, food, imageCap());	// before the food leaves the simulation
 		ObjectMaster.getInstance().removeSimulationObject(token, food);
 		debug("eatUp: " + holder.getObjectID() + " has eaten " + food.getObjectID() + " " + food.getClass().getSimpleName());
 		return INVENTORY_CALCULATOR_RETURNS_CHANGED;
+	}
+
+	/**
+	 * One encounter with the material of the thing (build plan M11 N10): its main material and all its features, as
+	 * StartCreation does with the own things. Through the write access of the holder (grant materialImages).
+	 *
+	 * @param cap the cap of the images; below 1 nothing is learned
+	 * @return true if the holder learned
+	 */
+	static boolean learnFrom(HiddenAnimal holder, SimulationObject thing, int cap) {
+		if (cap < 1 || holder == null || thing == null || !thing.isSimulationObject()) return false;
+		Material material = MaterialEncounter.mainMaterialOf(thing, token);
+		if (material == Material.nothing) return false;
+		return holder.learnMaterial(material, MaterialEncounter.featuresOf(thing, token), 1, cap)
+				== WriteAccessToSimulationObject.WRITE_ACCESS_RETURNS_SUCCESS;
+	}
+
+	/** @return the cap of the images, read once from swcat_interpretation; -1 if it is missing */
+	private int imageCap() {
+		if (imageCap == 0) {
+			double cap = InterpretationCatalog.getInstance().get(InterpretationCatalog.IMAGE_CAP);
+			imageCap = Double.isNaN(cap) ? -1 : Math.max(1, (int) Math.round(cap));
+			if (imageCap < 0) System.err.println("InventoryCalculator: imageCap missing in swcat_interpretation, nothing is learned");
+		}
+		return imageCap;
 	}
 
 	/** what is eaten up at the end of a meal: an eatable simulation object (whole, D3) */
@@ -255,7 +294,8 @@ public final class InventoryCalculator implements IObjectReceiver {
 		if (container.isSimulationObject()) container.takeOut(token, item);
 		else hiddenWriteAccess.removeFromInventory(placeOfItem);
 		if (!hiddenWriteAccess.putToInventory(hand, item)) return noChange("get: put refused", holder);
-		debug("get: " + holder.getObjectID() + " takes " + item.getObjectID() + " into " + hand);
+		boolean learned = learnFrom(hiddenWriteAccess, item, imageCap());
+		debug("get: " + holder.getObjectID() + " takes " + item.getObjectID() + " into " + hand + (learned ? ", learned" : ""));
 		return INVENTORY_CALCULATOR_RETURNS_CHANGED;
 	}
 

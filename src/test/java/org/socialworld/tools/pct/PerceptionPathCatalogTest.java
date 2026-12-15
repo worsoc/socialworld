@@ -1,3 +1,21 @@
+/*
+ * Social World
+ * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.tools.pct;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -27,8 +45,11 @@ public class PerceptionPathCatalogTest {
   void noFilter_findsAllPathsOfTheGenerator() {
     PerceptionGeneration generation = new PerceptionGeneration();
 
-    assertThat(find(PerceptionPathFilter.NONE)).hasSize(
-        generation.generateAllValuePaths(CAUSER).size() + generation.generateAllPropertyPaths(CAUSER).size());
+    // build plan M11 N11: the paths that read the material are replaced by the interpretations of the things
+    List<PerceptionPath> properties = generation.generateAllPropertyPaths(CAUSER);
+    long readingMaterial = properties.stream().filter(path -> path.getCriterion() == MATERIAL).count();
+    assertThat(find(PerceptionPathFilter.NONE)).hasSize((int) (generation.generateAllValuePaths(CAUSER).size()
+        + properties.size() - readingMaterial + PerceptionPathCatalog.interpretationsOf(properties).size()));
   }
 
   @Test
@@ -36,8 +57,9 @@ public class PerceptionPathCatalogTest {
     List<PerceptionPath> values = find(PerceptionPathFilter.NONE.withKind(Kind.VALUE));
     List<PerceptionPath> properties = find(PerceptionPathFilter.NONE.withKind(Kind.PROPERTY));
 
-    assertThat(values).isNotEmpty().noneMatch(PerceptionPath::isProperty);
-    assertThat(properties).isNotEmpty().allMatch(PerceptionPath::isProperty);
+    assertThat(values).isNotEmpty().noneMatch(PerceptionPath::hasCriterion);
+    // the interpretations give knowledge of a criterion too, so they count with the properties
+    assertThat(properties).isNotEmpty().allMatch(PerceptionPath::hasCriterion);
     assertThat(values.size() + properties.size()).isEqualTo(find(PerceptionPathFilter.NONE).size());
   }
 
@@ -46,7 +68,7 @@ public class PerceptionPathCatalogTest {
     assertThat(find(PerceptionPathFilter.NONE.withCriterion(COLOUR)))
         .isNotEmpty().allMatch(path -> path.getCriterion() == COLOUR);
     assertThat(find(PerceptionPathFilter.NONE.withCriterion(MATERIAL)))
-        .isNotEmpty().allMatch(path -> path.getCriterion() == MATERIAL);
+        .isNotEmpty().allMatch(path -> path.getCriterion() == MATERIAL && path.isInterpretation());
   }
 
   @Test
@@ -69,8 +91,10 @@ public class PerceptionPathCatalogTest {
   void text_searchesInNameAndSteps_withoutCase() {
     assertThat(find(PerceptionPathFilter.NONE.withText("INVENTORY_CAP"))).isNotEmpty()
         .allMatch(path -> path.toString().contains("inventory_cap"));
-    assertThat(find(PerceptionPathFilter.NONE.withText("  getMainMaterial "))).isNotEmpty()
-        .allMatch(path -> path.toString().contains("getMainMaterial"));
+    // the material is no longer read (M12b): no path leads to getMainMaterial
+    assertThat(find(PerceptionPathFilter.NONE.withText("  getMainMaterial "))).isEmpty();
+    assertThat(find(PerceptionPathFilter.NONE.withText(" SOGN_184549375.MATERIAL"))).isNotEmpty()
+        .allMatch(PerceptionPath::isInterpretation);
     assertThat(find(PerceptionPathFilter.NONE.withText("noSuchThingAnywhere"))).isEmpty();
   }
 
@@ -95,8 +119,8 @@ public class PerceptionPathCatalogTest {
 
     property.withKind(Kind.VALUE);
 
-    assertThat(find(property)).allMatch(PerceptionPath::isProperty);
-    assertThat(find(PerceptionPathFilter.NONE)).anyMatch(path -> !path.isProperty());
+    assertThat(find(property)).allMatch(PerceptionPath::hasCriterion);
+    assertThat(find(PerceptionPathFilter.NONE)).anyMatch(path -> !path.hasCriterion());
   }
 
   @Test
@@ -120,6 +144,31 @@ public class PerceptionPathCatalogTest {
   void groupName_comesFromTheConstant() {
     assertThat(CATALOG.getGroupName(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_ANIMALS)).isEqualTo("ALL_ANIMALS");
     assertThat(CATALOG.getGroupName(12345)).isEqualTo("12345");
+  }
+
+  @Test
+  void theMaterial_isOfferedAsInterpretationOfTheThings_cutBeforeTheAppearance_withoutDoubles() {
+    List<PerceptionPath> interpretations = find(PerceptionPathFilter.NONE.withCriterion(MATERIAL));
+    PerceptionPath cap = PerceptionPath.interpretation(MATERIAL, "inventory_cap.SOGN_184549375.material", Arrays.asList(
+        "GETVal(event_params)",
+        "GETVal(event_causer)#IsElem(50331647)",
+        "GETProp(stateInventory)",
+        "GETProp(stateInventory_inventory)",
+        "GETProp(inventory_cap)#IsElem(184549375)"));
+
+    assertThat(interpretations).contains(cap);
+    assertThat(interpretations).noneMatch(path -> path.getSteps().contains("GETProp(stateAppearance)")
+        || path.getSteps().contains("GETProp(stateComposition)"));
+    assertThat(interpretations).extracting(PerceptionPath::getSteps).doesNotHaveDuplicates();
+    // the causer itself shows features, so it can be interpreted too (rule 508/40, M12e)
+    assertThat(interpretations).anyMatch(path -> path.getSteps().size() == 2);
+  }
+
+  @Test
+  void theLabelOfAnInterpretation_endsOnMaterial() {
+    assertThat(PerceptionPathCatalog.labelOf("inventory_cap.SOGN_184549375.mainGloss")).isEqualTo("inventory_cap.SOGN_184549375.material");
+    assertThat(PerceptionPathCatalog.labelOf("mainGloss")).isEqualTo("material");
+    assertThat(PerceptionPathCatalog.labelOf("")).isEqualTo("material");
   }
 
   @Test

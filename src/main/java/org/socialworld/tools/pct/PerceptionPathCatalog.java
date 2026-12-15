@@ -1,3 +1,21 @@
+/*
+ * Social World
+ * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.tools.pct;
 
 import java.lang.reflect.Field;
@@ -5,11 +23,13 @@ import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.socialworld.knowledge.KnowledgeFact_Criterion;
 import org.socialworld.objects.GroupingOfSimulationObjects;
 
 /**
@@ -71,8 +91,42 @@ public final class PerceptionPathCatalog {
 	private List<PerceptionPath> generate(String subjectValueName) {
 		List<PerceptionPath> paths = new ArrayList<PerceptionPath>();
 		paths.addAll(generation.generateAllValuePaths(subjectValueName));
-		paths.addAll(generation.generateAllPropertyPaths(subjectValueName));
+		List<PerceptionPath> properties = generation.generateAllPropertyPaths(subjectValueName);
+		for (PerceptionPath path : properties) {
+			if (path.getCriterion() != MATERIAL) paths.add(path);
+		}
+		paths.addAll(interpretationsOf(properties));
 		return Collections.unmodifiableList(paths);
+	}
+
+	/** the criterion material: not read by the perception, but interpreted (M12b) */
+	static final int MATERIAL = KnowledgeFact_Criterion.material.getIndex();
+	private static final String APPEARANCE_STEP = "GETProp(stateAppearance)";
+	private static final String INTERPRETED_LABEL = "material";
+
+	/**
+	 * The interpretations of the material (concept appearance and features 7c.3, M12b, build plan M11 N11): every
+	 * thing that shows a feature can be interpreted; its path is the path of the feature cut before
+	 * GETProp(stateAppearance), without doubles. The value name ends on "material" instead of the feature.
+	 */
+	static List<PerceptionPath> interpretationsOf(List<PerceptionPath> properties) {
+		Map<List<String>, PerceptionPath> byThing = new LinkedHashMap<List<String>, PerceptionPath>();
+		for (PerceptionPath path : properties) {
+			int cut = path.getSteps().indexOf(APPEARANCE_STEP);
+			if (cut < 2) continue;	// the thing needs a subject before it
+			List<String> toThing = path.getSteps().subList(0, cut);
+			if (byThing.containsKey(toThing)) continue;
+			byThing.put(new ArrayList<String>(toThing),
+					PerceptionPath.interpretation(MATERIAL, labelOf(path.getValueName()), toThing));
+		}
+		return new ArrayList<PerceptionPath>(byThing.values());
+	}
+
+	/** "inventory_cap.SOGN_184549375.mainGloss" gives "inventory_cap.SOGN_184549375.material" */
+	static String labelOf(String featureLabel) {
+		if (featureLabel == null || featureLabel.isEmpty()) return INTERPRETED_LABEL;
+		int dot = featureLabel.lastIndexOf('.');
+		return (dot < 0) ? INTERPRETED_LABEL : featureLabel.substring(0, dot + 1) + INTERPRETED_LABEL;
 	}
 
 	private static Map<Integer, String> readGroupNames() {

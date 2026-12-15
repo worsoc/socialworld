@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2020  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -22,7 +23,9 @@
 package org.socialworld.calculation.expressions;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 
 import org.socialworld.calculation.Expression;
 import org.socialworld.calculation.PropertyUsingAs;
@@ -32,7 +35,9 @@ import org.socialworld.calculation.application.KnowledgeCalculator;
 import org.socialworld.calculation.descriptions.EventPerceptionDescriptionEntry;
 import org.socialworld.calculation.descriptions.ExtractionSlot;
 import org.socialworld.datasource.parsing.JsonExtractionStep;
+import org.socialworld.knowledge.KnowledgeFact_Criterion;
 import org.socialworld.knowledge.KnowledgeFact_Type;
+import org.socialworld.knowledge.MaterialInterpretation;
 
 public class CreateKnowledgeElementExpression extends CreateValue {
 
@@ -58,6 +63,18 @@ public class CreateKnowledgeElementExpression extends CreateValue {
      * Eliminiert das fehleranfällige und CPU-intensive String-Splitting vollständig.
      */
     public CreateKnowledgeElementExpression(EventPerceptionDescriptionEntry entry) {
+        this(entry, EnumSet.noneOf(KnowledgeFact_Criterion.class), null);
+    }
+
+    /**
+     * As above; an extraction with category "interpretation" (build plan M11 N9) gets the features the senses of the
+     * event give and the tuned numbers of the interpretation.
+     *
+     * @param perceivable the features the senses of the event give (swcat_eventsenses, 7b.5)
+     * @param parameters  the tuned numbers (swcat_interpretation); null: an interpretation gives no atom
+     */
+    public CreateKnowledgeElementExpression(EventPerceptionDescriptionEntry entry, Set<KnowledgeFact_Criterion> perceivable,
+            MaterialInterpretation.Parameters parameters) {
         
         // Ruft den Typen-Konstruktor der Vaterklasse (Expression) auf
         super(Type.knowledgeElement);
@@ -153,6 +170,21 @@ public class CreateKnowledgeElementExpression extends CreateValue {
                         currentExpressions.add(new GetValue(token, PropertyUsingAs.knowledgeProperty, extractionPath, actualValueName));
                         currentValueNames.add(actualValueName);
                         
+                        if (currentFactType == null) {
+                            currentFactType = KnowledgeFact_Type.property;
+                        }
+                        break;
+                        
+                    case "interpretation":
+                        // concept appearance and features 7b.2 (D1): the path ends at the thing; the interpretation
+                        // stands in its own orderNr, so the atom holds only the interpreted value
+                        if (currentExpressions.isEmpty()) {
+                            String criterionValueName = Value.VALUE_NAME_KNOWLEDGE_PROPERTY_CRITERION + "_" + pseudoIndexMain;
+                            currentExpressions.add(new Constant(new Value(Type.integer, criterionValueName, step.criterion)));
+                            currentValueNames.add(criterionValueName);
+                        }
+                        currentExpressions.add(new InterpretExpression(extractionPath, actualValueName, perceivable, parameters));
+                        currentValueNames.add(actualValueName);
                         if (currentFactType == null) {
                             currentFactType = KnowledgeFact_Type.property;
                         }

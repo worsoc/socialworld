@@ -147,6 +147,27 @@ public class PerceptionGenerationTest {
     assertThat(propertyPaths()).anyMatch(path -> path.getCriterion() == 4 && path.getSteps().equals(ofTheCap));
   }
 
+  @Test
+  void featurePaths_leadAlsoThroughStateInventory_inventory_theWayOfTheSavedRules() {
+    // build plan M11 N11 (M12a): Inventory reports the eight features too
+    List<String> ofTheCap = Arrays.asList(
+        "GETVal(event_params)",
+        "GETVal(event_causer)#IsElem(50331647)",
+        "GETProp(stateInventory)",
+        "GETProp(stateInventory_inventory)",
+        "GETProp(inventory_cap)#IsElem(184549375)",
+        "GETProp(stateAppearance)",
+        "GETProp(stateAppearance_mainGloss)");
+    assertThat(propertyPaths()).anyMatch(path -> path.getCriterion() == 4 && path.getSteps().equals(ofTheCap));
+  }
+
+  @Test
+  void theSearch_stillFindsThePathsToTheMainMaterial() {
+    // the metadata say what can be asked (M12a); only the PCT does not offer them for reading
+    assertThat(propertyPaths()).anyMatch(path -> path.getCriterion() == 1
+        && path.getSteps().get(path.getSteps().size() - 1).equals("GETFctVal(getMainMaterial)"));
+  }
+
   private List<PerceptionPath> valuePaths() {
     return generation.generateAllValuePaths(Value.VALUE_BY_NAME_EVENT_CAUSER);
   }

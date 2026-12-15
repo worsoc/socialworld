@@ -1,3 +1,21 @@
+/*
+ * Social World
+ * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.tools.pct;
 
 import java.util.ArrayList;
@@ -27,6 +45,7 @@ public final class PerceptionDescriptionReader {
 	private static final Pattern GET_VALUE = Pattern.compile("^GETVal\\((.+)\\)$");
 	private static final String CATEGORY_PROPERTY = "property";
 	private static final String CATEGORY_VALUE = "value";
+	private static final String CATEGORY_INTERPRETATION = "interpretation";
 
 	private static final Gson GSON = new Gson();
 
@@ -67,6 +86,9 @@ public final class PerceptionDescriptionReader {
 				}
 				if (CATEGORY_PROPERTY.equals(step.category)) {
 					paths.add(new PerceptionPath(step.criterion, orEmpty(step.customLabel), "", step.pathSteps));
+				}
+				else if (CATEGORY_INTERPRETATION.equals(step.category)) {
+					paths.add(PerceptionPath.interpretation(step.criterion, orEmpty(step.customLabel), step.pathSteps));
 				}
 				else if (CATEGORY_VALUE.equals(step.category)) {
 					paths.add(new PerceptionPath(PerceptionPath.NO_CRITERION, orEmpty(step.customLabel), orEmpty(step.resultType), step.pathSteps));

@@ -50,10 +50,15 @@ public class KnowledgeProperty extends KnowledgeFact {
 	 * @param certainty 0 .. 100
 	 */
 	public static Value interpretationResult(IEnumProperty concluded, int certainty) {
+		return interpretationResult(VALUE_NAME_INTERPRETATION_RESULT, concluded, certainty);
+	}
+
+	/** As interpretationResult, under the name of the value in the rule (build plan M11 N9). */
+	public static Value interpretationResult(String name, IEnumProperty concluded, int certainty) {
 		ValueArrayList pair = new ValueArrayList();
 		pair.add(new Value(Type.enumProp, VALUE_NAME_INTERPRETED_VALUE, concluded));
 		pair.add(new Value(Type.integer, VALUE_NAME_INTERPRETATION_CERTAINTY, certainty));
-		return new Value(Type.valueList, VALUE_NAME_INTERPRETATION_RESULT, pair);
+		return new Value(Type.valueList, name, pair);
 	}
 	
 	public KnowledgeProperty(Value criterion, ValueArrayList values ) {

@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -27,6 +28,20 @@ import org.socialworld.core.IAccessToken;
 import org.socialworld.objects.concrete.containers.Sack;
 import org.socialworld.objects.concrete.tools.Knife;
 import org.socialworld.core.EventType;
+import org.socialworld.attributes.PropertyName;
+import org.socialworld.attributes.properties.Material;
+import org.socialworld.attributes.properties.MaterialSet;
+import org.socialworld.calculation.Type;
+import org.socialworld.knowledge.MaterialImages;
+import org.socialworld.objects.Human;
+import org.socialworld.objects.StateHuman;
+import org.socialworld.objects.StateItem;
+import org.socialworld.objects.WriteAccessToHuman;
+import org.socialworld.objects.WriteAccessToItem;
+import org.socialworld.objects.access.GrantedAccessToProperty;
+import org.socialworld.objects.access.HiddenHuman;
+import org.socialworld.objects.access.HiddenSimulationObject;
+import org.socialworld.objects.concrete.StateComposition;
 
 /**
  * The rules of taking and dropping in the InventoryCalculator (inventory concept V4, 2026-11-23), without the
@@ -123,5 +138,54 @@ class InventoryCalculatorTest {
 		IAccessToken attributes = token(true, SimulationCluster.attributeArray);
 		assertThat(rail.startPutToInventory(attributes, null, InventoryPlace.rightHand, new Knife())).isFalse();
 		assertThat(rail.startPutIntoContainer(attributes, new Sack(), new Knife())).isFalse();
+	}
+
+	/** A knife with a composition, as the start gives it (main material steel). */
+	private static Knife aSteelKnife() {
+		WriteAccessToItem wa = new WriteAccessToItem(new Knife(), new StateItem());
+		Knife knife = (Knife) wa.getObject();
+		MaterialSet set = new MaterialSet();
+		set.add(Material.steel, 70);
+		set.add(Material.wood, 30);
+		new HiddenSimulationObject(wa, new GrantedAccessToProperty[] {GrantedAccessToProperty.all})
+				.setSomething(StateComposition.class.getName(), StateComposition.METHODNAME_SET_MATERIAL_SET, set);
+		return knife;
+	}
+
+	private static double encounters(Human human, Material material) {
+		IAccessToken knowledge = token(true, SimulationCluster.knowledge);
+		Object images = human.getProperty(knowledge, PropertyName.simobj_materialImages, "images").getObject(knowledge, Type.simObjProp);
+		return ((MaterialImages) images).encounters(material);
+	}
+
+	@Test
+	void takingGettingAndEating_teachTheMainMaterial_throughTheGrantMaterialImages() {
+		// build plan M11 N10: the hidden holder of the rail has the grants inventory and materialImages
+		Human human = new Human();
+		WriteAccessToHuman access = new WriteAccessToHuman(human, new StateHuman());
+		HiddenHuman rail = access.getMeHidden(new GrantedAccessToProperty[] {GrantedAccessToProperty.inventory,
+				GrantedAccessToProperty.materialImages});
+
+		assertThat(InventoryCalculator.learnFrom(rail, aSteelKnife(), 20)).isTrue();
+		assertThat(InventoryCalculator.learnFrom(rail, aSteelKnife(), 20)).isTrue();
+		assertThat(encounters(human, Material.steel)).isEqualTo(2.0);
+		assertThat(encounters(human, Material.wood)).isZero();	// only the main material
+	}
+
+	@Test
+	void withoutGrant_withoutCap_orWithoutComposition_nothingIsLearned() {
+		Human human = new Human();
+		WriteAccessToHuman access = new WriteAccessToHuman(human, new StateHuman());
+		HiddenHuman onlyInventory = access.getMeHidden(new GrantedAccessToProperty[] {GrantedAccessToProperty.inventory});
+		HiddenHuman rail = access.getMeHidden(new GrantedAccessToProperty[] {GrantedAccessToProperty.inventory,
+				GrantedAccessToProperty.materialImages});
+		Knife withoutComposition = new Knife();
+		new WriteAccessToItem(withoutComposition, new StateItem());
+
+		assertThat(InventoryCalculator.learnFrom(onlyInventory, aSteelKnife(), 20)).isFalse();
+		assertThat(InventoryCalculator.learnFrom(rail, aSteelKnife(), 0)).isFalse();
+		assertThat(InventoryCalculator.learnFrom(rail, withoutComposition, 20)).isFalse();
+		assertThat(InventoryCalculator.learnFrom(rail, null, 20)).isFalse();
+		assertThat(encounters(human, Material.steel)).isZero();
 	}
 }

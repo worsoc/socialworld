@@ -94,6 +94,7 @@ final class PerceptionPathTableModel extends AbstractTableModel {
 	}
 
 	static String kindOf(PerceptionPath path) {
+		if (path.isInterpretation()) return KnowledgeFact_Criterion.getName(path.getCriterion()).name() + " (interpretation)";
 		return path.isProperty() ? KnowledgeFact_Criterion.getName(path.getCriterion()).name() : "value";
 	}
 }

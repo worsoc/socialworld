@@ -104,7 +104,12 @@ public class Inventory extends SimProperty {
 
 	private static KnowledgeFact_Criterion[] resultingKFCs = new KnowledgeFact_Criterion[] {
 			KnowledgeFact_Criterion.colour,
-			KnowledgeFact_Criterion.material
+			KnowledgeFact_Criterion.material,
+			// the eight features of the appearance (concept appearance and features M12a, build plan M11 N11): feature
+			// paths also through stateInventory_inventory, the way of the saved rules
+			KnowledgeFact_Criterion.gloss, KnowledgeFact_Criterion.brightness, KnowledgeFact_Criterion.wetness,
+			KnowledgeFact_Criterion.smoothness, KnowledgeFact_Criterion.hardness, KnowledgeFact_Criterion.temperature,
+			KnowledgeFact_Criterion.sound, KnowledgeFact_Criterion.smell
 		};
 
 	public static List<KnowledgeFact_Criterion> getResultingKFCs() {

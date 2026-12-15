@@ -1,3 +1,21 @@
+/*
+ * Social World
+ * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.tools.pct;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -100,6 +118,25 @@ public class PerceptionDescriptionComposerTest {
   }
 
   @Test
+  void interpretation_writesItsCategoryAndCriterion_inTheBlockOfItsCriterion() {
+    List<JsonExtractionStep> steps = extractions(Arrays.asList(colour("cap", "mainColour"), interpretation("cap"), interpretation("shirt")));
+
+    assertThat(steps).extracting(step -> step.category).containsExactly("property", "interpretation", "interpretation");
+    assertThat(steps.get(1).criterion).isEqualTo(1);
+    assertThat(steps.get(1).orderNr).isEqualTo(steps.get(2).orderNr).isNotEqualTo(steps.get(0).orderNr);
+    assertThat(steps.get(1).customLabel).isEqualTo("inventory_cap.material");
+    assertThat(steps.get(1).resultType).isNull();
+  }
+
+  @Test
+  void anInterpretation_neverSharesItsBlockWithReadValuesOfItsCriterion() {
+    // an old rule that still reads the material, with an interpretation added (concept 7b.2)
+    List<JsonExtractionStep> steps = extractions(Arrays.asList(material("cap"), interpretation("shirt")));
+
+    assertThat(steps.get(0).orderNr).isNotEqualTo(steps.get(1).orderNr);
+  }
+
+  @Test
   void value_withoutName_writesNoLabel() {
     String json = composer.toJson(composer.compose(
         EventType.percipientExistsDistance5000, 0, 100, CAUSER, Arrays.asList(value("StateAppearance", ""))));
@@ -130,6 +167,7 @@ public class PerceptionDescriptionComposerTest {
     List<PerceptionPath> paths = new ArrayList<PerceptionPath>();
     paths.addAll(generation.generateAllValuePaths(CAUSER));
     paths.addAll(generation.generateAllPropertyPaths(CAUSER));
+    paths.addAll(PerceptionPathCatalog.interpretationsOf(generation.generateAllPropertyPaths(CAUSER)));
 
     for (PerceptionPath path : paths) {
       JsonEventPerceptionDescription description = composer.compose(
@@ -163,6 +201,12 @@ public class PerceptionDescriptionComposerTest {
   private static PerceptionPath material(String item) {
     return new PerceptionPath(1, "inventory_" + item + ".SOGN_184549375.mainMaterial", "",
         inventorySteps(item, "GETProp(stateComposition)", "GETFctVal(getMainMaterial)"));
+  }
+
+  /** the interpretation of the material of a thing (build plan M11 N11) */
+  private static PerceptionPath interpretation(String item) {
+    return PerceptionPath.interpretation(1, "inventory_" + item + ".material", Arrays.asList("GETVal(event_params)",
+        "GETVal(event_causer)#IsElem(50331647)", "GETProp(inventory_" + item + ")"));
   }
 
   private static PerceptionPath value(String resultType, String name) {

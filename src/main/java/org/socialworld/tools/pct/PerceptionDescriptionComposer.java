@@ -1,10 +1,30 @@
+/*
+ * Social World
+ * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.tools.pct;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.socialworld.calculation.Value;
 import org.socialworld.calculation.descriptions.EventPerceptionDescriptionEntry;
@@ -26,6 +46,7 @@ public final class PerceptionDescriptionComposer {
 
 	private static final String CATEGORY_PROPERTY = "property";
 	private static final String CATEGORY_VALUE = "value";
+	private static final String CATEGORY_INTERPRETATION = "interpretation";
 
 	// the perceiver knows it from its own experience
 	private static final int SOURCE_CATEGORY_MYSELF = 1;
@@ -64,17 +85,23 @@ public final class PerceptionDescriptionComposer {
 	private List<JsonExtractionStep> composeExtractions(List<PerceptionPath> paths) {
 
 		int nextOrderNrForValues = FIRST_ORDER_NR;
+		Set<Integer> readCriteria = new HashSet<Integer>();
 		for (PerceptionPath path : paths) {
-			if (path.isProperty()) {
+			if (path.isProperty() || path.isInterpretation()) {
 				nextOrderNrForValues = Math.max(nextOrderNrForValues, orderNrOfCriterion(path.getCriterion()) + 1);
 			}
+			if (path.isProperty()) readCriteria.add(path.getCriterion());
 		}
 
 		// The blocks keep the order in which their first path was selected.
 		Map<Integer, List<JsonExtractionStep>> blocks = new LinkedHashMap<Integer, List<JsonExtractionStep>>();
 
 		for (PerceptionPath path : paths) {
-			int orderNr = path.isProperty() ? orderNrOfCriterion(path.getCriterion()) : nextOrderNrForValues++;
+			int orderNr;
+			if (path.isProperty()) orderNr = orderNrOfCriterion(path.getCriterion());
+			// an interpretation never shares its block with read values of its criterion (7b.2)
+			else if (path.isInterpretation() && !readCriteria.contains(path.getCriterion())) orderNr = orderNrOfCriterion(path.getCriterion());
+			else orderNr = nextOrderNrForValues++;
 			blocks.computeIfAbsent(orderNr, key -> new ArrayList<JsonExtractionStep>()).add(toStep(path, orderNr));
 		}
 
@@ -100,6 +127,10 @@ public final class PerceptionDescriptionComposer {
 
 		if (path.isProperty()) {
 			step.category = CATEGORY_PROPERTY;
+			step.criterion = path.getCriterion();
+		}
+		else if (path.isInterpretation()) {
+			step.category = CATEGORY_INTERPRETATION;
 			step.criterion = path.getCriterion();
 		}
 		else {

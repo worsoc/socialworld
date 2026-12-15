@@ -5,8 +5,8 @@ What the automated tests check, what they assume, and what they need to run.
 | | |
 |---|---|
 | **Framework** | JUnit 5 with AssertJ |
-| **Test classes** | 165 |
-| **Test methods** | 1143 active, 1 commented out |
+| **Test classes** | 168 |
+| **Test methods** | 1165 active, 1 commented out |
 | **Database** | no test writes to MariaDB; a few tests read from it and skip themselves without it or with an empty table |
 | **Runs in CI** | yes, in a fresh clone without `application.properties` |
 | **Last updated** | 2026-12-09 |
@@ -19,13 +19,13 @@ What the automated tests check, what they assume, and what they need to run.
 
 | Part | Areas | Test classes | Tests |
 |---|---|--:|--:|
-| [Simulation](tests_simulation.md) | Start, Attributes, Knowledge, Core, Actions, Objects | 55 | 251 |
-| [Calculation](tests_calculation.md) | Calculation | 19 | 151 |
+| [Simulation](tests_simulation.md) | Start, Attributes, Knowledge, Core, Actions, Objects | 56 | 259 |
+| [Calculation](tests_calculation.md) | Calculation | 21 | 158 |
 | [Data and DCT](tests_data.md) | Data, DCT | 55 | 333 |
-| [Perception (PCT)](tests_perception.md) | PCT | 9 | 101 |
+| [Perception (PCT)](tests_perception.md) | PCT | 9 | 108 |
 | [Map and MCT](tests_map.md) | Map, MCT, Ground | 8 | 82 |
 | [Display and ACT](tests_display.md) | Display, ACT | 19 | 225 |
-| **Total** | | **165** | **1143** |
+| **Total** | | **168** | **1165** |
 
 Each part has its own overview table, one section per test class and its own list of what is not covered.
 

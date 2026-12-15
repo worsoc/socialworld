@@ -124,8 +124,10 @@ public class StateAnimal extends StateSimulationObject {
 		
 		grantAccessToPropertyAttributes = new GrantedAccessToProperty[1];
 		grantAccessToPropertyAttributes[0] = GrantedAccessToProperty.attributes;
-		grantAccessToPropertyInventory = new GrantedAccessToProperty[1];
+		// taking, getting and eating teach the images of the materials (build plan M11 N10)
+		grantAccessToPropertyInventory = new GrantedAccessToProperty[2];
 		grantAccessToPropertyInventory[0] = GrantedAccessToProperty.inventory;
+		grantAccessToPropertyInventory[1] = GrantedAccessToProperty.materialImages;
 
 		grantAccessToPropertyAction = new GrantedAccessToProperty[1];
 		grantAccessToPropertyAction[0] = GrantedAccessToProperty.action;

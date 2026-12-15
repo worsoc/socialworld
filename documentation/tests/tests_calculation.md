@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): expressions, functions, knowledge, positions and vectors.
 
-**19 test classes, 151 tests.**
+**21 test classes, 158 tests.**
 
 ## Overview
 
@@ -17,12 +17,14 @@ Part of the [test overview](TESTS.md): expressions, functions, knowledge, positi
 | Calculation | `ChangeAttributeConditionTest` | 4 | condition term of an event influence rule: several comparisons are strict, one stays soft | – |
 | Calculation | `SequenceTest` | 2 | every expression of a sequence runs exactly once and in order, for 1 to 15 expressions | – |
 | Calculation | `State2ActionDescriptionTest` | 4 | state-to-action rules from JSON as one chain, no event parameter; the reaction entry keeps the common fields | – |
+| Calculation | `InterpretExpressionTest` | 4 | the interpretation in a rule of perception: the farmer sees the cap and gets straw 33 as a pair under the name of the extraction; no senses for the features, no images or no thing give nothing; without parameters or path not valid; category interpretation in JSON becomes an InterpretExpression in the element (M11 N9) | – |
+| Calculation | `InterpretationParametersTest` | 1 | a rule with an interpretation takes the tuned numbers of the catalog (M11 N9) | – |
 | Calculation | `EventReactionDescriptionTest` | 4 | reaction rules as JSON for swpool_erd: readable tags, pair and one function, unknown event type | – |
 | Calculation | `EventInfluenceRulesFromDatabaseTest` | 1 | real rules with real arrays | no database or empty table |
 | Calculation | `PositionCalculatorSectorsTest` | 9 | whether a new position stays in the same search sectors | – |
 | Calculation | `PositionMovementTest` | 39 | technical position movement: impulse, friction and rest at 50 mm/s, bystander push 0.2 × v, blows (share of the intensity, away from the hitter, only the candidates event), time step, technical event types in their own block 512..527, no self-push, z on the ground after the step and at the start (ground concept H2), friction μ of the material and sliding downhill (H3b), own speed by material and slope and blocked steps (H3c), the diagnosis line MOVEDIR 4 (H3d) | – |
 | Calculation | `CarriedFollowTest` | 5 | carried objects take carrier + offset per place without drift, ignore every event but followCarrier, followCarrier is technical (514) | – |
-| Calculation | `InventoryCalculatorTest` | 10 | taking, dropping and switching: the hand (requested, else right, else left), the other hand, the reach of 1 m on the ground, the self inventory events; the own cluster inventory and what it may read; the start equipment only with the token core | – |
+| Calculation | `InventoryCalculatorTest` | 12 | taking, dropping and switching: the hand (requested, else right, else left), the other hand, the reach of 1 m on the ground, the self inventory events; the own cluster inventory and what it may read; the start equipment only with the token core; taking, getting and eating teach the main material (M11 N10) | – |
 | Calculation | `EatUpTest` | 3 | a meal that is over eats up what is eatable in the mouth: the technical event eatUp, what counts as eatable, removing from the search | partly: no database |
 | Calculation | `CalculationVectorTest` | 11 | vector operations in `Calculation`: add, subtract, negate, scale, component product, normalize, length | – |
 | Calculation | `DirectionToReferenceTest` | 10 | tag `ActionDir`: direction to or away from a reference position, height weight, offset, fallback | – |
@@ -155,6 +157,33 @@ The state-to-action rules are JSON since 2026-11-18 (`swpool_s2a`, `JsonState2Ac
 | `theReactionEntry_getsTheFieldsOfTheCommonEntryClass` | Gson fills `conditions`, `actionType`, `target` of `ActionDescriptionEntry` and `relevanceThreshold` of `EventReactionDescriptionEntry` |
 
 - **Not checked:** evaluating the chain into an action; that needs `ActionCreator` and a running simulation.
+
+### `InterpretExpressionTest`
+
+`src/test/java/org/socialworld/calculation/expressions/InterpretExpressionTest.java`
+
+The interpretation in a rule of perception (concept appearance and features 7b.2, D1, build plan M11 N9, 2026-12-15): `InterpretExpression` follows the path to the thing, reads its main colour and main features (only those of `perceivable`, the senses of the event), the images of `myself` and compares them (`MaterialInterpretation`); the result is the pair material and certainty as a valueList under the value name of the extraction, or nothing. The thing names its main values itself, so no database is needed.
+
+| Test | Checks |
+|---|---|
+| `theFarmer_seesTheCap_andTheExpressionGivesStraw33_underTheNameOfTheExtraction` | straw hat and linen shirt, the cap palegoldenrod/matte/bright, sight: valueList named `kv_inventory_cap.material` with straw and 33 |
+| `withoutTheSensesOfTheFeatures_withoutImages_orWithoutTheThing_nothingIsConcluded` | only touch, no senses, a human without images, a path to no thing: nothing |
+| `withoutParametersOrPath_theExpressionIsNotValid` | parameters null, empty path |
+| `anExtractionWithCategoryInterpretation_becomesAnInterpretExpressionInTheElement` | a JSON entry with a colour (orderNr 2) and an interpretation (orderNr 3): one valid InterpretExpression in the tree; with the constructor without parameters it is not valid |
+
+- **Needs:** no database.
+
+### `InterpretationParametersTest`
+
+`src/test/java/org/socialworld/calculation/descriptions/InterpretationParametersTest.java`
+
+`EventPerceptionDescription.parametersOf` (build plan M11 N9): the tuned numbers of a rule with an interpretation come from swcat_interpretation; read here from interpretation.csv.
+
+| Test | Checks |
+|---|---|
+| `theParameters_areTheValuesOfTheCatalog` | k 2, threshold 0.25, weight 0.5, colour distance 60 |
+
+- **Needs:** the file in the resources; no database.
 
 ### `EventReactionDescriptionTest`
 
@@ -339,10 +368,13 @@ The InventoryCalculator (inventory concept V4, 2026-11-23) changes the own inven
 | `theClusterInventory_readsObjectAndPosition` | the cluster `inventory` may use exactly `object`, `pathToPosition` and `position` |
 | `theStartEquipment_onlyWithAValidTokenOfTheClusterCore` | `isCoreToken`: a valid core token yes; an invalid one, inventory, attributeArray and none no |
 | `theStartEquipment_withAnotherToken_changesNothing` | `startPutToInventory` and `startPutIntoContainer` with an attributeArray token give false |
+| `takingGettingAndEating_teachTheMainMaterial_throughTheGrantMaterialImages` | `learnFrom` with the grants inventory and materialImages: a steel knife (steel 70, wood 30) twice gives 2 encounters with steel, none with wood (M11 N10) |
+| `withoutGrant_withoutCap_orWithoutComposition_nothingIsLearned` | only the grant inventory, cap 0, a knife without composition, no thing: false, no image |
 
 - **Own rail (protection concept S1, 2026-11-24):** the calculator has its own cluster `inventory` (81) instead of `position`; it reads the item and the positions (reach) and writes only by the write access of the holder. `PropertyProtection.checkHasUseAsPermission` still answers true for every use (TEMP_SOLUTION), so the list of the cluster is not yet enforced.
 - **Start equipment (protection concept S2, E7, 2026-11-24):** `Simulation.equip` puts the pieces on their places and into the containers through `startPutToInventory` (the HiddenHuman of the holder, grant `inventory`) and `startPutIntoContainer` (`putInside` with the token of the calculator); both only with the token `core`. Containers are filled by `putInside(token, item)` and emptied by `takeOut(token, item)`, only with the token of the cluster inventory.
 - **V5 (2026-11-23):** switch (into the other, free hand), set (from a hand onto a place, else into the container there, `ContainerContent`), get (an item on a place or in a container of the holder, or the object on a place, into a free hand).
+- **Learning (build plan M11 N10, 2026-12-15):** after a successful take and get, and at eatUp before the food leaves the simulation, `learnFrom` counts one encounter with the main material and all features of the thing; the cap comes once from swcat_interpretation (missing: nothing is learned). The rail of the inventory has the grants inventory and materialImages (StateAnimal). Drop, switch and set teach nothing.
 - **Not checked:** the calculator with a real event, holder and item (it needs the running simulation).
 
 ### `EatUpTest`

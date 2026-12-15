@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): the running simulation core: start, attributes, core, actions, objects.
 
-**55 test classes, 251 tests.**
+**56 test classes, 259 tests.**
 
 ## Overview
 
@@ -19,6 +19,7 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Knowledge | `KnowledgeFact_CriterionTest` | 3 | the criteria of the knowledge facts: the features of the appearance at 4 .. 11, properties without tense, every index once | – |
 | Knowledge | `KnowledgeFactPoolTest` | 3 | the pool holds the property criteria 0 .. 11, the features and nutrient/taste too (B4.1) | – |
 | Knowledge | `KnowledgeFactAtomTest` | 4 | an interpreted atom carries its certainty (0 .. 100) and its marking, a perceived one has 100; the same value is the same knowledge (M11 N1) | – |
+| Knowledge | `MaterialInterpretationTest` | 8 | the comparison of perceived features with the images: the farmer of the concept concludes straw 33, a similar colour and the neighbour of an ordered feature count with the weight, names only the same value, the threshold, a feature not perceived is left out, a tie is decided by r, a dyed linen shirt is not taken for linen by who knows only undyed linen (M11 N8) | – |
 | Knowledge | `MaterialEncounterTest` | 4 | the features of an encounter: the true appearance gives colour, brightness from the colour and the features without nothing; the main material of a thing, nothing without composition; a thing without surface gives no features (M11 N6) | – |
 | Knowledge | `MaterialImagesTest` | 7 | the images of the materials: an encounter counts each feature at its value, a weighted encounter counts as many, the entries for the table and the images again from them (N7), nothing and other criteria are not counted, above the cap all counts shrink by their share, the copy for a property holds the images, a human learns only with the grant materialImages and gives a copy with a token (M11 N5) | – |
 | Knowledge | `KnowledgePropertyTest` | 4 | the result of an interpretation (value list: concluded value, certainty) becomes an interpreted atom, an enum value stays perceived, an incomplete list gives no atom, the pool keeps the interpretations of two beings apart (M11 N2) | – |
@@ -248,6 +249,25 @@ The result of an interpretation becomes an interpreted atom of the knowledge (in
 | `thePool_keepsTheInterpretationsOfTwoBeings_apart` | `KnowledgeFactPool.getPropertyFromPool` gives two objects for straw 33 and straw 80, each with its own certainty (the pool finds only the same object; guards D5) |
 
 - **Needs:** no database.
+### `MaterialInterpretationTest`
+
+`src/test/java/org/socialworld/knowledge/MaterialInterpretationTest.java`
+
+The comparison of concept appearance and features 7b.4 (D3, build plan M11 N8, F1, F2, 2026-12-15): `MaterialInterpretation.interpret(perceived features, images, parameters, r)` gives the material with the highest score from the threshold on and its certainty (score × 100), or none. Score = mean of the hits × n / (n + k). Parameters of F1: k 2, threshold 0.25, weight 0.5, colour distance 60.
+
+| Test | Checks |
+|---|---|
+| `theFarmer_seesACap_andConcludesStraw33` | straw hat and linen shirt, one encounter each; the cap palegoldenrod/matte/bright gives straw 33; linen and palegoldenrod lie 61.7 apart, so at 60 linen scores 2/9 |
+| `aSimilarColour_countsWithTheWeight_asInTheExampleOfTheConcept` | with a colour distance of 62 linen scores 2.5/9 (0.28) as in the concept; nothing is similar to nothing |
+| `belowTheThreshold_thereIsNoInterpretation_andMoreEncountersGiveMoreCertainty` | threshold 0.34: none; 9 encounters of straw: straw 82 |
+| `theNeighbourValue_ofAnOrderedFeature_countsWithTheWeight` | glossy/hard in the image, satin/firm seen: 1/2 each; matte 0 |
+| `names_haveNoNeighbours_onlyTheSameValueHits` | sound and smell: only the same value |
+| `aFeatureNotPerceived_isLeftOut_andWithoutAnyThereIsNoInterpretation` | hardness 0 (not touched) leaves the mean of colour and gloss; only nothing or only the criterion material gives none |
+| `aTie_isDecidedByR` | linen and cotton with the same image: r below 0.5 linen, from 0.5 on cotton (order of the enum) |
+| `aDyedLinenShirt_isNotTakenForLinen_byWhoKnowsOnlyUndyedLinen_butByWhoWearsNavyLinen` | navy/matte/dark against undyed linen (1 encounter): none; against two navy linen shirts: linen 50 |
+
+- **Needs:** no database.
+
 ### `MaterialEncounterTest`
 
 `src/test/java/org/socialworld/knowledge/MaterialEncounterTest.java`

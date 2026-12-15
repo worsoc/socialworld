@@ -2,17 +2,17 @@
 
 Part of the [test overview](TESTS.md): perception paths and the Perception Creation Tool.
 
-**9 test classes, 101 tests.**
+**9 test classes, 108 tests.**
 
 ## Overview
 
 | Area | Test class | Tests | Checks | Skipped when |
 |---|---|--:|---|---|
-| PCT | `PerceptionGenerationTest` | 13 | generated perception paths; since B4.5 the paths to the eight features | – |
+| PCT | `PerceptionGenerationTest` | 15 | generated perception paths; since B4.5 the paths to the eight features, since M11 N11 also over `stateInventory_inventory` | – |
 | PCT | `SimulationMetaInformationFeaturesTest` | 2 | the meta information knows the eight features as classes of values (B4.4) | – |
-| PCT | `PerceptionPathCatalogTest` | 12 | filters of the path catalog | – |
-| PCT | `PerceptionDescriptionComposerTest` | 10 | paths → JSON | partly: no `swpool_epd.sql` |
-| PCT | `PerceptionDescriptionReaderTest` | 14 | JSON → paths, round trip | – |
+| PCT | `PerceptionPathCatalogTest` | 14 | filters of the path catalog; the material offered as interpretation (M11 N11) | – |
+| PCT | `PerceptionDescriptionComposerTest` | 12 | paths → JSON, also the category interpretation | partly: no `swpool_epd.sql` |
+| PCT | `PerceptionDescriptionReaderTest` | 15 | JSON → paths, round trip, also interpretations | – |
 | PCT | `PerceptionEditorTest` | 29 | the logic of the dialog: open, change, save, clear | – |
 | PCT | `PerceptionSlotListTest` | 7 | slot input such as `3-18/5` | – |
 | PCT | `PerceptionSqlExportTest` | 5 | SQL export, nothing gets overwritten | partly: no `swpool_epd.sql` |
@@ -54,6 +54,8 @@ The meta information knows the eight features of the appearance as classes of va
 | `everyFeatureOfTheAppearance_hasPropertyPaths` | B4.5 (2026-12-14): there are paths for every criterion 4 .. 11 |
 | `aFeaturePath_endsOnTheMainValueOfItsFeature` | every path of a feature ends on `GETProp(stateAppearance_main…)` of that feature (F1: main value, not set) |
 | `propertyPaths_containTheGlossOfTheCauser_andOfItsCap` | the gloss of the causer itself and, over `stateInventory` (F2), of its cap |
+| `featurePaths_leadAlsoThroughStateInventory_inventory_theWayOfTheSavedRules` | M11 N11 (M12a): `Inventory` reports the eight features, so the gloss of the cap is found over `stateInventory > stateInventory_inventory` too |
+| `theSearch_stillFindsThePathsToTheMainMaterial` | the search still finds paths ending on `getMainMaterial` (the metadata say what can be asked) |
 
 - **Assumes:** paths end on the enum, because `KnowledgeProperty.translateToLexem` needs the enum.
 
@@ -63,15 +65,17 @@ The meta information knows the eight features of the appearance as classes of va
 
 | Test | Checks |
 |---|---|
-| `noFilter_findsAllPathsOfTheGenerator` | without a filter the catalog holds all generated paths |
-| `kind_splitsTheCatalog` | value + property = everything |
-| `criterion_findsOnlyItsPaths` | filter colour (0) and material (1) |
+| `noFilter_findsAllPathsOfTheGenerator` | without a filter the catalog holds all generated paths, the paths reading the material replaced by the interpretations |
+| `kind_splitsTheCatalog` | value + property = everything; interpretations count with the properties (`hasCriterion`) |
+| `criterion_findsOnlyItsPaths` | filter colour (0) and material (1); material gives only interpretations |
 | `subjectGroup_findsOnlyItsPaths` / `subjectGroup_looksOnlyAtTheSubject…` | the group filter only looks at the subject, not at groups further along the path |
-| `text_searchesInNameAndSteps_withoutCase` | text search ignores case and trims spaces |
+| `text_searchesInNameAndSteps_withoutCase` | text search ignores case and trims spaces; `getMainMaterial` is no longer found, `SOGN_184549375.material` finds interpretations |
 | `filters_workTogether` | all filters combined |
 | `filter_isNotChangedByItsWithMethods` | filters cannot be changed after creation |
 | `subject_decidesWhichPathsAreFound` | the target gives target paths |
 | `subjectGroups_areOnlyThoseWithPaths_andHaveNames` / `groupName_comesFromTheConstant` | group names come from the `ALL_…` constants; unknown groups show their number |
+| `theMaterial_isOfferedAsInterpretationOfTheThings_cutBeforeTheAppearance_withoutDoubles` | M11 N11 (M12b): the cap over `stateInventory_inventory` is offered; no interpretation contains `stateAppearance` or `stateComposition`; no doubles; the causer itself can be interpreted (M12e) |
+| `theLabelOfAnInterpretation_endsOnMaterial` | `….mainGloss` → `….material`; without a dot or name `material` |
 | `contains_tellsWhetherAPathIsOffered` | known and unknown paths |
 
 ### `PerceptionDescriptionComposerTest`
@@ -84,8 +88,10 @@ The meta information knows the eight features of the appearance as classes of va
 | `pathsOfOneCriterion_becomeOneBlock_evenIfTheyWereSelectedApart` | paths of the same criterion end up in one block, i.e. one `orderNr` |
 | `everyValue_getsItsOwnBlock_apartFromTheProperties` | every value gets its own block |
 | `value_writesItsResultType_andCategory` / `property_writesNoResultType` / `value_withoutName_writesNoLabel` | which fields appear in the JSON |
+| `interpretation_writesItsCategoryAndCriterion_inTheBlockOfItsCriterion` | M11 N11: category `interpretation`, criterion 1, label, no result type; the interpretations of one criterion share a block |
+| `anInterpretation_neverSharesItsBlockWithReadValuesOfItsCriterion` | a read material and an interpretation get different `orderNr` (concept 7b.2) |
 | `composedJson_isLoadedLikeThePoolDoesIt` | `EventPerceptionDescription` loads the result, with event, type and one function |
-| `everyGeneratedPath_buildsAValidExpression` | every generated path gives a valid `CreateKnowledgeElementExpression` |
+| `everyGeneratedPath_buildsAValidExpression` | every generated path, and every interpretation of the catalog, gives a valid `CreateKnowledgeElementExpression` |
 
 - **Needs:** `swpool_epd.sql`, for the 3 `template…` tests. Without the file they are skipped.
 - **Known:** `value` entries contain `"criterion":0`, which reads like colour. That is harmless, the decision on `nothing` in `KnowledgeFact_Criterion` is still open.
@@ -99,7 +105,7 @@ The counterpart to the composer: JSON → `PerceptionSelection`.
 | Group | Checks |
 |---|---|
 | Round trip | all 40 rows of the tool, and values with a type but without a name, come back word for word after read → compose |
-| What is read | event, perception type, threshold, subject, paths with their kind and type; old rows without a type stay without one |
+| What is read | event, perception type, threshold, subject, paths with their kind and type; old rows without a type stay without one; an interpretation comes back as interpretation and stays editable (M11 N11) |
 | Kept | paths outside the meta information (e.g. material of `ALL_ANIMALS_AND_ITEMS`) survive loading and saving |
 | Can only be looked at | broken JSON, unknown event, two entries, a different source, a different form of the subject, different thresholds, relations, a criterion split into two blocks |
 
