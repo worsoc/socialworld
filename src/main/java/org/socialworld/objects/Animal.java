@@ -166,6 +166,7 @@ public abstract class Animal extends SimulationObject implements ISeer, IRunning
 		switch (prop) {
 		case simobj_attributeArray:
 		case simobj_knowledge:
+		case simobj_materialImages:
 		case simobj_directionChest:
 		case simobj_directionActiveMove:
 			return this.state.getProperty(token, prop, name);

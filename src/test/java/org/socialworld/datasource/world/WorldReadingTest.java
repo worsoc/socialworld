@@ -31,6 +31,11 @@ import org.socialworld.core.EventType;
 import org.socialworld.datasource.tablesSimulation.TableItemPlace;
 import org.socialworld.datasource.tablesSimulation.TableObject;
 import org.socialworld.datasource.tablesSimulation.TableObjectDirection;
+import org.socialworld.datasource.tablesSimulation.knowledge.TableKnldgMaterialImage;
+import org.socialworld.attributes.properties.Colour;
+import org.socialworld.attributes.properties.Material;
+import org.socialworld.knowledge.KnowledgeFact_Criterion;
+import org.socialworld.knowledge.MaterialImages;
 import org.socialworld.objects.ISaveData;
 import org.socialworld.objects.SimulationObject_Type;
 import org.socialworld.objects.connections.ConnectionType;
@@ -121,6 +126,30 @@ class WorldReadingTest {
 		assertThat(world.get(8).getClassName()).isNull();
 		assertThat(world.get(9).hasPosition()).isFalse();
 		assertThat(world.get(10)).isNull();
+	}
+
+	@Test
+	void theImagesOfTheMaterials_comeBackAsEntries_andUnknownMaterialsCriteriaAndObjects_areProblems() {
+		InMemoryWorldStore store = new InMemoryWorldStore(1);
+		store.objects.add(new TableObject.WorldRow(7, SimulationObject_Type.human.getIndex(), 4, 0, 0, 0f, 0f, 0, 0, null));
+		store.materialImages.add(new TableKnldgMaterialImage.Row(7, Material.linen.getIndex(),
+				KnowledgeFact_Criterion.material.getIndex(), Material.linen.getIndex(), 2.5));
+		store.materialImages.add(new TableKnldgMaterialImage.Row(7, Material.linen.getIndex(),
+				KnowledgeFact_Criterion.colour.getIndex(), Colour.navy.getIndex(), 1.5));
+		store.materialImages.add(new TableKnldgMaterialImage.Row(7, 999, KnowledgeFact_Criterion.colour.getIndex(), 1, 1.0));
+		store.materialImages.add(new TableKnldgMaterialImage.Row(7, Material.linen.getIndex(), 99, 1, 1.0));
+		store.materialImages.add(new TableKnldgMaterialImage.Row(8, Material.linen.getIndex(),
+				KnowledgeFact_Criterion.colour.getIndex(), 1, 1.0));
+
+		LoadedWorld world = WorldReading.read(store, WorldSavingTest.classesWithTheHuman(), MARK);
+
+		assertThat(world.getProblems()).containsExactly(
+				"swknldg_materialimage: object 7 has the unknown material 999",
+				"swknldg_materialimage: object 7 has the unknown criterion 99",
+				"swknldg_materialimage: a row of object 8, which is not in the saved world");
+		MaterialImages images = MaterialImages.of(world.get(7).getMaterialImages());
+		assertThat(images.encounters(Material.linen)).isEqualTo(2.5);
+		assertThat(images.count(Material.linen, KnowledgeFact_Criterion.colour, Colour.navy.getIndex())).isEqualTo(1.5);
 	}
 
 	@Test

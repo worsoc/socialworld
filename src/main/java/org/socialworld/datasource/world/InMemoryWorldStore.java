@@ -32,6 +32,7 @@ import org.socialworld.datasource.tablesSimulation.TableItemPlace;
 import org.socialworld.datasource.tablesSimulation.TableObject;
 import org.socialworld.datasource.tablesSimulation.TableObjectDirection;
 import org.socialworld.datasource.tablesSimulation.TablePosition;
+import org.socialworld.datasource.tablesSimulation.knowledge.TableKnldgMaterialImage;
 import org.socialworld.objects.ISaveData;
 
 /**
@@ -50,6 +51,7 @@ public class InMemoryWorldStore implements WorldStore {
 	public final Map<Integer, Map<InventoryPlace, Integer>> inventories = new LinkedHashMap<Integer, Map<InventoryPlace, Integer>>();
 	public final List<TableItemPlace.Row> itemPlaces = new ArrayList<TableItemPlace.Row>();
 	public final Map<Integer, Integer> sides = new LinkedHashMap<Integer, Integer>();
+	public final List<TableKnldgMaterialImage.Row> materialImages = new ArrayList<TableKnldgMaterialImage.Row>();
 	public boolean hasMark;
 	public int markObjectCount;
 	public long markSimTime;
@@ -98,6 +100,7 @@ public class InMemoryWorldStore implements WorldStore {
 		inventories.clear();
 		itemPlaces.clear();
 		sides.clear();
+		materialImages.clear();
 		return step("clearObjectData");
 	}
 
@@ -110,6 +113,7 @@ public class InMemoryWorldStore implements WorldStore {
 		inventories.clear();
 		itemPlaces.clear();
 		sides.clear();
+		materialImages.clear();
 		return step("clearObjectDataButTypes");
 	}
 
@@ -181,6 +185,12 @@ public class InMemoryWorldStore implements WorldStore {
 	}
 
 	@Override
+	public boolean insertMaterialImages(List<TableKnldgMaterialImage.Row> rows) {
+		materialImages.addAll(rows);
+		return step("insertMaterialImages");
+	}
+
+	@Override
 	public List<TableObject.WorldRow> readObjects() {
 		return new ArrayList<TableObject.WorldRow>(objects);
 	}
@@ -225,6 +235,11 @@ public class InMemoryWorldStore implements WorldStore {
 	@Override
 	public Map<Integer, Integer> readItems() {
 		return new LinkedHashMap<Integer, Integer>(sides);
+	}
+
+	@Override
+	public List<TableKnldgMaterialImage.Row> readMaterialImages() {
+		return new ArrayList<TableKnldgMaterialImage.Row>(materialImages);
 	}
 
 	private static Map<Integer, int[]> copy(Map<Integer, int[]> arrays) {

@@ -1,0 +1,41 @@
+# The senses with which an event is perceived (concept appearance and features 7b.5, build plan M11 N3).
+# Read by EventSensesCatalog; the DCT button "Kataloge in DB" writes swcat_eventsenses, the simulation reads only the table.
+# <event type>;<senses>    event type = name in EventType; senses = comma list of sight, touch, hearing, smell
+# Only the interpretation is limited by the senses; an event without a line is perceived with no sense (nothing is interpreted).
+percipientExistsDistance100000;sight
+percipientExistsDistance10000;sight
+percipientExistsDistance5000;sight
+percipientExistsDistance2000;sight
+percipientExistsDistance1000;sight,hearing
+percipientExistsDistance100;sight,hearing,smell
+percipientExamineByLook;sight
+percipientExamineBySmell;smell
+percipientExamineByTouch;touch
+percipientTouchByHand;touch
+percipientTouchByFoot;touch
+percipientEat;sight,smell
+percipientDrink;sight,smell
+percipientAskNormal;hearing
+percipientAskScream;hearing
+percipientAskWhisper;hearing
+percipientAnswerNormal;hearing
+percipientAnswerScream;hearing
+percipientAnswerWhisper;hearing
+percipientMoveWalk;sight,hearing
+percipientMoveRun;sight,hearing
+percipientMoveSneak;sight,hearing
+percipientMoveJump;sight,hearing
+percipientMoveSwim;sight,hearing
+percipientMoveFly;sight,hearing
+percipientWeaponLeftStab;sight,hearing
+percipientWeaponLeftStroke;sight,hearing
+percipientWeaponLeftBackhand;sight,hearing
+percipientWeaponRightStab;sight,hearing
+percipientWeaponRightStroke;sight,hearing
+percipientWeaponRightBackhand;sight,hearing
+percipientWeaponClub;sight,hearing
+percipientInventoryTake;sight,hearing
+percipientInventoryDrop;sight,hearing
+percipientInventorySwitch;sight,hearing
+percipientInventorySet;sight,hearing
+percipientInventoryGet;sight,hearing

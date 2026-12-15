@@ -91,7 +91,7 @@ class WorldSavingTest {
 		assertThat(store.steps).containsExactly("deleteMark", "clearObjectData", "newPosID", "insertPositions",
 				"saveObjects", "insertAttributes", "insertTypes influence", "insertTypes reaction",
 				"insertTypes perception", "insertDirections", "insertInventories", "insertItemPlaces", "insertItems",
-				"insertMark");
+				"insertMaterialImages", "insertMark");
 		assertThat(store.hasMark).isTrue();
 		assertThat(store.markObjectCount).isEqualTo(3);
 		// the fingerprint of the ground goes into the mark (ground concept H1c)
@@ -123,12 +123,12 @@ class WorldSavingTest {
 		assertThat(result.succeeded()).isTrue();
 		assertThat(store.steps).containsExactly("deleteMark", "clearObjectDataButTypes", "newPosID", "insertPositions",
 				"saveObjects", "insertAttributes", "deleteTypesOfObjectsNotSaved", "insertDirections",
-				"insertInventories", "insertItemPlaces", "insertItems", "insertMark");
+				"insertInventories", "insertItemPlaces", "insertItems", "insertMaterialImages", "insertMark");
 		assertThat(store.types.get(ISaveData.TypesKind.influence)).containsOnlyKeys(7);
 		assertThat(store.types.get(ISaveData.TypesKind.influence).get(7)).isSameAs(typesOfTheHuman);
 		assertThat(store.types.get(ISaveData.TypesKind.reaction)).doesNotContainKey(30003);
 		assertThat(result.typeRowsDeleted).isEqualTo(2);
-		assertThat(result.toString()).endsWith("2 items, types kept (2 rows of objects no longer saved deleted)");
+		assertThat(result.toString()).endsWith("2 items, 0 material image rows, types kept (2 rows of objects no longer saved deleted)");
 		assertThat(store.markSimTime).isEqualTo(45070L);
 		assertThat(store.markGroundFingerprint).isEqualTo(GROUND);
 	}

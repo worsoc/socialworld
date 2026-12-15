@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2014  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -16,6 +17,10 @@
  * along with this program.  If not, see <https://gnu.org>.
  */
 package org.socialworld.objects;
+import java.util.Map;
+import org.socialworld.attributes.properties.Material;
+import org.socialworld.knowledge.KnowledgeFact_Criterion;
+import org.socialworld.knowledge.MaterialImages;
 import org.socialworld.actions.handle.InventoryPlace;
 import org.socialworld.actions.handle.Inventory;
 import org.socialworld.actions.move.Path;
@@ -85,6 +90,32 @@ public class WriteAccessToAnimal extends WriteAccessToSimulationObject {
 			return animalState.removeFromInventory(place, this);
 		}
 		return NoSimulationObject.getObjectNothing();
+	}
+
+	/** One encounter with a material (build plan M11 N5); needs the grant materialImages. */
+	public int learnMaterial(Material material, Map<KnowledgeFact_Criterion, Integer> features, int weight, int cap, HiddenSimulationObject caller) {
+		if (checkCaller(caller))
+			if	(checkAccessToPropertyGranted(caller, GrantedAccessToProperty.materialImages)) {
+				animalState.learnMaterial(material, features, weight, cap, this);
+				return WRITE_ACCESS_RETURNS_SUCCESS;
+			}
+			else
+				return WRITE_ACCESS_RETURNS_NO_GRANT_FOR_PROPERTY;
+		else
+			return WRITE_ACCESS_RETURNS_INVALID_CALLER;
+	}
+
+	/** The images of the materials as loaded (build plan M11 N7); needs the grant materialImages. */
+	public int setMaterialImages(MaterialImages images, HiddenSimulationObject caller) {
+		if (checkCaller(caller))
+			if	(checkAccessToPropertyGranted(caller, GrantedAccessToProperty.materialImages)) {
+				animalState.setMaterialImages(images, this);
+				return WRITE_ACCESS_RETURNS_SUCCESS;
+			}
+			else
+				return WRITE_ACCESS_RETURNS_NO_GRANT_FOR_PROPERTY;
+		else
+			return WRITE_ACCESS_RETURNS_INVALID_CALLER;
 	}
 
 	public int setMatrix(FunctionByMatrix matrix, HiddenSimulationObject caller) {

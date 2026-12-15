@@ -53,6 +53,22 @@ class CatalogCheckTest {
 	}
 
 	@Test
+	void theFilesOfTheProject_withTheCatalogsOfTheInterpretation_mayBeWritten() {
+		assertThat(CatalogCheck.problems(AppearanceCatalog.fromFile(), MassCatalog.fromFile(), BodyBuildCatalog.fromFile(),
+				StartEquipmentCatalog.fromFile(), CompositionCatalog.fromFile(), InterpretationCatalog.fromFile(),
+				EventSensesCatalog.fromFile(), MaterialKnowledgeCatalog.fromFile())).isEmpty();
+	}
+
+	@Test
+	void aCharacterOfTheMaterialKnowledge_thatIsNotInCharacters_isNamed() {
+		List<String> problems = CatalogCheck.problems(AppearanceCatalog.fromFile(), MassCatalog.fromFile(),
+				BodyBuildCatalog.fromFile(), StartEquipmentCatalog.fromFile(), CompositionCatalog.fromFile(),
+				InterpretationCatalog.fromFile(), EventSensesCatalog.fromFile(),
+				MaterialKnowledgeCatalog.parse(java.util.Arrays.asList("*;water", "31;iron", "999;wood")));
+		assertThat(problems).containsExactly("material_knowledge.csv: no character 999 in characters.csv");
+	}
+
+	@Test
 	void theProblemsOfAFile_areNamedWithTheFile() {
 		List<String> problems = CatalogCheck.problems(AppearanceCatalog.parse(Collections.emptyList()), MassCatalog.fromFile(),
 				BodyBuildCatalog.fromFile(), StartEquipmentCatalog.fromFile(), CompositionCatalog.fromFile());

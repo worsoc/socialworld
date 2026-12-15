@@ -42,6 +42,7 @@ import org.socialworld.calculation.geometry.Vector;
 import org.socialworld.collections.ObjectByPositionSearch;
 import org.socialworld.datasource.pool.FunctionPool;
 import org.socialworld.datasource.world.LoadedWorld;
+import org.socialworld.knowledge.MaterialImages;
 import org.socialworld.objects.ISaveData;
 import org.socialworld.objects.SimulationObject;
 import org.socialworld.objects.WriteAccessToSimulationObject;
@@ -82,6 +83,7 @@ final class StartLoading {
 		int inContainers;
 		int items;			// the rows of sw_item: every item with its side
 		int itemPlaces;		// the rows of sw_item_place: every object linked to a place or a container
+		int materialImages;	// the rows of swknldg_materialimage set (build plan M11 N7)
 		final List<String> problems = new ArrayList<String>();
 		final List<String> notes = new ArrayList<String>();
 		// F11 (save concept V2b): active and passive velocity and the active move, read but not set
@@ -96,7 +98,8 @@ final class StartLoading {
 			StringBuilder text = new StringBuilder("World: " + objects + " objects loaded, " + positions + " positions, "
 					+ attributeArrays + " attribute arrays (" + testMatrices + " with a test matrix, no func_id), "
 					+ directions + " directions, " + inventories + " inventory rows (" + onPlaces + " items on places), "
-					+ itemPlaces + " item places (" + inContainers + " in containers), " + items + " items, " + problems.size() + " problems");
+					+ itemPlaces + " item places (" + inContainers + " in containers), " + items + " items, " + materialImages
+					+ " material image rows, " + problems.size() + " problems");
 			for (String problem : problems) text.append("\n  problem: ").append(problem);
 			if (notLoadedMotions > 0) text.append("\n  note: ").append(notLoadedMotions).append(" velocities and active "
 					+ "moves not loaded (F11): those objects stand still, their actions are not saved (L12)");
@@ -281,6 +284,13 @@ final class StartLoading {
 			FunctionByMatrix matrix = matrixOf(o, result);
 			if (matrix != null) check(animal.setMatrix(matrix), o, "the matrix", result);
 			check(animal.setInventory(new Inventory(o.getType())), o, "the inventory", result);
+			if (!o.getMaterialImages().isEmpty()) {
+				check(animal.setMaterialImages(MaterialImages.of(o.getMaterialImages())), o, "the material images", result);
+				result.materialImages += o.getMaterialImages().size();
+			}
+		}
+		else if (!o.getMaterialImages().isEmpty()) {
+			result.problems.add("object " + o.getID() + ": material images, but it is no animal");
 		}
 		if (hidden instanceof HiddenItem && o.getSide() != null) {
 			result.items++;

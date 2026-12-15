@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): pools and tables, and the Data Creation Tool that fills them.
 
-**51 test classes, 315 tests.**
+**55 test classes, 333 tests.**
 
 ## Overview
 
@@ -18,13 +18,17 @@ Part of the [test overview](TESTS.md): pools and tables, and the Data Creation T
 | Data | `SurfaceCatalogTest` | 4 | surface.csv: read without problems, Human with skin and hair, every item key has a composition, the three kinds of keys, mistakes named | – |
 | Data | `MassCatalogTest` | 5 | mass.csv: every concrete item class and every body build has its mass, the same keys as composition.csv, the masses of the old code taken over, mass and spread read, mistakes named | – |
 | Data | `CompositionVariantsTest` | 5 | five variants per class: add up to 100, within the spread, alternatives take turns, the same catalog gives the same sets | – |
+| Data | `MaterialImageRowsTest` | 3 | the rows of swknldg_materialimage from the images of a being: encounters under the criterion material, one row per count, decimal point (M11 N6) | – |
 | Data | `AppearanceRowsTest` | 3 | the rows the start writes into swstate_appearance for a new world: colours per surface, NULL behind them and for none, surface set NULL without | – |
 | Data | `ColourAssignmentTest` | 5 | which colour set every surface of a new instance gets: palette variant by objectID for all surfaces, natural = ID of the surface set, none without surface, the most exact line, human phenotypes with following surfaces, the right piece of a pair like the left | – |
 | Data | `ColourSetsTest` | 5 | plan of the colour sets: palette sets from 2000 with one swkind_colourset row per alternative (natural without set), natural colour sets with the ID of their surface set, colours of the materials by share, same colours added up, mistakes named | – |
 | Data | `ColourSetTablesTest` | 4 | swkind_colourset row with NULL for natural, valid keys; reading; TableMaterialSet.readRows of a range, fresh and ordered; TableColourSet holds IDs up to 3999, an empty place gives nothing | reading and TableColourSet |
 | Data | `PaletteCatalogTest` | 6 | palette.csv: the project's file without problems, phenotypes of the same length, alternatives (colour set with shares or natural), keys by class, material and surface, surface names from PropertyName, mistakes named | – |
-| Data | `CatalogFileReadersTest` | 2 | the simulation reads no catalog file: `<Catalog>.fromFile(` and the resource paths of the catalog files occur in the main sources only in tools.dct and the six catalogs | – |
-| Data | `CatalogCheckTest` | 3 | the check before "Kataloge in DB": the project's files may be written; a body build without Human.<build> in mass.csv or composition.csv is named; problems of a file carry its name | – |
+| Data | `CatalogFileReadersTest` | 2 | the simulation reads no catalog file: `<Catalog>.fromFile(` and the resource paths of the catalog files occur in the main sources only in tools.dct and the catalogs (since M11 N3 also the three of the interpretation and `CatalogLines`) | – |
+| Data | `CatalogCheckTest` | 5 | the check before "Kataloge in DB": the project's files may be written, also with the three catalogs of the interpretation; a body build without Human.<build> in mass.csv or composition.csv is named; a character of material_knowledge.csv not in characters.csv is named; problems of a file carry its name | – |
+| Data | `InterpretationCatalogTest` | 3 | interpretation.csv: the start values of F1 and tradeEncounters 10; a comma, an unknown name, a value out of range and a missing name are named; file → rows → catalog the same (M11 N3) | – |
+| Data | `EventSensesCatalogTest` | 5 | event_senses.csv: the senses of the concept (508 sight, 511 sight/hearing/smell, touch, hearing, eat); an event without a line has no sense; the senses of an event give its features (N4); unknown event, unknown sense and twice are named; file → rows → catalog the same (M11 N3) | – |
+| Data | `MaterialKnowledgeCatalogTest` | 4 | material_knowledge.csv: everyone and the village smith; a character without a line knows nothing more; unknown material, twice and a bad key are named; file → rows → catalog the same (M11 N3) | – |
 | Data | `CatalogRowsTest` | 6 | file → rows → catalog gives the file's catalog for appearance, mass, body build, start equipment (simple class names in the rows); the numbers of Part and Side; empty and unreadable rows are named | – |
 | Data | `TableCatTest` | 3 | the tables of the catalogs (swcat_): value list of a row with escaped text, the columns, reading as many rows as counted | the reading test |
 | Data | `SurfaceAssignmentTest` | 4 | which surface set a new instance gets: Human for the humans, class/material before class, objectID % variants, the right piece of a pair like the left one, without a line the composition, without a composition none | – |
@@ -43,7 +47,7 @@ Part of the [test overview](TESTS.md): pools and tables, and the Data Creation T
 | Data | `SimulationObjectClassesTest` | 1 | the classes a saved object may have, found on the class path: concrete, public, not the placeholder | – |
 | Data | `AccessTokenPersistenceTest` | 1 | the one valid token of the cluster persistence (91) | – |
 | Data | `WorldSavingTest` | 10 | saving the world into a `WorldStore` in memory: the order of concept 6 with the mark last, own pos_ids, whole millimeters and search levels, class_ids, matrix func_id, the child tables; a failing step or `sw_class` stops saving without the mark; the running save keeps the types and deletes only those of objects no longer saved (V2e) | – |
-| Data | `WorldReadingTest` | 6 | reading the saved world into a `LoadedWorld`: everything written comes back per object, missing type rows give 0, unknown class, position, type, kind, connection or side and rows of objects not saved are problems | – |
+| Data | `WorldReadingTest` | 7 | reading the saved world into a `LoadedWorld`: everything written comes back per object, missing type rows give 0, unknown class, position, type, kind, connection or side and rows of objects not saved are problems; the images of the materials come back as entries, unknown material or criterion are problems (M11 N7) | – |
 | Data | `WorldReadingDatabaseTest` | 2 | the saved world in the database read back: no problems, as many objects as the mark says, class and mass for each; and it fits together (`WorldCheck`) | no database or no saved world |
 | Data | `WorldCheckTest` | 8 | the check before loading: problems of reading, `sw_class`, the count of the mark, class against type, attributes, side, inventory against `sw_item_place` (D13), unknown IDs, containers, circles; a test matrix is a note | – |
 | Data | `WorldStartTest` | 4 | load or create by the mark in `sw_world`: no mark creates, the current format loads, another format is not loaded, the mark saving writes is the one the start reads and `deleteMark` (also the DCT button „Welt verwerfen“) takes it away | – |
@@ -258,7 +262,7 @@ Saving the world (save concept 6, step 5, 2026-11-30): the objects write themsel
 
 | Test | Checks |
 |---|---|
-| `theWorld_isWrittenInTheOrderOfTheConcept_andTheMarkComesLast` | delete the mark, empty the data, pos_id, positions, objects, attributes, the three type tables, directions, inventory, item places, items, last the mark with the number of objects and the fingerprint of the ground (ground concept H1c); the console line |
+| `theWorld_isWrittenInTheOrderOfTheConcept_andTheMarkComesLast` | delete the mark, empty the data, pos_id, positions, objects, attributes, the three type tables, directions, inventory, item places, items, the images of the materials (M11 N7), last the mark with the number of objects and the fingerprint of the ground (ground concept H1c); the console line |
 | `positions_getOwnPosIDs_wholeMillimeters_andTheirSearchLevels_anObjectWithoutHasNone` | pos_ids from the first free one on, rounded to whole mm, locBase9 and locBase25 as `Position` calculates them, also in `sw_object`; the carried knife has no position |
 | `theObjects_getTheirClassIDs_typeMassState2ActAndTheFuncIDOfTheMatrix` | the human keeps its class_id, the new classes get the highest + 1; type, mass, volume, state2act and matrix func_id in the row; 0 without matrix |
 | `theChildTables_getAttributesTypesDirectionsInventoryItemPlacesAndSides` | attributes and types per object, the directions with their kind, the right hand, the knife held (carried, offset), the sides as numbers (none 0, left 1) |
@@ -266,7 +270,7 @@ Saving the world (save concept 6, step 5, 2026-11-30): the objects write themsel
 | `sw_classThatFails_stopsSaving_beforeAnyObjectIsWritten` | a class that cannot be inserted stops saving after emptying, before positions and objects |
 | `aMatrixFromTheTestData_isCounted_andHasNoFuncID` | func_id 0 (a test matrix) is counted; an object without matrix is not |
 | `aValueBeforeTheObject_isRefused` | a value that comes before the object is an error |
-| `savingTheRunningWorld_keepsTheTypes_andDeletesOnlyThoseOfObjectsNoLongerSaved` | V2e: after a full save and an eaten apple with types in two tables, the running save empties all but the types, deletes the apple's types after `sw_object` (2 deleted), keeps the human's array as it was, writes no types; the console line ends with "types kept (2 rows of objects no longer saved deleted)"; `sim_time` and the fingerprint of the ground in the mark |
+| `savingTheRunningWorld_keepsTheTypes_andDeletesOnlyThoseOfObjectsNoLongerSaved` | V2e: after a full save and an eaten apple with types in two tables, the running save empties all but the types, deletes the apple's types after `sw_object` (2 deleted), keeps the human's array as it was, writes no types; the console line ends with "0 material image rows, types kept (2 rows of objects no longer saved deleted)"; `sim_time` and the fingerprint of the ground in the mark |
 | `deletingTheTypesOfObjectsNoLongerSaved_thatFails_stopsSaving_andTheMarkIsMissing` | V2e: a failing delete stops saving, the mark is missing, the line says where |
 
 - **Needs:** no database.
@@ -285,6 +289,7 @@ Reading the saved world (save concept, step 7a, 2026-11-30): `WorldReading` read
 | `whatWasSaved_comesBack_perObject_inTheWordsOfTheSimulation` | in the order of the IDs: type, class name, position in whole mm, mass, volume, state2act, matrix func_id, attributes, types, directions, inventory; the knife held by the human (carried, offset), without position, side none |
 | `anObjectWithoutTypeRows_has0Everywhere_inArraysOfAllPlaces` | the shoe has no type rows: three arrays of `MAX_EVENT_TYPE` zeros |
 | `aClassIDWithoutClass_aMissingPosition_andAnUnknownType_areProblems` | the problems in the order of the IDs; an unknown type leaves the object out |
+| `theImagesOfTheMaterials_comeBackAsEntries_andUnknownMaterialsCriteriaAndObjects_areProblems` | swknldg_materialimage (M11 N7): encounters and a colour count of linen come back as entries of the object and give the images again; material 999, criterion 99 and a row of an object not saved are problems |
 | `rowsOfObjectsThatAreNotSaved_andUnknownKindsConnectionsAndSides_areProblems` | rows of attributes, types, inventory of objects not saved; the kind view (6, never written), connection 77, side 5 |
 | `everyKindOfDirection_findsItsNumberInTheTable_andBack` | the numbers of `sw_objectdirection` both ways; view and 0 are not loaded |
 | `aTableThatCannotBeRead_isAProblem_notAnException` | an exception while reading becomes a problem |
@@ -462,6 +467,20 @@ What the button "Material-Sets aus Katalog" of the PropertySetCreationTool write
 - **Not checked:** the writing itself (it needs the database, and tests do not write into it).
 - **Needs:** no database.
 
+### `MaterialImageRowsTest`
+
+`src/test/java/org/socialworld/datasource/tablesSimulation/knowledge/MaterialImageRowsTest.java`
+
+The rows of swknldg_materialimage (build plan M11 N6, 2026-12-15), the images of the materials of the beings: object_id, material, criterion, value, count. The start of a new world empties the table and writes it whole.
+
+| Test | Checks |
+|---|---|
+| `theImagesOfABeing_giveOneRowPerCount_withTheEncountersUnderTheCriterionMaterial` | straw with weight 10 and one colour: first the row of the encounters (criterion material, value the index of straw, count 10), then the colour |
+| `aRow_isWrittenWithADecimalPoint` | `(66, 2, 0, 412, 2.4)`; the columns |
+| `noImages_giveNoRows` | empty images, no rows |
+
+- **Needs:** no database.
+
 ### `AppearanceRowsTest`
 
 `src/test/java/org/socialworld/datasource/tablesSimulation/states/AppearanceRowsTest.java`
@@ -548,8 +567,8 @@ Principle 2 of the catalogs in the DB (build plan C6, 2026-12-09): the simulatio
 
 | Test | Checks |
 |---|---|
-| `fromFileOfACatalog_isCalledOnlyByTheDctAndTheCatalogs` | a call `<Catalog>.fromFile(` of one of the seven catalogs (since B3.2 also `PaletteCatalog`) stands only in `tools.dct` or in a catalog (StartEquipmentCatalog reads composition.csv along); the DCT has at least one; `fromFile` of the MCT (maps) is another method and not searched |
-| `theCatalogFiles_areNamedOnlyByTheDctAndTheCatalogs` | the resource path `tools/dct/<name>.csv"` of appearance, mass, characters, equipment, composition, surface, palette stands only in `tools.dct` or a catalog; mentions in messages (CatalogCheck) are no path |
+| `fromFileOfACatalog_isCalledOnlyByTheDctAndTheCatalogs` | a call `<Catalog>.fromFile(` of one of the catalogs (since B3.2 also `PaletteCatalog`, since M11 N3 `InterpretationCatalog`, `EventSensesCatalog`, `MaterialKnowledgeCatalog` and the line reader `CatalogLines`) stands only in `tools.dct` or in a catalog (StartEquipmentCatalog reads composition.csv along); the DCT has at least one; `fromFile` of the MCT (maps) is another method and not searched |
+| `theCatalogFiles_areNamedOnlyByTheDctAndTheCatalogs` | the resource path `tools/dct/<name>.csv"` of appearance, mass, characters, equipment, composition, surface, palette, interpretation, event_senses, material_knowledge stands only in `tools.dct` or a catalog; mentions in messages (CatalogCheck) are no path |
 
 - **Not checked:** a reading through another route (a hand-built path, reflection).
 - **Needs:** the sources in `src/main/java`; no database.
@@ -564,10 +583,57 @@ The check before the DCT button "Kataloge in DB" writes the four `swcat_` tables
 |---|---|
 | `theFilesOfTheProject_mayBeWritten` | the five files of the project give no problem |
 | `aBodyBuildWithoutItsHumanLine_inMassOrComposition_isNamed` | mass without Human.gaunt and an empty composition: gaunt named for both, average for composition only |
+| `theFilesOfTheProject_withTheCatalogsOfTheInterpretation_mayBeWritten` | the eight files of the project give no problem (the check with interpretation.csv, event_senses.csv, material_knowledge.csv, M11 N3) |
+| `aCharacterOfTheMaterialKnowledge_thatIsNotInCharacters_isNamed` | material_knowledge.csv with character 999: "material_knowledge.csv: no character 999 in characters.csv", nothing else |
 | `theProblemsOfAFile_areNamedWithTheFile` | an empty appearance: every problem starts with "appearance.csv: " |
 
 - **Not checked:** the button itself (Swing, writes the DB); that is the run after C4.
 - **Needs:** the catalog files in the resources; no database.
+
+### `InterpretationCatalogTest`
+
+`src/test/java/org/socialworld/datasource/createObjects/InterpretationCatalogTest.java`
+
+The tuned numbers of the interpretation of materials (concept appearance and features 7b.4, 7b.7, build plan M11 N3, F1, 2026-12-15): interpretation.csv, swcat_interpretation. Every name of `NAMES` once, the value with a decimal point.
+
+| Test | Checks |
+|---|---|
+| `theFileOfTheProject_hasTheStartValuesOfF1_andTheTradeEncounters` | no problems; experienceDamping 2, threshold 0.25, neighbourWeight 0.5, colourDistance 60, imageCap 20; tradeEncounters 10 (N6: the materials of the line of a character count 10 encounters at the start) |
+| `aComma_anUnknownName_aValueOutOfRange_andAMissingName_areNamed` | `0,25`, an unknown name, neighbourWeight 1.5, imageCap 2.5 are named by line, the four missing names after them; a missing value is NaN |
+| `fileRowsCatalog_givesTheSameValues` | file → rows → catalog: no problems, the same value per name |
+
+- **Needs:** the file in the resources; no database.
+
+### `EventSensesCatalogTest`
+
+`src/test/java/org/socialworld/datasource/createObjects/EventSensesCatalogTest.java`
+
+The senses with which an event is perceived (concept appearance and features 7b.5, build plan M11 N3, 2026-12-15): event_senses.csv, swcat_eventsenses (event type as its index, 1 or 0 per sense).
+
+| Test | Checks |
+|---|---|
+| `theFileOfTheProject_givesTheSensesOfTheConcept` | no problems; 508 sight; 511 sight, hearing, smell; examine by touch touch; answer whisper hearing; eat sight, smell |
+| `anEventWithoutALine_hasNoSense` | examine by taste and sleep: no sense |
+| `theSensesOfAnEvent_giveTheFeaturesItShows` | `senses` and `features` (M11 N4): 508 sight with colour, gloss, brightness; 511 with sound and smell, without hardness; examine by touch the four features of touch; examine by taste none |
+| `anUnknownEvent_anUnknownSense_andTwice_areNamed` | unknown event type, sense taste, a sense twice, an event twice are named by line; the first line of an event stays |
+| `fileRowsCatalog_givesTheSameSenses` | file → rows → catalog: no problems, the same event types and senses |
+
+- **Needs:** the file in the resources; no database.
+
+### `MaterialKnowledgeCatalogTest`
+
+`src/test/java/org/socialworld/datasource/createObjects/MaterialKnowledgeCatalogTest.java`
+
+The materials a character knows at the start (concept appearance and features 7b.6, build plan M11 N3, 2026-12-15): material_knowledge.csv, swcat_materialknowledge (character 0 = everyone, material as its index).
+
+| Test | Checks |
+|---|---|
+| `theFileOfTheProject_hasEveryone_andTheVillageSmith` | no problems; everyone water, soil, stone, wood, plant, skin, hair; character 31 iron, steel, bronze, coal; the numbers without 0 |
+| `aCharacterWithoutALine_knowsNothingBeyondEveryone` | character 3 (farmhand): empty |
+| `anUnknownMaterial_twice_andABadKey_areNamed` | marble, wood twice, key x, key 0, a number twice are named by line; the first good line stays |
+| `fileRowsCatalog_givesTheSameMaterials` | file → rows → catalog: no problems, the same everyone, numbers and materials |
+
+- **Needs:** the file in the resources; no database.
 
 ### `CatalogRowsTest`
 

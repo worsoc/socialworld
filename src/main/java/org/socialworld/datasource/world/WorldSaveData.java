@@ -27,6 +27,9 @@ import java.util.Map;
 import org.socialworld.actions.handle.InventoryPlace;
 import org.socialworld.datasource.tablesSimulation.TableItemPlace;
 import org.socialworld.datasource.tablesSimulation.TableObjectDirection;
+import org.socialworld.datasource.tablesSimulation.knowledge.TableKnldgMaterialImage;
+import org.socialworld.attributes.properties.Material;
+import org.socialworld.knowledge.KnowledgeFact_Criterion;
 import org.socialworld.objects.ISaveData;
 import org.socialworld.objects.SimulationObject_Type;
 import org.socialworld.objects.connections.ConnectionType;
@@ -65,6 +68,7 @@ final class WorldSaveData implements ISaveData {
 	final Map<Integer, Map<InventoryPlace, Integer>> inventories = new LinkedHashMap<Integer, Map<InventoryPlace, Integer>>();
 	final List<TableItemPlace.Row> itemPlaces = new ArrayList<TableItemPlace.Row>();
 	final Map<Integer, Integer> sides = new LinkedHashMap<Integer, Integer>();
+	final List<TableKnldgMaterialImage.Row> materialImages = new ArrayList<TableKnldgMaterialImage.Row>();
 
 	private ObjectData current;
 
@@ -150,5 +154,11 @@ final class WorldSaveData implements ISaveData {
 	@Override
 	public void side(EnumSide side) {
 		sides.put(current().id, side.ordinal());
+	}
+
+	/** Material and criterion as their indexes (build plan M11 N7). */
+	@Override
+	public void materialImage(Material material, KnowledgeFact_Criterion criterion, int value, double count) {
+		materialImages.add(new TableKnldgMaterialImage.Row(current().id, material.getIndex(), criterion.getIndex(), value, count));
 	}
 }

@@ -19,6 +19,8 @@
 package org.socialworld.objects;
 
 import org.socialworld.actions.handle.InventoryPlace;
+import org.socialworld.attributes.properties.Material;
+import org.socialworld.knowledge.KnowledgeFact_Criterion;
 import org.socialworld.objects.connections.ConnectionType;
 import org.socialworld.objects.enums.EnumSide;
 
@@ -78,4 +80,10 @@ public interface ISaveData {
 
 	/** Only items. */
 	void side(EnumSide side);
+
+	/**
+	 * Only animals: one count of the images of the materials (build plan M11 N7), as MaterialImages.entries gives it;
+	 * the encounters with a material come under the criterion material, with the index of the material as value.
+	 */
+	void materialImage(Material material, KnowledgeFact_Criterion criterion, int value, double count);
 }

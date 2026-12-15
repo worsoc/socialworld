@@ -26,6 +26,8 @@ import java.util.Map;
 import org.socialworld.actions.handle.InventoryPlace;
 import org.socialworld.objects.connections.ConnectionType;
 import org.socialworld.objects.enums.EnumSide;
+import org.socialworld.attributes.properties.Material;
+import org.socialworld.knowledge.KnowledgeFact_Criterion;
 
 /** A save target for tests: every call as one line, the arrays kept as they came. */
 class RecordingSaveData implements ISaveData {
@@ -89,5 +91,10 @@ class RecordingSaveData implements ISaveData {
 	@Override
 	public void side(EnumSide side) {
 		lines.add("side " + side);
+	}
+
+	@Override
+	public void materialImage(Material material, KnowledgeFact_Criterion criterion, int value, double count) {
+		lines.add("materialImage " + material + " " + criterion + " " + value + " " + count);
 	}
 }

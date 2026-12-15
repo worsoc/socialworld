@@ -1,0 +1,15 @@
+# Tuned numbers of the interpretation of materials (concept appearance and features 7b.4, 7b.7, build plan M11 N3, F1).
+# Read by InterpretationCatalog; the DCT button "Kataloge in DB" writes swcat_interpretation, the simulation reads only the table.
+# <name>;<value>    decimal point, no comma (rule of the project); every name below must be there, no other
+# experienceDamping  k in  score = mean of the hits * n / (n + k), n = encounters in the image
+# threshold          the best score must lie above it, else there is no interpretation (0 .. 1)
+# neighbourWeight    weight of the neighbour value of an ordered feature and of a similar colour (0 .. 1)
+# colourDistance     two colours are similar below this distance of red, green, blue (0 .. 255 each, euclidean)
+# imageCap           largest sum of the counts per material and feature; above it all counts shrink by their share
+# tradeEncounters    encounters a material of material_knowledge.csv counts at the start (the trade of a character; own things count 1)
+experienceDamping;2
+threshold;0.25
+neighbourWeight;0.5
+colourDistance;60
+imageCap;20
+tradeEncounters;10

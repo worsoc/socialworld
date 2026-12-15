@@ -1,0 +1,51 @@
+# Materials a character knows at the start by trade or life, beyond its own things (concept appearance and features 7b.6,
+# build plan M11 N3). Read by MaterialKnowledgeCatalog; the DCT button "Kataloge in DB" writes swcat_materialknowledge,
+# read only when a world is created. The image of each material is its true appearance (swcat_appearance); the own things
+# come from equipment.csv, not from here.
+# *;<materials>        known by everyone
+# <no>;<materials>     no = number in characters.csv; materials = comma list of names in Material
+# Guide: only what goes beyond the own things, two to four materials; characters without a trade have no line.
+*;water,soil,stone,wood,plant,skin,hair
+1;grain,meat
+2;milk,grain
+5;wood,iron
+7;fish,hemp
+8;fish,salt
+9;wool,milk
+10;grain,stone
+11;grain,salt
+12;linen,cotton,ash
+17;malt,meat,clay
+19;wool,linen,cotton,hemp
+20;clay,ash
+21;wool,milk
+22;wood,iron
+23;leather,fur,fat
+26;wax,honey
+27;hemp,straw
+28;vegetable,fruit,plant
+30;plant,linen
+31;iron,steel,bronze,coal
+32;linen,silk,wool,cotton
+33;milk
+35;tin,copper,iron
+36;grain,malt
+37;coal,ash,wood
+39;leather,wax
+40;milk,fur
+43;vegetable,fruit,fish
+48;silk,gold,silver
+49;gold,silver,copper
+50;iron,steel,leather
+51;steel,iron,leather
+54;parchment,ink,paper
+55;plant,leaves
+57;fur,meat,bone
+62;hemp,salt,wood
+63;parchment,ink,wax
+64;fur,meat
+66;ore,coal,stone
+68;leather
+72;steel,linen
+78;glas,salt,ore,silver
+79;wood,plant,leaves

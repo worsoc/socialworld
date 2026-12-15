@@ -32,6 +32,10 @@ import org.socialworld.datasource.tablesSimulation.TableItemPlace;
 import org.socialworld.datasource.tablesSimulation.TableObject;
 import org.socialworld.datasource.tablesSimulation.TableObjectDirection;
 import org.socialworld.datasource.tablesSimulation.TablePosition;
+import org.socialworld.datasource.tablesSimulation.knowledge.TableKnldgMaterialImage;
+import org.socialworld.attributes.properties.Material;
+import org.socialworld.knowledge.KnowledgeFact_Criterion;
+import org.socialworld.knowledge.MaterialImages;
 import org.socialworld.objects.ISaveData;
 import org.socialworld.objects.SimulationObject_Type;
 import org.socialworld.objects.connections.ConnectionType;
@@ -65,6 +69,7 @@ public final class WorldReading {
 			readInventories(world, store.readInventories());
 			readItemPlaces(world, store.readItemPlaces());
 			readSides(world, store.readItems());
+			readMaterialImages(world, store.readMaterialImages());
 		}
 		catch (RuntimeException e) {	// e.g. a table is missing
 			world.problem("the tables cannot be read: " + e);
@@ -174,6 +179,21 @@ public final class WorldReading {
 			if (side < 0 || side >= EnumSide.values().length)
 				world.problem("sw_item: item " + entry.getKey() + " has the unknown side " + side);
 			else o.side = EnumSide.values()[side];
+		}
+	}
+
+	/** The images of the materials (build plan M11 N7): material and criterion from their indexes. */
+	private static void readMaterialImages(LoadedWorld world, List<TableKnldgMaterialImage.Row> rows) {
+		for (TableKnldgMaterialImage.Row row : rows) {
+			LoadedWorld.LoadedObject o = objectOf(world, row.objectID, "swknldg_materialimage");
+			if (o == null) continue;
+			Material material = Material.getName(row.material);
+			KnowledgeFact_Criterion criterion = KnowledgeFact_Criterion.getName(row.criterion);
+			if (material == Material.nothing)
+				world.problem("swknldg_materialimage: object " + row.objectID + " has the unknown material " + row.material);
+			else if (criterion == null)
+				world.problem("swknldg_materialimage: object " + row.objectID + " has the unknown criterion " + row.criterion);
+			else o.materialImages.add(new MaterialImages.Entry(material, criterion, row.value, row.count));
 		}
 	}
 

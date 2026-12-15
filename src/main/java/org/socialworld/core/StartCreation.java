@@ -65,6 +65,10 @@ import org.socialworld.objects.concrete.StateAppearance;
 import org.socialworld.objects.concrete.StateComposition;
 import org.socialworld.objects.enums.EnumSide;
 import org.socialworld.objects.properties.IContainer;
+import org.socialworld.datasource.createObjects.AppearanceCatalog;
+import org.socialworld.datasource.createObjects.InterpretationCatalog;
+import org.socialworld.datasource.createObjects.MaterialKnowledgeCatalog;
+import org.socialworld.knowledge.MaterialEncounter;
 
 /**
  * The creation of the simulation objects at the start (2026-11-25, taken out of Simulation, which keeps a reference
@@ -194,10 +198,13 @@ final class StartCreation {
 		StartEquipmentCatalog catalog = StartEquipmentCatalog.getInstance();
 		for (String problem : catalog.getProblems()) System.err.println("StartEquipmentCatalog: " + problem);
 		int[] counts = new int[4];	// placed, put down at the feet, liquids left for V5, breads (D7)
+		List<List<Item>> ownThings = new ArrayList<List<Item>>();	// per human, for the images of the materials (N6)
 		for (int i = 0; i < humans.size(); i++ ) {
 			Inventory inventory = new Inventory(SimulationObject_Type.human);
 			hiddenHumans.get(i).setInventory(inventory);
-			equip(humans.get(i), hiddenHumans.get(i), inventory, catalog.get(characterNumbers.get(i)), counts);
+			List<Item> owned = new ArrayList<Item>();
+			equip(humans.get(i), hiddenHumans.get(i), inventory, catalog.get(characterNumbers.get(i)), counts, owned);
+			ownThings.add(owned);
 		}
 		System.out.println("Start equipment: " + counts[0] + " items placed, " + counts[1] + " put down at the feet, "
 				+ counts[2] + " liquids without container, " + counts[3] + " breads for those without food");
@@ -213,6 +220,8 @@ final class StartCreation {
 
 		System.out.println("Ende Erstellen Objekte "+ ActualTime.asTime().toString());
 
+		// the images before the world is saved: WorldSaving writes them with the humans (N7)
+		learnMaterialImages(humans, hiddenHumans, characterNumbers, ownThings);
 		saveWorld();
 		saveCompositions();
 		saveAppearances();
@@ -229,7 +238,8 @@ final class StartCreation {
 	 * the token core, protection concept S2, E7); the inventory itself is only read here, for the decisions.
 	 * The right piece of a pair takes the set of the left one, which the catalog gives right before it.
 	 */
-	private void equip(Human human, HiddenHuman hiddenHuman, Inventory inventory, StartEquipmentCatalog.Entry entry, int[] counts) {
+	private void equip(Human human, HiddenHuman hiddenHuman, Inventory inventory, StartEquipmentCatalog.Entry entry, int[] counts,
+			List<Item> owned) {
 		InventoryCalculator rail = InventoryCalculator.getInstance();
 		Position at = human.getPosition(tokenCore);
 		if (entry != null) {
@@ -243,6 +253,7 @@ final class StartCreation {
 				}
 				int partner = (piece.side == StartEquipmentCatalog.Side.right) ? leftSetID : CompositionAssignment.NO_SET;
 				Item item = createCarried(piece.className, piece.side, at, piece.material, partner);
+				if (item != null) owned.add(item);
 				leftSetID = (piece.side == StartEquipmentCatalog.Side.left) ? lastDerivedSetID : CompositionAssignment.NO_SET;
 				if (item != null && rail.startPutToInventory(tokenCore, hiddenHuman, place, item)) counts[0]++;
 			}
@@ -254,6 +265,7 @@ final class StartCreation {
 				StartEquipment.Decision decision = StartEquipment.decide(inventory, containers, contents, prototype);
 				Item item = createCarried(className, StartEquipmentCatalog.Side.none, at, Material.nothing, CompositionAssignment.NO_SET);
 				if (item == null) continue;
+				owned.add(item);
 				if (decision.isInContainer()) {
 					if (rail.startPutIntoContainer(tokenCore, decision.container, item)) {
 						contents.get(decision.container).add(item);
@@ -274,6 +286,7 @@ final class StartCreation {
 				StartEquipment.Decision decision = StartEquipment.decide(inventory, containers, contents, prototype);
 				if (!decision.isInContainer()) { counts[2]++; continue; }
 				Item liquid = createCarried(className, StartEquipmentCatalog.Side.none, at, Material.nothing, CompositionAssignment.NO_SET);
+				if (liquid != null) owned.add(liquid);
 				if (liquid != null && rail.startPutIntoContainer(tokenCore, decision.container, liquid)) {
 					contents.get(decision.container).add(liquid);
 					counts[0]++;
@@ -284,6 +297,7 @@ final class StartCreation {
 		if (inventory.isFree(InventoryPlace.mouth)) {
 			Item bread = createCarried("org.socialworld.objects.concrete.eatable.bakery.Bread", StartEquipmentCatalog.Side.none, at,
 					Material.nothing, CompositionAssignment.NO_SET);
+			if (bread != null) owned.add(bread);
 			if (bread != null && rail.startPutToInventory(tokenCore, hiddenHuman, InventoryPlace.mouth, bread)) counts[3]++;
 		}
 	}
@@ -518,6 +532,53 @@ final class StartCreation {
 		if (written < 0 || counted[0] < appearanceRows.size()) {
 			System.out.println("Surface, colour: WARNING, rows are missing in swstate_appearance (" + written + " written)");
 		}
+	}
+
+	/**
+	 * The images of the materials at the start (concept appearance and features 7b.6, build plan M11 N6, F3, 2026-12-15):
+	 * per human first every own thing of the start equipment, also in containers, as one encounter with its main
+	 * material and its features; then the materials everyone knows ("*") with their true appearance, one encounter
+	 * each; then those of the line of the character number in swcat_materialknowledge, tradeEncounters encounters each.
+	 * The main material and the appearance are set when the things are created, so the images can be learned before
+	 * the world is saved; WorldSaving writes them into swknldg_materialimage with the humans (N7).
+	 */
+	private void learnMaterialImages(List<Human> humans, List<HiddenHuman> hiddenHumans, List<Integer> characterNumbers,
+			List<List<Item>> ownThings) {
+		long start = System.currentTimeMillis();
+		InterpretationCatalog parameters = InterpretationCatalog.getInstance();
+		for (String problem : parameters.getProblems()) System.err.println("InterpretationCatalog: " + problem);
+		MaterialKnowledgeCatalog knowledge = MaterialKnowledgeCatalog.getInstance();
+		for (String problem : knowledge.getProblems()) System.err.println("MaterialKnowledgeCatalog: " + problem);
+		AppearanceCatalog appearances = AppearanceCatalog.getInstance();
+		int cap = wholeOf(parameters.get(InterpretationCatalog.IMAGE_CAP));
+		int trade = wholeOf(parameters.get(InterpretationCatalog.TRADE_ENCOUNTERS));
+
+		int[] encounters = new int[3];	// own things, everyone, trade
+		for (int i = 0; i < humans.size(); i++) {
+			HiddenHuman hidden = hiddenHumans.get(i);
+			for (Item thing : ownThings.get(i)) {
+				Material material = MaterialEncounter.mainMaterialOf(thing, tokenCore);
+				if (material == Material.nothing) continue;
+				hidden.learnMaterial(material, MaterialEncounter.featuresOf(thing, tokenCore), 1, cap);
+				encounters[0]++;
+			}
+			for (Material material : knowledge.everyone()) {
+				hidden.learnMaterial(material, MaterialEncounter.featuresOf(appearances.get(material)), 1, cap);
+				encounters[1]++;
+			}
+			for (Material material : knowledge.get(characterNumbers.get(i))) {
+				hidden.learnMaterial(material, MaterialEncounter.featuresOf(appearances.get(material)), trade, cap);
+				encounters[2]++;
+			}
+		}
+		System.out.println("Material images: " + humans.size() + " humans, " + encounters[0] + " own things, " + encounters[1]
+				+ " known by everyone, " + encounters[2] + " of the trade (x" + trade + ", cap " + cap + "); saved with the world ("
+				+ (System.currentTimeMillis() - start) / 1000 + " s)");
+	}
+
+	/** @return the value of the catalog as a whole number, at least 1 (1 if it is missing) */
+	private static int wholeOf(double value) {
+		return Double.isNaN(value) ? 1 : Math.max(1, (int) Math.round(value));
 	}
 
 	/** Writes the derived compositions into swstate_composition, one row per instance, and says how many arrived. */

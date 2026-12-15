@@ -25,19 +25,26 @@ import java.util.function.ToIntFunction;
 
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatAppearance;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatBodyBuild;
+import org.socialworld.datasource.tablesSimulation.catalogs.TableCatEventSenses;
+import org.socialworld.datasource.tablesSimulation.catalogs.TableCatInterpretation;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatMass;
+import org.socialworld.datasource.tablesSimulation.catalogs.TableCatMaterialKnowledge;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatStartEquipment;
 
 /**
  * Which catalog tables a start needs (catalogs in the DB, K6, build plan C5, 2026-12-09). An empty needed table
- * refuses the start, because the simulation reads no catalog file: creating needs all four, loading only
- * swcat_appearance (the features of the surfaces are derived when loading; mass, build and equipment are saved).
+ * refuses the start, because the simulation reads no catalog file: creating needs all seven, loading only those
+ * valid always: swcat_appearance (the features of the surfaces are derived when loading; mass, build and equipment are
+ * saved) and, since build plan M11 N3 (2026-12-15), swcat_interpretation and swcat_eventsenses; swcat_materialknowledge
+ * is a start catalog (the images of the materials are saved).
  */
 final class StartCatalogs {
 
 	static final List<String> FOR_CREATION = Collections.unmodifiableList(Arrays.asList(TableCatAppearance.TABLE_NAME,
-			TableCatMass.TABLE_NAME, TableCatBodyBuild.TABLE_NAME, TableCatStartEquipment.TABLE_NAME));
-	static final List<String> FOR_LOADING = Collections.singletonList(TableCatAppearance.TABLE_NAME);
+			TableCatMass.TABLE_NAME, TableCatBodyBuild.TABLE_NAME, TableCatStartEquipment.TABLE_NAME,
+			TableCatInterpretation.TABLE_NAME, TableCatEventSenses.TABLE_NAME, TableCatMaterialKnowledge.TABLE_NAME));
+	static final List<String> FOR_LOADING = Collections.unmodifiableList(Arrays.asList(TableCatAppearance.TABLE_NAME,
+			TableCatInterpretation.TABLE_NAME, TableCatEventSenses.TABLE_NAME));
 
 	private StartCatalogs() {
 	}
@@ -71,6 +78,9 @@ final class StartCatalogs {
 			if (table.equals(TableCatMass.TABLE_NAME)) return new TableCatMass().count();
 			if (table.equals(TableCatBodyBuild.TABLE_NAME)) return new TableCatBodyBuild().count();
 			if (table.equals(TableCatStartEquipment.TABLE_NAME)) return new TableCatStartEquipment().count();
+			if (table.equals(TableCatInterpretation.TABLE_NAME)) return new TableCatInterpretation().count();
+			if (table.equals(TableCatEventSenses.TABLE_NAME)) return new TableCatEventSenses().count();
+			if (table.equals(TableCatMaterialKnowledge.TABLE_NAME)) return new TableCatMaterialKnowledge().count();
 		} catch (RuntimeException e) {
 			// the table is missing or the database is not reachable
 		}

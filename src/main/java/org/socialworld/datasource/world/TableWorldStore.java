@@ -32,6 +32,7 @@ import org.socialworld.datasource.tablesSimulation.TableObject;
 import org.socialworld.datasource.tablesSimulation.TableObjectDirection;
 import org.socialworld.datasource.tablesSimulation.TablePerceptionByEvent;
 import org.socialworld.datasource.tablesSimulation.TablePosition;
+import org.socialworld.datasource.tablesSimulation.knowledge.TableKnldgMaterialImage;
 import org.socialworld.datasource.tablesSimulation.TableReactionByEvent;
 import org.socialworld.datasource.tablesSimulation.TableState;
 import org.socialworld.datasource.tablesSimulation.TableTypesByEvent;
@@ -69,14 +70,14 @@ public class TableWorldStore implements WorldStore {
 		// the child tables first: each of them refers to sw_object
 		Table[] children = { new TableState(), new TableInfluenceByEvent(), new TableReactionByEvent(),
 				new TablePerceptionByEvent(), new TableObjectDirection(), new TableInventory(), new TableItemPlace(),
-				new TableItem() };
+				new TableItem(), new TableKnldgMaterialImage() };
 		return clearObjectData(children);
 	}
 
 	@Override
 	public boolean clearObjectDataButTypes() {
 		Table[] children = { new TableState(), new TableObjectDirection(), new TableInventory(), new TableItemPlace(),
-				new TableItem() };
+				new TableItem(), new TableKnldgMaterialImage() };
 		return clearObjectData(children);
 	}
 
@@ -213,6 +214,16 @@ public class TableWorldStore implements WorldStore {
 	@Override
 	public Map<Integer, Integer> readItems() {
 		return new TableItem().selectAllSides();
+	}
+
+	@Override
+	public boolean insertMaterialImages(List<TableKnldgMaterialImage.Row> rows) {
+		return new TableKnldgMaterialImage().write(rows) >= 0;
+	}
+
+	@Override
+	public List<TableKnldgMaterialImage.Row> readMaterialImages() {
+		return new TableKnldgMaterialImage().readAll();
 	}
 
 	private static TableTypesByEvent typesTable(ISaveData.TypesKind kind) {

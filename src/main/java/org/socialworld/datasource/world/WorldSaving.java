@@ -65,6 +65,7 @@ public final class WorldSaving {
 		public int inventories;
 		public int itemPlaces;
 		public int items;
+		public int materialImages;	// rows of swknldg_materialimage (build plan M11 N7)
 		// V2e: the running save keeps the tables of the types and only deletes the rows of objects no longer saved
 		public boolean typesKept;
 		public int typeRowsDeleted;
@@ -78,7 +79,7 @@ public final class WorldSaving {
 			String counts = objects + " objects saved (" + notSaved + " not), " + positions + " positions, "
 					+ newClasses + " new classes, " + attributeArrays + " attribute arrays (" + withTestMatrix
 					+ " with a test matrix, no func_id), " + directions + " directions, " + inventories
-					+ " inventory rows, " + itemPlaces + " item places, " + items + " items";
+					+ " inventory rows, " + itemPlaces + " item places, " + items + " items, " + materialImages + " material image rows";
 			if (typesKept) counts += ", types kept (" + typeRowsDeleted + " rows of objects no longer saved deleted)";
 			if (succeeded()) return "World: " + counts;
 			return "World: NOT saved, failed at " + failedAt + "; the mark in sw_world is missing (" + counts + ")";
@@ -138,6 +139,7 @@ public final class WorldSaving {
 		result.inventories = toTarget.inventories.size();
 		result.itemPlaces = toTarget.itemPlaces.size();
 		result.items = toTarget.sides.size();
+		result.materialImages = toTarget.materialImages.size();
 
 		if (!store.deleteMark()) return failed(result, "deleting the mark in sw_world");
 		if (result.typesKept) {
@@ -194,6 +196,7 @@ public final class WorldSaving {
 		if (!store.insertInventories(toTarget.inventories)) return failed(result, "sw_inventory");
 		if (!store.insertItemPlaces(toTarget.itemPlaces)) return failed(result, "sw_item_place");
 		if (!store.insertItems(toTarget.sides)) return failed(result, "sw_item");
+		if (!store.insertMaterialImages(toTarget.materialImages)) return failed(result, "swknldg_materialimage");
 
 		if (!store.insertMark(now, simTime, result.objects, FORMAT_VERSION, groundFingerprint)) return failed(result, "the mark in sw_world");
 		return result;

@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2020  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -36,6 +37,24 @@ public class KnowledgeProperty extends KnowledgeFact {
 
 	private KnowledgeFact_Criterion criterion;
 	private KnowledgeFact_Atoms atoms;
+
+	// the result of an interpretation (concept M11, 7b.2 step 4e): a value list with the concluded enum value and the
+	// certainty; translateToKnowledgeFactAtom makes an interpreted atom of it
+	public static final String VALUE_NAME_INTERPRETATION_RESULT = "interpretation";
+	public static final String VALUE_NAME_INTERPRETED_VALUE = "interpretedValue";
+	public static final String VALUE_NAME_INTERPRETATION_CERTAINTY = "interpretationCertainty";
+
+	/**
+	 * The value an interpretation hands to the knowledge (M11 N2): the concluded enum value and its certainty.
+	 *
+	 * @param certainty 0 .. 100
+	 */
+	public static Value interpretationResult(IEnumProperty concluded, int certainty) {
+		ValueArrayList pair = new ValueArrayList();
+		pair.add(new Value(Type.enumProp, VALUE_NAME_INTERPRETED_VALUE, concluded));
+		pair.add(new Value(Type.integer, VALUE_NAME_INTERPRETATION_CERTAINTY, certainty));
+		return new Value(Type.valueList, VALUE_NAME_INTERPRETATION_RESULT, pair);
+	}
 	
 	public KnowledgeProperty(Value criterion, ValueArrayList values ) {
 		KnowledgeFactAtom kfa;
@@ -103,12 +122,29 @@ public class KnowledgeProperty extends KnowledgeFact {
 	
 	
 	protected KnowledgeFactAtom translateToKnowledgeFactAtom(Value value) {
+		if (value.getType() == Type.valueList) return translateInterpretation(value);
 		KnowledgeFactAtom result = null;
 		Lexem lexem = translateToLexem(value);
 		if (lexem != null) {
 			result = new KnowledgeFactAtom(lexem);
 		}
 		return result;
+	}
+
+	/**
+	 * The result of an interpretation (interpretationResult) becomes an interpreted atom (M11 N2).
+	 *
+	 * @return null if the value list is not such a result or the concluded value has no lexem
+	 */
+	private KnowledgeFactAtom translateInterpretation(Value value) {
+		Object o = value.getObject(Type.valueList);
+		if (!(o instanceof ValueArrayList)) return null;
+		ValueArrayList pair = (ValueArrayList) o;
+		// getValue gives a value nothing for a missing name: then translateToLexem gives null, getObject a NoObject
+		Lexem lexem = translateToLexem(pair.getValue(VALUE_NAME_INTERPRETED_VALUE));
+		Object c = pair.getValue(VALUE_NAME_INTERPRETATION_CERTAINTY).getObject(Type.integer);
+		if (lexem == null || !(c instanceof Integer)) return null;
+		return KnowledgeFactAtom.interpreted(lexem, (Integer) c);
 	}
 
 	protected Lexem translateToLexem(Value value) {

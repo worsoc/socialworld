@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2022  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -35,6 +36,12 @@ public class KnowledgeFactAtom {
 	private Lexem lexem = null;
 	
 	private List<String> notes;
+	
+	// interpretation concept M11 D5 (2026-12-15): an interpreted atom is a conclusion of the being, not a perception;
+	// its certainty says how well the image of the material fitted. A perceived atom has the certainty 100.
+	public static final int CERTAINTY_PERCEIVED = 100;
+	private boolean interpreted = false;
+	private int certainty = CERTAINTY_PERCEIVED;
 	
 	private KnowledgeFactAtom(Value value) {
 		this.type = KnowledgeFactAtom_Type.value;
@@ -75,6 +82,18 @@ public class KnowledgeFactAtom {
 		this.notes = notes;
 	}
 
+	/**
+	 * An interpreted atom (M11 D5): the being concluded the lexem from what it perceived.
+	 *
+	 * @param certainty 0 .. 100, how well the image fitted; values outside are cut to the range
+	 */
+	public static KnowledgeFactAtom interpreted(Lexem lexem, int certainty) {
+		KnowledgeFactAtom atom = new KnowledgeFactAtom(lexem);
+		atom.interpreted = true;
+		atom.certainty = Math.max(0, Math.min(CERTAINTY_PERCEIVED, certainty));
+		return atom;
+	}
+
 	
 	public KnowledgeFactAtom_Type getType() {
 		return this.type;
@@ -86,6 +105,16 @@ public class KnowledgeFactAtom {
 
 	public Lexem getLexem() {
 		return this.lexem;
+	}
+
+	/** @return true if the atom is a conclusion of the being (M11 D5), false if it was perceived */
+	public boolean isInterpreted() {
+		return interpreted;
+	}
+
+	/** @return 0 .. 100; a perceived atom has CERTAINTY_PERCEIVED */
+	public int getCertainty() {
+		return certainty;
 	}
 	
 	public boolean hasNotes() {
@@ -101,6 +130,7 @@ public class KnowledgeFactAtom {
 	boolean equals(KnowledgeFactAtom b) {
 		
 		// !!! notes are ignored for checking whether two knowledge fact atoms are equal
+		// !!! interpreted and certainty are ignored, too (M11 D5): the same value is the same knowledge
 		
 		boolean isEqual = (this.type == b.type);
 		
@@ -132,6 +162,7 @@ public class KnowledgeFactAtom {
 				output = output + (lexem == null ? "" : lexem.toString());
 			}
 			output = output + ")";
+			if (interpreted) output = output + " (interpreted, certainty " + certainty + ")";
 		}
 		return output;
 	}

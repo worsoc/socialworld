@@ -25,7 +25,14 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.EnumMap;
 import java.util.Map;
+import org.socialworld.attributes.properties.Colour;
+import org.socialworld.attributes.properties.Gloss;
+import org.socialworld.attributes.properties.Material;
+import org.socialworld.datasource.tablesSimulation.knowledge.TableKnldgMaterialImage;
+import org.socialworld.knowledge.KnowledgeFact_Criterion;
+import org.socialworld.objects.WriteAccessToSimulationObject;
 
 import org.junit.jupiter.api.Test;
 import org.socialworld.actions.handle.Inventory;
@@ -91,6 +98,8 @@ class StartLoadingTest {
 			rows.add("item place " + r.itemID + " " + r.holderID + " " + r.connection + " " + r.offsetX + " " + r.offsetY
 					+ " " + r.offsetZ);
 		rows.add("sides " + store.sides);
+		for (TableKnldgMaterialImage.Row m : store.materialImages)
+			rows.add("material image " + m.objectID + " " + m.material + " " + m.criterion + " " + m.value + " " + m.count);
 		return rows;
 	}
 
@@ -108,6 +117,11 @@ class StartLoadingTest {
 		human.setDirectionChest(new Vector(0f, 1f, 0f));
 		human.setDirectionActiveMove(new Vector(0.6f, 0.8f, 0f));
 		human.setInventory(new Inventory(SimulationObject_Type.human));
+		// the images of the materials (build plan M11 N7): linen three times, as the start gives a trade
+		Map<KnowledgeFact_Criterion, Integer> linen = new EnumMap<KnowledgeFact_Criterion, Integer>(KnowledgeFact_Criterion.class);
+		linen.put(KnowledgeFact_Criterion.colour, Colour.linen.getIndex());
+		linen.put(KnowledgeFact_Criterion.gloss, Gloss.matte.getIndex());
+		assertThat(human.learnMaterial(Material.linen, linen, 3, 20)).isEqualTo(WriteAccessToSimulationObject.WRITE_ACCESS_RETURNS_SUCCESS);
 		HiddenItem shoe = (HiddenItem) create(master, SimulationObject_Type.item,
 				"org.socialworld.objects.concrete.clothes.Shoe", originals);
 		shoe.setSide(EnumSide.left);
@@ -146,7 +160,8 @@ class StartLoadingTest {
 		assertThat(result.inContainers).isEqualTo(1);
 		assertThat(result.itemPlaces).isEqualTo(3);
 		assertThat(result.toString()).startsWith("World: 4 objects loaded, 4 positions, 1 attribute arrays (")
-				.contains("1 inventory rows (2 items on places), 3 item places (1 in containers), 3 items, 0 problems");
+				.contains("1 inventory rows (2 items on places), 3 item places (1 in containers), 3 items, 3 material image rows, 0 problems");
+		assertThat(result.materialImages).isEqualTo(3);
 		List<SimulationObject> loaded = new ArrayList<SimulationObject>();
 		for (SimulationObject original : originals) {
 			SimulationObject built = master.getSimulationObject(original.getObjectID());
@@ -176,6 +191,8 @@ class StartLoadingTest {
 		assertThat(rows(saved)).anyMatch(row -> row.startsWith("attributes " + originals.get(0).getObjectID()));
 		assertThat(saved.sides).containsValue(EnumSide.left.ordinal());
 		assertThat(saved.itemPlaces).hasSize(3);
+		assertThat(rows(saved)).contains("material image " + humanID + " " + Material.linen.getIndex() + " "
+				+ KnowledgeFact_Criterion.material.getIndex() + " " + Material.linen.getIndex() + " 3.0");
 	}
 
 	@Test

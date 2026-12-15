@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2015  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -16,6 +17,10 @@
  * along with this program.  If not, see <https://gnu.org>.
  */
 package org.socialworld.objects.access;
+import java.util.Map;
+import org.socialworld.attributes.properties.Material;
+import org.socialworld.knowledge.KnowledgeFact_Criterion;
+import org.socialworld.knowledge.MaterialImages;
 
 import org.socialworld.objects.SimulationObject;
 import org.socialworld.actions.handle.InventoryPlace;
@@ -55,6 +60,16 @@ public class HiddenAnimal extends HiddenSimulationObject {
 
 	public SimulationObject removeFromInventory(InventoryPlace place) {
 		return wa.removeFromInventory(place, this);
+	}
+
+	/** One encounter with a material (build plan M11 N5): criterion -> index of the value, weight in encounters, cap of D6. */
+	public int learnMaterial(Material material, Map<KnowledgeFact_Criterion, Integer> features, int weight, int cap) {
+		return wa.learnMaterial(material, features, weight, cap, this);
+	}
+
+	/** The images of the materials as loaded (build plan M11 N7). */
+	public int setMaterialImages(MaterialImages images) {
+		return wa.setMaterialImages(images, this);
 	}
 
 	public int setMatrix(FunctionByMatrix matrix) {

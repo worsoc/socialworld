@@ -45,6 +45,8 @@ public enum PropertyName {
 	// mass in grams and volume in cm3 of every simulation object (mass concept D1, D3, 2026-11-27)
 	simobj_mass(1001026), simobj_volume(1001027),
 	simobj_knowledge(1001041),
+	// the images of the materials a being knows (concept appearance and features 7b, build plan M11 N5, 2026-12-15)
+	simobj_materialImages(1001042),
 
 	stateSeer(1101000),
 	stateSeer_directionView(1101001),
@@ -250,6 +252,7 @@ public enum PropertyName {
 				return Type.attributeArray;
 			case simobj_position:
 			case simobj_knowledge:
+			case simobj_materialImages:
 			case simobj_directionMove: 
 			case simobj_directionChest: 
 			case stateSeer_directionView: 

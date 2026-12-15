@@ -32,10 +32,10 @@ import org.junit.jupiter.api.Test;
 class StartCatalogsTest {
 
 	@Test
-	void creatingNeedsAllFour_loadingOnlyTheAppearance() {
+	void creatingNeedsAllSeven_loadingOnlyThoseValidAlways() {
 		assertThat(StartCatalogs.needed(true)).containsExactly("swcat_appearance", "swcat_mass", "swcat_bodybuild",
-				"swcat_startequipment");
-		assertThat(StartCatalogs.needed(false)).containsExactly("swcat_appearance");
+				"swcat_startequipment", "swcat_interpretation", "swcat_eventsenses", "swcat_materialknowledge");
+		assertThat(StartCatalogs.needed(false)).containsExactly("swcat_appearance", "swcat_interpretation", "swcat_eventsenses");
 	}
 
 	@Test
@@ -51,9 +51,12 @@ class StartCatalogsTest {
 		rows.put("swcat_mass", 0);
 		rows.put("swcat_bodybuild", 100);
 		rows.put("swcat_startequipment", 966);
+		rows.put("swcat_interpretation", 5);
+		rows.put("swcat_eventsenses", 37);
+		rows.put("swcat_materialknowledge", 0);
 		assertThat(StartCatalogs.refusal(true, rows::get))
 				.isEqualTo("Start refused: swcat_mass is empty. Press \"Kataloge in DB\" in the DCT.");
-		// loading does not need the mass
+		// loading needs neither the mass nor the material knowledge (start catalogs)
 		assertThat(StartCatalogs.refusal(false, rows::get)).isNull();
 	}
 

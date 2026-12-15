@@ -33,6 +33,9 @@ import org.socialworld.datasource.tablesSimulation.catalogs.TableCatBodyBuild;
  * <li>every catalog read from its file has no problems (appearance.csv, mass.csv, characters.csv, equipment.csv, and
  * composition.csv, against which the equipment is checked)</li>
  * <li>joint: every body build in characters.csv has its key Human.&lt;build&gt; in mass.csv and in composition.csv</li>
+ * <li>with the catalogs of the interpretation (build plan M11 N3, 2026-12-15): interpretation.csv, event_senses.csv and
+ * material_knowledge.csv have no problems, and every number in material_knowledge.csv is a character of
+ * characters.csv</li>
  * </ul>
  */
 public final class CatalogCheck {
@@ -58,6 +61,28 @@ public final class CatalogCheck {
 			if (composition.get(key).isEmpty()) {
 				problems.add("composition.csv: no line " + key + " for the body build of characters.csv");
 			}
+		}
+		return problems;
+	}
+
+	/**
+	 * The check of all catalogs that "Kataloge in DB" writes (build plan M11 N3): the five above and the three of the
+	 * interpretation.
+	 *
+	 * @return what speaks against writing, each with the file it is about; empty if the catalogs may be written
+	 */
+	public static List<String> problems(AppearanceCatalog appearance, MassCatalog mass, BodyBuildCatalog bodyBuild,
+			StartEquipmentCatalog equipment, CompositionCatalog composition, InterpretationCatalog interpretation,
+			EventSensesCatalog eventSenses, MaterialKnowledgeCatalog materialKnowledge) {
+		List<String> problems = problems(appearance, mass, bodyBuild, equipment, composition);
+		add(problems, "interpretation.csv", interpretation.getProblems());
+		add(problems, "event_senses.csv", eventSenses.getProblems());
+		add(problems, "material_knowledge.csv", materialKnowledge.getProblems());
+
+		Set<Integer> characters = new LinkedHashSet<>();
+		for (TableCatBodyBuild.Row row : bodyBuild.toRows()) characters.add(row.characterNo);
+		for (int number : materialKnowledge.characterNumbers()) {
+			if (!characters.contains(number)) problems.add("material_knowledge.csv: no character " + number + " in characters.csv");
 		}
 		return problems;
 	}

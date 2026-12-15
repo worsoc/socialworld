@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): the running simulation core: start, attributes, core, actions, objects.
 
-**50 test classes, 228 tests.**
+**55 test classes, 251 tests.**
 
 ## Overview
 
@@ -15,17 +15,22 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Attributes | `FeatureEnumsTest` | 4 | the 8 enums of the features of the appearance: values as in the concept, nothing 0, index = place, found again by index and name, words 14000 .. 21999 in ranges of their own, each names its criterion | – |
 | Attributes | `FeatureSetsTest` | 5 | the 8 sets of the features: main value = largest share, portion found by its value name, one object nothing per set, the property names 1105301 .. 1105372 | – |
 | Attributes | `AppearanceFeaturesTest` | 10 | the formula of the appearance: shares of the materials (or a surface set) to the values of the features and the natural colours, nothing gives nothing, the lower value wins a tie, brightness from red, green, blue weighted by the shares; colours with a leading zero; every colour as in `SimColorConstants`; the brightness of all colour surfaces and the main brightness from the main colour (B3.7) | – (reads appearance.csv) |
+| Attributes | `SenseTest` | 4 | the senses and the features each shows (sight colour/gloss/brightness, touch wetness/smoothness/hardness/temperature, hearing sound, smell smell), every feature by exactly one sense, the names as in the catalog, features of several senses joined (M11 N4) | – |
 | Knowledge | `KnowledgeFact_CriterionTest` | 3 | the criteria of the knowledge facts: the features of the appearance at 4 .. 11, properties without tense, every index once | – |
 | Knowledge | `KnowledgeFactPoolTest` | 3 | the pool holds the property criteria 0 .. 11, the features and nutrient/taste too (B4.1) | – |
+| Knowledge | `KnowledgeFactAtomTest` | 4 | an interpreted atom carries its certainty (0 .. 100) and its marking, a perceived one has 100; the same value is the same knowledge (M11 N1) | – |
+| Knowledge | `MaterialEncounterTest` | 4 | the features of an encounter: the true appearance gives colour, brightness from the colour and the features without nothing; the main material of a thing, nothing without composition; a thing without surface gives no features (M11 N6) | – |
+| Knowledge | `MaterialImagesTest` | 7 | the images of the materials: an encounter counts each feature at its value, a weighted encounter counts as many, the entries for the table and the images again from them (N7), nothing and other criteria are not counted, above the cap all counts shrink by their share, the copy for a property holds the images, a human learns only with the grant materialImages and gives a copy with a token (M11 N5) | – |
+| Knowledge | `KnowledgePropertyTest` | 4 | the result of an interpretation (value list: concluded value, certainty) becomes an interpreted atom, an enum value stays perceived, an incomplete list gives no atom, the pool keeps the interpretations of two beings apart (M11 N2) | – |
 | Core | `TickRandomCacheTest` | 10 | random value per object and tick | – |
 | Core | `TickObjectCooldownTest` | 10 | own step of the matrix with an offset per object, cooldown of the effect on the attributes by criticality stage | – |
 | Core | `ActionHandlerTest` | 3 | a new action handler has no running action and nothing to stop | – |
 | Core | `EventTypeDistancesTest` | 3 | reach of seeing someone move, who can be moved by an event | – |
 | Core | `ActionEventTimingTest` | 9 | fixed intervals between the events of a running action, one event for single actions | – |
 | Core | `ObjectMasterRemoveTest` | 3 | only a valid token of the cluster inventory may take objects out of the simulation | – |
-| Core | `StartLoadingTest` | 4 | loading builds and links the saved objects anew: created and equipped, saved into memory, read, built, linked and saved again give the same rows; a class that is not of the type is not built; a saved offset other than the place's and a held object on no place are problems | no database |
+| Core | `StartLoadingTest` | 4 | loading builds and links the saved objects anew: created and equipped, saved into memory, read, built, linked and saved again give the same rows, the images of the materials too; a class that is not of the type is not built; a saved offset other than the place's and a held object on no place are problems | no database |
 | Core | `SimulationStartTimeTest` | 2 | the run starts at second 0 only when the world is ready; at any other second never | – |
-| Core | `StartCatalogsTest` | 4 | the catalog tables a start needs (creating all four swcat_, loading swcat_appearance) and the refusal line for an empty or unreadable one | – |
+| Core | `StartCatalogsTest` | 4 | the catalog tables a start needs (creating all seven swcat_, loading swcat_appearance, swcat_interpretation, swcat_eventsenses) and the refusal line for an empty or unreadable one | – |
 | Core | `RunningSavingTest` | 4 | saving the running world: the objects are collected and saved while the threads stand at the gate, then they go on; a thread that does not stop means nothing is saved; a failing step and an exception are reported, and the threads go on | – |
 | Core | `SocialWorldThreadPauseTest` | 4 | the gate of the pause: `pauseAll` stops every loop at its gate, `resumeAll` lets them go on; a thread that does not come to the gate lets the pause fail and the others go on; a stopped thread is not waited for; a thread of the simulation cannot pause all | – |
 | Core | `ObjectMasterIdRangeTest` | 11 | every type keeps to its band of 10000 IDs; beyond it the simulation stops; the perception jumps from band to band; the highest given ID counts only types with objects | – |
@@ -145,6 +150,21 @@ The eight sets of the features of the appearance (appearance and features concep
 | `theObjectNothing_isOneForEachSet` | every set has its object nothing, a new set is not it |
 | `theTwoNamesOfEachSet_haveTheirOwnIndexes_inTheBlockOfTheAppearance` | the 16 names lie in 1105300 .. 1105399, each index once and found again, no other name in this range |
 
+### `SenseTest`
+
+`src/test/java/org/socialworld/attributes/properties/SenseTest.java`
+
+The senses and the features of the appearance each sense shows (concept appearance and features 7b.5, build plan M11 N4, 2026-12-15). The features are named by their criteria of the knowledge.
+
+| Test | Checks |
+|---|---|
+| `eachSense_showsTheFeaturesOfTheConcept` | sight: colour, gloss, brightness; touch: wetness, smoothness, hardness, temperature; hearing: sound; smell: smell |
+| `everyFeatureOfTheAppearance_isShownByExactlyOneSense` | colour and the eight features, each once |
+| `theNamesOfTheSenses_areThoseOfTheCatalog` | the names of the enum = `EventSensesCatalog.SENSES` in their order; `fromName` finds them, taste is no sense |
+| `theFeaturesOfSeveralSenses_areJoined_andNoSenseShowsNothing` | hearing and smell: sound and smell; no sense: no feature |
+
+- **Needs:** no database.
+
 ### `AppearanceFeaturesTest`
 
 `src/test/java/org/socialworld/attributes/properties/AppearanceFeaturesTest.java`
@@ -198,6 +218,69 @@ The pool of the knowledge facts holds one list per property criterion 0 .. 11 (a
 | `aFactForWords_isAPropertyOfItsCriterion_forTheFeaturesToo` | `getFactForLexems` for taste, gloss, brightness, smell gives a `KnowledgeProperty` of that criterion |
 
 - **Needs:** no database.
+
+### `KnowledgeFactAtomTest`
+
+`src/test/java/org/socialworld/knowledge/KnowledgeFactAtomTest.java`
+
+The marking of an interpreted atom (interpretation concept M11 D5, build step N1, 2026-12-15): a conclusion of the being is marked as interpreted and has a certainty; a perceived atom has the certainty 100. The lexems name themselves without the words of the database.
+
+| Test | Checks |
+|---|---|
+| `aPerceivedAtom_isNotInterpreted_andHasTheCertaintyOfPerception` | the constructor with a lexem: not interpreted, certainty 100, `toString` as before |
+| `anInterpretedAtom_carriesItsCertainty_andShowsTheMarking` | `interpreted(lexem, 33)`: interpreted, certainty 33, `toString` ends with `(interpreted, certainty 33)` |
+| `theCertainty_isCutToTheRangeFrom0To100` | -5 gives 0, 140 gives 100 |
+| `theSameLexem_isTheSameKnowledge_whetherPerceivedOrInterpreted` | `equals` compares only the value: interpreted and perceived straw are equal, so are certainties 60 and 80; straw and linen are not |
+
+- **Needs:** no database.
+
+### `KnowledgePropertyTest`
+
+`src/test/java/org/socialworld/knowledge/KnowledgePropertyTest.java`
+
+The result of an interpretation becomes an interpreted atom of the knowledge (interpretation concept M11, 7b.2 step 5, build step N2, 2026-12-15). `KnowledgeProperty.interpretationResult` builds the value list (concluded enum value, certainty); every other value stays a perceived atom. A small enum of the test stands for `Material`, whose lexems come from the words of the database.
+
+| Test | Checks |
+|---|---|
+| `anInterpretationResult_becomesAnInterpretedAtom_withItsCertainty` | criterion material, one atom: lexem straw, interpreted, certainty 33 |
+| `anEnumValue_staysAPerceivedAtom_nextToAnInterpretedOne` | an enum value and a result in one property: the first perceived with 100, the second interpreted |
+| `aValueListWithoutCertaintyOrValue_givesNoAtom` | a list without certainty and one without value give no atom |
+| `thePool_keepsTheInterpretationsOfTwoBeings_apart` | `KnowledgeFactPool.getPropertyFromPool` gives two objects for straw 33 and straw 80, each with its own certainty (the pool finds only the same object; guards D5) |
+
+- **Needs:** no database.
+### `MaterialEncounterTest`
+
+`src/test/java/org/socialworld/knowledge/MaterialEncounterTest.java`
+
+The features an encounter with a material counts (build plan M11 N6, 2026-12-15): `MaterialEncounter.featuresOf(MaterialAppearance)` for the materials of swcat_materialknowledge, `featuresOf(thing, token)` and `mainMaterialOf(thing, token)` for the own things of the start equipment.
+
+| Test | Checks |
+|---|---|
+| `theTrueAppearance_givesColourBrightnessAndTheFeatures_withoutNothing` | linen: colour, brightness bright, gloss, wetness, smoothness, hardness, sound; temperature and smell nothing are left out (7 features) |
+| `aDarkColour_isDark_andWithoutColourThereIsNoBrightness_andNoAppearanceGivesNothing` | navy gives brightness dark; colour nothing gives no brightness; null gives no features |
+| `theMainMaterialOfAThing_isTheLargestShare_andNothingWithoutComposition` | knife steel 70, wood 30: steel; a knife without composition: nothing |
+| `aThingWithoutSurfaceAndColours_givesNoFeatures` | a knife with only a composition gives no features |
+
+- **Needs:** no database.
+
+### `MaterialImagesTest`
+
+`src/test/java/org/socialworld/knowledge/MaterialImagesTest.java`
+
+The images of the materials a being knows (concept appearance and features 7b.1, 7b.7, build plan M11 N5, 2026-12-15): per material and feature a count per value (index of the enum), the encounters, the cap of D6. Held by `StateAnimal`, written through `WriteAccessToAnimal.learnMaterial` (grant `materialImages`), read as a copy (`simobj_materialImages`).
+
+| Test | Checks |
+|---|---|
+| `anEncounter_countsEveryFeatureAtItsValue` | linen once as linen/matte, once as navy/matte: 2 encounters, linen 1, navy 1, matte 2, sum of the colour 2; straw unknown |
+| `nothing_otherCriteria_andTheMaterialNothing_areNotCounted` | colour nothing and the criterion material give no count; the material nothing gives no image |
+| `aboveTheCap_allCountsShrinkByTheirShare` | cap 4: 3 × linen, 2 × navy gives linen 2.4, navy 1.6 (sum 4); gloss 4; encounters 4 |
+| `aWeightedEncounter_countsAsManyEncounters_andTheEntriesHoldEncountersAndCounts` | iron with weight 10 (gray) and 1 (black), weight 0 counts nothing: 11 encounters, gray 10, glossy 11; the entries: encounters under the criterion material first, then colour by index, then gloss (N6) |
+| `theEntries_giveTheSameImagesBack_andWhatCannotBeAnImageIsLeftOut` | `MaterialImages.of(entries())` gives the same entries; the material nothing, the criterion nutrient and a count 0 are left out (N7, loading) |
+| `theCopyForAProperty_holdsTheImages_andStaysAsItWas` | `copyForProperty` holds the counts; a later encounter does not change the copy |
+| `aHuman_learnsOnlyWithTheGrant_andItsStateGivesACopyOfTheImages` | without the grant `materialImages` NO_GRANT, with it SUCCESS; `getProperty(simobj_materialImages)` is protected: without a token no object, with a token of the cluster knowledge a copy with the encounter |
+
+- **Needs:** no database.
+
 ### `TickRandomCacheTest`
 
 `src/test/java/org/socialworld/core/TickRandomCacheTest.java`
@@ -340,13 +423,13 @@ The threads of the simulation start before the world is created and before the r
 
 `src/test/java/org/socialworld/core/StartCatalogsTest.java`
 
-The simulation reads no catalog file (catalogs in the DB, K6, build plan C5, 2026-12-09): right after `WorldStart.decide`, `Simulation.startSimulation` asks `StartCatalogs.refusalInDatabase` and does not start if a needed `swcat_` table is empty or cannot be read. Creating needs `swcat_appearance`, `swcat_mass`, `swcat_bodybuild`, `swcat_startequipment`; loading only `swcat_appearance`.
+The simulation reads no catalog file (catalogs in the DB, K6, build plan C5, 2026-12-09): right after `WorldStart.decide`, `Simulation.startSimulation` asks `StartCatalogs.refusalInDatabase` and does not start if a needed `swcat_` table is empty or cannot be read. Creating needs `swcat_appearance`, `swcat_mass`, `swcat_bodybuild`, `swcat_startequipment` and, since M11 N3 (2026-12-15), `swcat_interpretation`, `swcat_eventsenses`, `swcat_materialknowledge`; loading only those valid always: `swcat_appearance`, `swcat_interpretation`, `swcat_eventsenses`.
 
 | Test | Checks |
 |---|---|
-| `creatingNeedsAllFour_loadingOnlyTheAppearance` | the two lists in their order |
+| `creatingNeedsAllSeven_loadingOnlyThoseValidAlways` | the two lists in their order |
 | `allFilled_refusesNothing` | no refusal when every table has rows |
-| `anEmptyNeededTable_refusesTheStart_withItsName` | empty swcat_mass: "Start refused: swcat_mass is empty. Press \"Kataloge in DB\" in the DCT." when creating, nothing when loading |
+| `anEmptyNeededTable_refusesTheStart_withItsName` | empty swcat_mass: "Start refused: swcat_mass is empty. Press \"Kataloge in DB\" in the DCT." when creating, nothing when loading (it needs neither the mass nor the material knowledge) |
 | `aTableThatCannotBeRead_refusesTheStart_also` | a count below 0: "… cannot be read …" |
 
 - **Not checked:** the counting in the database (`refusalInDatabase`) and the refusal in the running start; that is a run with an empty table.
@@ -392,7 +475,7 @@ Building and linking the loaded objects (save concept, steps 7c and 7d, 2026-11-
 
 | Test | Checks |
 |---|---|
-| `createdObjects_savedReadBuiltAndLinkedAnew_saveTheSameRows` | a human (mass, active and passive velocity, chest, active move, attributes, matrix, types, inventory), a left shoe, an apple and a sack: new instances of the same classes under the same IDs, 1 inventory, 2 items on places, 1 in a container, the console line in the form of the line of saving; saved again they give the same rows (object, position, attributes, the three type arrays, directions, inventory, item places with connection and offset, sides), except the active and passive velocity and the active move: not loaded (F11, V2b), counted in a note; `ObjectMaster.getAllSimulationObjects` holds the loaded objects, in the order of the IDs |
+| `createdObjects_savedReadBuiltAndLinkedAnew_saveTheSameRows` | a human (mass, active and passive velocity, chest, active move, attributes, matrix, types, inventory, images of the materials: linen 3 times, M11 N7), a left shoe, an apple and a sack: new instances of the same classes under the same IDs, 1 inventory, 2 items on places, 1 in a container, the console line in the form of the line of saving; saved again they give the same rows (object, position, attributes, the three type arrays, directions, inventory, item places with connection and offset, sides, material images; 3 rows, in the console line), except the active and passive velocity and the active move: not loaded (F11, V2b), counted in a note; `ObjectMaster.getAllSimulationObjects` holds the loaded objects, in the order of the IDs |
 | `aClassThatIsNotOfTheType_isNotBuilt_andIsAProblem` | an item whose class is `Human`: not built, a problem (`WorldCheck` stops this before) |
 | `aSavedOffsetThatIsNotTheOneOfThePlace_isAProblem` | the left shoe saved with the offset of the right foot: it is put on its place, but the offset is a problem (nothing is repaired) |
 | `aHeldObjectThatIsNeitherOnAPlaceNorInAContainer_isAProblem` | the shoe carried in `sw_item_place` but on no place in `sw_inventory`: it is not linked, a problem (`WorldCheck` stops this before) |

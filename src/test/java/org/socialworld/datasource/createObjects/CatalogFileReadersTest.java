@@ -34,14 +34,14 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Principle 2 of the catalogs in the DB (build plan C6, 2026-12-09): the simulation reads no catalog file. A search
- * in the main sources: a catalog file is read only through fromFile() of one of the six catalogs, and that is called
+ * in the main sources: a catalog file is read only through fromFile() of one of the catalogs (CatalogLines reads the lines for the catalogs of M11 N3), and that is called
  * only in tools.dct and in the catalogs themselves (StartEquipmentCatalog reads composition.csv along); the names
  * of the catalog files stand only there as well.
  */
 class CatalogFileReadersTest {
 
 	private static final Path MAIN = Paths.get("src/main/java");
-	private static final String CATALOGS = "(AppearanceCatalog|MassCatalog|BodyBuildCatalog|StartEquipmentCatalog|CompositionCatalog|SurfaceCatalog|PaletteCatalog)";
+	private static final String CATALOGS = "(AppearanceCatalog|MassCatalog|BodyBuildCatalog|StartEquipmentCatalog|CompositionCatalog|SurfaceCatalog|PaletteCatalog|InterpretationCatalog|EventSensesCatalog|MaterialKnowledgeCatalog|CatalogLines)";
 	private static final Pattern CALL = Pattern.compile(CATALOGS + "\\s*\\.\\s*fromFile\\s*\\(");
 	private static final Pattern CATALOG_FILE = Pattern.compile(".*/datasource/createObjects/" + CATALOGS + "\\.java");
 
@@ -61,7 +61,7 @@ class CatalogFileReadersTest {
 
 	@Test
 	void theCatalogFiles_areNamedOnlyByTheDctAndTheCatalogs() throws IOException {
-		Pattern fileName = Pattern.compile("tools/dct/(appearance|mass|characters|equipment|composition|surface|palette)\\.csv\"");
+		Pattern fileName = Pattern.compile("tools/dct/(appearance|mass|characters|equipment|composition|surface|palette|interpretation|event_senses|material_knowledge)\\.csv\"");
 		List<String> namers;
 		try (Stream<Path> files = Files.walk(MAIN)) {
 			namers = files.filter(file -> file.toString().endsWith(".java"))

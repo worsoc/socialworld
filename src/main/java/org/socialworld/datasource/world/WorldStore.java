@@ -27,6 +27,7 @@ import org.socialworld.datasource.tablesSimulation.TableItemPlace;
 import org.socialworld.datasource.tablesSimulation.TableObject;
 import org.socialworld.datasource.tablesSimulation.TableObjectDirection;
 import org.socialworld.datasource.tablesSimulation.TablePosition;
+import org.socialworld.datasource.tablesSimulation.knowledge.TableKnldgMaterialImage;
 import org.socialworld.objects.ISaveData;
 
 /**
@@ -84,6 +85,9 @@ public interface WorldStore {
 
 	boolean insertItems(Map<Integer, Integer> sideByID);
 
+	/** The images of the materials of the animals (build plan M11 N7, swknldg_materialimage). */
+	boolean insertMaterialImages(List<TableKnldgMaterialImage.Row> rows);
+
 	/** Step 4, the last: the mark that there is a saved world. */
 	boolean insertMark(LocalDateTime createdAt, long simTime, int objectCount, int formatVersion, String groundFingerprint);
 
@@ -107,4 +111,6 @@ public interface WorldStore {
 	List<TableItemPlace.Row> readItemPlaces();
 
 	Map<Integer, Integer> readItems();
+
+	List<TableKnldgMaterialImage.Row> readMaterialImages();
 }

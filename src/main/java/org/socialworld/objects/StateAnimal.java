@@ -18,6 +18,9 @@
  */
 package org.socialworld.objects;
 
+import java.util.Map;
+import org.socialworld.attributes.properties.Material;
+import org.socialworld.knowledge.KnowledgeFact_Criterion;
 import org.socialworld.core.TechnicalEvent;
 import org.socialworld.actions.handle.InventoryPlace;
 import org.socialworld.GlobalSwitches;
@@ -43,6 +46,7 @@ import org.socialworld.knowledge.Knowledge;
 import org.socialworld.knowledge.KnowledgeElement;
 import org.socialworld.knowledge.KnownPathsPool;
 import org.socialworld.knowledge.LastPerceivedObjects;
+import org.socialworld.knowledge.MaterialImages;
 import org.socialworld.objects.access.GrantedAccessToProperty;
 import org.socialworld.objects.access.HiddenAnimal;
 import org.socialworld.tools.Generation;
@@ -62,6 +66,8 @@ public class StateAnimal extends StateSimulationObject {
 
 	private LastPerceivedObjects lastPerceivedObjects;
 	protected Knowledge knowledge;
+	// the images of the materials the being knows (build plan M11 N5)
+	private MaterialImages materialImages;
 	private KnownPathsPool knownPathsPool;
 
 	
@@ -112,6 +118,7 @@ public class StateAnimal extends StateSimulationObject {
 		super();
 		
 		knowledge = new Knowledge();
+		materialImages = new MaterialImages();
 		knownPathsPool = new KnownPathsPool();
 		lastPerceivedObjects = new LastPerceivedObjects(10);
 		
@@ -145,6 +152,8 @@ public class StateAnimal extends StateSimulationObject {
 			return this.attributes.getAsValue(token, name);
 		case simobj_knowledge:
 			return this.knowledge.getAsValue(token, name);
+		case simobj_materialImages:
+			return this.materialImages.getAsValue(token, name);
 		case simobj_directionChest:
 			return this.directionChest.getAsValue(token, name);
 		case simobj_directionActiveMove:
@@ -277,6 +286,26 @@ public class StateAnimal extends StateSimulationObject {
 		}
 	}
 
+	/**
+	 * One encounter with a material (build plan M11 N5, D2): its features count in the image of the material.
+	 *
+	 * @param features criterion -> index of the value in its enum
+	 * @param weight   how many encounters it counts (N6: the trade of a character counts more), at least 1
+	 * @param cap      the largest sum of the counts (D6, swcat_interpretation)
+	 */
+	final public void learnMaterial(Material material, Map<KnowledgeFact_Criterion, Integer> features, int weight, int cap, WriteAccessToAnimal guard) {
+		if (checkGuard(guard)) {
+			this.materialImages.learn(material, features, weight, cap);
+		}
+	}
+
+	/** The images of the materials as loaded (build plan M11 N7); replaces the images the being has. */
+	final public void setMaterialImages(MaterialImages images, WriteAccessToAnimal guard) {
+		if (checkGuard(guard) && images != null) {
+			this.materialImages = images;
+		}
+	}
+
 	final public void addLastSeen(SimulationObject element, WriteAccessToAnimal guard) {
 		if (checkGuard(guard)) {
 			this.lastPerceivedObjects.addLastSeen(element);
@@ -382,6 +411,8 @@ public class StateAnimal extends StateSimulationObject {
 		int values[] = new int[this.attributes.length()];
 		for (int i = 0; i < values.length; i++) values[i] = this.attributes.get(i);
 		toTarget.attributes(values);
+		for (MaterialImages.Entry entry : this.materialImages.entries())
+			toTarget.materialImage(entry.material, entry.criterion, entry.value, entry.count);
 		if (this.attributeCalculatorMatrix != null)	// D14: only the reference to the matrix in swpool_matrix
 			toTarget.attributeMatrix(FunctionPool.getInstance().getMatrixFuncIDFromDB(this.attributeCalculatorMatrix));
 		saveDirection(token, toTarget, ISaveData.DirectionKind.chest, this.directionChest);

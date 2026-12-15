@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.socialworld.actions.handle.InventoryPlace;
+import org.socialworld.knowledge.MaterialImages;
 import org.socialworld.objects.ISaveData;
 import org.socialworld.objects.SimulationObject_Type;
 import org.socialworld.objects.connections.ConnectionType;
@@ -85,6 +86,7 @@ public final class LoadedWorld {
 		final Map<InventoryPlace, Integer> inventory = new EnumMap<InventoryPlace, Integer>(InventoryPlace.class);
 		HeldBy heldBy;
 		EnumSide side;
+		final List<MaterialImages.Entry> materialImages = new ArrayList<MaterialImages.Entry>();
 
 		LoadedObject(int id, SimulationObject_Type type, String className) {
 			this.id = id;
@@ -118,6 +120,8 @@ public final class LoadedWorld {
 		public HeldBy getHeldBy() { return heldBy; }
 		/** @return the side of an item, null if the object has no row in sw_item */
 		public EnumSide getSide() { return side; }
+		/** @return the counts of the images of the materials (swknldg_materialimage), unmodifiable; empty without */
+		public List<MaterialImages.Entry> getMaterialImages() { return Collections.unmodifiableList(materialImages); }
 	}
 
 	private final WorldMark mark;
