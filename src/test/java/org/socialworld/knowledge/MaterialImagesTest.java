@@ -28,6 +28,7 @@ import java.util.stream.Collectors;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
+import org.socialworld.datasource.mariaDB.DatabaseAssumptions;
 import org.socialworld.attributes.PropertyName;
 import org.socialworld.attributes.properties.Colour;
 import org.socialworld.attributes.properties.Gloss;
@@ -46,7 +47,7 @@ import org.socialworld.objects.access.HiddenHuman;
 
 /**
  * The images of the materials (concept appearance and features 7b.1, 7b.7, build plan M11 N5): counting, the cap,
- * the copy, and the way through the write access and the state of a human. Without the database.
+ * the copy, and the way through the write access and the state of a human. Without the database, except the test with the state of a human, which skips without it.
  */
 class MaterialImagesTest {
 
@@ -159,6 +160,7 @@ class MaterialImagesTest {
 
 	@Test
 	void aHuman_learnsOnlyWithTheGrant_andItsStateGivesACopyOfTheImages() {
+		DatabaseAssumptions.assumeDatabaseIsAvailable();	// a state reads its CacheTableState... from the database
 		Human human = new Human();
 		WriteAccessToHuman access = new WriteAccessToHuman(human, new StateHuman());
 		HiddenHuman withoutGrant = access.getMeHidden(new GrantedAccessToProperty[] {GrantedAccessToProperty.inventory});

@@ -31,6 +31,7 @@ import java.util.Map;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
+import org.socialworld.datasource.mariaDB.DatabaseAssumptions;
 import org.socialworld.attributes.PropertyName;
 import org.socialworld.attributes.properties.Brightness;
 import org.socialworld.attributes.properties.Colour;
@@ -71,6 +72,7 @@ class InterpretExpressionTest {
 
 	/** A thing that shows palegoldenrod, matte and bright; no other feature. */
 	private static Knife aCap() {
+		DatabaseAssumptions.assumeDatabaseIsAvailable();	// a state reads its CacheTableState... from the database
 		Map<PropertyName, Object> shown = new EnumMap<>(PropertyName.class);
 		shown.put(PropertyName.stateAppearance_mainColour, Colour.palegoldenrod);
 		shown.put(PropertyName.stateAppearance_mainGloss, Gloss.matte);
@@ -96,6 +98,7 @@ class InterpretExpressionTest {
 
 	/** The farmer of the concept: straw hat and linen shirt; or a human without images. */
 	private static Human aHuman(boolean withImages) {
+		DatabaseAssumptions.assumeDatabaseIsAvailable();	// a state reads its CacheTableState... from the database
 		Human human = new Human();
 		HiddenHuman hidden = new WriteAccessToHuman(human, new StateHuman())
 				.getMeHidden(new GrantedAccessToProperty[] {GrantedAccessToProperty.materialImages});
@@ -115,6 +118,7 @@ class InterpretExpressionTest {
 
 	@Test
 	void theFarmer_seesTheCap_andTheExpressionGivesStraw33_underTheNameOfTheExtraction() {
+		DatabaseAssumptions.assumeDatabaseIsAvailable();	// a state reads its CacheTableState... from the database
 		InterpretExpression interpret = new InterpretExpression("GETVal(thing)", NAME, SIGHT, F1);
 		assertThat(interpret.isValid()).isTrue();
 
@@ -130,6 +134,7 @@ class InterpretExpressionTest {
 
 	@Test
 	void withoutTheSensesOfTheFeatures_withoutImages_orWithoutTheThing_nothingIsConcluded() {
+		DatabaseAssumptions.assumeDatabaseIsAvailable();	// a state reads its CacheTableState... from the database
 		Set<KnowledgeFact_Criterion> touch = EnumSet.of(KnowledgeFact_Criterion.hardness, KnowledgeFact_Criterion.wetness);
 		assertThat(new InterpretExpression("GETVal(thing)", NAME, touch, F1).evaluate(arguments(aHuman(true), aCap())).isValid())
 				.isFalse();

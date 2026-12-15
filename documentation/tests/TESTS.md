@@ -9,7 +9,7 @@ What the automated tests check, what they assume, and what they need to run.
 | **Test methods** | 1165 active, 1 commented out |
 | **Database** | no test writes to MariaDB; a few tests read from it and skip themselves without it or with an empty table |
 | **Runs in CI** | yes, in a fresh clone without `application.properties` |
-| **Last updated** | 2026-12-09 |
+| **Last updated** | 2026-12-15 |
 
 > Keep these files up to date: every new or changed test changes its part in the same step, and the counts here.
 

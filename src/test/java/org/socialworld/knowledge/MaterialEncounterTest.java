@@ -23,6 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
+import org.socialworld.datasource.mariaDB.DatabaseAssumptions;
 import org.socialworld.attributes.properties.Brightness;
 import org.socialworld.attributes.properties.Colour;
 import org.socialworld.attributes.properties.Gloss;
@@ -47,7 +48,7 @@ import org.socialworld.objects.concrete.tools.Knife;
 
 /**
  * The features of an encounter with a material (build plan M11 N6): from the true appearance of the catalog and the
- * main material of a thing. Without the database.
+ * main material of a thing. Partly without the database; the tests with a state skip without it.
  */
 class MaterialEncounterTest {
 
@@ -57,6 +58,7 @@ class MaterialEncounterTest {
 	};
 
 	private static <T extends Item> T withMaterials(T item, Object... materialsAndShares) {
+		DatabaseAssumptions.assumeDatabaseIsAvailable();	// a state reads its CacheTableState... from the database
 		WriteAccessToItem wa = new WriteAccessToItem(item, new StateItem());
 		MaterialSet set = new MaterialSet();
 		for (int i = 0; i < materialsAndShares.length; i += 2)
@@ -98,6 +100,7 @@ class MaterialEncounterTest {
 
 	@Test
 	void theMainMaterialOfAThing_isTheLargestShare_andNothingWithoutComposition() {
+		DatabaseAssumptions.assumeDatabaseIsAvailable();	// a state reads its CacheTableState... from the database
 		assertThat(MaterialEncounter.mainMaterialOf(withMaterials(new Knife(), Material.steel, 70, Material.wood, 30), CORE))
 				.isEqualTo(Material.steel);
 		Knife withoutComposition = new Knife();
@@ -107,6 +110,7 @@ class MaterialEncounterTest {
 
 	@Test
 	void aThingWithoutSurfaceAndColours_givesNoFeatures() {
+		DatabaseAssumptions.assumeDatabaseIsAvailable();	// a state reads its CacheTableState... from the database
 		assertThat(MaterialEncounter.featuresOf(withMaterials(new Knife(), Material.steel, 100), CORE)).isEmpty();
 	}
 }

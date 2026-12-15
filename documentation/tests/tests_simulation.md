@@ -20,8 +20,8 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Knowledge | `KnowledgeFactPoolTest` | 3 | the pool holds the property criteria 0 .. 11, the features and nutrient/taste too (B4.1) | – |
 | Knowledge | `KnowledgeFactAtomTest` | 4 | an interpreted atom carries its certainty (0 .. 100) and its marking, a perceived one has 100; the same value is the same knowledge (M11 N1) | – |
 | Knowledge | `MaterialInterpretationTest` | 8 | the comparison of perceived features with the images: the farmer of the concept concludes straw 33, a similar colour and the neighbour of an ordered feature count with the weight, names only the same value, the threshold, a feature not perceived is left out, a tie is decided by r, a dyed linen shirt is not taken for linen by who knows only undyed linen (M11 N8) | – |
-| Knowledge | `MaterialEncounterTest` | 4 | the features of an encounter: the true appearance gives colour, brightness from the colour and the features without nothing; the main material of a thing, nothing without composition; a thing without surface gives no features (M11 N6) | – |
-| Knowledge | `MaterialImagesTest` | 7 | the images of the materials: an encounter counts each feature at its value, a weighted encounter counts as many, the entries for the table and the images again from them (N7), nothing and other criteria are not counted, above the cap all counts shrink by their share, the copy for a property holds the images, a human learns only with the grant materialImages and gives a copy with a token (M11 N5) | – |
+| Knowledge | `MaterialEncounterTest` | 4 | the features of an encounter: the true appearance gives colour, brightness from the colour and the features without nothing; the main material of a thing, nothing without composition; a thing without surface gives no features (M11 N6) | no database (the two tests with a thing) |
+| Knowledge | `MaterialImagesTest` | 7 | the images of the materials: an encounter counts each feature at its value, a weighted encounter counts as many, the entries for the table and the images again from them (N7), nothing and other criteria are not counted, above the cap all counts shrink by their share, the copy for a property holds the images, a human learns only with the grant materialImages and gives a copy with a token (M11 N5) | no database (the test with a human) |
 | Knowledge | `KnowledgePropertyTest` | 4 | the result of an interpretation (value list: concluded value, certainty) becomes an interpreted atom, an enum value stays perceived, an incomplete list gives no atom, the pool keeps the interpretations of two beings apart (M11 N2) | – |
 | Core | `TickRandomCacheTest` | 10 | random value per object and tick | – |
 | Core | `TickObjectCooldownTest` | 10 | own step of the matrix with an offset per object, cooldown of the effect on the attributes by criticality stage | – |
@@ -281,7 +281,7 @@ The features an encounter with a material counts (build plan M11 N6, 2026-12-15)
 | `theMainMaterialOfAThing_isTheLargestShare_andNothingWithoutComposition` | knife steel 70, wood 30: steel; a knife without composition: nothing |
 | `aThingWithoutSurfaceAndColours_givesNoFeatures` | a knife with only a composition gives no features |
 
-- **Needs:** no database.
+- **Needs:** the database for the two tests with a thing (the knife gets a state, and a state reads its `CacheTableState…` when it is created); without it they skip themselves (`DatabaseAssumptions.assumeDatabaseIsAvailable`, 2026-12-15, after they failed on GitHub CI with a NullPointerException). The two tests of the true appearance need no database.
 
 ### `MaterialImagesTest`
 
@@ -299,7 +299,7 @@ The images of the materials a being knows (concept appearance and features 7b.1,
 | `theCopyForAProperty_holdsTheImages_andStaysAsItWas` | `copyForProperty` holds the counts; a later encounter does not change the copy |
 | `aHuman_learnsOnlyWithTheGrant_andItsStateGivesACopyOfTheImages` | without the grant `materialImages` NO_GRANT, with it SUCCESS; `getProperty(simobj_materialImages)` is protected: without a token no object, with a token of the cluster knowledge a copy with the encounter |
 
-- **Needs:** no database.
+- **Needs:** the database for `aHuman_learnsOnlyWithTheGrant_andItsStateGivesACopyOfTheImages` (the human gets a state, and a state reads its `CacheTableState…` when it is created); without it it skips itself (`DatabaseAssumptions.assumeDatabaseIsAvailable`, 2026-12-15, after it failed on GitHub CI with a NullPointerException). The other six need no database.
 
 ### `TickRandomCacheTest`
 

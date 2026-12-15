@@ -21,6 +21,7 @@ package org.socialworld.calculation.application;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
+import org.socialworld.datasource.mariaDB.DatabaseAssumptions;
 import org.socialworld.actions.handle.InventoryPlace;
 import org.socialworld.calculation.PropertyUsingAs;
 import org.socialworld.calculation.SimulationCluster;
@@ -142,6 +143,7 @@ class InventoryCalculatorTest {
 
 	/** A knife with a composition, as the start gives it (main material steel). */
 	private static Knife aSteelKnife() {
+		DatabaseAssumptions.assumeDatabaseIsAvailable();	// a state reads its CacheTableState... from the database
 		WriteAccessToItem wa = new WriteAccessToItem(new Knife(), new StateItem());
 		Knife knife = (Knife) wa.getObject();
 		MaterialSet set = new MaterialSet();
@@ -160,6 +162,7 @@ class InventoryCalculatorTest {
 
 	@Test
 	void takingGettingAndEating_teachTheMainMaterial_throughTheGrantMaterialImages() {
+		DatabaseAssumptions.assumeDatabaseIsAvailable();	// a state reads its CacheTableState... from the database
 		// build plan M11 N10: the hidden holder of the rail has the grants inventory and materialImages
 		Human human = new Human();
 		WriteAccessToHuman access = new WriteAccessToHuman(human, new StateHuman());
@@ -174,6 +177,7 @@ class InventoryCalculatorTest {
 
 	@Test
 	void withoutGrant_withoutCap_orWithoutComposition_nothingIsLearned() {
+		DatabaseAssumptions.assumeDatabaseIsAvailable();	// a state reads its CacheTableState... from the database
 		Human human = new Human();
 		WriteAccessToHuman access = new WriteAccessToHuman(human, new StateHuman());
 		HiddenHuman onlyInventory = access.getMeHidden(new GrantedAccessToProperty[] {GrantedAccessToProperty.inventory});
