@@ -18,6 +18,18 @@
  */
 package org.socialworld.objects.enums;
 
+/**
+ * The enumeration EnumHumanCrafted lists all items made by humans:
+ * the groups (Clothes, Tool, Weapon, Container, Valuable, Devotional, Writing, Pastime)
+ * and the concrete items within them (Cap, Shirt, Hammer, LongSword, Basket, ...).
+ *
+ * Each constant carries the class name (path below org.socialworld) of the Java class that implements the item.
+ * Objects are created from it by reflection, and the enumeration serves as the catalogue of the human-crafted items.
+ * Together with the other enumerations of this package (EnumBaseSimObj, EnumFood, EnumBird, ...)
+ * it describes the hierarchy of the simulation objects.
+ *
+ * ignore is used for flow control instead of null.
+ */
 public enum EnumHumanCrafted {
 
 	ignore("ignore"),

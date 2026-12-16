@@ -1,24 +1,21 @@
 /*
-//* Social World
-* Copyright (C) 2021  Philipp Haack
-*
-* This program is free software; you can redistribute it and/or
-* modify it under the terms of the GNU General Public License
-* as published by the Free Software Foundation; either version 2
-* of the License, or (at your option) any later version.
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-* GNU General Public License for more details.
-*
-* You should have received a copy of the GNU General Public License
-* along with this program; if not, write to the Free Software
-* Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.  
-*
-* or see http://www.gnu.org/licenses/gpl-2.0.html
-*
-*/
+ * Social World
+ * Copyright (C) 2021  Philipp Haack
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.map.cubes;
 
 import java.util.ArrayList;
@@ -54,6 +51,22 @@ class Vector3 {
     
  }
 
+/**
+ * The abstract class Cube describes the ground of a map tile as a tree of cubes.
+ *
+ * A cube is divided into 3 x 3 x 3 inner cubes, these again, down to a given detail depth.
+ * The surface of the tile (TileSurface) is given by planes through the corners of the tile.
+ * Splitting (splitCube()) keeps only the inner cubes that lie below or on the surface,
+ * so that the cubes fill the ground; cubes that are completely below are marked as fully filled.
+ *
+ * The tile number describes the shape of the tile: bits 0-3 tell which corners (SO, SW, NO, NW)
+ * are one level higher; numbers 15-19 stand for flat tiles one level higher and for slopes over two levels.
+ * Tiles come in three sizes (CUBE_SIZE_TILE_SMALL, _MEDIUM, _LARGE).
+ *
+ * Each inner cube has an address of letters (one letter per level of the tree);
+ * getEndAddresses() lists the addresses of the cubes of a tile.
+ * Subclasses (CubeStandard) define the planes for each tile number.
+ */
 public abstract class Cube {
 	
 	/*
@@ -662,16 +675,16 @@ public abstract class Cube {
 }
 
 // small, with setFullyFilled, detailDepth 4 :
-// 1 mit false
-// 2 mit false
-// 4 mit false
-// 6 mit false
-// 7 mit false
-// 8 mit false
-// 9 mit false
-// 11 mit false
-// 13 mit false
-// 14 mit false
+// 1 with false
+// 2 with false
+// 4 with false
+// 6 with false
+// 7 with false
+// 8 with false
+// 9 with false
+// 11 with false
+// 13 with false
+// 14 with false
  
 
 // medium, with setFullyFilled  , detailDepth 4:

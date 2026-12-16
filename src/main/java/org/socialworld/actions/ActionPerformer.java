@@ -1,24 +1,21 @@
 /*
-* Social World
-* Copyright (C) 2015  Mathias Sikos
-*
-* This program is free software; you can redistribute it and/or
-* modify it under the terms of the GNU General Public License
-* as published by the Free Software Foundation; either version 2
-* of the License, or (at your option) any later version.
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-* GNU General Public License for more details.
-*
-* You should have received a copy of the GNU General Public License
-* along with this program; if not, write to the Free Software
-* Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.  
-*
-* or see http://www.gnu.org/licenses/gpl-2.0.html
-*
-*/
+ * Social World
+ * Copyright (C) 2015  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.actions;
 
 import java.util.List;
@@ -35,47 +32,46 @@ import org.socialworld.objects.SimulationObject;
 
 /**
  * @author Mathias Sikos
- * 
- * German:
- * ActionPerformer ist die Basisklasse (abstrakte Klasse) für die Wirksamwerdung von Aktionen der Simlationsobjekte.
- * Sie implementiert das Interface IEventParam
- *  und funktioniert damit als Eigenschaft von aus Aktionen abgeleiteten Ereignissen.
- * 
- * Die Ausführung von Aktionen besteht aus 2 Schritten
- * a) Einleitung der Ausführung
- * b) Wirksamwerden der Aktion
- * 
- * a) Einleitung der Ausführung:
- * Der ActionMaster führt die ActionHandler aller Simulationsobjekte
- *  und weist den jeweiligen ActionHandler an, mit der Ausführung einer Aktion zu beginnen bzw. eine Aktion fortzusetzen.
- * Der ActionHandler sorgt dafür, 
- *  dass für das auszuführende Aktionsobjekt (Ableitung von AbstractAction) die Methode perform() aufgerufen wird.
- * Die Methode perform() ist abstract und muss in allen Ableitungen implementiert werden/sein.
- * Die Methode perform() führt Vorabprüfungen der Daten zur Aktion durch, 
- *  erzeugt das zugehörige Performer-Objekt von Unterklassen von ActionPerformer (siehe Schritt b),
- *  erzeugt die auszulösenden Ereignisse, 
- *  fügt den Ereignissen das Performerobjekt als Ereigniseigenschaft hinzu,
- *  und trägt diese in die Ereignisverwaltung (EventMaster) ein (siehe Schritt b).
- *  
- * b)  Wirksamwerden der Aktion
- * Es gilt der Grundsatz, dass alle Aktionen durch ihre Ereignisverarbeitung wirksam werden.
- * Im Schritt a) wurden Ereignisse zu den Aktionen in die Ereignisverwaltung eingetragen.
- * Die Ereignisverwaltung arbeitet die Ereignisse nach ihren Regeln ab.
- * Für jedes Event der Klasse EventToCandidates, also von Aktionen ausgelöste Ereignisse, 
- *  wird die evaluate-Methode des dem Ereignis zugeordenten Performers (Ableitung der Klasse ActionPerformer) aufgerufen.
- * Diese wiederum ruft die (in der Klasse ActionPerformer abstrakte) Methode perform() im Performerobjekt auf.
- * Diese Methode ermittelt die für die Ereignisverarbeitung benötigten Werte 
- * 	aus dem Aktionsobjekt, dem ausführenden Objekt (also dem Akteur) und ggf. dem Zielobjekt. 
- * Diese Werte werden standardisiert in einer Liste abgelegt 
- *  und können vom Ereignis über Standardmethoden ausgelesen werden.
- * Schließlich werden für die Ereignisse ihre Wirkung auf die Simulationsobjekte und ggf. Reaktionen ermittelt.
- *  
- * Die Klasse ActionPerformer ist die Basisklasse für die Aktionsobjekte des Schrittes b), 
- *  enthält also die Daten zur von der Ereignisverarbeitung ausgelösten Berechnung der Auswirkungen.
- *  
- * Die Daten werden in der Liste eventParams (eine ValueArrayList (List<Value>)) abgelegt.
- * Jeder Value dieser List hat einen Namen, über den das Event genau auf den gewünschten Wert zugreifen kann.
- * Damit kann die Ereignisverarbeitung standardisiert auf notwendige Daten zur auslösenden Aktion zugreifen.
+ *
+ * ActionPerformer is the base class (abstract class) for simulation objects' actions taking effect.
+ * It implements the interface IEventParam
+ *  and thus works as a property of events derived from actions.
+ *
+ * Carrying out an action consists of 2 steps:
+ * a) initiating the execution
+ * b) the action taking effect
+ *
+ * a) Initiating the execution:
+ * The ActionMaster holds the ActionHandlers of all simulation objects
+ *  and tells each ActionHandler to start executing an action or to continue an action.
+ * The ActionHandler makes sure
+ *  that the method perform() is called for the action object to be executed (a subclass of AbstractAction).
+ * The method perform() is abstract and must be implemented in all subclasses.
+ * The method perform() checks the action's data in advance,
+ *  creates the corresponding performer object of a subclass of ActionPerformer (see step b),
+ *  creates the events to be triggered,
+ *  adds the performer object to the events as an event property,
+ *  and registers the events with the event management (EventMaster) (see step b).
+ *
+ * b) The action taking effect:
+ * The principle is that all actions take effect through the processing of their events.
+ * In step a), events for the actions were registered with the event management.
+ * The event management processes the events according to its rules.
+ * For each event of the class EventToCandidates, i.e. events triggered by actions,
+ *  the evaluate method of the performer assigned to the event (a subclass of ActionPerformer) is called.
+ * This in turn calls the method perform() (abstract in the class ActionPerformer) in the performer object.
+ * That method determines the values needed for processing the event
+ * 	from the action object, the executing object (i.e. the actor) and, if applicable, the target object.
+ * These values are stored in a list in a standardised way
+ *  and can be read by the event through standard methods.
+ * Finally, the events' effects on the simulation objects and any reactions are determined.
+ *
+ * The class ActionPerformer is the base class for the action objects of step b),
+ *  i.e. it holds the data for calculating the effects, which is triggered by the event processing.
+ *
+ * The data is stored in the list eventParams (a ValueArrayList (List<Value>)).
+ * Each Value in this list has a name through which the event can access exactly the value it needs.
+ * This way the event processing can access the data of the triggering action in a standardised way.
  *
  */
 public abstract class ActionPerformer implements IEventParam , IObjectReceiver{

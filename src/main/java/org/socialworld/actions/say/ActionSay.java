@@ -1,24 +1,21 @@
 /*
-* Social World
-* Copyright (C) 2014  Mathias Sikos
-*
-* This program is free software; you can redistribute it and/or
-* modify it under the terms of the GNU General Public License
-* as published by the Free Software Foundation; either version 2
-* of the License, or (at your option) any later version.
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-* GNU General Public License for more details.
-*
-* You should have received a copy of the GNU General Public License
-* along with this program; if not, write to the Free Software
-* Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.  
-*
-* or see http://www.gnu.org/licenses/gpl-2.0.html
-*
-*/
+ * Social World
+ * Copyright (C) 2014  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.actions.say;
 
 
@@ -44,39 +41,38 @@ import org.socialworld.objects.Human;
 import org.socialworld.objects.SimulationObject;
 
 /**
- * German:
- * Die Klasse ActionSay ist von der abstrakten Klasse AbstractAction abgeleitet.
- * Alle Aktionsobjekte, die Sprechen beschreiben, gehören zu dieser Klasse.
- * 
- * Zur Beschreibung des Sprechens führt die Klasse die zusätzlichen Eigenschaften
- *   die Frage, die im Falle eines Gesprächs (Frage-Antwort-Wechsel) gestellt bzw. beantwortet wird,
- *   der Satz, der im Falle von Sagen/Reden gesprochen wird,
- *   den Gesprächspartner,
- *   die Richtung.
- * Die Ausführung der Aktion wird in der Klasse Say geregelt, 
- * von der ein Objekt als Eigenschaft der Klasse ActionSay abgelegt ist.
- * 
- * Die Klasse ActionSay dient der Verwaltung der Aktion.
- * Die zugehörige Klasse Say dient der Wirksamwerdung der Aktion, 
- *  nämlich als Argument für das zur Aktion gehörende Event.
+ * The class ActionSay is derived from the abstract class AbstractAction.
+ * All action objects that describe speaking belong to this class.
  *
- *  In der Ausführungsmethode perform() werden Frage bzw. Satz in den entsprechenden Instanzvariablen abgelegt.
- *   
- *  Danach wird das Ausführungsobjekt der Klasse Say erzeugt.
+ * To describe speaking, the class has the additional properties
+ *   the question that is asked or answered in a conversation (question-and-answer exchange),
+ *   the sentence that is spoken when saying/talking,
+ *   the conversation partner,
+ *   the direction.
+ * The execution of the action is handled in the class Say,
+ * an object of which is stored as a property of the class ActionSay.
  *
- *  Schließlich wird das Ereignis zur Aktion erzeugt, mit dem Ausführungsobjekt als Argument.
- *  Das Ereignis wird in die Ereignisverwaltung (EventMaster) eingetragen.
- *  
- *  Der Name des Ereignis (EventType) 
- *   wird in Abhängigkeit von Aktionsmodus (ActionMode) ermittelt.
- *   
- *  Eine Aktion der Klasse ActionSay ist 
- *  a) das Sagen eines Satzes (Antwort oder Frage) in einem Gespräch 
- *  oder
- *  b) das Sagen eines Satzes ohne direkten Bezug eines Gesprächs (also ohne Erwartung einer Erwiderung),
- *   aber ggf. durchaus zu einem Gesprächsparnter, mit dem man gleichzeitig ein Gespräch führt
- *  
- * 
+ * The class ActionSay is used to manage the action.
+ * The corresponding class Say is used to let the action take effect,
+ *  namely as the argument of the event belonging to the action.
+ *
+ *  In the execution method perform() the question or the sentence is stored in the corresponding instance variables.
+ *
+ *  Then the execution object of the class Say is created.
+ *
+ *  Finally the event for the action is created, with the execution object as its argument.
+ *  The event is registered with the event management (EventMaster).
+ *
+ *  The name of the event (EventType)
+ *   is determined depending on the action mode (ActionMode).
+ *
+ *  An action of the class ActionSay is
+ *  a) saying a sentence (answer or question) in a conversation
+ *  or
+ *  b) saying a sentence without a direct link to a conversation (i.e. without expecting a reply),
+ *   though possibly to a conversation partner one is talking with at the same time
+ *
+ *
  * @author Mathias Sikos
  *
  */

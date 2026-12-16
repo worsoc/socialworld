@@ -1,3 +1,21 @@
+/*
+ * Social World
+ * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.tools.glblTerrainEditor;
 
 import java.util.ArrayDeque;
@@ -10,15 +28,15 @@ import org.socialworld.tools.mct.EdgeProfile;
 import org.socialworld.tools.mct.LTileRaster;
 
 /**
- * Prüft, ob ein Raster in eine Makro-Zelle passt, und berechnet dessen Höhenversatz.
+ * Checks whether a raster fits into a macro cell and calculates its height offset.
  *
- * Absolute Höhe = Höhe aus dem Raster + OFFSET der Zelle. Ein Punkt der Welt hat nur eine Höhe, deshalb gilt:
- * - Zellen mit gemeinsamer Kante müssen dort in allen 10 Eckhöhen übereinstimmen.
- * - Diagonal benachbarte Zellen müssen im gemeinsamen Eckpunkt übereinstimmen.
+ * Absolute height = height from the raster + OFFSET of the cell. A point of the world has only one height, therefore:
+ * - Cells with a common edge must match there in all 10 corner heights.
+ * - Diagonally adjacent cells must match in their common corner point.
  *
- * Belegte Zellen, die sich berühren, bilden einen Bereich. Verbindet ein Raster mehrere Bereiche, werden diese
- * in der Höhe verschoben. Berührt es denselben Bereich mit widersprüchlichen Höhen, zum Beispiel beim Schließen
- * eines Rings um eine Lücke, passt es nicht.
+ * Occupied cells that touch each other form an area. If a raster connects several areas, they are
+ * shifted in height. If it touches the same area with contradicting heights, for example when closing
+ * a ring around a gap, it does not fit.
  */
 public final class HeightRasterPlacement {
 

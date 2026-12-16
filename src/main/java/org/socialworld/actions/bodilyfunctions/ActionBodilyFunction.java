@@ -1,24 +1,21 @@
 /*
-* Social World
-* Copyright (C) 2015  Mathias Sikos
-*
-* This program is free software; you can redistribute it and/or
-* modify it under the terms of the GNU General Public License
-* as published by the Free Software Foundation; either version 2
-* of the License, or (at your option) any later version.
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-* GNU General Public License for more details.
-*
-* You should have received a copy of the GNU General Public License
-* along with this program; if not, write to the Free Software
-* Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.  
-*
-* or see http://www.gnu.org/licenses/gpl-2.0.html
-*
-*/
+ * Social World
+ * Copyright (C) 2015  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.actions.bodilyfunctions;
 
 
@@ -42,32 +39,31 @@ import org.socialworld.objects.properties.IDrinkable;
 import org.socialworld.objects.properties.IEatable;
 
 /**
- * German:
- * Die Klasse ActionBodilyFunction ist von der abstrakten Klasse AbstractAction abgeleitet.
- * Alle Aktionsobjekte, die Schlafen beschreiben, geh�ren zu dieser Klasse.
- * 
- * Die Ausf�hrung der Aktion wird in der Klasse BodilyFunction geregelt, 
- *   von der ein Objekt als Eigenschaft der Klasse ActionBodilyFunction abgelegt ist.
- * Zur Beschreibung des Schlafens f�hrt die Klasse keine weiteren Eigenschaften.
- * 
- * Die Klasse ActionBodilyFunction dient der Verwaltung der Aktion.
- * Die zugeh�rige Klasse BodilyFunction dient der Wirksamwerdung der Aktion, 
- *  n�mlich als Argument f�r das zur Aktion geh�rende Event.
+ * The class ActionBodilyFunction is derived from the abstract class AbstractAction.
+ * All action objects that describe sleeping belong to this class.
  *
- *  In der Ausf�hrungsmethode perform() wird das Ausf�hrungsobjekt der Klasse BodilyFunction erzeugt.
- *  Au�erdem wird das Ereignis zur Aktion erzeugt, mit dem Ausf�hrungsobjekt als Argument.
- *  Das Ereignis wird in die Ereignisverwaltung (EventMaster) eingetragen.
- *  
- *  Der Name des Ereignis (EventType) 
- *   wird in Abh�ngigkeit von Aktionsmodus (ActionMode) ermittelt.
- *   
- *  Eine Aktion der Klasse ActionBodilyFunction ist 
- *  a) Schlafen
- *  b) Trinken
- *  c) Essen
- *  4) Urinieren
- *  5) Koten
- *   
+ * The execution of the action is handled in the class BodilyFunction,
+ *   an object of which is stored as a property of the class ActionBodilyFunction.
+ * To describe sleeping, the class has no further properties.
+ *
+ * The class ActionBodilyFunction is used to manage the action.
+ * The corresponding class BodilyFunction is used to let the action take effect,
+ *  namely as the argument of the event belonging to the action.
+ *
+ *  In the execution method perform() the execution object of the class BodilyFunction is created.
+ *  In addition, the event for the action is created, with the execution object as its argument.
+ *  The event is registered with the event management (EventMaster).
+ *
+ *  The name of the event (EventType)
+ *   is determined depending on the action mode (ActionMode).
+ *
+ *  An action of the class ActionBodilyFunction is
+ *  a) sleeping
+ *  b) drinking
+ *  c) eating
+ *  d) urinating
+ *  e) defecating
+ *
  * @author Mathias Sikos
  *
  */

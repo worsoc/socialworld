@@ -27,6 +27,19 @@ import org.socialworld.calculation.PropertyUsingAs;
 import org.socialworld.calculation.Type;
 import org.socialworld.conversation.Relation;
 
+/**
+ * The enumeration PropertyName names all properties that can be queried from simulation objects,
+ * their states, events, actions and further properties.
+ *
+ * The indices 0-4 are not properties but query modes of a property request
+ * (GetProperty in the expression trees): method, isA, check and isElem.
+ * The other indices are grouped by area, for example 1001xxx for the simulation object,
+ * 1101xxx and the following for its states, 2001xxx for events.
+ *
+ * The name of a property is also its name as a value (Value) when it is read.
+ * For each property name the meta information holds the type and the purposes (PropertyUsingAs)
+ * it may be used for.
+ */
 public enum PropertyName {
 
 	

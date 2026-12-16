@@ -1,24 +1,21 @@
 /*
-* Social World
-* Copyright (C) 2015  Mathias Sikos
-*
-* This program is free software; you can redistribute it and/or
-* modify it under the terms of the GNU General Public License
-* as published by the Free Software Foundation; either version 2
-* of the License, or (at your option) any later version.
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-* GNU General Public License for more details.
-*
-* You should have received a copy of the GNU General Public License
-* along with this program; if not, write to the Free Software
-* Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.  
-*
-* or see http://www.gnu.org/licenses/gpl-2.0.html
-*
-*/
+ * Social World
+ * Copyright (C) 2015  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.actions.handle;
 
 import java.util.ArrayList;
@@ -35,28 +32,27 @@ import org.socialworld.objects.SimulationObject;
 import org.socialworld.tools.ListOperations;
 
 /**
- * German:
- * Die Klasse Handle ist von der abstrakten Klasse ActionPerformer abgeleitet.
- * 
- * Die Klasse Handle dient der Wirksamwerdung der Aktion,
- *  n�mlich als Argument f�r das zur Aktion geh�rende Ereignis.
+ * The class Handle is derived from the abstract class ActionPerformer.
  *
- *  In der Ausf�hrungsmethode perform() werden 
- *   - die Richtung der Handhabe
- *   - die Intensit�t des Akteurs
- *   - die Intensit�t des Akteurs auf globaler Skala
- *   - der Gegenstand 1
- *   - der Gegenstand 2
- *   f�r den Standardzugriff aus dem Ereignis heraus bereitgestellt.
- *   
- *  Im Falle einer Bewegung eines Objektes (Ziehen oder Schieben) wird KEIN Gegenstand 2 angegeben.
- *  Im Falle einer Ber�hrung eines Objektes wird gar kein Gegenstand angegeben. 
- *   Die Richtung der Ber�hrung ist entweder explizit angegeben 
- *   oder sie wird aus der Richtung zum Zielobjekt ermittelt. 
- *  Im Falle einer Benutzung eines Objektes wird KEIN Gegenstand 2 angegeben.
- *  Im Falle einer gleichzeitigen Benutzung zweier Objekte werden alle 5 Eigenschaften angegeben.
- *  Im Falle einer Kombination zweier Gegenst�nde werden alle 5 Eigenschaften gesetzt.
- *  
+ * The class Handle is used to let the action take effect,
+ *  namely as the argument of the event belonging to the action.
+ *
+ *  In the execution method perform()
+ *   - the direction of the handling
+ *   - the actor's intensity
+ *   - the actor's intensity on the global scale
+ *   - item 1
+ *   - item 2
+ *   are provided for standard access from the event.
+ *
+ *  When an object is moved (pulled or pushed), NO item 2 is given.
+ *  When an object is touched, no item is given at all.
+ *   The direction of the touch is either given explicitly
+ *   or derived from the direction to the target object.
+ *  When an object is used, NO item 2 is given.
+ *  When two objects are used at the same time, all 5 properties are given.
+ *  When two items are combined, all 5 properties are set.
+ *
  * @author Mathias Sikos
  *
  */

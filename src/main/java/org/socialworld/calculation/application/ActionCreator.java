@@ -54,6 +54,23 @@ import org.socialworld.core.Simulation;
 import org.socialworld.core.SocialWorldThread;
 import org.socialworld.core.TickObjectCooldown;
 
+/**
+ * The class ActionCreator is the calculation thread that creates the actions of simulation objects.
+ *
+ * Actions are created in two ways, each with its own queue:
+ *  - as a reaction to an event: the event reaction description (EventReactionDescription)
+ *    for the event type and the object's reaction type creates the reaction,
+ *  - from the state: the state2action description (State2ActionDescription) of the object's state2action type
+ *    decides at regular intervals what the object does next.
+ * Animals and humans use these descriptions; other objects have simple rules of their own.
+ *
+ * The created action (AbstractAction) is handed to the object through its HiddenSimulationObject
+ * and then carried out by its ActionHandler.
+ * The static method createAction() builds an action from a list of values;
+ * it is called by the expressions that create actions (CreateValue).
+ *
+ * The class is a singleton (getInstance()); the Scheduler hands in the work.
+ */
 public class ActionCreator extends SocialWorldThread {
 
 	private final Simulation simulation;

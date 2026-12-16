@@ -43,8 +43,23 @@ import org.socialworld.objects.WriteAccessToSimulationObject;
 import org.socialworld.objects.access.HiddenSimulationObject;
 
 /**
- * @author Mathias Sikos
+ * The class PositionCalculator is the calculation thread for positions and moves.
  *
+ * Positions change
+ *  - by events: the own move sets the active velocity of the mover;
+ *    a push or a blow adds an impulse to the passive velocity of who is hit,
+ *    directed away from the causer and limited to MAX_BLOW_IMPULSE,
+ *    and only within the position change distance of the event type,
+ *  - by time: at the end of every simulation second, every moving object gets its time step
+ *    (sendPositionSteps()); friction slows the passive velocity down until MIN_SPEED,
+ *  - by carrying: what an object carries follows it (followCarrier).
+ *
+ * After a change, the search by position (sector trees) is updated if the object has left its sectors.
+ * The results are written through the object's HiddenSimulationObject, i.e. only to position and velocities.
+ *
+ * The class is a singleton (getInstance()); the Scheduler hands in the work.
+ *
+ * @author Mathias Sikos
  */
 public class PositionCalculator extends SocialWorldThread {
 

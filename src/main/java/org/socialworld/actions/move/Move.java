@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2014  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -33,23 +34,22 @@ import org.socialworld.objects.SimulationObject;
 
 
 /**
- * German:
- * Die Klasse Move ist von der abstrakten Klasse ActionPerformer abgeleitet.
-  * 
- * Die Klasse Move dient der Wirksamwerdung der Aktion,
- *  nämlich als Argument für das zur Aktion gehörende Ereignis.
+ * The class Move is derived from the abstract class ActionPerformer.
  *
- *  In der Ausführungsmethode perform() werden 
- *   - die Richtung der Bewegung
- *   - die Geschwindigkeit der Bewegung
- *   für den Standardzugriff aus dem Ereignis heraus bereitgestellt.
- *   
- * Die Geschwindigkeit wird unter anderem aus der Intensität der Bewegung hergeleitet.
- * 
- * Aus der Länge des zurückzulegenden Weges und der Geschwindigkeit wird die Zahl der Fortsetzungen ermittelt.
- * 
+ * The class Move is used to let the action take effect,
+ *  namely as the argument of the event belonging to the action.
  *
- * @author Mathias Sikos (MatWorsoc) 
+ *  In the execution method perform()
+ *   - the direction of the movement
+ *   - the speed of the movement
+ *   are provided for standard access from the event.
+ *
+ * The speed is derived, among other things, from the intensity of the movement.
+ *
+ * The number of continuations is determined from the length of the way to go and the speed.
+ *
+ *
+ * @author Mathias Sikos (MatWorsoc)
  */
 public class Move extends ActionPerformer {
 	

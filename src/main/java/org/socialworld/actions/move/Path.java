@@ -1,24 +1,21 @@
 /*
-* Social World
-* Copyright (C) 2014  Mathias Sikos
-*
-* This program is free software; you can redistribute it and/or
-* modify it under the terms of the GNU General Public License
-* as published by the Free Software Foundation; either version 2
-* of the License, or (at your option) any later version.
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-* GNU General Public License for more details.
-*
-* You should have received a copy of the GNU General Public License
-* along with this program; if not, write to the Free Software
-* Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.  
-*
-* or see http://www.gnu.org/licenses/gpl-2.0.html
-*
-*/
+ * Social World
+ * Copyright (C) 2014  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.actions.move;
 
 import java.util.ArrayList;
@@ -32,22 +29,21 @@ import org.socialworld.core.IAccessToken;
 import org.socialworld.knowledge.KnownPaths;
 import org.socialworld.map.IMapProp;
 /**
- * German:
- * Die Klasse Path enthaelt eine Wegbeschreibung, 
- *  ueber welche Zwischenpositionen jemand vom Startpunkt zum Endpunkt (Zielposition) gelangt.
- *  
- * Ein Index zeigt an, auf welcher Etappe (Teilstueck des Pfades) sich das Objekt befindet.
- * 
- * Es gibt eine Kennung, die angibt, ob der Pfad komplett bekannt ist oder ob es unbekannte Teilstuecke gibt.
- * 
- * Die Beschreibung enthaelt ausserdem die gesamte Weglaenge.
- * 
- * Ausserdem gibt es eine Referenz auf die Wissensbasis des Objektes (KnownPaths),
- *  ueber die die Wissensbasis bei Nutzung des Pfades aktualisiert wird.
+ * The class Path holds a route description:
+ *  via which intermediate positions someone gets from the start point to the end point (target position).
  *
- * Weiterhin werden zu einem Pfad die Kindpfade angegeben.
- *  Dies sind die beiden Pfade, aus denen der neue Pfad durch Verknuepfung entstanden ist.
- *   Durch rekursive Aufrufe kann die Aktualisierung der Wissensbasis auch fuer die Teilabschnitte realisiert werden.
+ * An index shows on which stage (section of the path) the object is.
+ *
+ * A flag tells whether the path is completely known or whether there are unknown sections.
+ *
+ * The description also contains the total length of the way.
+ *
+ * In addition there is a reference to the object's knowledge base (KnownPaths),
+ *  through which the knowledge base is updated when the path is used.
+ *
+ * Furthermore, the child paths of a path are given.
+ *  These are the two paths from which the new path was created by joining them.
+ *   Through recursive calls, the knowledge base can also be updated for the sections.
  *
  * @author Mathias Sikos
  *

@@ -1,24 +1,21 @@
 /*
-* Social World
-* Copyright (C) 2020  Mathias Sikos
-*
-* This program is free software; you can redistribute it and/or
-* modify it under the terms of the GNU General Public License
-* as published by the Free Software Foundation; either version 2
-* of the License, or (at your option) any later version.
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-* GNU General Public License for more details.
-*
-* You should have received a copy of the GNU General Public License
-* along with this program; if not, write to the Free Software
-* Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.  
-*
-* or see http://www.gnu.org/licenses/gpl-2.0.html
-*
-*/
+ * Social World
+ * Copyright (C) 2020  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.actions.say;
 
 import java.util.ArrayList;
@@ -34,23 +31,22 @@ import org.socialworld.objects.Human;
 import org.socialworld.objects.SimulationObject;
 
 /**
- * German:
- * Die Klasse Ask ist von der abstrakten Klasse ActionPerformer abgeleitet.
- * 
- * Die Klasse Ask dient der Wirksamwerdung der Aktion,
- *  n�mlich als Argument f�r das zur Aktion geh�rende Ereignis.
+ * The class Ask is derived from the abstract class ActionPerformer.
  *
- *  In der Ausf�hrungsmethode perform() werden
- *   - der (Gespr�chs)partner (ein Objekt der Klasse Human)
- *   - die Richtung (in die gesprochen wird)
- *   - die Frage (als Satz (also String))
- *   f�r den Standardzugriff aus dem Ereignis heraus bereitgestellt.
- *   
- *   F�r die Bereitstellung der Parameter ist es unerheblich, ob die die Frage
- *    normal gesprochen, gefl�stert oder geschrien wird.
- *     Diese Unterscheidung steckt bereits im EventType des Ereignisses.
- *    
- *  
+ * The class Ask is used to let the action take effect,
+ *  namely as the argument of the event belonging to the action.
+ *
+ *  In the execution method perform()
+ *   - the (conversation) partner (an object of the class Human)
+ *   - the direction (in which is spoken)
+ *   - the question (as a sentence, i.e. a String)
+ *   are provided for standard access from the event.
+ *
+ *   For providing the parameters it does not matter whether the question
+ *    is spoken normally, whispered or shouted.
+ *     This distinction is already part of the event's EventType.
+ *
+ *
  * @author Mathias Sikos
  *
  */

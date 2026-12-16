@@ -29,8 +29,22 @@ import org.socialworld.objects.State;
 import org.socialworld.objects.WriteAccessToSimulationObject;
 
 /**
- * @author Mathias Sikos
+ * The class HiddenSimulationObject gives limited write access to a simulation object's state.
  *
+ * Calculations (for example in the AttributeCalculator or the PositionCalculator) must change an object's state,
+ * but they must not be able to change everything. They therefore never get the state itself,
+ * only a HiddenSimulationObject, created by StateSimulationObject.getMeWritableButHidden().
+ * It forwards every change to the object's WriteAccessToSimulationObject
+ * and lists the properties for which access is granted (GrantedAccessToProperty);
+ * every setter checks this list and returns a result code.
+ *
+ * A hidden object can be closed (closeAccess()); after that it is no longer valid.
+ * While an object is still being created, the hidden object is valid only for that incomplete object.
+ *
+ * Subclasses (HiddenAnimal, HiddenHuman, HiddenItem, ...) add the setters for their state.
+ * The constructor without arguments creates an invalid dummy.
+ *
+ * @author Mathias Sikos
  */
 public class HiddenSimulationObject {
 

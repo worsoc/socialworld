@@ -38,6 +38,32 @@ import org.socialworld.objects.SimulationObject;
 import org.socialworld.objects.StateSimulationObject;
 import org.socialworld.datasource.parsing.JsonValue;
 
+/**
+ * The class Value is the basic building block of every calculation in the simulation.
+ * A value combines a type (enumeration Type), an optional name and the object itself
+ * (a number, a vector, a simulation object, an event, a list of values, ...).
+ *
+ * Expressions, functions and descriptions exchange their data only as values.
+ * The name lets a value be found in a list of values (ValueArrayList),
+ * for example as an argument of an expression or as a parameter of an event.
+ * The many constants VALUE_BY_NAME_... are the agreed names of these values
+ * (prefix action_ for action properties, event_ for event parameters, weapon_ for weapon properties).
+ *
+ * Values are read-only by default. A copy made with the copy constructor,
+ * or a value created with getMutable(), may be changed with changeValue().
+ * Frequently used values are cached (booleans, integers from 0 to ATTRIBUTE_VALUE_MAX);
+ * such shared values must not be renamed or changed.
+ *
+ * getObject(Type) returns the object for the requested type. Compatible types are converted
+ * (for example integer to floatingpoint); on a type mismatch or a missing object
+ * a NoObject with the reason (NoObjectReason) is returned instead of null.
+ *
+ * getProperty() queries a property of the contained object (method, isA, check, isElem, see PropertyName).
+ * For a ValueProperty the access token is checked first.
+ * requestObject() hands the contained object to a receiver (IObjectReceiver) if the type matches.
+ *
+ * The singleton getValueNothing() stands for "no value".
+ */
 public class Value {
 
 	public static final String META_NAME_4_VALUE_NAME = "valueName";

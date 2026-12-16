@@ -1,24 +1,21 @@
 /*
-* Social World
-* Copyright (C) 2014  Mathias Sikos
-*
-* This program is free software; you can redistribute it and/or
-* modify it under the terms of the GNU General Public License
-* as published by the Free Software Foundation; either version 2
-* of the License, or (at your option) any later version.
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-* GNU General Public License for more details.
-*
-* You should have received a copy of the GNU General Public License
-* along with this program; if not, write to the Free Software
-* Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.  
-*
-* or see http://www.gnu.org/licenses/gpl-2.0.html
-*
-*/
+ * Social World
+ * Copyright (C) 2014  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.knowledge;
 
 import java.util.ArrayList;
@@ -30,6 +27,22 @@ import org.socialworld.conversation.Lexem;
 import org.socialworld.conversation.Relation;
 import org.socialworld.objects.GroupingOfSimulationObjects;
 
+/**
+ * The class KnowledgeItemList holds the knowledge items (facts) of one knowledge element,
+ * i.e. everything an object knows about one subject.
+ *
+ * The list holds at most MAXIMUM_KNOWLEDGE_CAPACITY items. Each item has meta information:
+ * whether it is valid and how often it has been accessed.
+ * When the list is full, a new item replaces an invalid item or the one accessed least.
+ *
+ * Further tasks of the list:
+ *  - items are replaced by the shared instances from the knowledge pool, so that equal facts are stored only once,
+ *  - notes (free text) can be turned into knowledge items (deriveKnowledgeItemsFromNotes()),
+ *  - facts can be found by criterion (KnowledgeFact_Criterion) or by value,
+ *  - two lists can be compared and combined, for example when two knowledge elements about the same subject are merged.
+ *
+ * The class is used only by KnowledgeElement.
+ */
 final class KnowledgeItemList  {
 	
 	private class KnowledgeItemWithMetaInfo {

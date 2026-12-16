@@ -1,24 +1,21 @@
 /*
-* Social World
-* Copyright (C) 2020  Mathias Sikos
-*
-* This program is free software; you can redistribute it and/or
-* modify it under the terms of the GNU General Public License
-* as published by the Free Software Foundation; either version 2
-* of the License, or (at your option) any later version.
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-* GNU General Public License for more details.
-*
-* You should have received a copy of the GNU General Public License
-* along with this program; if not, write to the Free Software
-* Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.  
-*
-* or see http://www.gnu.org/licenses/gpl-2.0.html
-*
-*/
+ * Social World
+ * Copyright (C) 2020  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.attributes;
 
 import java.util.ArrayList;
@@ -28,6 +25,20 @@ import org.socialworld.calculation.PropertyUsingAs;
 import org.socialworld.calculation.ValueProperty;
 import org.socialworld.core.IAccessToken;
 
+/**
+ * The class PropertyProtection decides who may read a property (ValueProperty, SimProperty) and what it may be used for.
+ *
+ * A protection holds
+ *  - the access token of the owner of the property,
+ *  - the list of purposes (PropertyUsingAs) for which the property may be used.
+ * The purposes are combined with those of the simulation cluster of the reading token:
+ * only the intersection of both lists may be used.
+ *
+ * getProtection() creates a protection from a token, from a list of purposes, from another protection
+ * or from a saved value (ISavedValue). getTotalPermission() returns the protection without restrictions.
+ *
+ * Note: checkHasGetPermission() currently always returns true (temporary solution, see the TODO in the method).
+ */
 public class PropertyProtection {
 
 	private static AccessTokenWithoutRestrictions tokenWithoutRestrictions = AccessTokenWithoutRestrictions.getValid();

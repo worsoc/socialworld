@@ -34,8 +34,21 @@ import org.socialworld.actions.say.Say;
 
 
 /**
- * @author Mathias Sikos
+ * The enumeration EventType lists all concrete event types.
  *
+ * Most names show one of four views of the same occurrence:
+ *  - self...       the event for the object that acts (for example selfEat, selfMoveWalk),
+ *  - target...     the event for the target of the action,
+ *  - candidates... the event for possible participants nearby (for example who could be hit by a blow),
+ *  - percipient... the event for those who perceive it (for example percipientExistsDistance5000).
+ * A few technical event types do not follow this scheme (positionStep, activeMoveStop, followCarrier, eatUp).
+ *
+ * The event type selects the descriptions for the effects of the event
+ * (influence on attributes, reactions, perception) and, for actions, is derived
+ * from the action type and action mode (see the action classes).
+ * The general kind of an event without the view is given by EventTypeGeneral.
+ *
+ * @author Mathias Sikos
  */
 public enum EventType {
 

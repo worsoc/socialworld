@@ -1,29 +1,35 @@
 /*
-* Social World
-* Copyright (C) 2014  Mathias Sikos
-* Written with the assistance of Claude (Anthropic), 2026
-*
-* This program is free software; you can redistribute it and/or
-* modify it under the terms of the GNU General Public License
-* as published by the Free Software Foundation; either version 2
-* of the License, or (at your option) any later version.
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-* GNU General Public License for more details.
-*
-* You should have received a copy of the GNU General Public License
-* along with this program; if not, write to the Free Software
-* Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.  
-*
-* or see http://www.gnu.org/licenses/gpl-2.0.html
-*
-*/
+ * Social World
+ * Copyright (C) 2014  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.knowledge;
 
 import org.socialworld.conversation.Tense;
 
+/**
+ * The enumeration KnowledgeFact_Criterion names the criteria of a knowledge fact:
+ * the properties colour, material, nutrient and taste, and the arity of a relation
+ * (relationUnaer, relationBinaer, relationTrinaer for one, two or three participants).
+ *
+ * A knowledge property (KnowledgeProperty) states the value of an object for one criterion,
+ * for example "the shirt is red" for the criterion colour.
+ * Lexems and words name the criteria that can be known about them.
+ * The knowledge uses the criterion to find the facts that answer a question.
+ */
 public enum KnowledgeFact_Criterion {
 	nothing(-1),
 	colour(0), material(1), nutrient(2), taste(3),

@@ -1,3 +1,21 @@
+/*
+ * Social World
+ * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.tools.mct;
 
 import javax.swing.*;
@@ -587,19 +605,19 @@ public class MapSkeletonFiller {
 }
 
 /*
-//  wellig mit Höhen bis zu 3!
-// Horizontale Trennlinien (West -> Ost)
-int[] h0 = {0, 0, 0, 0, 1, 1, 1, 0, 0, 0}; // Ganz oben (Nordrand Reihe 0) - Sanfter Hügel
-int[] h1 = {0, 0, 1, 2, 2, 2, 1, 1, 0, 0}; // Trennlinie Reihe 0 / Reihe 1 - Es steigt an
-int[] h2 = {0, 1, 1, 2, 3, 2, 1, 1, 1, 0}; // Trennlinie Reihe 1 / Reihe 2 - Das Hochplateau (Höhe 3)
-int[] h3 = {0, 1, 2, 2, 2, 2, 1, 1, 1, 0}; // Ganz unten (Südrand Reihe 2) - Sanftes Auslaufen
+//  wavy with heights up to 3!
+// Horizontal dividing lines (west -> east)
+int[] h0 = {0, 0, 0, 0, 1, 1, 1, 0, 0, 0}; // Very top (north edge row 0) - gentle hill
+int[] h1 = {0, 0, 1, 2, 2, 2, 1, 1, 0, 0}; // Dividing line row 0 / row 1 - it rises
+int[] h2 = {0, 1, 1, 2, 3, 2, 1, 1, 1, 0}; // Dividing line row 1 / row 2 - the high plateau (height 3)
+int[] h3 = {0, 1, 2, 2, 2, 2, 1, 1, 1, 0}; // Very bottom (south edge row 2) - gently tapering off
 
-// Vertikale Trennlinien (Nord -> Süd)
-//funktioniert 
-int[] v0 = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}; // Ganz links (Westrand Spalte 0)
-int[] v1 = {0, 0, 1, 1, 0, 0, 1, 1, 0, 0}; // Trennlinie Spalte 0 / Spalte 1
-int[] v2 = {0, 0, 1, 0, 0, 1, 1, 0, 0, 0}; // Trennlinie Spalte 1 / Spalte 2
-int[] v3 = {0, 0, 1, 1, 1, 1, 1, 1, 0, 0}; // Ganz rechts (Ostrand Spalte 2)
+// Vertical dividing lines (north -> south)
+//works
+int[] v0 = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}; // Far left (west edge column 0)
+int[] v1 = {0, 0, 1, 1, 0, 0, 1, 1, 0, 0}; // Dividing line column 0 / column 1
+int[] v2 = {0, 0, 1, 0, 0, 1, 1, 0, 0, 0}; // Dividing line column 1 / column 2
+int[] v3 = {0, 0, 1, 1, 1, 1, 1, 1, 0, 0}; // Far right (east edge column 2)
 */
 //  wellig mit Höhen bis zu 3!
 // Horizontale Trennlinien (West -> Ost)
@@ -620,20 +638,20 @@ int[] v3 = {0, 0, 1, 1, 1, 1, 1, 1, 0, 0}; // Ganz rechts (Ostrand Spalte 2)
 
 
 /*
- // 
-  *  ENTSPANNTE HÖHENWELLEN (0 und 1): Ecken an Index 0 und 9 sind perfekt synchronisiert!
-  // funktioniert
-// Horizontale Trennlinien (West -> Ost)
-int[] h0 = {0, 0, 0, 1, 1, 1, 0, 0, 0, 0}; // Ganz oben (Nordrand Reihe 0)
-int[] h1 = {0, 0, 1, 1, 0, 0, 1, 1, 0, 0}; // Trennlinie Reihe 0 / Reihe 1
-int[] h2 = {0, 0, 1, 0, 0, 1, 1, 0, 0, 0}; // Trennlinie Reihe 1 / Reihe 2
-int[] h3 = {0, 0, 1, 1, 1, 1, 1, 1, 0, 0}; // Ganz unten (Südrand Reihe 2)
+ //
+  *  RELAXED HEIGHT WAVES (0 and 1): corners at index 0 and 9 are perfectly synchronised!
+  // works
+// Horizontal dividing lines (west -> east)
+int[] h0 = {0, 0, 0, 1, 1, 1, 0, 0, 0, 0}; // Very top (north edge row 0)
+int[] h1 = {0, 0, 1, 1, 0, 0, 1, 1, 0, 0}; // Dividing line row 0 / row 1
+int[] h2 = {0, 0, 1, 0, 0, 1, 1, 0, 0, 0}; // Dividing line row 1 / row 2
+int[] h3 = {0, 0, 1, 1, 1, 1, 1, 1, 0, 0}; // Very bottom (south edge row 2)
 
-// Vertikale Trennlinien (Nord -> Süd)
-int[] v0 = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}; // Ganz links (Westrand Spalte 0)
-int[] v1 = {0, 0, 1, 1, 0, 0, 1, 1, 0, 0}; // Trennlinie Spalte 0 / Spalte 1
-int[] v2 = {0, 0, 1, 0, 0, 1, 1, 0, 0, 0}; // Trennlinie Spalte 1 / Spalte 2
-int[] v3 = {0, 0, 1, 1, 1, 1, 1, 1, 0, 0}; // Ganz rechts (Ostrand Spalte 2)
+// Vertical dividing lines (north -> south)
+int[] v0 = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0}; // Far left (west edge column 0)
+int[] v1 = {0, 0, 1, 1, 0, 0, 1, 1, 0, 0}; // Dividing line column 0 / column 1
+int[] v2 = {0, 0, 1, 0, 0, 1, 1, 0, 0, 0}; // Dividing line column 1 / column 2
+int[] v3 = {0, 0, 1, 1, 1, 1, 1, 1, 0, 0}; // Far right (east edge column 2)
 */
 /*
 //

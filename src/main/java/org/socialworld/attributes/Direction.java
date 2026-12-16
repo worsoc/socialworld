@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2014  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -26,6 +27,19 @@ import org.socialworld.calculation.geometry.Vector;
 import org.socialworld.core.IAccessToken;
 import org.socialworld.tools.StringTupel;
 
+/**
+ * The class Direction describes a direction together with its power, for example
+ * the direction of a move, of the chest or of a velocity.
+ *
+ * The direction is a vector (stored as SVVector), the power a float.
+ * A Direction is a simulation property (SimProperty): it has a property name (PropertyName)
+ * and can be protected; getVector(IAccessToken) checks the access token.
+ * Through getProperty() the vector and the power can be queried as properties of their own
+ * (direction_vector, direction_power).
+ *
+ * Directions are read-only. A copy is made with the copy constructors or copyForProperty().
+ * getObjectNothing() returns the shared "no direction".
+ */
 public class Direction extends SimProperty {
 
 	// Felder als final deklarieren, da Direction nach Erstellung stabil bleibt

@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2019  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -32,6 +33,20 @@ import org.socialworld.calculation.descriptions.DescriptionBase;
 import org.socialworld.calculation.expressions.Calculate;
 import org.socialworld.calculation.expressions.Nothing;
 
+/**
+ * The class Action2PerformerDescriptionPool holds one Action2PerformerDescription per action mode (ActionMode).
+ *
+ * A description lists the functions that calculate the parameters of the event belonging to an action
+ * from the properties of the action and the actor, for example the direction, the acceleration, the velocity,
+ * the intensity, the target, the items or the weapon. Each function is an expression,
+ * given as text (for example GET(GETVal(action_direction))) together with the name of the resulting event parameter.
+ *
+ * The ActionPerformer evaluates the description for its action mode (via Action2PerformerAssignment)
+ * and stores the results as event parameters.
+ *
+ * The pool is a singleton (getInstance()). Its descriptions are currently created from lines in the code
+ * (initializeWithTestData()).
+ */
 public class Action2PerformerDescriptionPool extends DescriptionPool {
 
 	/**

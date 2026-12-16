@@ -1,27 +1,45 @@
+/*
+ * Social World
+ * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.tools.mct;
 
 
 /*
- * 
- * // 1. Bereits berechnete Daten einlesen
-File datei = new File("C:/dein/pfad/analyzer_results.txt");
-ResultFileReader.AnalysisResult geladeneDaten = ResultFileReader.readResults(datei);
+ *
+ * // 1. Read data that has already been calculated
+File file = new File("C:/your/path/analyzer_results.txt");
+ResultFileReader.AnalysisResult loadedData = ResultFileReader.readResults(file);
 
-// 2. Deine gesuchten Randprofile definieren (z.B. von den Nachbarkarten kopiert)
-String gesuchterNorden = "[0, 0, 0, -1, 0, 0, -1, -2, -1, 0]";
-String gesuchterWesten = "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0]";
+// 2. Define the edge profiles you are looking for (e.g. copied from the neighbouring maps)
+String wantedNorth = "[0, 0, 0, -1, 0, 0, -1, -2, -1, 0]";
+String wantedWest = "[0, 0, 0, 0, 0, 0, 0, 0, 0, 0]";
 
-// Norden und Westen sind eingeschränkt, Osten und Süden sind völlig egal (leer/null)
-List<String> treffer = MapMatcher.findMatchingMaps(
-    geladeneDaten, 
-    gesuchterNorden, 
-    null, 
-    "", 
-    gesuchterWesten
+// North and west are constrained, east and south do not matter at all (empty/null)
+List<String> matches = MapMatcher.findMatchingMaps(
+    loadedData,
+    wantedNorth,
+    null,
+    "",
+    wantedWest
 );
 
-// 3. Ergebnisse ausgeben
-System.out.println("Gefundene passende Maps: " + treffer);
+// 3. Print the results
+System.out.println("Matching maps found: " + matches);
 
  */
 

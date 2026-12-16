@@ -1,25 +1,21 @@
 /*
-* Social World
-* Copyright (C) 2015  Mathias Sikos
-* Written with the assistance of Claude (Anthropic), 2026
-*
-* This program is free software; you can redistribute it and/or
-* modify it under the terms of the GNU General Public License
-* as published by the Free Software Foundation; either version 2
-* of the License, or (at your option) any later version.
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-* GNU General Public License for more details.
-*
-* You should have received a copy of the GNU General Public License
-* along with this program; if not, write to the Free Software
-* Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.  
-*
-* or see http://www.gnu.org/licenses/gpl-2.0.html
-*
-*/
+ * Social World
+ * Copyright (C) 2015  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.datasource.mariaDB;
 
 import java.sql.ResultSet;
@@ -28,8 +24,21 @@ import java.util.List;
 
 
 /**
- * @author Mathias Sikos
+ * The abstract class Table is the base class for access to a table of the MariaDB database.
+ * Each table of the database has a subclass that names the table and its select lists
+ * and holds the selected rows in its own arrays.
  *
+ * The class provides
+ *  - opening and closing the connection (ConnectionMariaDB),
+ *  - select with a select list, a where clause and an order by (also distinct),
+ *  - insert, update and delete with complete statements,
+ *  - getNewID() for the next free ID of a table,
+ *  - a simple lock with a locking ID (lock(), unlock()), so that only one caller uses the table at a time,
+ *  - up to two primary key arrays (pk1, pk2) and the search for a row index by primary key.
+ *
+ * After every statement, executionWasSuccessful() and countAffectedRows() tell the result.
+ *
+ * @author Mathias Sikos
  */
 public abstract class Table {
 

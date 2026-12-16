@@ -1,24 +1,21 @@
 /*
-* Social World
-* Copyright (C) 2026  Mathias Sikos
-*
-* This program is free software; you can redistribute it and/or
-* modify it under the terms of the GNU General Public License
-* as published by the Free Software Foundation; either version 2
-* of the License, or (at your option) any later version.
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-* GNU General Public License for more details.
-*
-* You should have received a copy of the GNU General Public License
-* along with this program; if not, write to the Free Software
-* Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.  
-*
-* or see http://www.gnu.org/licenses/gpl-2.0.html
-*
-*/
+ * Social World
+ * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.map.cubes;
 
 import java.awt.BasicStroke;
@@ -65,7 +62,8 @@ public class CubeTileDialog extends JDialog {
 	private static final long serialVersionUID = 1L;
 
 	public CubeTileDialog() {
-		super((java.awt.Frame) null, "Kachel als Würfel", false);
+		// German: "Kachel als Würfel"
+		super((java.awt.Frame) null, "Tile as cubes", false);
 		setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 		ContentPanel content = new ContentPanel();
 		setContentPane(content);
@@ -110,8 +108,10 @@ public class CubeTileDialog extends JDialog {
 		private final JSpinner depthSpinner = new JSpinner(new SpinnerNumberModel(4, 1, CubeTileAnalysis.MAX_DEPTH, 1));
 		private final JLabel heightHint = new JLabel();
 		private final JLabel depthHint = new JLabel();
-		private final JButton startButton = new JButton("Berechnen");
-		private final JButton saveButton = new JButton("Alle Adressen speichern ...");
+		// German: "Berechnen"
+		private final JButton startButton = new JButton("Calculate");
+		// German: "Alle Adressen speichern ..."
+		private final JButton saveButton = new JButton("Save all addresses ...");
 		private final JTextArea summary = new JTextArea(12, 40);
 		private final JTextArea sample = new JTextArea(12, 22);
 		private final JSlider cutSlider = new JSlider(0, 1000, 500);
@@ -143,13 +143,15 @@ public class CubeTileDialog extends JDialog {
 			this.cutSlider.addChangeListener(event -> cutChanged());
 
 			this.saveButton.setEnabled(false);
-			this.summary.setText("Einstellungen wählen und \"Berechnen\" drücken.");
+			// German: "Einstellungen wählen und \"Berechnen\" drücken."
+			this.summary.setText("Choose the settings and press \"Calculate\".");
 			sizeChanged();
 		}
 
 		private JPanel createSettings() {
 			JPanel settings = new JPanel(new GridBagLayout());
-			settings.setBorder(BorderFactory.createTitledBorder("Einstellungen"));
+			// German: "Einstellungen"
+			settings.setBorder(BorderFactory.createTitledBorder("Settings"));
 			GridBagConstraints c = new GridBagConstraints();
 			c.anchor = GridBagConstraints.WEST;
 			c.fill = GridBagConstraints.HORIZONTAL;
@@ -157,12 +159,17 @@ public class CubeTileDialog extends JDialog {
 			c.gridx = 0;
 			c.gridy = 0;
 
-			addRow(settings, c, "Größe", this.sizeBox);
-			addRow(settings, c, "Art", this.kindBox);
-			addRow(settings, c, "Kachel", this.tileBox);
-			addRow(settings, c, "Starthöhe", this.heightSpinner);
+			// German: "Größe"
+			addRow(settings, c, "Size", this.sizeBox);
+			// German: "Art"
+			addRow(settings, c, "Kind", this.kindBox);
+			// German: "Kachel"
+			addRow(settings, c, "Tile", this.tileBox);
+			// German: "Starthöhe"
+			addRow(settings, c, "Start height", this.heightSpinner);
 			addHint(settings, c, this.heightHint);
-			addRow(settings, c, "Tiefe", this.depthSpinner);
+			// German: "Tiefe"
+			addRow(settings, c, "Depth", this.depthSpinner);
 			addHint(settings, c, this.depthHint);
 
 			c.gridx = 0;
@@ -175,7 +182,8 @@ public class CubeTileDialog extends JDialog {
 			settings.add(new JLabel(), c);
 
 			// a long description in the list must not make the whole dialog wide
-			this.tileBox.setPrototypeDisplayValue(new Choice<>(0, "000 - NW nach NO, Schritt 9/9, übrige Ecken auf Höhe 0"));
+			this.tileBox.setPrototypeDisplayValue(new Choice<>(0, "000 - NW to NE, step 9/9, other corners at height 0"));
+			// German before: "000 - NW nach NO, Schritt 9/9, übrige Ecken auf Höhe 0"
 			return settings;
 		}
 
@@ -200,11 +208,13 @@ public class CubeTileDialog extends JDialog {
 			JPanel views = new JPanel(new GridLayout(1, 2, 10, 0));
 
 			JPanel topPanel = new JPanel(new BorderLayout());
-			topPanel.setBorder(BorderFactory.createTitledBorder("Draufsicht: Höhe der Oberfläche"));
+			// German: "Draufsicht: Höhe der Oberfläche"
+			topPanel.setBorder(BorderFactory.createTitledBorder("Top view: height of the surface"));
 			topPanel.add(this.topView, BorderLayout.CENTER);
 
 			JPanel sectionPanel = new JPanel(new BorderLayout(0, 4));
-			sectionPanel.setBorder(BorderFactory.createTitledBorder("Querschnitt von West nach Ost"));
+			// German: "Querschnitt von West nach Ost"
+			sectionPanel.setBorder(BorderFactory.createTitledBorder("Cross section from west to east"));
 			sectionPanel.add(this.sectionView, BorderLayout.CENTER);
 			JPanel cutPanel = new JPanel(new BorderLayout(6, 0));
 			cutPanel.add(this.cutLabel, BorderLayout.WEST);
@@ -222,13 +232,15 @@ public class CubeTileDialog extends JDialog {
 			this.summary.setEditable(false);
 			this.summary.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
 			JScrollPane summaryPane = new JScrollPane(this.summary);
-			summaryPane.setBorder(BorderFactory.createTitledBorder("Ergebnis"));
+			// German: "Ergebnis"
+			summaryPane.setBorder(BorderFactory.createTitledBorder("Result"));
 			texts.add(summaryPane, BorderLayout.CENTER);
 
 			this.sample.setEditable(false);
 			this.sample.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
 			JScrollPane samplePane = new JScrollPane(this.sample);
-			samplePane.setBorder(BorderFactory.createTitledBorder("Adressen (Auszug)"));
+			// German: "Adressen (Auszug)"
+			samplePane.setBorder(BorderFactory.createTitledBorder("Addresses (extract)"));
 			JPanel samplePanel = new JPanel(new BorderLayout(0, 4));
 			samplePanel.add(samplePane, BorderLayout.CENTER);
 			samplePanel.add(this.saveButton, BorderLayout.SOUTH);
@@ -296,12 +308,14 @@ public class CubeTileDialog extends JDialog {
 
 			this.heightSpinner.setModel(new SpinnerNumberModel(value, min, max, 1));
 			this.heightSpinner.setEnabled(min < max);
-			this.heightHint.setText(min == max ? "bei Small immer " + min : "erlaubt: " + min + " bis " + max + " m");
+			// German: "bei Small immer ", "erlaubt: ", " bis "
+			this.heightHint.setText(min == max ? "for Small always " + min : "allowed: " + min + " to " + max + " m");
 		}
 
 		private void updateDepthHint() {
 			int depth = (Integer) this.depthSpinner.getValue();
-			this.depthHint.setText("kleinster Würfel: " + CubeTileAnalysis.describeEdge(selectedSize(), depth));
+			// German: "kleinster Würfel: "
+			this.depthHint.setText("smallest cube: " + CubeTileAnalysis.describeEdge(selectedSize(), depth));
 		}
 
 		private void start() {
@@ -313,7 +327,8 @@ public class CubeTileDialog extends JDialog {
 			this.startButton.setEnabled(false);
 			this.saveButton.setEnabled(false);
 			boolean isAdapter = CubeTileAnalysis.isAdapterTile(tile);
-			this.summary.setText(isAdapter ? "Die 9 Kacheln der Familie werden berechnet ..." : "Wird berechnet ...");
+			// German: "Die 9 Kacheln der Familie werden berechnet ...", "Wird berechnet ..."
+			this.summary.setText(isAdapter ? "Calculating the 9 tiles of the family ..." : "Calculating ...");
 
 			new SwingWorker<CubeFamilyAnalysis, Void>() {
 				private CubeTileAnalysis single;
@@ -339,8 +354,10 @@ public class CubeTileDialog extends JDialog {
 					} catch (Exception exception) {
 						Throwable cause = exception.getCause() == null ? exception : exception.getCause();
 						ContentPanel.this.summary.setText(cause instanceof OutOfMemoryError
-								? "Zu wenig Speicher für diese Tiefe. Bitte eine kleinere Tiefe wählen."
-								: "Fehler: " + cause.getMessage());
+								// German: "Zu wenig Speicher für diese Tiefe. Bitte eine kleinere Tiefe wählen."
+								? "Not enough memory for this depth. Please choose a smaller depth."
+								// German: "Fehler: "
+								: "Error: " + cause.getMessage());
 					}
 				}
 			}.execute();
@@ -380,21 +397,29 @@ public class CubeTileDialog extends JDialog {
 		private static String buildSummary(CubeTileAnalysis result) {
 			NumberFormat count = NumberFormat.getIntegerInstance();
 			StringBuilder text = new StringBuilder();
-			text.append("Kachel ").append(result.tile).append(": ").append(CubeTileAnalysis.describeTile(result.tile)).append('\n');
-			text.append("Größe ").append(result.size).append(" m, Starthöhe ").append(result.height).append(" m, Tiefe ")
+			// German: "Kachel "
+			text.append("Tile ").append(result.tile).append(": ").append(CubeTileAnalysis.describeTile(result.tile)).append('\n');
+			// German: "Größe ", " m, Starthöhe ", " m, Tiefe "
+			text.append("Size ").append(result.size).append(" m, start height ").append(result.height).append(" m, depth ")
 					.append(result.depth).append("\n\n");
-			text.append(String.format("Adressen:      %s%n", count.format(result.addresses.size())));
-			text.append(String.format("Speicher Baum: ca. %.0f MB%n", result.memoryBytes / 1e6));
-			text.append(String.format("Rechenzeit:    %s ms%n", count.format(result.milliseconds)));
-			text.append(String.format("Mittlere Höhe: %.3f m, Soll %.3f m (Abweichung %+.3f m)%n", result.meanHeight,
+			// German: "Adressen:      %s%n"
+			text.append(String.format("Addresses:     %s%n", count.format(result.addresses.size())));
+			// German: "Speicher Baum: ca. %.0f MB%n"
+			text.append(String.format("Tree memory:   approx. %.0f MB%n", result.memoryBytes / 1e6));
+			// German: "Rechenzeit:    %s ms%n"
+			text.append(String.format("Compute time:  %s ms%n", count.format(result.milliseconds)));
+			// German: "Mittlere Höhe: %.3f m, Soll %.3f m (Abweichung %+.3f m)%n"
+			text.append(String.format("Mean height:   %.3f m, target %.3f m (deviation %+.3f m)%n", result.meanHeight,
 					result.exactMeanHeight, result.meanHeight - result.exactMeanHeight));
 			if (result.addresses.isEmpty()) {
 				return text.toString();
 			}
-			text.append("\nAdressen nach Tiefe:\n");
+			// German: "\nAdressen nach Tiefe:\n"
+			text.append("\nAddresses by depth:\n");
 			for (int depth = 1; depth < result.addressesByDepth.length; depth++) {
 				if (result.addressesByDepth[depth] > 0) {
-					text.append(String.format("  Tiefe %d (Kante %s): %s%n", depth,
+					// German: "  Tiefe %d (Kante %s): %s%n"
+					text.append(String.format("  Depth %d (edge %s): %s%n", depth,
 							CubeTileAnalysis.describeEdge(result.size, depth), count.format(result.addressesByDepth[depth])));
 				}
 			}
@@ -403,7 +428,8 @@ public class CubeTileDialog extends JDialog {
 
 		private static String buildSample(CubeTileAnalysis result) {
 			if (result.addresses.isEmpty()) {
-				return "keine Adressen:\nkein Würfel unter\nder Oberfläche";
+				// German: "keine Adressen:\nkein Würfel unter\nder Oberfläche"
+				return "no addresses:\nno cube below\nthe surface";
 			}
 			StringBuilder text = new StringBuilder();
 			for (String address : result.getFirstAddresses(SAMPLE_ADDRESSES)) {
@@ -411,7 +437,8 @@ public class CubeTileDialog extends JDialog {
 			}
 			int rest = result.addresses.size() - SAMPLE_ADDRESSES;
 			if (rest > 0) {
-				text.append("... und ").append(NumberFormat.getIntegerInstance().format(rest)).append(" weitere");
+				// German: "... und ", " weitere"
+				text.append("... and ").append(NumberFormat.getIntegerInstance().format(rest)).append(" more");
 			}
 			return text.toString();
 		}
@@ -422,21 +449,24 @@ public class CubeTileDialog extends JDialog {
 			}
 			double cut = this.cutSlider.getValue() / 1000.0 * this.analysis.size;
 			cut = Math.min(cut, this.analysis.size - 1e-6);
-			this.cutLabel.setText(String.format("Schnitt bei %.2f m nach Nord", cut));
+			// German: "Schnitt bei %.2f m nach Nord"
+			this.cutLabel.setText(String.format("Cut at %.2f m to the north", cut));
 			this.topView.setCut(cut);
 			this.sectionView.setCut(cut);
 		}
 
 		private void saveAddresses() {
 			JFileChooser chooser = new JFileChooser();
-			chooser.setSelectedFile(new java.io.File("kachel_" + this.analysis.tile + "_tiefe_" + this.analysis.depth + ".txt"));
+			// German: "kachel_", "_tiefe_"
+			chooser.setSelectedFile(new java.io.File("tile_" + this.analysis.tile + "_depth_" + this.analysis.depth + ".txt"));
 			if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
 				return;
 			}
 			try {
 				Files.write(chooser.getSelectedFile().toPath(), this.analysis.addresses);
 			} catch (IOException exception) {
-				JOptionPane.showMessageDialog(this, "Speichern fehlgeschlagen: " + exception.getMessage(), "Fehler",
+				// German: "Speichern fehlgeschlagen: ", "Fehler"
+				JOptionPane.showMessageDialog(this, "Saving failed: " + exception.getMessage(), "Error",
 						JOptionPane.ERROR_MESSAGE);
 			}
 		}
@@ -444,14 +474,17 @@ public class CubeTileDialog extends JDialog {
 
 	static String columnToolTip(CubeTileAnalysis analysis, double x, double y) {
 		StringBuilder text = new StringBuilder("<html>");
-		text.append(String.format("%.2f m nach Ost, %.2f m nach Nord<br>Soll %.3f m", x, y, analysis.surfaceHeightAt(x, y)));
+		// German: "%.2f m nach Ost, %.2f m nach Nord<br>Soll %.3f m"
+		text.append(String.format("%.2f m to the east, %.2f m to the north<br>target %.3f m", x, y, analysis.surfaceHeightAt(x, y)));
 
 		List<Integer> column = analysis.findCubesInColumn(x, y);
 		if (column.isEmpty()) {
-			return text.append("<br>kein Würfel</html>").toString();
+			// German: "<br>kein Würfel</html>"
+			return text.append("<br>no cube</html>").toString();
 		}
 
-		text.append("<br><table cellspacing=0 cellpadding=1><tr><th align=left>Adresse&nbsp;&nbsp;</th><th align=left>Höhe von - bis</th></tr>");
+		// German: "<br><table cellspacing=0 cellpadding=1><tr><th align=left>Adresse&nbsp;&nbsp;</th><th align=left>Höhe von - bis</th></tr>"
+		text.append("<br><table cellspacing=0 cellpadding=1><tr><th align=left>Address&nbsp;&nbsp;</th><th align=left>Height from - to</th></tr>");
 		for (int cube : column) {
 			text.append("<tr><td><tt>").append(analysis.addresses.get(cube)).append("</tt></td><td>")
 					.append(String.format("%.3f - %.3f m", analysis.cubeZ[cube], analysis.cubeZ[cube] + analysis.cubeEdge[cube]))
@@ -511,7 +544,8 @@ public class CubeTileDialog extends JDialog {
 			Graphics2D g = (Graphics2D) graphics;
 			g.setColor(AXIS_TEXT);
 			if (this.analysis == null) {
-				drawCentered(g, "noch nichts berechnet", getWidth() / 2, getHeight() / 2);
+				// German: "noch nichts berechnet"
+				drawCentered(g, "nothing calculated yet", getWidth() / 2, getHeight() / 2);
 				return;
 			}
 			paintView(g);
@@ -557,10 +591,13 @@ public class CubeTileDialog extends JDialog {
 
 			g.setColor(AXIS_TEXT);
 			g.drawRect(left, top, side, side);
-			drawCentered(g, "Nord", left + side / 2, top - 6);
-			drawCentered(g, "Süd", left + side / 2, top + side + 14);
+			// German: "Nord"
+			drawCentered(g, "North", left + side / 2, top - 6);
+			// German: "Süd"
+			drawCentered(g, "South", left + side / 2, top + side + 14);
 			g.drawString("West", left - g.getFontMetrics().stringWidth("West") - 4, top + side / 2);
-			g.drawString("Ost", left + side + 4, top + side / 2);
+			// German: "Ost"
+			g.drawString("East", left + side + 4, top + side / 2);
 
 			int cutY = top + side - (int) (this.cut / this.analysis.size * side);
 			g.setColor(SURFACE_LINE);
@@ -570,7 +607,8 @@ public class CubeTileDialog extends JDialog {
 			int legendY = top + side + 20;
 			if (range == 0) {
 				g.setColor(AXIS_TEXT);
-				drawCentered(g, "überall " + meters(this.analysis.highestTop), left + side / 2, legendY + 12);
+				// German: "überall "
+				drawCentered(g, "everywhere " + meters(this.analysis.highestTop), left + side / 2, legendY + 12);
 				return;
 			}
 			int legendWidth = Math.min(side, 200);
@@ -693,9 +731,11 @@ public class CubeTileDialog extends JDialog {
 				drawCentered(g, meters(x), screenX(x), TOP + height + 14);
 			}
 			g.drawString("West", LEFT, TOP + height + 30);
-			drawCentered(g, high - low < this.analysis.size ? "rot: Soll-Oberfläche, Höhe überhöht" : "rot: Soll-Oberfläche",
+			// German: "rot: Soll-Oberfläche, Höhe überhöht", "rot: Soll-Oberfläche"
+			drawCentered(g, high - low < this.analysis.size ? "red: target surface, height exaggerated" : "red: target surface",
 					LEFT + width / 2, TOP + height + 44);
-			String east = "Ost";
+			// German: "Ost"
+			String east = "East";
 			g.drawString(east, LEFT + width - g.getFontMetrics().stringWidth(east), TOP + height + 30);
 		}
 
@@ -709,11 +749,14 @@ public class CubeTileDialog extends JDialog {
 			double low = lowestShown();
 			double z = low + (double) (TOP + plotHeight() - event.getY()) / plotHeight() * (highestShown() - low);
 			int cube = this.analysis.findCube(x, this.cut, z);
-			String where = String.format("%.2f m nach Ost, Höhe %.3f m", x, z);
+			// German: "%.2f m nach Ost, Höhe %.3f m"
+			String where = String.format("%.2f m to the east, height %.3f m", x, z);
 			if (cube < 0) {
-				return "<html>" + where + "<br>kein Würfel</html>";
+				// German: "<br>kein Würfel</html>"
+				return "<html>" + where + "<br>no cube</html>";
 			}
-			return "<html>" + where + "<br>Adresse " + this.analysis.addresses.get(cube) + "<br>Kante "
+			// German: "<br>Adresse ", "<br>Kante "
+			return "<html>" + where + "<br>Address " + this.analysis.addresses.get(cube) + "<br>Edge "
 					+ String.format("%.3f m", this.analysis.cubeEdge[cube]) + "</html>";
 		}
 	}

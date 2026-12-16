@@ -25,6 +25,18 @@ import java.util.LinkedList;
 
 import org.socialworld.core.IAccessToken;
 
+/**
+ * The enumeration SimulationCluster names the areas of the simulation
+ * for which access tokens are issued (IAccessToken), for example
+ * knowledge, talk, percipience, position, attributeArray, action, inventory, expression evaluation and calculation.
+ *
+ * For each cluster, getPossibleUsingAs() lists the purposes (PropertyUsingAs) for which a token
+ * of that cluster may use properties. Property protections (PropertyProtection) compare these purposes
+ * with those of a property.
+ *
+ * The clusters unknown, toBeSet and total are without restrictions.
+ * When an expression queries a property (GetProperty), it tries the tokens of a cluster one after the other.
+ */
 public enum SimulationCluster {
 	
 	unknown(0),

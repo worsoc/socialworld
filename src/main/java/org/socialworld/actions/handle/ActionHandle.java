@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2015  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -39,34 +40,33 @@ import org.socialworld.objects.SimulationObject;
 
 /**
  * @author Mathias Sikos
- * 
- * German:
- * Die Klasse ActionHandle ist von der abstrakten Klasse AbstractAction abgeleitet.
- * Alle Aktionsobjekte, die Handhabe mit einem Simulationsobjekt beschreiben, geh�ren zu dieser Klasse.
- * Zur Beschreibung einer Handhabe f�hrt die Klasse die zus�tzlichen Eigenschaften
- * f�r die verwendeten Gegenst�nde aus dem Inventar , das Zielobjekt und die Richtung der T�tigkeit.
- * Die Ausf�hrung der Aktion wird in der Klasse Handle geregelt, 
- * von der ein Objekt als Eigenschaft der Klasse ActionHandle abgelegt ist.
- * 
- * Die Klasse ActionHandle dient der Verwaltung der Aktion.
- * Die zugeh�rige Klasse Handle dient der Ausf�hrung der Aktion, 
- *  n�mlich als Argument f�r das zur Aktion geh�rende Event.
  *
- *  In der Ausf�hrungsmethode perform() wird f�r den Fall einer Handhabe mit Gegenst�nden,
- *   der Gegenstand oder die Gegenst�nde der H�nde des Akteurs ermittelt und in den Instanzvariablen item1 und item2 abgelegt. 
- *  Danach wird das Ausf�hrungsobjekt der Klasse Handle erzeugt.
- *  Schlie�lich wird das Ereignis zur Aktion erzeugt, mit dem Ausf�hrungsobjekt als Argument.
- *  Das Ereignis wird in die Ereignisverwaltung (EventMaster) eingetragen.
- *  
- *  Der Name des Ereignis (EventType) 
- *   wird in Abh�ngigkeit des Aktionsmodus (ActionMode) ermittelt.
- *   
- *  Eine Aktion der Klasse ActionHandle ist 
- *  a) eine Handhabe mit dem/den Gegenstand/Gegenst�nden in der linken oder rechten Hand, oder beide
- *  oder
- *  b) das Ziehen oder Schieben eines Gegenstandes/Lebewesen, der/das sich nicht im Besitz des Akteurs befindet
- *  oder
- *  c) das Ber�hren eines Gegenstandes/Lebewesen, der/das sich nicht im Besitz des Akteurs befindet
+ * The class ActionHandle is derived from the abstract class AbstractAction.
+ * All action objects that describe handling a simulation object belong to this class.
+ * To describe handling, the class has the additional properties
+ * for the items used from the inventory, the target object and the direction of the activity.
+ * The execution of the action is handled in the class Handle,
+ * an object of which is stored as a property of the class ActionHandle.
+ *
+ * The class ActionHandle is used to manage the action.
+ * The corresponding class Handle is used to execute the action,
+ *  namely as the argument of the event belonging to the action.
+ *
+ *  In the execution method perform(), in the case of handling with items,
+ *   the item or items in the actor's hands are determined and stored in the instance variables item1 and item2.
+ *  Then the execution object of the class Handle is created.
+ *  Finally the event for the action is created, with the execution object as its argument.
+ *  The event is registered with the event management (EventMaster).
+ *
+ *  The name of the event (EventType)
+ *   is determined depending on the action mode (ActionMode).
+ *
+ *  An action of the class ActionHandle is
+ *  a) handling the item(s) in the left or right hand, or both
+ *  or
+ *  b) pulling or pushing an item/living being that is not in the actor's possession
+ *  or
+ *  c) touching an item/living being that is not in the actor's possession
  *
  */
 public class ActionHandle extends AbstractAction {

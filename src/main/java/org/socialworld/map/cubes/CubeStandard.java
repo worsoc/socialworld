@@ -1,29 +1,39 @@
 /*
-* Social World
-* Copyright (C) 2021  Philipp Haack
-*
-* This program is free software; you can redistribute it and/or
-* modify it under the terms of the GNU General Public License
-* as published by the Free Software Foundation; either version 2
-* of the License, or (at your option) any later version.
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-* GNU General Public License for more details.
-*
-* You should have received a copy of the GNU General Public License
-* along with this program; if not, write to the Free Software
-* Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.  
-*
-* or see http://www.gnu.org/licenses/gpl-2.0.html
-*
-*/
+ * Social World
+ * Copyright (C) 2021  Philipp Haack
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.map.cubes;
 
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * The class CubeStandard is the standard implementation of Cube.
+ * It defines the planes of the surface for each tile number.
+ *
+ * The tile number tells which of the four corners are raised:
+ *  - 0: flat, 15: flat one level higher,
+ *  - one, two or three corners raised (bits 0-3 for SO, SW, NO, NW),
+ *  - 16-19: slopes rising two levels from one corner to the opposite one.
+ * For each case, getPlanesForTile() returns the planes through the corner heights.
+ * Tiles with two levels are checked for whether they are possible.
+ *
+ * describeTile() gives a short description of a tile number (in English, the former German texts are kept as comments).
+ */
 public class CubeStandard extends Cube {
 
 	
@@ -311,22 +321,23 @@ public class CubeStandard extends Cube {
     
     static String describeTile(int tileNumber) {
     	switch (tileNumber) {
-    	case 0 : return "eben";
-    	case 15 : return "eben, ein Level höher";
-    	case 16 : return "steigt um 2 Level von SW nach NO";
-    	case 17 : return "steigt um 2 Level von NO nach SW";
-    	case 18 : return "steigt um 2 Level von NW nach SO";
-    	case 19 : return "steigt um 2 Level von SO nach NW";
+    	case 0 : return "flat";                                // "eben"
+    	case 15 : return "flat, one level higher";             // "eben, ein Level höher"
+    	case 16 : return "rises by 2 levels from SW to NE";    // "steigt um 2 Level von SW nach NO"
+    	case 17 : return "rises by 2 levels from NE to SW";    // "steigt um 2 Level von NO nach SW"
+    	case 18 : return "rises by 2 levels from NW to SE";    // "steigt um 2 Level von NW nach SO"
+    	case 19 : return "rises by 2 levels from SE to NW";    // "steigt um 2 Level von SO nach NW"
     	}
     	
-    	String[] corners = { "SO", "SW", "NO", "NW" };
+    	// corners in the order of the bits 0-3 (in the code SO, SW, NO, NW = German Suedost, Suedwest, Nordost, Nordwest)
+    	String[] corners = { "SE", "SW", "NE", "NW" };         // { "SO", "SW", "NO", "NW" }
     	StringBuilder raised = new StringBuilder();
     	for (int bit = 0; bit < corners.length; bit++) {
     		if (((tileNumber >> bit) & 1) == 1) {
     			raised.append(raised.length() == 0 ? "" : ", ").append(corners[bit]);
     		}
     	}
-    	return "hoch: " + raised;
+    	return "raised: " + raised;                            // "hoch: " + raised
     }
     
     private boolean isTileWithTwoLevels(int tileNumber) {

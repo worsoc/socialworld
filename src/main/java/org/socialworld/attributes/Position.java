@@ -1,24 +1,21 @@
 /*
-* Social World
-* Copyright (C) 2014  Mathias Sikos
-*
-* This program is free software; you can redistribute it and/or
-* modify it under the terms of the GNU General Public License
-* as published by the Free Software Foundation; either version 2
-* of the License, or (at your option) any later version.
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-* GNU General Public License for more details.
-*
-* You should have received a copy of the GNU General Public License
-* along with this program; if not, write to the Free Software
-* Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.  
-*
-* or see http://www.gnu.org/licenses/gpl-2.0.html
-*
-*/
+ * Social World
+ * Copyright (C) 2014  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.attributes;
 
 import java.util.List;
@@ -32,38 +29,35 @@ import org.socialworld.calculation.geometry.Vector;
 import org.socialworld.tools.StringTupel;
 
 /**
- * The class holds information about the position
+ * The class holds information about the position of
+ *   - simulation objects (via the object's state: StateSimulationObject)
+ *   - events (Event)
  *
- * German:
- * Position ist die Klasse zur Angabe von Positionen f�r
- *   - Simulationsobjekte (�ber den Zustand des Objektes: StateSimulationObject)
- *   - Ereignisse (Event)
- *   
- * Die Position wird angegeben �ber
- *  a) einen Vektor mit den Koordinaten (x,y,z)
- *  b) eine Zahl zur Beschreibung des Pfades durch einen Suchbaum mit Basis 9
- *  c) eine Zeichenkette (Folge von Buchstaben) zur Beschreibung des Pfades durch einen Suchbaum mit Basis 25
- *  
- *  Die Angaben zum Suchbaum werden bei Setzen/�ndern des Vektors angepasst.
- *  
- *  Damit ist der Vektor die eigentliche Positionsangabe.
- *  
- *  Die beiden Varianten zum Suchbaum dienen der schnellen Findung von Objekten 
- *    �ber eine Teilfolge der Zahlen- bzw. Buchstabenfolge.
- *     (f�r weitere Informationen zum Suchbaum siehe bitte in Klasse ObjectByPositionSearch)
- *  Die Angaben zum Suchbaum werden also nicht gesetzt, sondern anhand des Vektors ermittelt.
- *  
- *  Neben der set-Methode zum Setzen des Vektors und 
- *    den Get-Methoden f�r die drei Varianten der Positionsangabe stellt die Klasse folgende Methoden zur Verf�gung:
- *  -   equals() zur Pr�fung auf Gleichheit �ber den Vektor
- *  -   equals() zur Pr�fung auf Gleichheit �ber den Suchbaumpfad
- *           hier wird in den Argumenten angegeben welche Basis (9 oder 25) und welche Genauigkeit (wieviele Schritte durch den Suchbaum) verwendet werden soll 
- *  -   getDistance() zur Berechnung des Abstandes (also L�nge des Weges zu) einer zweiten Position
- *  -   getDirectionFrom() zur Ermittlung eines Richtungsverktors von einer zweiten Position zur "eigenen"
- *  -   getDirectionTo() zur Ermittlung eines Richtungsvektors von der "eigenen" zu einer zweiten Position hin
- *  -   getX(), getY() und getZ() zur Abfrage der einzelnen Koordinaten des Vektors
- *  
- * @author Mathias Sikos (MatWorsoc)  
+ * The position is given by
+ *  a) a vector with the coordinates (x,y,z)
+ *  b) a number describing the path through a search tree with base 9
+ *  c) a string (sequence of letters) describing the path through a search tree with base 25
+ *
+ *  The search tree values are updated whenever the vector is set/changed.
+ *
+ *  So the vector is the actual position.
+ *
+ *  The two search tree variants are used to find objects quickly
+ *    via a part of the sequence of digits or letters.
+ *     (for more information on the search tree, please see the class ObjectByPositionSearch)
+ *  So the search tree values are not set but derived from the vector.
+ *
+ *  Besides the set method for the vector and
+ *    the get methods for the three variants of the position, the class provides the following methods:
+ *  -   equals() to check for equality via the vector
+ *  -   equals() to check for equality via the search tree path
+ *           here the arguments say which base (9 or 25) and which precision (how many steps through the search tree) to use
+ *  -   getDistance() to calculate the distance (i.e. the length of the way) to a second position
+ *  -   getDirectionFrom() to get a direction vector from a second position to "this" one
+ *  -   getDirectionTo() to get a direction vector from "this" position towards a second position
+ *  -   getX(), getY() and getZ() to query the single coordinates of the vector
+ *
+ * @author Mathias Sikos (MatWorsoc)
  */
 public class Position extends SimProperty implements ICalculatable {
 

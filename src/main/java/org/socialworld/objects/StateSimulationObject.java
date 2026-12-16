@@ -47,8 +47,27 @@ import org.socialworld.tools.Generation;
 import org.socialworld.tools.StringTupel;
 
 /**
- * @author Mathias Sikos
+ * The abstract class StateSimulationObject holds the state of a simulation object,
+ * i.e. everything about it that changes while the simulation runs.
+ * Subclasses (StateAnimal, StateHuman, StateItem, ...) add their own data.
  *
+ * The base state contains
+ *  - the position and the move, active and passive velocity,
+ *  - the connections to other objects (carried, carrying, inside, ...),
+ *  - the influence, reaction and perception types per event type,
+ *    which select the descriptions used to calculate the effects of an event,
+ *  - the state2action type, which selects how the object creates actions on its own,
+ *  - add-on states (List<State>) for further properties.
+ *
+ * Changes are only possible through package-private methods that require the object's
+ * WriteAccessToSimulationObject guard. Calculations in the calculation threads therefore get two views of the state:
+ *  - getMeReadableOnly(): the state itself, to read values from,
+ *  - getMeWritableButHidden(): a HiddenSimulationObject that may write only the properties
+ *    granted to that calculation (for example only the position for the PositionCalculator).
+ *
+ * Properties are read through getProperty() with an access token, like the simulation object's own properties.
+ *
+ * @author Mathias Sikos
  */
 public abstract class StateSimulationObject extends ListenedBase implements IObjectReceiver {
 	

@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2015  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -32,28 +33,27 @@ import org.socialworld.objects.SimulationObject;
 import org.socialworld.tools.ListOperations;
 
 /**
- * German:
- * Die Klasse Attack ist von der abstrakten Klasse ActionPerformer abgeleitet.
-  * 
- * Die Klasse Attack dient der Wirksamwerdung der Aktion,
- *  n�mlich als Argument f�r das zur Aktion geh�rende Ereignis.
+ * The class Attack is derived from the abstract class ActionPerformer.
  *
- *  In der Ausf�hrungsmethode perform() werden f�r den Fall eines Waffenangriffs/Faustschlags
- *   - die Richtung des Angriffs
- *   - die Intensit�t des Akteurs
- *   - die Intensit�t des Akteurs auf globaler Skala
- *   - die Waffe (das als Waffe verwendete Objekt)
- *   - die Richtung (Ausrichtung) der Brust
- *   - die Blickrichtung
- *   f�r den Standardzugriff aus dem Ereignis heraus bereitgestellt.
- *   
-*  In der Ausf�hrungsmethode perform() werden f�r den Fall eines tierischen Angriffs
- *   - die Richtung des Angriffs
- *   - die Intensit�t des Akteurs
- *   - die Intensit�t des Akteurs auf globaler Skala
- *   f�r den Standardzugriff aus dem Ereignis heraus bereitgestellt.
- *   
- * 
+ * The class Attack is used to let the action take effect,
+ *  namely as the argument of the event belonging to the action.
+ *
+ *  In the execution method perform(), in the case of an attack with a weapon or a punch,
+ *   - the direction of the attack
+ *   - the actor's intensity
+ *   - the actor's intensity on the global scale
+ *   - the weapon (the object used as a weapon)
+ *   - the direction (orientation) of the chest
+ *   - the direction of view
+ *   are provided for standard access from the event.
+ *
+ *  In the execution method perform(), in the case of an animal attack,
+ *   - the direction of the attack
+ *   - the actor's intensity
+ *   - the actor's intensity on the global scale
+ *   are provided for standard access from the event.
+ *
+ *
  * @author Mathias Sikos
  *
  */

@@ -1,24 +1,21 @@
 /*
-* Social World
-* Copyright (C) 2015  Mathias Sikos
-*
-* This program is free software; you can redistribute it and/or
-* modify it under the terms of the GNU General Public License
-* as published by the Free Software Foundation; either version 2
-* of the License, or (at your option) any later version.
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-* GNU General Public License for more details.
-*
-* You should have received a copy of the GNU General Public License
-* along with this program; if not, write to the Free Software
-* Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.  
-*
-* or see http://www.gnu.org/licenses/gpl-2.0.html
-*
-*/
+ * Social World
+ * Copyright (C) 2015  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.actions.bodilyfunctions;
 
 import java.util.ArrayList;
@@ -37,17 +34,16 @@ import org.socialworld.objects.SimulationObject;
 import org.socialworld.tools.ListOperations;
 
 /**
- * German:
- * Die Klasse BodilyFunction ist von der abstrakten Klasse ActionPerformer abgeleitet.
- * 
- * Die Klasse BodilyFunction dient der Wirksamwerdung der Aktion,
- *  nämlich als Argument für das zur Aktion gehörende Ereignis.
+ * The class BodilyFunction is derived from the abstract class ActionPerformer.
  *
- *   
- *  In der Ausfuehrungsmethode perform() wird
- *   - die Intensitaet des Schlafens (also die Tiefe des Schlafs)
- *   für den Standardzugriff aus dem Ereignis heraus bereitgestellt.
- *   
+ * The class BodilyFunction is used to let the action take effect,
+ *  namely as the argument of the event belonging to the action.
+ *
+ *
+ *  In the execution method perform()
+ *   - the intensity of sleeping (i.e. how deep the sleep is)
+ *   is provided for standard access from the event.
+ *
  * @author Mathias Sikos
  *
  */

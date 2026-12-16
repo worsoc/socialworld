@@ -47,8 +47,22 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * @author Mathias Sikos (MatWorsoc)
+ * The class ObjectMaster manages all simulation objects: it loads and creates them and finds them by ID.
  *
+ * Every type of simulation object (animal, human, god, item, magic) has its own band of IDs
+ * of RANGE_SIZE IDs; an ID beyond its band stops the simulation, because it would mix up the types.
+ * The objects are kept in one list indexed by ID, and in a list per type
+ * (getHumans(), getItems(), ... as ListenedMaps).
+ *
+ * The ObjectMaster also drives the turns of the objects:
+ *  - perceiveNextObject() lets the next object be perceived (called by the PercipienceMaster),
+ *    jumping over the unused IDs between the bands,
+ *  - refreshNextObjectsState() lets the next object of a type refresh its state.
+ *
+ * removeSimulationObject() removes an object; only a token of the inventory cluster may do that.
+ * The class is a singleton (getInstance()).
+ *
+ * @author Mathias Sikos (MatWorsoc)
  */
 public class ObjectMaster {
 

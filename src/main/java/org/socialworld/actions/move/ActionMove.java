@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2014  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -39,41 +40,40 @@ import org.socialworld.objects.access.HiddenAnimal;
 
 /**
  * @author Mathias Sikos
- * 
- * German:
- * Die Klasse ActionMove ist von der abstrakten Klasse AbstractAction abgeleitet.
- * Alle Aktionsobjekte, die Bewegung (also Positions�nderung) beschreiben, geh�ren zu dieser Klasse.
- * Zur Beschreibung der Bewegung f�hrt die Klasse die zus�tzlichen Eigenschaften
- *   Anzahl der Zeiteinheiten f�r die Fortsetzung der Bewegung,
- *   die Kennung, ob es sich um den ersten Schritt handelt,
- *   den Pfad, dem entlang die Bewegung vorgenommen wird,
- *   die Position, an dem die Bewegung abgeschlossen ist,
- *   die Gesamtrichtung der Bewegung und
- *   die Richtung eines Teilsbschnittes.
- * Die Ausf�hrung der Aktion wird in der Klasse Move geregelt, 
- * von der ein Objekt als Eigenschaft der Klasse ActionMove abgelegt ist.
- * 
- * Die Klasse ActionMove dient der Verwaltung der Aktion.
- * Die zugeh�rige Klasse Move dient der Wirksamwerdung der Aktion, 
- *  n�mlich als Argument f�r das zur Aktion geh�rende Event.
  *
- *  In der Ausf�hrungsmethode perform() werden Pfad, Richtungen und die weitern Eigenschaften
- *    in den Instanzvariablen abgelegt. 
- *  Falls es sich um den ersten Schritt handelt, wird das Ausf�hrungsobjekt der Klasse Move erzeugt,
- *  andernfalls existiert es bereits.
- *  Schlie�lich wird das Ereignis zur Aktion erzeugt, mit dem Ausf�hrungsobjekt als Argument.
- *  Das Ereignis wird in die Ereignisverwaltung (EventMaster) eingetragen.
- *  
- *  Ist ein Pfad abgeschlossen, wird das Wissen �ber ihn beim Akteur abgelegt/angepasst.
- *  
- *  Der Name des Ereignis (EventType) 
- *   wird in Abh�ngigkeit von Aktionsmodus (ActionMode) ermittelt.
- *   
- *  Eine Aktion der Klasse ActionMove ist 
- *  a) die Bewegung hin zu einer Zielposition (hergeleitet Richtung)
- *  oder
- *  b) die Bewegung entlang einer vorgegebenen Richtung
- * 
+ * The class ActionMove is derived from the abstract class AbstractAction.
+ * All action objects that describe movement (i.e. a change of position) belong to this class.
+ * To describe the movement, the class has the additional properties
+ *   number of time units for continuing the movement,
+ *   the flag whether this is the first step,
+ *   the path along which the movement is made,
+ *   the position at which the movement ends,
+ *   the overall direction of the movement and
+ *   the direction of a section.
+ * The execution of the action is handled in the class Move,
+ * an object of which is stored as a property of the class ActionMove.
+ *
+ * The class ActionMove is used to manage the action.
+ * The corresponding class Move is used to let the action take effect,
+ *  namely as the argument of the event belonging to the action.
+ *
+ *  In the execution method perform() the path, the directions and the other properties
+ *    are stored in the instance variables.
+ *  If this is the first step, the execution object of the class Move is created;
+ *  otherwise it already exists.
+ *  Finally the event for the action is created, with the execution object as its argument.
+ *  The event is registered with the event management (EventMaster).
+ *
+ *  When a path is completed, the knowledge about it is stored/updated with the actor.
+ *
+ *  The name of the event (EventType)
+ *   is determined depending on the action mode (ActionMode).
+ *
+ *  An action of the class ActionMove is
+ *  a) the movement towards a target position (direction derived)
+ *  or
+ *  b) the movement along a given direction
+ *
  *
  */
 public class ActionMove extends AbstractAction {

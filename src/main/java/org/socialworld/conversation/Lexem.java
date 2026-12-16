@@ -1,25 +1,21 @@
 /*
-* Social World
-* Copyright (C) 2014  Mathias Sikos
-* Written with the assistance of Claude (Anthropic), 2026
-*
-* This program is free software; you can redistribute it and/or
-* modify it under the terms of the GNU General Public License
-* as published by the Free Software Foundation; either version 2
-* of the License, or (at your option) any later version.
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-* GNU General Public License for more details.
-*
-* You should have received a copy of the GNU General Public License
-* along with this program; if not, write to the Free Software
-* Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.  
-*
-* or see http://www.gnu.org/licenses/gpl-2.0.html
-*
-*/
+ * Social World
+ * Copyright (C) 2014  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.conversation;
 
 import java.util.ArrayList;
@@ -29,6 +25,23 @@ import org.socialworld.collections.ReadOnlyIterator;
 import org.socialworld.core.AllWords;
 import org.socialworld.knowledge.KnowledgeFact_Criterion;
 
+/**
+ * The class Lexem stands for a lexeme, i.e. the meaning of a word independent of its forms.
+ * Words (Word) of the same meaning, for example singular and plural or different tenses, share one lexem.
+ *
+ * A lexem has
+ *  - an ID; ranges and offsets of the IDs mark the kind of lexem
+ *    (OFFSET_LEXEMID_NOUN_SIMOBJ for simulation objects, OFFSET_LEXEMID_COLOUR, _MATERIAL, _NUTRIENT, _TASTE
+ *    for properties, OFFSET_LEXEMID_RELATION for relations),
+ *  - a word type (Word_Type),
+ *  - the flag whether it may be the subject of knowledge (a knowledge element is stored per subject lexem),
+ *  - the knowledge fact criteria (KnowledgeFact_Criterion) that can be known about it.
+ *
+ * Every simulation object has a lexem (SimulationObject.getLexem()).
+ * The lexems are managed in AllWords.
+ *
+ * Note: getWord() and its variants are not implemented yet and return null.
+ */
 public class Lexem {
 
 	private static Lexem testLexem;

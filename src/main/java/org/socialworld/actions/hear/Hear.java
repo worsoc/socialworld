@@ -1,24 +1,21 @@
 /*
-* Social World
-* Copyright (C) 2015  Mathias Sikos
-*
-* This program is free software; you can redistribute it and/or
-* modify it under the terms of the GNU General Public License
-* as published by the Free Software Foundation; either version 2
-* of the License, or (at your option) any later version.
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-* GNU General Public License for more details.
-*
-* You should have received a copy of the GNU General Public License
-* along with this program; if not, write to the Free Software
-* Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.  
-*
-* or see http://www.gnu.org/licenses/gpl-2.0.html
-*
-*/
+ * Social World
+ * Copyright (C) 2015  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.actions.hear;
 
 import java.util.ArrayList;
@@ -33,22 +30,21 @@ import org.socialworld.core.EventTypeGeneral;
 import org.socialworld.objects.SimulationObject;
 
 /**
- * German:
- * Die Klasse Hear ist von der abstrakten Klasse ActionPerformer abgeleitet.
- * 
- * Die Klasse Hear dient der Wirksamwerdung der Aktion,
- *  nämlich als Argument für das zur Aktion gehörende Ereignis.
+ * The class Hear is derived from the abstract class ActionPerformer.
  *
- *  In der Ausführungsmethode perform() werden 
- *   - der (Gesprächs)partner (ein Objekt der Klasse Human)
- *   - der Satz
- *   für den Standardzugriff aus dem Ereignis heraus bereitgestellt.
- *   
- *  Bei der Bereitstellung der beiden Eigenschaften werden die Fälle
- *   - Zuhören/Hinhören
- *   - Verstehen
- *  gleich behandelt (beide leiten Partner und Satz auf die gleiche Weise her).
- * 
+ * The class Hear is used to let the action take effect,
+ *  namely as the argument of the event belonging to the action.
+ *
+ *  In the execution method perform()
+ *   - the (conversation) partner (an object of the class Human)
+ *   - the sentence
+ *   are provided for standard access from the event.
+ *
+ *  When providing these two properties, the cases
+ *   - listening
+ *   - understanding
+ *  are treated the same (both derive partner and sentence in the same way).
+ *
  * @author Mathias Sikos
  *
  */

@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2015  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -40,35 +41,34 @@ import org.socialworld.objects.properties.IWeapon;
 import org.socialworld.objects.Animal;
 
 /**
- * German:
- * Die Klasse ActionAttack ist von der abstrakten Klasse AbstractAction abgeleitet.
- * Alle Aktionsobjekte, die Angriffe beschreiben, geh�ren zu dieser Klasse.
- * Zur Beschreibung eines Angriffs f�hrt die Klasse die zus�tzlichen Eigenschaften
- * f�r die ggf. verwendete Waffe und das Zielobjekt.
- * Die Ausf�hrung der Aktion wird in der Klasse Attack geregelt, 
- * von der ein Objekt als Eigenschaft der Klasse ActionAttack abgelegt ist.
- * 
- * Die Klasse ActionAttack dient der Verwaltung der Aktion.
- * Die zugeh�rige Klasse Attack dient der Ausf�hrung der Aktion, 
- *  n�mlich als Argument f�r das zur Aktion geh�rende Event.
+ * The class ActionAttack is derived from the abstract class AbstractAction.
+ * All action objects that describe attacks belong to this class.
+ * To describe an attack, the class has the additional properties
+ * for the weapon used, if any, and the target object.
+ * The execution of the action is handled in the class Attack,
+ * an object of which is stored as a property of the class ActionAttack.
  *
- *  In der Ausf�hrungsmethode perform() wird f�r den Fall eines Waffenangriffs
- *   die Waffe des Akteurs ermittelt und in der Instanzvariablen weapon abgelegt. 
- *  Danach wird das Ausf�hrungsobjekt der Klasse Attack erzeugt.
- *  Schlie�lich wird das Ereignis zur Aktion erzeugt, mit dem Ausf�hrungsobjekt als Argument.
- *  Das Ereignis wird in die Ereignisverwaltung (EventMaster) eingetragen.
- *  
- *  Der Name des Ereignis (EventType) 
- *   wird in Abh�ngigkeit von Aktionstyp (ActionType) und Aktionsmodus (ActionMode) ermittelt.
- *   
- *  Eine Aktion der Klasse ActionAttack ist 
- *  a) ein Angriff mit einer Waffe in der linken oder rechten Hand, oder beide
- *  oder
- *  b) ein Fausschlag (Gerade, Seitw�rtshaken oder  Aufw�rtshaken) mit links oder rechts
- * 
+ * The class ActionAttack is used to manage the action.
+ * The corresponding class Attack is used to execute the action,
+ *  namely as the argument of the event belonging to the action.
+ *
+ *  In the execution method perform(), in the case of an attack with a weapon,
+ *   the actor's weapon is determined and stored in the instance variable weapon.
+ *  Then the execution object of the class Attack is created.
+ *  Finally the event for the action is created, with the execution object as its argument.
+ *  The event is registered with the event management (EventMaster).
+ *
+ *  The name of the event (EventType)
+ *   is determined depending on the action type (ActionType) and the action mode (ActionMode).
+ *
+ *  An action of the class ActionAttack is
+ *  a) an attack with a weapon in the left or right hand, or both
+ *  or
+ *  b) a punch (straight, hook or uppercut) with the left or right
+ *
  * @author Mathias Sikos
- * 
- *   
+ *
+ *
  */
 public class ActionAttack extends AbstractAction {
 	private Attack attack;

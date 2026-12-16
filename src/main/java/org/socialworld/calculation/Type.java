@@ -1,27 +1,36 @@
 /*
-* Social World
-* Copyright (C) 2014  Mathias Sikos
-*
-* This program is free software; you can redistribute it and/or
-* modify it under the terms of the GNU General Public License
-* as published by the Free Software Foundation; either version 2
-* of the License, or (at your option) any later version.
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-* GNU General Public License for more details.
-*
-* You should have received a copy of the GNU General Public License
-* along with this program; if not, write to the Free Software
-* Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.  
-*
-* or see http://www.gnu.org/licenses/gpl-2.0.html
-*
-*/
+ * Social World
+ * Copyright (C) 2014  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.calculation;
 
 
+/**
+ * The enumeration Type lists the data types of a value (Value) in the calculation core:
+ * simple types (integer, longinteger, floatingpoint, string, bool), vector and time,
+ * simulation types (actionType, actionMode, attributeArray, event, action, simulationObject),
+ * property types (simPropName, simObjProp, eventProp, actionProp, enumProp),
+ * language and knowledge types (lexem, relation, knowledgeElement, knowledgeSource, knowledgeAtom, answer),
+ * the list of values (valueList), a general object and nothing.
+ *
+ * Every value has exactly one type. Value.getObject(Type) uses it to check and convert the object.
+ * Expressions and functions use it to check their arguments and results.
+ * The index with the prefix (getIndexWithSWTPraefix()) is used in the meta information of properties.
+ */
 public enum Type {
 	nothing(0),
 	integer(1), longinteger(2), floatingpoint(3),

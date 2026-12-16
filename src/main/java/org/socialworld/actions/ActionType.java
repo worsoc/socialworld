@@ -25,29 +25,26 @@ import org.socialworld.calculation.Type;
 import org.socialworld.calculation.Value;
 
 /**
- * The enumeration collects all action types.
- * 
- * German:
- * Die Enumeration ActionType enth�lt alle Aktionstypen,
- *   die f�r eine Aktion gesetzt werden k�nnen.
- *   
- * Es sind 11 Aktionstypen umgesetzt:
- *  - K�rperfunktionen (Schlafen,Essen,...)
- *  - Bewegung (Positionswechsel)
- *  - untersuchung von Simulationsobjekten
- *  - Ber�hrung von Simulationsobjekten
- *  - Ausstatten 
- *  - Gegenstandshandhabung
- *  - Waffenbenutzung 
- *  - Schlag 
- *  - H�ren/Zuh�ren
- *  - Gespr�che f�hren
- *  - Sprechen
- *  
- * Zur Ablaufsteuerung wird zus�tzlich der Aktionstyp Ignorieren angeboten. 
- *  Dieser soll Vergleiche auf NULL verhindern.
- *  
- * @author Mathias Sikos (MatWorsoc) 
+ * The enumeration collects all action types
+ *   that can be set for an action.
+ *
+ * 11 action types are implemented:
+ *  - bodily functions (sleeping, eating, ...)
+ *  - movement (change of position)
+ *  - examining simulation objects
+ *  - touching simulation objects
+ *  - equipping
+ *  - handling items
+ *  - using weapons
+ *  - punching
+ *  - hearing/listening
+ *  - having conversations
+ *  - speaking
+ *
+ * For flow control there is also the action type ignore.
+ *  It is meant to avoid comparisons with NULL.
+ *
+ * @author Mathias Sikos (MatWorsoc)
  */
 public enum ActionType {
 	// ignore at 0 and bodilyFunction at 11 since 2026-12-16 (action numbering concept)

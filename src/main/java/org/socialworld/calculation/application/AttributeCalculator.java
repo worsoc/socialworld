@@ -41,6 +41,23 @@ import org.socialworld.objects.StateAnimal;
 import org.socialworld.objects.access.HiddenAnimal;
 
 
+/**
+ * The class AttributeCalculator is the calculation thread for the attributes of animals and humans
+ * (AttributeArray: mood, courage, morals, ...).
+ *
+ * Attributes change in three ways, each with its own queue:
+ *  - by an event: the event influence description (EventInfluenceDescription) for the event type
+ *    and the object's influence type calculates the new attributes,
+ *  - by the simple matrix: at regular intervals, each object at its own time,
+ *    the attributes influence each other (FunctionByMatrix, simple mode),
+ *  - by the complex matrix: the same with the complex mode.
+ *
+ * The thread processes the queues in its own loop (run()). It takes more elements from the event queue
+ * when the other queues are short, so that bursts of events are worked off quickly.
+ * The results are written through the object's HiddenAnimal, i.e. only to the attributes.
+ *
+ * The class is a singleton (getInstance()); the Scheduler hands in the work.
+ */
 public  class AttributeCalculator extends SocialWorldThread {
 
 	private final Simulation simulation;

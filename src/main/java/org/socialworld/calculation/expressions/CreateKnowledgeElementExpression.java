@@ -1,25 +1,21 @@
 /*
-* Social World
-* Copyright (C) 2020  Mathias Sikos
-* Written with the assistance of Claude (Anthropic), 2026
-*
-* This program is free software; you can redistribute it and/or
-* modify it under the terms of the GNU General Public License
-* as published by the Free Software Foundation; either version 2
-* of the License, or (at your option) any later version.
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-* GNU General Public License for more details.
-*
-* You should have received a copy of the GNU General Public License
-* along with this program; if not, write to the Free Software
-* Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.  
-*
-* or see http://www.gnu.org/licenses/gpl-2.0.html
-*
-*/
+ * Social World
+ * Copyright (C) 2020  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.calculation.expressions;
 
 import java.util.ArrayList;
@@ -39,6 +35,23 @@ import org.socialworld.knowledge.KnowledgeFact_Criterion;
 import org.socialworld.knowledge.KnowledgeFact_Type;
 import org.socialworld.knowledge.MaterialInterpretation;
 
+/**
+ * The class CreateKnowledgeElementExpression is the expression that creates a knowledge element
+ * from a perceived event (see Expression and CreateValue).
+ *
+ * It is built from an entry of an event perception description (EventPerceptionDescriptionEntry, read from JSON),
+ * or from the old string format, and puts together
+ *  - the subject of the knowledge, read by a path of GetValue steps,
+ *  - the source of the knowledge (CreateKnowledgeSourceExpression),
+ *  - any number of knowledge atoms (CreateKnowledgeAtomExpression): relations, properties or values,
+ *    each read by its own extraction (ExtractionSlot).
+ * An extraction of the category interpretation is not read but concluded by an InterpretExpression: the being
+ * interprets the perceived features with its own images of the materials (MaterialInterpretation, M11).
+ * All parts are written to the sub list VALUE_NAME_KNOWLEDGE_ELEMENT_PROPS of the arguments;
+ * then the knowledge element is created by the KnowledgeCalculator.
+ *
+ * The expression is used by the KnowledgeCalculator when an animal or human perceives an event.
+ */
 public class CreateKnowledgeElementExpression extends CreateValue {
 
 	

@@ -1,3 +1,21 @@
+/*
+ * Social World
+ * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.tools.glblTerrainEditor;
 
 import java.io.IOException;
@@ -117,19 +135,19 @@ public final class HeightModelFiller {
     }
 
     /**
-     * Belegt alle leeren Zellen: zuerst mit einem zufälligen passenden Raster aus der Bibliothek, sonst
-     * mit einem erzeugten. Jeder Durchgang beginnt mit den Zellen, die die meisten belegten Nachbarn
-     * haben, und innerhalb gleicher Nachbarzahl von Nordwest nach Südost. Auf einer leeren Karte ergibt
-     * das Reihe für Reihe, jede Zelle findet dann höchstens ihren West- und Nordrand als Vorgabe vor.
-     * Was leer bleibt, kommt im nächsten Durchgang noch einmal dran. Beim Abbruch bleiben die bis dahin
-     * gesetzten Raster erhalten.
+     * Fills all empty cells: first with a random matching raster from the library, otherwise
+     * with a generated one. Each round starts with the cells that have the most occupied neighbours,
+     * and among cells with the same number of neighbours from north-west to south-east. On an empty map
+     * this works row by row; each cell then finds at most its west and north edge as a constraint.
+     * Whatever stays empty is tried again in the next round. When aborted, the rasters set so far
+     * are kept.
      *
-     * Scheitert eine Zelle im ersten Durchgang, gibt es sofort einen zweiten Versuch: Bleibt sie leer,
-     * wachsen die Bereiche links und rechts von ihr getrennt weiter, und ihre Höhen laufen so weit
-     * auseinander, dass auch die Zellen darunter unlösbar werden.
+     * If a cell fails in the first round, there is a second attempt right away: if it stayed empty,
+     * the areas to its left and right would grow separately, and their heights would drift so far
+     * apart that the cells below would become unsolvable as well.
      *
-     * @param firstRoundRetryMillis die Zeit für den zweiten Versuch
-     * @param rounds die höchste Zahl der Durchgänge
+     * @param firstRoundRetryMillis the time for the second attempt
+     * @param rounds the maximum number of rounds
      */
     public static FillResult fillEmptyCells(MacroMap map, List<LTileRasterLibrary.Entry> entries, Random random,
             long timeoutPerCellMillis, long firstRoundRetryMillis, int rounds, FillListener listener) throws IOException {

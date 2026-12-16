@@ -1,24 +1,21 @@
 /*
-* Social World
-* Copyright (C) 2021  Jesper Springer, Mathias Sikos
-*
-* This program is free software; you can redistribute it and/or
-* modify it under the terms of the GNU General Public License
-* as published by the Free Software Foundation; either version 2
-* of the License, or (at your option) any later version.
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-* GNU General Public License for more details.
-*
-* You should have received a copy of the GNU General Public License
-* along with this program; if not, write to the Free Software
-* Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
-*
-* or see http://www.gnu.org/licenses/gpl-2.0.html
-*
-*/
+ * Social World
+ * Copyright (C) 2021  Jesper Springer, Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.map.cubes;
 
 import java.util.ArrayList;
@@ -71,10 +68,13 @@ public class CubeAdapter extends Cube {
 	};
 
 	static String describeTile(int tileNumber) {
-		String[] corners = { "SO", "SW", "NO", "NW" };
+		// corners in the order SO, SW, NO, NW of the code (German Suedost, Suedwest, Nordost, Nordwest)
+		String[] corners = { "SE", "SW", "NE", "NW" };  // { "SO", "SW", "NO", "NW" }
 		Family family = FAMILIES[(tileNumber % 100) / 10];
-		return corners[family.risingFrom] + " nach " + corners[family.risingTo] + ", Schritt " + (tileNumber % 10)
-				+ "/9, übrige Ecken auf Höhe " + (tileNumber / 100 == 1 ? 0 : 1);
+		// German before: corners[from] + " nach " + corners[to] + ", Schritt " + step
+		//                + "/9, übrige Ecken auf Höhe " + height
+		return corners[family.risingFrom] + " to " + corners[family.risingTo] + ", step " + (tileNumber % 10)
+				+ "/9, other corners at height " + (tileNumber / 100 == 1 ? 0 : 1);
 	}
 
 	/**

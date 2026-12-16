@@ -52,6 +52,22 @@ import org.socialworld.objects.StateAnimal;
 import org.socialworld.objects.WriteAccessToSimulationObject;
 import org.socialworld.objects.access.HiddenAnimal;
 
+/**
+ * The class KnowledgeCalculator is the calculation thread for perception:
+ * it turns events that an animal or human perceives into knowledge.
+ *
+ * For each perceived event, the event perception description (EventPerceptionDescription)
+ * for the event type and the object's perception type is evaluated.
+ * It extracts knowledge elements (subject, source and facts) from the event and stores them
+ * in the object's knowledge through its HiddenAnimal.
+ * A relevance threshold per event type and a cooldown per object limit how much is perceived.
+ *
+ * The static methods createKnowledgeElement(), createKnowledgeSource() and createKnowledgeAtom()
+ * build the knowledge objects from lists of values; they are called by the expressions
+ * that create knowledge (CreateValue and its subclasses).
+ *
+ * The class is a singleton (getInstance()); the Scheduler hands in the work.
+ */
 public class KnowledgeCalculator extends SocialWorldThread {
 
 	private final Simulation simulation;

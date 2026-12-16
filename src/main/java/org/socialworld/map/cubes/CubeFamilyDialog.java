@@ -1,24 +1,21 @@
 /*
-* Social World
-* Copyright (C) 2026  Mathias Sikos
-*
-* This program is free software; you can redistribute it and/or
-* modify it under the terms of the GNU General Public License
-* as published by the Free Software Foundation; either version 2
-* of the License, or (at your option) any later version.
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-* GNU General Public License for more details.
-*
-* You should have received a copy of the GNU General Public License
-* along with this program; if not, write to the Free Software
-* Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.  
-*
-* or see http://www.gnu.org/licenses/gpl-2.0.html
-*
-*/
+ * Social World
+ * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.map.cubes;
 
 import java.awt.BasicStroke;
@@ -50,14 +47,16 @@ final class CubeFamilyDialog extends JDialog {
 	private final FamilyPanel panel = new FamilyPanel();
 
 	CubeFamilyDialog() {
-		super((java.awt.Frame) null, "Adapter-Familie", false);
+		// German: "Adapter-Familie"
+		super((java.awt.Frame) null, "Adapter family", false);
 		setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 		setContentPane(this.panel);
 		setSize(1100, 800);
 	}
 
 	void setFamily(CubeFamilyAnalysis family) {
-		setTitle("Adapter-Familie von Kachel " + family.selectedTile);
+		// German: "Adapter-Familie von Kachel "
+		setTitle("Adapter family of tile " + family.selectedTile);
 		this.panel.setFamily(family);
 	}
 
@@ -78,11 +77,13 @@ final class CubeFamilyDialog extends JDialog {
 			setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
 			JPanel rowPanel = new JPanel(new BorderLayout());
-			rowPanel.setBorder(BorderFactory.createTitledBorder("Draufsicht: die 9 Kacheln nebeneinander"));
+			// German: "Draufsicht: die 9 Kacheln nebeneinander"
+			rowPanel.setBorder(BorderFactory.createTitledBorder("Top view: the 9 tiles side by side"));
 			rowPanel.add(this.rowView, BorderLayout.CENTER);
 
 			JPanel cutPanel = new JPanel(new BorderLayout(0, 4));
-			cutPanel.setBorder(BorderFactory.createTitledBorder("Längsschnitt durch alle 9 Kacheln"));
+			// German: "Längsschnitt durch alle 9 Kacheln"
+			cutPanel.setBorder(BorderFactory.createTitledBorder("Longitudinal section through all 9 tiles"));
 			cutPanel.add(this.cutView, BorderLayout.CENTER);
 			JPanel sliderPanel = new JPanel(new BorderLayout(6, 0));
 			sliderPanel.add(this.cutLabel, BorderLayout.WEST);
@@ -115,7 +116,8 @@ final class CubeFamilyDialog extends JDialog {
 				return;
 			}
 			double cut = Math.min(this.cutSlider.getValue() / 1000.0 * this.family.size, this.family.size - 1e-6);
-			this.cutLabel.setText(String.format("Schnitt bei %.2f m nach %s", cut, this.family.isWestToEast ? "Nord" : "Ost"));
+			// German: "Schnitt bei %.2f m nach %s", "Nord", "Ost"
+			this.cutLabel.setText(String.format("Cut at %.2f m to the %s", cut, this.family.isWestToEast ? "north" : "east"));
 			this.rowView.cut = cut;
 			this.cutView.cut = cut;
 			repaint();
@@ -124,19 +126,23 @@ final class CubeFamilyDialog extends JDialog {
 		private static String buildSummary(CubeFamilyAnalysis family) {
 			NumberFormat count = NumberFormat.getIntegerInstance();
 			StringBuilder text = new StringBuilder();
-			text.append(String.format("Größe %d m, Tiefe %d: zusammen %s Adressen, ca. %.0f MB%n", family.size, family.depth,
+			// German: "Größe %d m, Tiefe %d: zusammen %s Adressen, ca. %.0f MB%n"
+			text.append(String.format("Size %d m, depth %d: %s addresses in total, approx. %.0f MB%n", family.size, family.depth,
 					count.format(family.getTotalAddresses()), family.getTotalMemoryBytes() / 1e6));
-			text.append(family.isWestToEast ? "Von West nach Ost: " : "Von Süd nach Nord (Bild gedreht, Norden rechts): ");
+			// German: "Von West nach Ost: ", "Von Süd nach Nord (Bild gedreht, Norden rechts): "
+			text.append(family.isWestToEast ? "From west to east: " : "From south to north (picture rotated, north on the right): ");
 			for (int position = 0; position < family.tilesByPosition.length; position++) {
 				text.append(position == 0 ? "" : ", ").append(family.tilesByPosition[position].tile);
 			}
 			text.append('\n');
-			text.append("Adressen je Kachel: ");
+			// German: "Adressen je Kachel: "
+			text.append("Addresses per tile: ");
 			for (int position = 0; position < family.tilesByPosition.length; position++) {
 				text.append(position == 0 ? "" : ", ").append(count.format(family.tilesByPosition[position].addresses.size()));
 			}
 			text.append('\n');
-			text.append("Gewählte Kachel ").append(family.selectedTile).append(": ")
+			// German: "Gewählte Kachel "
+			text.append("Selected tile ").append(family.selectedTile).append(": ")
 					.append(CubeTileAnalysis.describeTile(family.selectedTile));
 			return text.toString();
 		}
@@ -238,10 +244,14 @@ final class CubeFamilyDialog extends JDialog {
 
 			boolean westToEast = this.family.isWestToEast;
 			g.setColor(CubeTileDialog.AXIS_TEXT);
-			drawRightAligned(g, westToEast ? "West" : "Süd", left - 4, TOP + pixels / 2 + 4);
-			g.drawString(westToEast ? "Ost" : "Nord", left + tiles * pixels + 4, TOP + pixels / 2 + 4);
-			drawRightAligned(g, westToEast ? "Nord" : "West", left - 4, TOP + 12);
-			drawRightAligned(g, westToEast ? "Süd" : "Ost", left - 4, TOP + pixels);
+			// German: "Süd"
+			drawRightAligned(g, westToEast ? "West" : "South", left - 4, TOP + pixels / 2 + 4);
+			// German: "Ost", "Nord"
+			g.drawString(westToEast ? "East" : "North", left + tiles * pixels + 4, TOP + pixels / 2 + 4);
+			// German: "Nord"
+			drawRightAligned(g, westToEast ? "North" : "West", left - 4, TOP + 12);
+			// German: "Süd", "Ost"
+			drawRightAligned(g, westToEast ? "South" : "East", left - 4, TOP + pixels);
 
 			int legendY = TOP + pixels + 8;
 			int legendWidth = 200;
@@ -278,7 +288,8 @@ final class CubeFamilyDialog extends JDialog {
 			double along = (double) insideX / pixels * this.family.size;
 			double x = this.family.isWestToEast ? along : (double) insideY / pixels * this.family.size;
 			double y = this.family.isWestToEast ? (double) (pixels - 1 - insideY) / pixels * this.family.size : along;
-			return CubeTileDialog.columnToolTip(tile, x, y).replaceFirst("<html>", "<html><b>Kachel " + tile.tile + "</b><br>");
+			// German: "<html><b>Kachel "
+			return CubeTileDialog.columnToolTip(tile, x, y).replaceFirst("<html>", "<html><b>Tile " + tile.tile + "</b><br>");
 		}
 	}
 
@@ -393,10 +404,13 @@ final class CubeFamilyDialog extends JDialog {
 				drawCentered(g, String.valueOf(tile.tile), screenX((position + 0.5) * this.family.size), TOP + height + 16);
 				g.setFont(getFont());
 			}
-			g.drawString(westToEast ? "West" : "Süd", LEFT, TOP + height + 32);
-			String end = westToEast ? "Ost" : "Nord";
+			// German: "Süd"
+			g.drawString(westToEast ? "West" : "South", LEFT, TOP + height + 32);
+			// German: "Ost", "Nord"
+			String end = westToEast ? "East" : "North";
 			g.drawString(end, LEFT + width - g.getFontMetrics().stringWidth(end), TOP + height + 32);
-			drawCentered(g, "rot: Soll-Oberfläche, Höhe überhöht", LEFT + width / 2, TOP + height + 46);
+			// German: "rot: Soll-Oberfläche, Höhe überhöht"
+			drawCentered(g, "red: target surface, height exaggerated", LEFT + width / 2, TOP + height + 46);
 		}
 
 		@Override
@@ -413,11 +427,14 @@ final class CubeFamilyDialog extends JDialog {
 
 			CubeTileAnalysis tile = this.family.tilesByPosition[position];
 			int cube = this.family.isWestToEast ? tile.findCube(inside, this.cut, z) : tile.findCube(this.cut, inside, z);
-			String where = String.format("<html><b>Kachel %d</b><br>Höhe %.3f m", tile.tile, z);
+			// German: "<html><b>Kachel %d</b><br>Höhe %.3f m"
+			String where = String.format("<html><b>Tile %d</b><br>Height %.3f m", tile.tile, z);
 			if (cube < 0) {
-				return where + "<br>kein Würfel</html>";
+				// German: "<br>kein Würfel</html>"
+				return where + "<br>no cube</html>";
 			}
-			return where + "<br>Adresse " + tile.addresses.get(cube) + String.format("<br>Kante %.3f m</html>", tile.cubeEdge[cube]);
+			// German: "<br>Adresse ", "<br>Kante %.3f m</html>"
+			return where + "<br>Address " + tile.addresses.get(cube) + String.format("<br>Edge %.3f m</html>", tile.cubeEdge[cube]);
 		}
 	}
 }

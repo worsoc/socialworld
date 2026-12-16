@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -307,15 +308,15 @@ public class TerrainProcessingDetail {
     }
 
     /**
-     * Sub-Methode: Generiert ein zusammenhängendes (gebundenes) Gebilde aus 5-15 Kacheln
-     * an einer spezifischen Flanke innerhalb des 9x9 Mikro-Rasters einer Meso-Kachel.
-     * 
-     * @param cell Die Ziel-MacroMapCell
-     * @param targetTerrain Das einströmende Nachbarterrain
-     * @param flank Die betroffene Grenze ("OST", "WEST", "SUED", "NORD")
-     * @param mx Die relative X-Koordinate der Meso-Kachel (0 bis 80) innerhalb der Makro-Zelle
-     * @param my Die relative Y-Koordinate der Meso-Kachel (0 bis 80) innerhalb der Makro-Zelle
-     * @param rand Der globale Zufallsgenerator
+     * Sub-method: generates a connected (bound) formation of 5-15 tiles
+     * at a specific flank within the 9x9 micro raster of a meso tile.
+     *
+     * @param cell the target MacroMapCell
+     * @param targetTerrain the neighbouring terrain flowing in
+     * @param flank the affected border ("OST", "WEST", "SUED", "NORD")
+     * @param mx the relative X coordinate of the meso tile (0 to 80) within the macro cell
+     * @param my the relative Y coordinate of the meso tile (0 to 80) within the macro cell
+     * @param rand the global random generator
      */
     private static void growBoundaryBlob(MacroMapCell cell, String targetTerrain, String flank, int mx, int my, Random rand) {
         int targetSize = 5 + rand.nextInt(11); // Gewürfelt: 5 bis 15 Felder

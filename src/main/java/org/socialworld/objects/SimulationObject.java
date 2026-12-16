@@ -66,10 +66,32 @@ import org.socialworld.objects.statics.Mapping_Base2LexemIDHigherPart;
 import org.socialworld.tools.StringTupel;
 
 /**
- * Every simulation object (actor in the simulation) is inherited by the abstract class SimulationObject.
- * 
+ * Every simulation object (actor in the simulation) is inherited from the abstract class SimulationObject:
+ * animals and humans, items, gods and magic. The concrete classes are listed in EnumBaseSimObj and its sub enumerations.
+ *
+ * A simulation object consists of two parts:
+ *  - the object itself (this class), which other parts of the simulation see and query,
+ *  - its state (StateSimulationObject and its subclasses), which holds the changing data
+ *    such as position, attributes, inventory and knowledge.
+ * Additional states (StatePerceptible, StateAppearance, StateComposition and add-ons)
+ * describe how the object can be perceived, how it looks and what it is made of.
+ *
+ * Write access to the object and its state is guarded by a WriteAccessToSimulationObject.
+ * Only the holder of that guard can change the state; everybody else reads properties
+ * through getProperty() with an access token (IAccessToken), which decides what may be read.
+ *
+ * The object takes part in the simulation through
+ *  - its ActionHandler, which carries out the object's actions (insertAction(), stopActualAction()),
+ *  - the event processing, which decides by influence, reaction and perception types
+ *    how the object is affected by an event and how it reacts,
+ *  - the perception, by which other objects can see it (checkChanceToBeSeen()).
+ *
+ * isA(), check() and isElementOf() answer questions about the object for expressions
+ * (does it implement an interface, does a method return true, does it belong to a group).
+ * Each object has an ID that is unique within its type's band (see ObjectMaster)
+ * and a lexem, the word used for it in conversation and knowledge.
+ *
  * @author Mathias Sikos (MatWorsoc)
- * 
  */
 public abstract class SimulationObject implements IObjectSender, IObjectReceiver, IPerceptible {
 	

@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2014  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -24,6 +25,21 @@ import org.socialworld.attributes.Time;
 import org.socialworld.attributes.properties.IEnumProperty;
 import org.socialworld.calculation.geometry.Vector;
 
+/**
+ * The class Calculation is the arithmetic of the calculation core.
+ * All expressions and functions calculate with values (Value) only through this class.
+ *
+ * It provides
+ *  - creating and copying values (createValue(), copy()); cached values are reused,
+ *    and a copy is made only where a value is shared and cannot be changed,
+ *  - logical operations (and, or) and comparisons (equal, not equal, greater, less, ...),
+ *  - arithmetic (addition, subtraction, multiplication, division, negate) for numbers and vectors,
+ *  - vector operations (multiplyComponents, normalize, length),
+ *  - the zero value per type and the "nothing" value.
+ *
+ * Invalid or unsuitable operands give the "nothing" value instead of an exception.
+ * The class is a singleton (getInstance()). printStatistics() prints how often copies were saved.
+ */
 public class Calculation implements IObjectReceiver{
 
 	private static Calculation instance;

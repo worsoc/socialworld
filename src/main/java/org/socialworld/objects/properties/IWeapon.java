@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2015  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -21,19 +22,18 @@ import org.socialworld.attributes.properties.WeaponProperty;
 import org.socialworld.objects.NoSimulationObject;
 
 /**
- * German:
- * Das Interface IWeapon definiert die Methoden zum Ermitteln der Waffeneigenschaft von Simulationsobjekten.
- * Jedes Simulationsobjekt (insbesondere Gegenstand), 
- *  der als Waffe verwendet werden kann, implementiert dieses Interface.
- * Da die Methoden ein Objekt der Klasse WeaponProperty zur�ckgeben, erfordert es,
- *  dass Objekte mit Waffeneigenschaft die entsprechenden Auspr�gungen der WeaponProperty haben.
- *  
- * Die Methoden liefern die Beschreibung f�r folgende Anwendungsarten der Waffe:
- *  - Stechen (eine streckende Armbewegung)
- *  - Keule (beidh�ndiges Draufhauen, Bewegung von oben auf den Gegner herab)
- *  - Schlag (eine geschwungene Armbewegung von der Seite)
- *  - R�ckhandschlag (eine geschwungeneArmbewegung von der anderen Seite)
- *   
+ * The interface IWeapon defines the methods for determining the weapon property of simulation objects.
+ * Every simulation object (especially an item)
+ *  that can be used as a weapon implements this interface.
+ * Since the methods return an object of the class WeaponProperty,
+ *  objects with a weapon property must have the corresponding values of WeaponProperty.
+ *
+ * The methods return the description for the following ways of using the weapon:
+ *  - stab (a stretching movement of the arm)
+ *  - club (striking down with both hands, a movement from above onto the opponent)
+ *  - stroke (a swinging movement of the arm from the side)
+ *  - backhand stroke (a swinging movement of the arm from the other side)
+ *
  * @author Mathias Sikos
  *
  */

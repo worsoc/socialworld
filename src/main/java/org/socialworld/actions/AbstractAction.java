@@ -1,24 +1,21 @@
 /*
-* Social World
-* Copyright (C) 2014  Mathias Sikos
-*
-* This program is free software; you can redistribute it and/or
-* modify it under the terms of the GNU General Public License
-* as published by the Free Software Foundation; either version 2
-* of the License, or (at your option) any later version.
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-* GNU General Public License for more details.
-*
-* You should have received a copy of the GNU General Public License
-* along with this program; if not, write to the Free Software
-* Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.  
-*
-* or see http://www.gnu.org/licenses/gpl-2.0.html
-*
-*/
+ * Social World
+ * Copyright (C) 2014  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.actions;
 
 
@@ -40,49 +37,46 @@ import org.socialworld.objects.access.HiddenSimulationObject;
 
 /**
  * @author Mathias Sikos (MatWorsoc)
- * 
+ *
  * It's the base class for all simulation actions (actions done by simulation
  * objects). It collects all base action attributes. That are action type,
  * action mode, priority, earliest execution time, latest execution time,
  * duration, remained duration, intensity.
- * 
- * 
- * German:
- * AbstractAction ist die Basisklasse (abstrakte Klasse) für Aktionen der Simlationsobjekte.
- * Die Aktionsobjekte von abgeleiteten Klassen werden im ActionMaster verwaltet 
- * und vom ActionHandler zur Ausführung gebracht.
- * 
- * Die Ausführung besteht dabei aus 2 Schritten
- * a) Einleitung der Ausführung
- * b) Wirksamwerden der Aktion
- * 
- * a) Einleitung der Ausführung:
- * Der ActionMaster führt die ActionHandler aller Simulationsobjekte
- *  und weist den jeweiligen ActionHandler an, mit der Ausführung einer Aktion zu beginnen bzw. eine Aktion fortzusetzen.
- * Der ActionHandler sorgt dafür, 
- *  dass für das auszuführende Aktionsobjekt (Ableitung von AbstractAction) die Methode perform() aufgerufen wird.
- * Die Methode perform() ist abstract und muss in allen Ableitungen implementiert werden/sein.
- * Die Methode perform() führt Vorabprüfungen der Daten zur Aktion durch, 
- *  erzeugt das zugehörige Performer-Objekt (siehe Schritt b),
- *  erzeugt die auszulösenden Ereignisse, 
- *  fügt den Ereignissen das Performerobjekt als Ereigniseigenschaft hinzu,
- *  und trägt diese in die Ereignisverwaltung (EventMaster) ein (siehe Schritt b).
- *  
- * b)  Wirksamwerden der Aktion
- * Es gilt der Grundsatz, dass alle Aktionen durch ihre Ereignisverarbeitung wirksam werden.
- * Im Schritt a) wurden Ereignisse zu den Aktionen in die Ereignisverwaltung eingetragen.
- * Die Ereignisverwaltung arbeitet die Ereignisse nach ihren Regeln ab.
- * Für jedes Event wird die evaluate-Methode des dem Ereignis zugeordenten Performers (Ableitung der Klasse ActionPerformer) aufgerufen.
- * Diese wiederum ruft die Methode perform im Performerobjekt auf.
- * Diese Methode ermittelt die für die Ereignisverarbeitung benötigten Werte 
- * 	aus dem Aktionsobjekt, dem ausführenden Objekt (also dem Akteur) und ggf. dem Zielobjekt. 
- * Diese Werte werden standardisiert in einer Liste abgelegt 
- *  und können vom Ereignis über Standardmethoden ausgelesen werden.
- * Schließlich werden für die Ereignisse ihre Wirkung auf die Simulationsobjekte und ggf. Reaktionen ermittelt.
- *  
- * Die Klasse AbstractAction ist die Basisklasse für die Aktionsobjekte des Schrittes a), 
- *  enthält also die Daten für die Einleitung der Ausführung (Erzeugung von Performer und Event).
- *  
+ *
+ * The action objects of derived classes are managed in the ActionMaster
+ *  and carried out by the ActionHandler.
+ *
+ * Carrying out an action consists of 2 steps:
+ * a) initiating the execution
+ * b) the action taking effect
+ *
+ * a) Initiating the execution:
+ * The ActionMaster holds the ActionHandlers of all simulation objects
+ *  and tells each ActionHandler to start executing an action or to continue an action.
+ * The ActionHandler makes sure
+ *  that the method perform() is called for the action object to be executed (a subclass of AbstractAction).
+ * The method perform() is abstract and must be implemented in all subclasses.
+ * The method perform() checks the action's data in advance,
+ *  creates the corresponding performer object (see step b),
+ *  creates the events to be triggered,
+ *  adds the performer object to the events as an event property,
+ *  and registers the events with the event management (EventMaster) (see step b).
+ *
+ * b) The action taking effect:
+ * The principle is that all actions take effect through the processing of their events.
+ * In step a), events for the actions were registered with the event management.
+ * The event management processes the events according to its rules.
+ * For each event, the evaluate method of the performer assigned to the event (a subclass of ActionPerformer) is called.
+ * This in turn calls the method perform in the performer object.
+ * That method determines the values needed for processing the event
+ * 	from the action object, the executing object (i.e. the actor) and, if applicable, the target object.
+ * These values are stored in a list in a standardised way
+ *  and can be read by the event through standard methods.
+ * Finally, the events' effects on the simulation objects and any reactions are determined.
+ *
+ * The class AbstractAction is the base class for the action objects of step a),
+ *  i.e. it holds the data for initiating the execution (creating the performer and the event).
+ *
  */
 public abstract class AbstractAction implements IObjectSender, IObjectReceiver {
 	public static final int MAX_ACTION_PRIORITY = 256;
