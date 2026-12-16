@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): the running simulation core: start, attributes, core, actions, objects.
 
-**56 test classes, 259 tests.**
+**58 test classes, 276 tests.**
 
 ## Overview
 
@@ -27,6 +27,7 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Core | `TickObjectCooldownTest` | 10 | own step of the matrix with an offset per object, cooldown of the effect on the attributes by criticality stage | – |
 | Core | `ActionHandlerTest` | 3 | a new action handler has no running action and nothing to stop | – |
 | Core | `EventTypeDistancesTest` | 3 | reach of seeing someone move, who can be moved by an event | – |
+| Core | `EventTypeChecksByGeneralTest` | 11 | the checks of `EventType` by general event type and view answer for every event type as the old number ranges did for its old number; the new numbering (base of the view + one number per general type, exists 512..517, technical from 528); every event type of the four views has a general type | – |
 | Core | `ActionEventTimingTest` | 9 | fixed intervals between the events of a running action, one event for single actions | – |
 | Core | `ObjectMasterRemoveTest` | 3 | only a valid token of the cluster inventory may take objects out of the simulation | – |
 | Core | `StartLoadingTest` | 4 | loading builds and links the saved objects anew: created and equipped, saved into memory, read, built, linked and saved again give the same rows, the images of the materials too; a class that is not of the type is not built; a saved offset other than the place's and a held object on no place are problems | no database |
@@ -40,6 +41,7 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Actions | `StartEquipmentTest` | 8 | where a piece of the start equipment goes: worn places (the side as parameter for a prototype), more clothes first, first food into the mouth, small to the belt, medium and large to hands and back, liquids, coins and food into their containers | no database (the tests with sides) |
 | Actions | `ContainerContentTest` | 4 | what fits into a container: one liquid in an empty container for liquids, space by carry size within the capacity, no things with a liquid | – |
 | Actions | `WeaponInHandTest` | 2 | a blow with the weapon in the hand: a club blow takes the right hand, else the left; F1 (a real weapon is not nothing) | – |
+| Actions | `ActionModeTypeTest` | 6 | every action mode names its action type (the type of its decade, ignore to ignore), every type has a mode, the highest mode index is computed, an unknown type gives the enum ignore, a mode of another type gives no action | – |
 | Actions | `ActionMoveVelocityTest` | 8 | velocity of a move action: start velocity per mode and intensity, then from event to event (uniform, accelerated, braking) | – |
 | Objects | `SimObjectsCompletelyImplemented` | 3 | lexeme mappings of the object enums | – |
 | Objects | `ClothesCatalogTest` | 5 | the 30 concrete clothes: created without database, one place each, lexeme value, side from the state, abilities | no database (the tests with states) |
@@ -354,6 +356,29 @@ Distances of `EventType`: how far an event reaches (`getEffectDistance`) and how
 
 - **Not checked:** `ActionMove` creating the percipientMove events and who sees them; that needs a running simulation.
 
+### `EventTypeChecksByGeneralTest`
+
+`src/test/java/org/socialworld/core/EventTypeChecksByGeneralTest.java`
+
+Steps 2 and 3 of the action numbering concept (2026-12-16): the checks of `EventType` go by the general event type (`EventTypeGeneral`) and the view (self, target, candidates, percipient) instead of number ranges, and the event types are numbered anew. The test keeps the old numbers (of the general types and of the event types without one) and the old range checks as the reference: every check must answer for every event type as the old range check did for its old number.
+
+| Test | Checks |
+|---|---|
+| `isSelfMove_asTheOldRange` | `isSelfMove` as the old 8..13 |
+| `isCandidatesMove_asTheOldRange` | `isCandidatesMove` as the old 264..269 |
+| `isCandidatesWeapon_asTheOldRange` | `isCandidatesWeapon` as the old 304..310 |
+| `isCandidatesBlow_asTheOldRange` | `isCandidatesBlow` as the old 304..310 and 312..317 |
+| `isRelevantForChangingPosition_asTheOldRanges` | `isRelevantForChangingPosition` as its seven old ranges (sleep, own move, target of inventory and handling, candidates of move, weapon, punch) |
+| `isRelevantForEffectiveCheck_asTheOldRanges` | `isRelevantForEffectiveCheck` as its old ranges and values, the technical events included |
+| `theOldNumbers_areComplete` | the old numbers name every general type and give no number twice |
+| `index_isTheBaseOfTheViewPlusOneNumberPerGeneralType` | index − base of the view (0, 128, 256, 384) is the same in every view of a general type, 1..127, different between general types; move from 1, say up to 76, sleep 79 |
+| `existsAndTechnical_haveTheirOwnBlocks` | percipientExists… 512..517 (to percipients, let me be perceived, not technical), `MAX_EVENT_TYPE` 528, technical 528..543 (not to percipients) |
+| `everyEventTypeOfTheFourViews_hasAGeneralType` | every event type except nothing, the percipientExists… and the technical ones has a general type (the talk and say views were missing until 2026-12-16) |
+| `theChecks_findSomethingAtAll` | one true answer per check, so the comparison does not pass on two empty sides |
+
+- **Not checked:** the callers (`PositionCalculator`, `Scheduler`, `EventMaster`); they keep their behaviour because the answers are the same.
+- **Old numbers:** kept only as the reference of this test; nothing else uses them.
+
 ### `ActionEventTimingTest`
 
 `src/test/java/org/socialworld/core/ActionEventTimingTest.java`
@@ -608,6 +633,23 @@ The move action keeps its velocity and gives every event a new `Move` with the c
 | `startVelocity_nonMoveModes_isZero` | jump and non-move modes such as eat have speed 0 |
 
 - **Not checked:** `ActionMove.perform` itself (start velocity at the first event, a new `Move` per event, the event carrying `move_velocity`), it needs a running simulation.
+
+### `ActionModeTypeTest`
+
+`src/test/java/org/socialworld/actions/ActionModeTypeTest.java`
+
+Findings F1 to F3 of the action numbering concept (2026-12-16): every `ActionMode` names its `ActionType` in its constant, `maxIndex()` is computed, the value of `ActionType.ignore` holds the enum, and `ActionCreator.createAction` refuses a mode of another type.
+
+| Test | Checks |
+|---|---|
+| `everyModeExceptIgnore_belongsToTheTypeOfItsDecade` | the named type is the type of index / 10 for every mode but ignore |
+| `ignore_belongsToIgnore` | the mode ignore belongs to the type ignore (until 2026-12-16 its index 0 pointed to bodilyFunction) |
+| `everyTypeExceptIgnore_hasAMode` | no action type without a mode |
+| `maxIndex_isTheHighestIndexOfTheModes` | `maxIndex()` is the highest index of the constants |
+| `valueOfAnUnknownType_holdsTheEnumIgnore` | `ActionType.getValue` with an unknown name or index gives a value whose object is `ActionType.ignore` (before: the string "ignore", a `ClassCastException` at the cast) |
+| `modeOfAnotherType_givesNoAction` | type move with mode eat gives `ActionNothing` (with a line on the console) |
+
+- **Not checked:** a fitting pair creating its action class; that needs the properties of a real action.
 
 ---
 

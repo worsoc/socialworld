@@ -23,7 +23,7 @@ Part of the [test overview](TESTS.md): expressions, functions, knowledge, positi
 | Calculation | `EventInfluenceRulesFromDatabaseTest` | 1 | real rules with real arrays | no database or empty table |
 | Calculation | `PositionCalculatorSectorsTest` | 9 | whether a new position stays in the same search sectors | – |
 | Calculation | `PositionMovementTest` | 39 | technical position movement: impulse, friction and rest at 50 mm/s, bystander push 0.2 × v, blows (share of the intensity, away from the hitter, only the candidates event), time step, technical event types in their own block 512..527, no self-push, z on the ground after the step and at the start (ground concept H2), friction μ of the material and sliding downhill (H3b), own speed by material and slope and blocked steps (H3c), the diagnosis line MOVEDIR 4 (H3d) | – |
-| Calculation | `CarriedFollowTest` | 5 | carried objects take carrier + offset per place without drift, ignore every event but followCarrier, followCarrier is technical (514) | – |
+| Calculation | `CarriedFollowTest` | 5 | carried objects take carrier + offset per place without drift, ignore every event but followCarrier, followCarrier is technical (530) | – |
 | Calculation | `InventoryCalculatorTest` | 12 | taking, dropping and switching: the hand (requested, else right, else left), the other hand, the reach of 1 m on the ground, the self inventory events; the own cluster inventory and what it may read; the start equipment only with the token core; taking, getting and eating teach the main material (M11 N10) | no database (the two learning tests) |
 | Calculation | `EatUpTest` | 3 | a meal that is over eats up what is eatable in the mouth: the technical event eatUp, what counts as eatable, removing from the search | partly: no database |
 | Calculation | `CalculationVectorTest` | 11 | vector operations in `Calculation`: add, subtract, negate, scale, component product, normalize, length | – |
@@ -194,7 +194,7 @@ The event reaction rules come from `swpool_erd` since 2026-11-18 (`TablePoolERD`
 | Test | Checks |
 |---|---|
 | `theJson_keepsTheTagsReadable` | `JsonEventReactionDescription.toString()`: `<GetEvParm>event_causer</GetEvParm>` and `say_loudness > 50` unescaped, no `null` |
-| `aRuleFromTheDatabase_namesItsPair_andGivesOneFunction` | the scream rule: `candidatesSayScream` (337), reaction type 1, one function, relevance threshold 100 without a value |
+| `aRuleFromTheDatabase_namesItsPair_andGivesOneFunction` | the scream rule: `candidatesSayScream` (331 since the new numbering of 2026-12-16), reaction type 1, one function, relevance threshold 100 without a value |
 | `anUnknownEventType_becomesNothing_soThePoolIgnoresTheRow` | an unknown name gives `EventType.nothing`; the pool then ignores the row because the pair does not match |
 | `aNewJsonHolder_isAJson` | `JsonEventReactionDescription` extends `Json` |
 
@@ -247,18 +247,18 @@ The technical position movement (movement concept 2026-11-19, steps M2 and M3): 
 | `friction_restBelowFiftyMillimetersPerSecond` | `MIN_SPEED` is 50 mm/s (numbers N3, 2026-11-20): 120 halves to 60 and moves on, 60 halves to 30 and is rest |
 | `bystanderPush_isAFifthOfTheVelocityOfTheMover` | the push on a bystander is 0.2 × the velocity of the mover (N1): sneak 500 → 100, walk 1400 → 280, run 4000 → 800, standing 0 → 0 |
 | `stepMovesBySumTimesOneSecond` | the step is (active + passive) × 1 s |
-| `technicalEventTypes_lieOutsideAllCategories` | `positionStep` (512) and `activeMoveStop` (513) are technical, belong to no category and do not pass the gate of the EventMaster route |
-| `technicalEventTypes_haveTheirOwnBlockBehindAllCategories` | the technical block starts at `MAX_EVENT_TYPE` (512) and ends before 528; exactly the types in it are technical, every other type is below 512 and fits into the pools; 128, 256 and 384 are empty again (2026-11-20) |
+| `technicalEventTypes_lieOutsideAllCategories` | `positionStep` (528) and `activeMoveStop` (529) are technical, belong to no category and do not pass the gate of the EventMaster route |
+| `technicalEventTypes_haveTheirOwnBlockBehindAllCategories` | the technical block starts at `MAX_EVENT_TYPE` (528) and ends before 544; exactly the types in it are technical, every other type is below 512 and fits into the pools; 128, 256 and 384 are empty again (2026-11-20) |
 | `eventKinds_selfMove_candidatesMove_andSleepThroughTheGate` | `isSelfMove` for selfMoveWalk…Fly, `isCandidatesMove` for candidatesMoveWalk…Fly; selfSleep passes the gate |
 | `ownCandidatesMove_isIgnored_bystandersAreStillPushed` | `isOwnEventSeenAsCandidate`: a candidatesMove that reaches its own causer is ignored for the velocity (the mover counts only its selfMove; seen in a run 2026-11-19: every mover pushed itself by 200 mm/s); bystanders are still pushed; candidates punches of the causer are not covered by this rule |
 | `ownCandidatesBlow_isIgnored_whoIsHitIsPushed` | a candidates blow (punch, weapon) that reaches its own hitter is ignored for the velocity (P3, B5, 2026-11-20); who is hit is pushed; other candidate events of the causer such as its scream are not affected |
-| `blowEventKinds_candidatesBlowAndWeapon` | `isCandidatesBlow` for 304-310 and 312-317, `isCandidatesWeapon` only for 304-310; moves and target events are no candidates blows |
-| `onlyTheCandidatesEventOfABlowPushes_notTheTargetEvent` | targetWeapon… and targetPunch… (176-189) no longer change the position (B4), the candidates blows still do |
+| `blowEventKinds_candidatesBlowAndWeapon` | `isCandidatesBlow` for the 7 candidatesWeapon… and the 6 candidatesPunch…, `isCandidatesWeapon` only for the weapons (found by name since 2026-12-16); moves and target events are no candidates blows |
+| `onlyTheCandidatesEventOfABlowPushes_notTheTargetEvent` | targetWeapon… and targetPunch… (by name) no longer change the position (B4), the candidates blows still do |
 | `blowImpulse_isAShareOfTheEventIntensity_withAnUpperLimit` | event intensity 5000 gives 500 mm/s for a fist (0.1) and 750 for a weapon (0.15); at most 3000, never negative, 0 for NaN (B3) |
 | `blowPushesAwayFromTheHitter_notAlongItsView` | the hitter looks east, the one hit stands north-east: pushed north-east (B2); standing on the hitter's place: along the blow |
 | `onGround_takesTheHeightOfTheGroundAsZ_inMillimeters` | ground concept H2 (Z2, 2026-12-01): after the step z is the height of the ground in mm (`WorldGround.groundZ`), x and y unchanged; the position given is not changed |
 | `onGround_followsTheSlope_fromStepToStep` | two places of different height in the cell give their own z |
-| `placeOnGround_isATechnicalEvent_andACarriedObjectIgnoresIt` | ground concept H2b: `placeOnGround` is the technical event 516 with its shared `TechnicalEvent`; a carried object (or one in a container) ignores it and follows its carrier |
+| `placeOnGround_isATechnicalEvent_andACarriedObjectIgnoresIt` | ground concept H2b: `placeOnGround` is the technical event 532 with its shared `TechnicalEvent`; a carried object (or one in a container) ignores it and follows its carrier |
 | `onGround_whoFlies_keepsZ` | an active velocity with a z part (E6) keeps z |
 | `onGround_withoutGround_orOutsideTheCell_keepsZ` | no ground (Q6) or outside the cell (Q3): z stays |
 | `onGround_aFlatCellWithoutRaster_keepsZ` | a cell without height raster has no height: z stays |
@@ -344,7 +344,7 @@ A carried object (connection `carried`, inventory concept V2, 2026-11-23) has it
 | `followPosition_isCarrierPlusOffset_andLeavesBothAlone` | carrier (1000, 2000, 0) + offset (0, 0, 800) gives (1000, 2000, 800); carrier and offset stay as they were |
 | `followPosition_afterAStep_keepsThePlace_noDrift` | over 1000 steps the left shoe stays at x + 150, z − 800 of its carrier (within 0.01 mm: the offset is added anew each time) |
 | `aCarriedObject_ignoresEverythingButFollowCarrier` | carried: position step, push and active move stop are ignored, followCarrier is not; free objects as before |
-| `followCarrier_isATechnicalEvent` | followCarrier lies in the technical block (514) |
+| `followCarrier_isATechnicalEvent` | followCarrier lies in the technical block (530) |
 | `offsetsPerPlace_asAtTheStartOfTheSimulation` | head z + 800, upper body + 300, legs − 400, left sock x + 150, right shoe x − 150, right hand x − 300, back y − 200, mouth and belt 0 |
 
 - **Since 2026-11-24 (protection concept S2):** `followCarrier` and `letCarriedFollow` are package-private in `SimulationObject`; the PositionCalculator lets the carried objects follow through the write access of the carrier (`HiddenSimulationObject.letCarriedFollow`, grant `position`).
@@ -382,11 +382,11 @@ The InventoryCalculator (inventory concept V4, 2026-11-23) changes the own inven
 
 `src/test/java/org/socialworld/calculation/application/EatUpTest.java`
 
-When an eat action is done (not when it is only interrupted), the ActionHandler calls `Animal.eatUp`; the technical event `eatUp` (515) goes at once to the InventoryCalculator, which takes what is eatable out of the mouth and out of the simulation (`ObjectMaster.removeSimulationObject` with the token of the cluster inventory since 2026-11-24: out of the search by position and out of the object master; before, `Simulation.removeSimulationObject` for the cluster position). It is eaten up as a whole (inventory concept V6, D3, 2026-11-23).
+When an eat action is done (not when it is only interrupted), the ActionHandler calls `Animal.eatUp`; the technical event `eatUp` (531) goes at once to the InventoryCalculator, which takes what is eatable out of the mouth and out of the simulation (`ObjectMaster.removeSimulationObject` with the token of the cluster inventory since 2026-11-24: out of the search by position and out of the object master; before, `Simulation.removeSimulationObject` for the cluster position). It is eaten up as a whole (inventory concept V6, D3, 2026-11-23).
 
 | Test | Checks |
 |---|---|
-| `eatUp_isATechnicalEvent` | eatUp lies in the technical block (515) |
+| `eatUp_isATechnicalEvent` | eatUp lies in the technical block (531) |
 | `whatIsEatable_isEatenUp_nothingElse` | bread and herb are eaten up; beer (drinking), a knife, nothing and null are not |
 | `anObjectThatWasNeverInTheSearch_canBeRemoved_withoutHarm` | `ObjectByPositionSearch.remove` leaves an object alone that was never added |
 

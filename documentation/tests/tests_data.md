@@ -27,7 +27,7 @@ Part of the [test overview](TESTS.md): pools and tables, and the Data Creation T
 | Data | `CatalogFileReadersTest` | 2 | the simulation reads no catalog file: `<Catalog>.fromFile(` and the resource paths of the catalog files occur in the main sources only in tools.dct and the catalogs (since M11 N3 also the three of the interpretation and `CatalogLines`) | – |
 | Data | `CatalogCheckTest` | 5 | the check before "Kataloge in DB": the project's files may be written, also with the three catalogs of the interpretation; a body build without Human.<build> in mass.csv or composition.csv is named; a character of material_knowledge.csv not in characters.csv is named; problems of a file carry its name | – |
 | Data | `InterpretationCatalogTest` | 3 | interpretation.csv: the start values of F1 and tradeEncounters 10; a comma, an unknown name, a value out of range and a missing name are named; file → rows → catalog the same (M11 N3) | – |
-| Data | `EventSensesCatalogTest` | 5 | event_senses.csv: the senses of the concept (508 sight, 511 sight/hearing/smell, touch, hearing, eat); an event without a line has no sense; the senses of an event give its features (N4); unknown event, unknown sense and twice are named; file → rows → catalog the same (M11 N3) | – |
+| Data | `EventSensesCatalogTest` | 5 | event_senses.csv: the senses of the concept (percipientExistsDistance5000 sight, percipientExistsDistance100 sight/hearing/smell, touch, hearing, eat); an event without a line has no sense; the senses of an event give its features (N4); unknown event, unknown sense and twice are named; file → rows → catalog the same (M11 N3) | – |
 | Data | `MaterialKnowledgeCatalogTest` | 4 | material_knowledge.csv: everyone and the village smith; a character without a line knows nothing more; unknown material, twice and a bad key are named; file → rows → catalog the same (M11 N3) | – |
 | Data | `CatalogRowsTest` | 6 | file → rows → catalog gives the file's catalog for appearance, mass, body build, start equipment (simple class names in the rows); the numbers of Part and Side; empty and unreadable rows are named | – |
 | Data | `TableCatTest` | 3 | the tables of the catalogs (swcat_): value list of a row with escaped text, the columns, reading as many rows as counted | the reading test |
@@ -119,7 +119,7 @@ A human or an animal gets the influence type of the character of its attribute a
 
 | Test | Checks |
 |---|---|
-| `gaussIndexZero_isTheFarmer_forEveryEventType` | gauss index 0 gives influence type 0 (farmer) in all 512 places |
+| `gaussIndexZero_isTheFarmer_forEveryEventType` | gauss index 0 gives influence type 0 (farmer) in all `MAX_EVENT_TYPE` places (528 since 2026-12-16) |
 | `bothSidesOfTheGaussPool_leadToTheSameCharacter` | +3 and −3 both give 3 (maid), +99 and −99 both give 99 (child prodigy) |
 | `sleepAndPunch_getTheSameInfluenceType` | gauss index −68: `selfSleep` and `candidatesPunchLeftFistStraight` both get 68 (wrestler) |
 | `gaussIndexOutsideThePool_staysAtTheLastInfluenceType` | ±100 (only for a gauss value of exactly 4.0) gives 99 |
@@ -187,7 +187,7 @@ The table classes for saving the world (save concept, step 2, 2026-11-29): new `
 
 | Test | Checks |
 |---|---|
-| `typesByEvent_writeOnlyTheEventTypesThatExist_withTheirIndex` | one row per event type with a place in the array (index below `MAX_EVENT_TYPE`), with its index; nothing and the technical events (512 and up) are not written |
+| `typesByEvent_writeOnlyTheEventTypesThatExist_withTheirIndex` | one row per event type with a place in the array (index below `MAX_EVENT_TYPE`), with its index; nothing and the technical events (528 and up) are not written |
 | `typesByEvent_areReadIntoArraysOfAllPlaces_inAnyOrder_withoutPlacesOutside` | rows in any order give one array of `MAX_EVENT_TYPE` places per id, in the order of first appearance; event types outside are left out |
 | `inventory_hasOneColumnPerPlace_asInTheScript` | the 23 columns in the order of `InventoryPlace`, as in `speichern_1_neue_tabellen.sql`; no `noWhere` |
 | `inventory_writesNullForAnEmptyPlace` | id and 23 values; an empty place and item 0 give NULL; a human 0 is left out |
@@ -612,9 +612,9 @@ The senses with which an event is perceived (concept appearance and features 7b.
 
 | Test | Checks |
 |---|---|
-| `theFileOfTheProject_givesTheSensesOfTheConcept` | no problems; 508 sight; 511 sight, hearing, smell; examine by touch touch; answer whisper hearing; eat sight, smell |
+| `theFileOfTheProject_givesTheSensesOfTheConcept` | no problems; percipientExistsDistance5000 sight; percipientExistsDistance100 sight, hearing, smell; examine by touch touch; answer whisper hearing; eat sight, smell |
 | `anEventWithoutALine_hasNoSense` | examine by taste and sleep: no sense |
-| `theSensesOfAnEvent_giveTheFeaturesItShows` | `senses` and `features` (M11 N4): 508 sight with colour, gloss, brightness; 511 with sound and smell, without hardness; examine by touch the four features of touch; examine by taste none |
+| `theSensesOfAnEvent_giveTheFeaturesItShows` | `senses` and `features` (M11 N4): percipientExistsDistance5000 sight with colour, gloss, brightness; percipientExistsDistance100 with sound and smell, without hardness; examine by touch the four features of touch; examine by taste none |
 | `anUnknownEvent_anUnknownSense_andTwice_areNamed` | unknown event type, sense taste, a sense twice, an event twice are named by line; the first line of an event stays |
 | `fileRowsCatalog_givesTheSameSenses` | file → rows → catalog: no problems, the same event types and senses |
 
@@ -864,7 +864,7 @@ The two sources of the generated event influence rules: `event_situations.csv` (
 |---|---|
 | `generate_writesOneRulePerType_andClearsTheStoreFirst` | 100 rules with 474 entries, 1 fallback, each with its own type; an old entry is gone |
 | `typeT_getsCharacterTPlusOne` | type 0 farmer, 77 character 78, 98 night watchman |
-| `sleepAndEat_comeFirst_atTheIdealOfTheCharacter` | farmer `tiredness >= 7000`, `hunger >= 6000` (as before); alchemist `tiredness >= 9000`; starving refugee `hunger >= 9500`; modes sleep 1, eat 3 |
+| `sleepAndEat_comeFirst_atTheIdealOfTheCharacter` | farmer `tiredness >= 7000`, `hunger >= 6000` (as before); alchemist `tiredness >= 9000`; starving refugee `hunger >= 9500`; modes sleep 111, eat 113 (since 2026-12-16) |
 | `sleepLasts_theSleepHoursOfTheCharacter_eatingStays18Minutes` | farmer 8 h, mad prophet 6 h, paralysed old man 10 h; eating 1080000 for all |
 | `farmer_powerHigh_runs_inHisDirection` | power `+` → `power >= 6650`, run (move 12, 5 s), direction `(5.00,0.00,0)` |
 | `maid_fourPronouncedLevels_theFirstThreeInTheOrderOfTheAttributes` | courage `-` → sneak, morals `+` → sayNormal (no direction), materialism `-` → sayWhisper; spirituality `+` is the fourth and left out |

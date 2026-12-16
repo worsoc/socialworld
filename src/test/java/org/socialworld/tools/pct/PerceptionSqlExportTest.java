@@ -45,7 +45,7 @@ public class PerceptionSqlExportTest {
 
   @Test
   void everyRow_isLoadedLikeThePoolDoesIt() {
-    Matcher row = Pattern.compile("\\(508,(\\d+),'(.*?)'\\)\\s*[,;]").matcher(PerceptionSqlFile.createContent());
+    Matcher row = Pattern.compile("\\(" + EventType.percipientExistsDistance5000.getIndex() + ",(\\d+),'(.*?)'\\)\\s*[,;]").matcher(PerceptionSqlFile.createContent());
     int countRows = 0;
 
     while (row.find()) {

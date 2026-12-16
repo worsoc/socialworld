@@ -45,172 +45,183 @@ public enum EventType {
 //EventToCauser	(event with influence to causer itself)
 //////////////////////////////////////////////////////////////////////
 
-	selfSleep(1), selfDrink(2), selfEat(3), selfPiss(4), selfShit(5), 	
+	selfSleep(79), selfDrink(80), selfEat(81), selfPiss(82), selfShit(83), 	
 	
-	selfMoveWalk(8), selfMoveRun(9), selfMoveSneak(10), selfMoveJump(11), selfMoveSwim(12), selfMoveFly(13),
+	selfMoveWalk(1), selfMoveRun(2), selfMoveSneak(3), selfMoveJump(4), selfMoveSwim(5), selfMoveFly(6),
 	
-	selfExamineByLook(16), selfExamineBySmell(17), selfExamineByTaste(18), selfExamineByTouch(19),
+	selfExamineByLook(11), selfExamineBySmell(12), selfExamineByTaste(13), selfExamineByTouch(14),
 	
-	selfTouchByHand(24), selfTouchByFoot(25),
+	selfTouchByHand(17), selfTouchByFoot(18),
 	
-	selfInventoryTake(32), selfInventoryDrop(33), selfInventorySwitch(34), selfInventorySet(35), selfInventoryGet(36),
+	selfInventoryTake(21), selfInventoryDrop(22), selfInventorySwitch(23), selfInventorySet(24), selfInventoryGet(25),
 	
-	selfHandleItemUse2(40), selfHandleItemUseLeft(41), selfHandleItemUseRight(42), selfHandleItemAddRtoL(43), selfHandleItemAddLtoR(44), selfHandleItemPull(45), selfHandleItemPush(46),
+	selfHandleItemUse2(31), selfHandleItemUseLeft(32), selfHandleItemUseRight(33), selfHandleItemAddRtoL(34), selfHandleItemAddLtoR(35), selfHandleItemPull(36), selfHandleItemPush(37),
 	
-	selfWeaponLeftStab(48), selfWeaponLeftStroke(49), selfWeaponLeftBackhand(50), selfWeaponRightStab(51), selfWeaponRightStroke(52), selfWeaponRightBackhand(53), selfWeaponClub(54),
+	selfWeaponLeftStab(41), selfWeaponLeftStroke(42), selfWeaponLeftBackhand(43), selfWeaponRightStab(44), selfWeaponRightStroke(45), selfWeaponRightBackhand(46), selfWeaponClub(47),
 
-	selfPunchLeftFistStraight(56), selfPunchLeftFistSideways(57), selfPunchLeftFistUpward(58), selfPunchRightFistStraight(59), selfPunchRightFistSideways(60), selfPunchRightFistUpward(61),
+	selfPunchLeftFistStraight(50), selfPunchLeftFistSideways(51), selfPunchLeftFistUpward(52), selfPunchRightFistStraight(53), selfPunchRightFistSideways(54), selfPunchRightFistUpward(55),
 	
-	selfListenToStatement(64), selfListenToQuestion(65), selfListenToInstruction(66), selfUnderstand(67), 
+	selfListenToStatement(60), selfListenToQuestion(61), selfListenToInstruction(62), selfUnderstand(63), 
 	
-	selfAskNormal(72), selfAskScream(73), selfAskWhisper(74), selfAnswerNormal(75), selfAnswerScream(76), selfAnswerWhisper(77), 
+	selfAskNormal(66), selfAskScream(67), selfAskWhisper(68), selfAnswerNormal(69), selfAnswerScream(70), selfAnswerWhisper(71), 
 	
-	selfSayNormal(80), selfSayScream(81), selfSayWhisper(82),
+	selfSayNormal(74), selfSayScream(75), selfSayWhisper(76),
 
 //////////////////////////////////////////////////////////////////////
 //EventToTargets	(event with influence to explicit involved objects (targets, items ...)
 //////////////////////////////////////////////////////////////////////
 	
-	/*targetSleep(129),*/ targetDrink(130), targetEat(131), /*targetPiss(132), targetShit(133), */	
+	/*targetSleep(207),*/ targetDrink(208), targetEat(209), /*targetPiss(210), targetShit(211), */	
 	
-	/*targetMoveWalk(136), targetMoveRun(137), targetMoveSneak(138), targetMoveJump(139), targetMoveSwim(140), targetMoveFly(141), */
+	/*targetMoveWalk(129), targetMoveRun(130), targetMoveSneak(131), targetMoveJump(132), targetMoveSwim(133), targetMoveFly(134), */
 	
-	targetExamineByLook(144), targetExamineBySmell(145), targetExamineByTaste(146), targetExamineByTouch(147),
+	targetExamineByLook(139), targetExamineBySmell(140), targetExamineByTaste(141), targetExamineByTouch(142),
 	
-	targetTouchByHand(152), targetTouchByFoot(153),
+	targetTouchByHand(145), targetTouchByFoot(146),
 	
-	targetInventoryTake(160), targetInventoryDrop(161), targetInventorySwitch(162), targetInventorySet(163), targetInventoryGet(164),
+	targetInventoryTake(149), targetInventoryDrop(150), targetInventorySwitch(151), targetInventorySet(152), targetInventoryGet(153),
 	
-	targetHandleItemUse2(168), targetHandleItemUseLeft(169), targetHandleItemUseRight(170), targetHandleItemAddRtoL(171), targetHandleItemAddLtoR(172), targetHandleItemPull(173),targetHandleItemPush(174),
+	targetHandleItemUse2(159), targetHandleItemUseLeft(160), targetHandleItemUseRight(161), targetHandleItemAddRtoL(162), targetHandleItemAddLtoR(163), targetHandleItemPull(164),targetHandleItemPush(165),
 	
-	targetWeaponLeftStab(176), targetWeaponLeftStroke(177), targetWeaponLeftBackhand(178), targetWeaponRightStab(179), targetWeaponRightStroke(180), targetWeaponRightBackhand(181), targetWeaponClub(182),
+	targetWeaponLeftStab(169), targetWeaponLeftStroke(170), targetWeaponLeftBackhand(171), targetWeaponRightStab(172), targetWeaponRightStroke(173), targetWeaponRightBackhand(174), targetWeaponClub(175),
 
-	targetPunchLeftFistStraight(184),  targetPunchLeftFistSideways(185), targetPunchLeftFistUpward(186), targetPunchRightFistStraight(187),  targetPunchRightFistSideways(188), targetPunchRightFistUpward(189),
+	targetPunchLeftFistStraight(178),  targetPunchLeftFistSideways(179), targetPunchLeftFistUpward(180), targetPunchRightFistStraight(181),  targetPunchRightFistSideways(182), targetPunchRightFistUpward(183),
 
-	/*targetListenToStatement(192), targetListenToQuestion(193), targetListenToInstruction(194), targetUnderstand(195),*/
+	/*targetListenToStatement(188), targetListenToQuestion(189), targetListenToInstruction(190), targetUnderstand(191),*/
 	
-	targetAskNormal(200), targetAskScream(201), targetAskWhisper(202), targetAnswerNormal(203), targetAnswerScream(204), targetAnswerWhisper(205),
+	targetAskNormal(194), targetAskScream(195), targetAskWhisper(196), targetAnswerNormal(197), targetAnswerScream(198), targetAnswerWhisper(199),
 	
-	/*targetSayNormal(208), targetSayScream(209), targetSayWhisper(210),*/
+	/*targetSayNormal(202), targetSayScream(203), targetSayWhisper(204),*/
 
 //////////////////////////
 //EventToCandidates	
 //////////////////////////
 
-	candidatesSleep(257), candidatesDrink(258), candidatesEat(259), candidatesPiss(260), candidatesShit(261), 	
+	candidatesSleep(335), candidatesDrink(336), candidatesEat(337), candidatesPiss(338), candidatesShit(339), 	
 	
-	candidatesMoveWalk(264), candidatesMoveRun(265), candidatesMoveSneak(266), candidatesMoveJump(267), candidatesMoveSwim(268), candidatesMoveFly(269),
+	candidatesMoveWalk(257), candidatesMoveRun(258), candidatesMoveSneak(259), candidatesMoveJump(260), candidatesMoveSwim(261), candidatesMoveFly(262),
 	
-	candidatesExamineByLook(272), candidatesExamineBySmell(273), candidatesExamineByTaste(274), candidatesExamineByTouch(275),
+	candidatesExamineByLook(267), candidatesExamineBySmell(268), candidatesExamineByTaste(269), candidatesExamineByTouch(270),
 	
-	candidatesTouchByHand(280), candidatesTouchByFoot(281),
+	candidatesTouchByHand(273), candidatesTouchByFoot(274),
 	
-	candidatesInventoryTake(288), candidatesInventoryDrop(289), candidatesInventorySwitch(290), candidatesInventorySet(291), candidatesInventoryGet(292),
+	candidatesInventoryTake(277), candidatesInventoryDrop(278), candidatesInventorySwitch(279), candidatesInventorySet(280), candidatesInventoryGet(281),
 	
-	candidatesHandleItemUse2(296), candidatesHandleItemUseLeft(297), candidatesHandleItemUseRight(298), candidatesHandleItemAddRtoL(299), candidatesHandleItemAddLtoR(300), candidatesHandleItemPull(301),candidatesHandleItemPush(302),
+	candidatesHandleItemUse2(287), candidatesHandleItemUseLeft(288), candidatesHandleItemUseRight(289), candidatesHandleItemAddRtoL(290), candidatesHandleItemAddLtoR(291), candidatesHandleItemPull(292),candidatesHandleItemPush(293),
 	
-	candidatesWeaponLeftStab(304), candidatesWeaponLeftStroke(305), candidatesWeaponLeftBackhand(306), candidatesWeaponRightStab(307), candidatesWeaponRightStroke(308), candidatesWeaponRightBackhand(309), candidatesWeaponClub(310),
+	candidatesWeaponLeftStab(297), candidatesWeaponLeftStroke(298), candidatesWeaponLeftBackhand(299), candidatesWeaponRightStab(300), candidatesWeaponRightStroke(301), candidatesWeaponRightBackhand(302), candidatesWeaponClub(303),
 	
-	candidatesPunchLeftFistStraight(312),  candidatesPunchLeftFistSideways(313), candidatesPunchLeftFistUpward(314), candidatesPunchRightFistStraight(315),  candidatesPunchRightFistSideways(316), candidatesPunchRightFistUpward(317),
+	candidatesPunchLeftFistStraight(306),  candidatesPunchLeftFistSideways(307), candidatesPunchLeftFistUpward(308), candidatesPunchRightFistStraight(309),  candidatesPunchRightFistSideways(310), candidatesPunchRightFistUpward(311),
 	
-/*	candidatesListenToStatement(320), candidatesListenToQuestion(321), candidatesListenToInstruction(322), candidatesUnderstand(323),*/
+/*	candidatesListenToStatement(316), candidatesListenToQuestion(317), candidatesListenToInstruction(318), candidatesUnderstand(319),*/
 
-/*	candidatesAskNormal(328), candidatesAskScream(329), candidatesAskWhisper(330), candidatesAnswerNormal(331), candidatesAnswerScream(332), candidatesAnswerWhisper(333),*/
+/*	candidatesAskNormal(322), candidatesAskScream(323), candidatesAskWhisper(324), candidatesAnswerNormal(325), candidatesAnswerScream(326), candidatesAnswerWhisper(327),*/
 	
-	candidatesSayNormal(336), candidatesSayScream(337), candidatesSayWhisper(338),
+	candidatesSayNormal(330), candidatesSayScream(331), candidatesSayWhisper(332),
 
 //////////////////////////
 //EventToPercipient	
 //////////////////////////
 
-	   percipientSleep(385, EventPriority.AMBIENT), 
-	    percipientDrink(386, EventPriority.DYNAMIC), 
-	    percipientEat(387, EventPriority.DYNAMIC), 
-	    percipientPiss(388, EventPriority.AMBIENT), 
-	    percipientShit(389, EventPriority.AMBIENT),     
+	   percipientSleep(463, EventPriority.AMBIENT), 
+	    percipientDrink(464, EventPriority.DYNAMIC), 
+	    percipientEat(465, EventPriority.DYNAMIC), 
+	    percipientPiss(466, EventPriority.AMBIENT), 
+	    percipientShit(467, EventPriority.AMBIENT),     
 
-	    percipientMoveWalk(392, EventPriority.AMBIENT), // Zu AMBIENT verschoben für maximale Entlastung
-	    percipientMoveRun(393, EventPriority.DYNAMIC), 
-	    percipientMoveSneak(394, EventPriority.DYNAMIC), 
-	    percipientMoveJump(395, EventPriority.DYNAMIC), 
-	    percipientMoveSwim(396, EventPriority.DYNAMIC), 
-	    percipientMoveFly(397, EventPriority.DYNAMIC),
+	    percipientMoveWalk(385, EventPriority.AMBIENT), // Zu AMBIENT verschoben für maximale Entlastung
+	    percipientMoveRun(386, EventPriority.DYNAMIC), 
+	    percipientMoveSneak(387, EventPriority.DYNAMIC), 
+	    percipientMoveJump(388, EventPriority.DYNAMIC), 
+	    percipientMoveSwim(389, EventPriority.DYNAMIC), 
+	    percipientMoveFly(390, EventPriority.DYNAMIC),
 
-	    percipientExamineByLook(400, EventPriority.DYNAMIC), 
-	    percipientExamineBySmell(401, EventPriority.DYNAMIC), 
-	    percipientExamineByTaste(402, EventPriority.DYNAMIC), 
-	    percipientExamineByTouch(403, EventPriority.DYNAMIC),
+	    percipientExamineByLook(395, EventPriority.DYNAMIC), 
+	    percipientExamineBySmell(396, EventPriority.DYNAMIC), 
+	    percipientExamineByTaste(397, EventPriority.DYNAMIC), 
+	    percipientExamineByTouch(398, EventPriority.DYNAMIC),
 
-	    percipientTouchByHand(408, EventPriority.DYNAMIC), 
-	    percipientTouchByFoot(409, EventPriority.DYNAMIC),
+	    percipientTouchByHand(401, EventPriority.DYNAMIC), 
+	    percipientTouchByFoot(402, EventPriority.DYNAMIC),
 
-	    percipientInventoryTake(416, EventPriority.DYNAMIC), 
-	    percipientInventoryDrop(417, EventPriority.DYNAMIC), 
-	    percipientInventorySwitch(418, EventPriority.DYNAMIC), 
-	    percipientInventorySet(419, EventPriority.DYNAMIC), 
-	    percipientInventoryGet(420, EventPriority.DYNAMIC),
+	    percipientInventoryTake(405, EventPriority.DYNAMIC), 
+	    percipientInventoryDrop(406, EventPriority.DYNAMIC), 
+	    percipientInventorySwitch(407, EventPriority.DYNAMIC), 
+	    percipientInventorySet(408, EventPriority.DYNAMIC), 
+	    percipientInventoryGet(409, EventPriority.DYNAMIC),
 
-	    percipientHandleItemUse2(424, EventPriority.DYNAMIC), 
-	    percipientHandleItemUseLeft(425, EventPriority.DYNAMIC), 
-	    percipientHandleItemUseRight(426, EventPriority.DYNAMIC), 
-	    percipientHandleItemAddRtoL(427, EventPriority.DYNAMIC), 
-	    percipientHandleItemAddLtoR(428, EventPriority.DYNAMIC), 
-	    percipientHandleItemPull(429, EventPriority.DYNAMIC),
-	    percipientHandleItemPush(430, EventPriority.DYNAMIC),
+	    percipientHandleItemUse2(415, EventPriority.DYNAMIC), 
+	    percipientHandleItemUseLeft(416, EventPriority.DYNAMIC), 
+	    percipientHandleItemUseRight(417, EventPriority.DYNAMIC), 
+	    percipientHandleItemAddRtoL(418, EventPriority.DYNAMIC), 
+	    percipientHandleItemAddLtoR(419, EventPriority.DYNAMIC), 
+	    percipientHandleItemPull(420, EventPriority.DYNAMIC),
+	    percipientHandleItemPush(421, EventPriority.DYNAMIC),
 
-	    percipientWeaponLeftStab(432, EventPriority.CRITICAL), 
-	    percipientWeaponLeftStroke(433, EventPriority.CRITICAL), 
-	    percipientWeaponLeftBackhand(434, EventPriority.CRITICAL), 
-	    percipientWeaponRightStab(435, EventPriority.CRITICAL), 
-	    percipientWeaponRightStroke(436, EventPriority.CRITICAL), 
-	    percipientWeaponRightBackhand(437, EventPriority.CRITICAL), 
-	    percipientWeaponClub(438, EventPriority.CRITICAL),
+	    percipientWeaponLeftStab(425, EventPriority.CRITICAL), 
+	    percipientWeaponLeftStroke(426, EventPriority.CRITICAL), 
+	    percipientWeaponLeftBackhand(427, EventPriority.CRITICAL), 
+	    percipientWeaponRightStab(428, EventPriority.CRITICAL), 
+	    percipientWeaponRightStroke(429, EventPriority.CRITICAL), 
+	    percipientWeaponRightBackhand(430, EventPriority.CRITICAL), 
+	    percipientWeaponClub(431, EventPriority.CRITICAL),
 
-	    percipientPunchLeftFistStraight(440, EventPriority.CRITICAL),  
-	    percipientPunchLeftFistSideways(441, EventPriority.CRITICAL), 
-	    percipientPunchLeftFistUpward(442, EventPriority.CRITICAL), 
-	    percipientPunchRightFistStraight(443, EventPriority.CRITICAL),  
-	    percipientPunchRightFistSideways(444, EventPriority.CRITICAL), 
-	    percipientPunchRightFistUpward(445, EventPriority.CRITICAL),
+	    percipientPunchLeftFistStraight(434, EventPriority.CRITICAL),  
+	    percipientPunchLeftFistSideways(435, EventPriority.CRITICAL), 
+	    percipientPunchLeftFistUpward(436, EventPriority.CRITICAL), 
+	    percipientPunchRightFistStraight(437, EventPriority.CRITICAL),  
+	    percipientPunchRightFistSideways(438, EventPriority.CRITICAL), 
+	    percipientPunchRightFistUpward(439, EventPriority.CRITICAL),
 
-	    percipientAskNormal(456, EventPriority.DYNAMIC), 
-	    percipientAskScream(457, EventPriority.CRITICAL), 
-	    percipientAskWhisper(458, EventPriority.DYNAMIC), 
-	    percipientAnswerNormal(459, EventPriority.DYNAMIC), 
-	    percipientAnswerScream(460, EventPriority.CRITICAL), 
-	    percipientAnswerWhisper(461, EventPriority.DYNAMIC),
+	    percipientAskNormal(450, EventPriority.DYNAMIC), 
+	    percipientAskScream(451, EventPriority.CRITICAL), 
+	    percipientAskWhisper(452, EventPriority.DYNAMIC), 
+	    percipientAnswerNormal(453, EventPriority.DYNAMIC), 
+	    percipientAnswerScream(454, EventPriority.CRITICAL), 
+	    percipientAnswerWhisper(455, EventPriority.DYNAMIC),
 	    
-	    percipientExistsDistance100000(506, EventPriority.AMBIENT),
-	    percipientExistsDistance10000(507, EventPriority.AMBIENT),
-	    percipientExistsDistance5000(508, EventPriority.AMBIENT),
-	    percipientExistsDistance2000(509, EventPriority.AMBIENT),
-	    percipientExistsDistance1000(510, EventPriority.AMBIENT),
-	    percipientExistsDistance100(511, EventPriority.AMBIENT),
+	// the presence of an object (perception, not an action, so no general event type): own block 512..527
+	// above the percipient block (action numbering concept, 2026-12-16)
+	    percipientExistsDistance100000(512, EventPriority.AMBIENT),
+	    percipientExistsDistance10000(513, EventPriority.AMBIENT),
+	    percipientExistsDistance5000(514, EventPriority.AMBIENT),
+	    percipientExistsDistance2000(515, EventPriority.AMBIENT),
+	    percipientExistsDistance1000(516, EventPriority.AMBIENT),
+	    percipientExistsDistance100(517, EventPriority.AMBIENT),
 
 //////////////////////////////////////////////////////////////////////
-//technical events (movement concept 2026-11-19, own block 512..527 since 2026-11-20): outside all
+//technical events (movement concept 2026-11-19, own block since 2026-11-20, 528..543 since 2026-12-16): outside all
 //categories and outside MAX_EVENT_TYPE (no event influence, reaction or perception, so no entry in the
 //pools), never through the EventMaster, only for the PositionCalculator (bypass)
 //////////////////////////////////////////////////////////////////////
 
-	positionStep(512),
-	activeMoveStop(513),
+	positionStep(528),
+	activeMoveStop(529),
 	// a carried object takes the position of its carrier plus the offset (connection carried, 2026-11-23)
-	followCarrier(514),
+	followCarrier(530),
 	// a meal is over: what is in the mouth is eaten up (inventory concept V6, 2026-11-23)
-	eatUp(515),
+	eatUp(531),
 	// the object is set on the ground: z = the height of the ground, at the start (ground concept H2b, 2026-12-01)
-	placeOnGround(516);
+	placeOnGround(532);
 
 	
 	
 	
-	/** end of the event types of the simulation (the four categories); the pools have this size */
-	public static final int MAX_EVENT_TYPE =  512;
+	/*
+	 * Numbering (action numbering concept, 2026-12-16): index = base of the view + index of the general event type
+	 * (EventTypeGeneral 1..127): self 0, target 128, candidates 256, percipient 384. The percipientExists… events
+	 * have their own block 512..527, the technical events 528..543.
+	 */
+	/** first index of the percipientExists… events */
+	public static final int EXISTS_FIRST = 512;
+	/** end (exclusive) of the percipientExists… events: 16 places, 512..527 */
+	public static final int EXISTS_END = 528;
+	/** end of the event types of the simulation (the four views and the exists block); the pools have this size */
+	public static final int MAX_EVENT_TYPE =  528;
 	/** first index of the technical event types (2026-11-20) */
-	public static final int TECHNICAL_FIRST = 512;
-	/** end (exclusive) of the technical event types: 16 places, 512..527 */
-	public static final int TECHNICAL_END = 528;
+	public static final int TECHNICAL_FIRST = 528;
+	/** end (exclusive) of the technical event types: 16 places, 528..543 */
+	public static final int TECHNICAL_END = 544;
 
 	private static final java.util.Map<String, EventType> NAME_CACHE;
 	private static final java.util.Map<Integer, EventType> INDEX_CACHE;
@@ -317,7 +328,8 @@ public enum EventType {
 	
 	public boolean isEventToPercipient() {
 		
-		if (this.index > 384  && this.index < MAX_EVENT_TYPE) {
+		// the percipient block 385..511 and the exists block 512..527
+		if (this.index > 384  && this.index < EXISTS_END) {
 			return true;
 		}
 		else {
@@ -328,66 +340,170 @@ public enum EventType {
 	/**
 	 * Technical event types (movement concept 2026-11-19) have no meaning in the simulation:
 	 * no event influence, no reaction, no perception. They only drive the PositionCalculator.
-	 * They have their own block 512..527 (TECHNICAL_FIRST .. TECHNICAL_END), outside MAX_EVENT_TYPE.
+	 * They have their own block 528..543 (TECHNICAL_FIRST .. TECHNICAL_END), outside MAX_EVENT_TYPE.
 	 */
 	public boolean isTechnical() {
 		return this.index >= TECHNICAL_FIRST && this.index < TECHNICAL_END;
 	}
 
-	/** The own move of the causer: selfMoveWalk(8) ... selfMoveFly(13). */
 	/** @return true for the events of the own inventory: take, drop, switch, set, get (inventory concept V4) */
 	public boolean isSelfInventory() {
 		return this == selfInventoryTake || this == selfInventoryDrop || this == selfInventorySwitch
 				|| this == selfInventorySet || this == selfInventoryGet;
 	}
 
+	/*
+	 * The following checks go by the general event type and the view (self, target, candidates, percipient),
+	 * not by number ranges, so they do not depend on the numbering of the event types (action numbering
+	 * concept, step 2, 2026-12-16).
+	 */
+
+	private EventTypeGeneral general() {
+		return EventTypeGeneral.getGeneralEventType(this);
+	}
+
+	/** @return true for the general event types of moving: walk, run, sneak, jump, swim, fly */
+	private static boolean isMove(EventTypeGeneral etg) {
+		switch (etg) {
+		case moveWalk:
+		case moveRun:
+		case moveSneak:
+		case moveJump:
+		case moveSwim:
+		case moveFly:
+			return true;
+		default:
+			return false;
+		}
+	}
+
+	/** @return true for the general event types of a weapon blow */
+	private static boolean isWeapon(EventTypeGeneral etg) {
+		switch (etg) {
+		case weaponLeftStab:
+		case weaponLeftStroke:
+		case weaponLeftBackhand:
+		case weaponRightStab:
+		case weaponRightStroke:
+		case weaponRightBackhand:
+		case weaponClub:
+			return true;
+		default:
+			return false;
+		}
+	}
+
+	/** @return true for the general event types of a punch */
+	private static boolean isPunch(EventTypeGeneral etg) {
+		switch (etg) {
+		case punchLeftFistStraight:
+		case punchLeftFistSideways:
+		case punchLeftFistUpward:
+		case punchRightFistStraight:
+		case punchRightFistSideways:
+		case punchRightFistUpward:
+			return true;
+		default:
+			return false;
+		}
+	}
+
+	/** @return true for the general event types of the inventory: take, drop, switch, set, get */
+	private static boolean isInventory(EventTypeGeneral etg) {
+		switch (etg) {
+		case inventoryTake:
+		case inventoryDrop:
+		case inventorySwitch:
+		case inventorySet:
+		case inventoryGet:
+			return true;
+		default:
+			return false;
+		}
+	}
+
+	/** @return true for the general event types of handling items: use, combine, pull, push */
+	private static boolean isHandleItem(EventTypeGeneral etg) {
+		switch (etg) {
+		case handleItemUse2:
+		case handleItemUseLeft:
+		case handleItemUseRight:
+		case handleItemAddRtoL:
+		case handleItemAddLtoR:
+		case handleItemPull:
+		case handleItemPush:
+			return true;
+		default:
+			return false;
+		}
+	}
+
+	/** @return true for the general event types of the bodily functions: sleep, drink, eat, piss, shit */
+	private static boolean isBodilyFunction(EventTypeGeneral etg) {
+		switch (etg) {
+		case sleep:
+		case drink:
+		case eat:
+		case piss:
+		case shit:
+			return true;
+		default:
+			return false;
+		}
+	}
+
+	/** @return true for the general event types of examining: by look, smell, taste, touch */
+	private static boolean isExamine(EventTypeGeneral etg) {
+		switch (etg) {
+		case examineByLook:
+		case examineBySmell:
+		case examineByTaste:
+		case examineByTouch:
+			return true;
+		default:
+			return false;
+		}
+	}
+
+	/** The own move of the causer: selfMoveWalk ... selfMoveFly. */
 	public boolean isSelfMove() {
-		return this.index >= 8 && this.index <= 13;
+		return isEventToCauserItself() && isMove(general());
 	}
 
-	/** A move seen by the candidates nearby: candidatesMoveWalk(264) ... candidatesMoveFly(269). */
+	/** A move seen by the candidates nearby: candidatesMoveWalk ... candidatesMoveFly. */
 	public boolean isCandidatesMove() {
-		return this.index >= 264 && this.index <= 269;
+		return isEventToCandidates() && isMove(general());
 	}
 
-	/** A blow that reaches the candidates in its cone: candidatesWeapon…(304-310), candidatesPunch…(312-317). */
+	/** A blow that reaches the candidates in its cone: candidatesWeapon… and candidatesPunch…. */
 	public boolean isCandidatesBlow() {
-		return isCandidatesWeapon() || (this.index >= 312 && this.index <= 317);
+		return isCandidatesWeapon() || (isEventToCandidates() && isPunch(general()));
 	}
 
-	/** A weapon blow that reaches the candidates: candidatesWeaponLeftStab(304) ... candidatesWeaponClub(310). */
+	/** A weapon blow that reaches the candidates: candidatesWeaponLeftStab ... candidatesWeaponClub. */
 	public boolean isCandidatesWeapon() {
-		return this.index >= 304 && this.index <= 310;
+		return isEventToCandidates() && isWeapon(general());
 	}
 
 	public boolean isRelevantForChangingPosition() {
 		
-		// selfSleep(1): sleeping sets both velocities to 0 (movement concept G4)
-		if (this.index == 1) return true;
+		// selfSleep: sleeping sets both velocities to 0 (movement concept G4)
+		if (this == selfSleep) return true;
 		
-		// selfMoveWalk(8), selfMoveRun(9), selfMoveSneak(10), selfMoveJump(11), selfMoveSwim(12), selfMoveFly(13),
-		if (this.index >= 8 && this.index <= 13) return true;
+		// the own move: selfMoveWalk ... selfMoveFly
+		if (isSelfMove()) return true;
 		
-		// targetInventoryTake(160), targetInventoryDrop(161), targetInventorySwitch(162), targetInventorySet(163), targetInventoryGet(164),
-		if (this.index >= 160 && this.index <= 164) return true;
+		// the target of taking, dropping, switching, setting, getting, and of handling items
+		if (isEventToTarget()) {
+			EventTypeGeneral etg = general();
+			if (isInventory(etg) || isHandleItem(etg)) return true;
+		}
 		
-		// targetHandleItemUse2(168), targetHandleItemUseLeft(169), targetHandleItemUseRight(170), targetHandleItemAddRtoL(171), targetHandleItemAddLtoR(172), targetHandleItemPull(173),targetHandleItemPush(174),
-		if (this.index >= 168 && this.index <= 174) return true;
-		
-		// targetWeapon…(176-182) and targetPunch…(184-189) do not push since 2026-11-20 (P3, B4): only the
+		// targetWeapon… and targetPunch… do not push since 2026-11-20 (P3, B4): only the
 		// candidates event of a blow pushes, else a target in the cone would be pushed twice
-
 		
-		
-		// candidatesMoveWalk(264), candidatesMoveRun(265), candidatesMoveSneak(266), candidatesMoveJump(267), candidatesMoveSwim(268), candidatesMoveFly(269),
-		if (this.index >= 264 && this.index <= 269) return true;
-
-		// candidatesWeaponLeftStab(304), candidatesWeaponLeftStroke(305), candidatesWeaponLeftBackhand(306), candidatesWeaponRightStab(307), candidatesWeaponRightStroke(308), candidatesWeaponRightBackhand(309), candidatesWeaponClub(310),
-		if (this.index >= 304 && this.index <= 310) return true;
-		
-		// candidatesPunchLeftFistStraight(312),  candidatesPunchLeftFistSideways(313), candidatesPunchLeftFistUpward(314), candidatesPunchRightFistStraight(315),  candidatesPunchRightFistSideways(316), candidatesPunchRightFistUpward(317),
-		if (this.index >= 312 && this.index <= 317) return true;
-		
+		// candidates of a move and of a blow (weapon or punch)
+		if (isCandidatesMove() || isCandidatesBlow()) return true;
 				
 		return false;
 	}
@@ -511,37 +627,43 @@ public enum EventType {
 	
 	public boolean isRelevantForEffectiveCheck() {
 		
-		// pull and push with effective check
-		if (this.index == 173 || this.index == 174) return true;
-		// touch with effective check
-		if (this.index == 152 || this.index == 153) return true;
-		// talk with effective check
-		if (this.index >= 200 && this.index <= 205) return true;
+		EventTypeGeneral etg = general();
 		
-		// the following with noeffective check
-		// all events to causer itself
-		if (this.index <= 128) return false;
-		// all events to percipients
-		if (this.index >= 385 && this.index <= 511) return false;
-		// all events to explicit targets (instead defined above)  (there is no check needed, because there IS!!! an effect (it's an event to target !!!) 
-		if (this.index >= 129 && this.index <= 256) return false;
-		// there are no candidates for body functions
-		if (this.index >= 257 && this.index <= 263) return false;
-		// there are no candidates for examine actions
-		if (this.index >= 272 & this.index <= 279) return false;
-		// there are no percipients for hearing
-		if (this.index >= 448 & this.index <= 455) return false;
-		// there are no percipients for saying (because every percipient is a candidate)
-		if (this.index >= 464 & this.index <= 471) return false;
-
-		// the rest with effective check
-		// nearly all events to candidates
+		// events to explicit targets: no check needed, there IS an effect (it is an event to the target),
+		// except pull and push, touch and talk, which are checked
+		if (isEventToTarget()) {
+			switch (etg) {
+			case handleItemPull:
+			case handleItemPush:
+			case touchByHand:
+			case touchByFoot:
+			case askNormal:
+			case askScream:
+			case askWhisper:
+			case answerNormal:
+			case answerScream:
+			case answerWhisper:
+				return true;
+			default:
+				return false;
+			}
+		}
+		
+		// no check: nothing, all events to the causer itself, all events to percipients (with the
+		// percipientExists… events)
+		if (this == nothing || isEventToCauserItself() || isEventToPercipient()) return false;
+		
+		// candidates: no candidates for bodily functions and examine actions, all others are checked
+		if (isEventToCandidates()) return !(isBodilyFunction(etg) || isExamine(etg));
+		
+		// the technical events (outside the four views) answer true as before; they never reach the
+		// EventMaster, which is the only one asking
 		return true;
 		
 	}
 	
 	public boolean isLetMeBePerceivedEvent() {
-		return this.index >= 506;
+		return this.index >= EXISTS_FIRST && this.index < EXISTS_END;
 	}
 
 	public float getEffectDistance() {
@@ -819,35 +941,3 @@ public enum EventType {
 	}
 
 }
-
-/*	vormals vor Einführugn der EventPriority im Konstruktor
-percipientSleep(385), percipientDrink(386), percipientEat(387), percipientPiss(388), percipientShit(389), 	
-
-percipientMoveWalk(392), percipientMoveRun(393), percipientMoveSneak(394), percipientMoveJump(395), percipientMoveSwim(396), percipientMoveFly(397),
-
-percipientExamineByLook(400), percipientExamineBySmell(401), percipientExamineByTaste(402), percipientExamineByTouch(403),
-
-percipientTouchByHand(408), percipientTouchByFoot(409),
-
-percipientInventoryTake(416), percipientInventoryDrop(417), percipientInventorySwitch(418), percipientInventorySet(419), percipientInventoryGet(420),
-
-percipientHandleItemUse2(424), percipientHandleItemUseLeft(425), percipientHandleItemUseRight(426), percipientHandleItemAddRtoL(427), percipientHandleItemAddLtoR(428), percipientHandleItemPull(429),percipientHandleItemPush(430),
-
-percipientWeaponLeftStab(432), percipientWeaponLeftStroke(433), percipientWeaponLeftBackhand(434), percipientWeaponRightStab(435), percipientWeaponRightStroke(436), percipientWeaponRightBackhand(437), percipientWeaponClub(438),
-
-percipientPunchLeftFistStraight(440),  percipientPunchLeftFistSideways(441), percipientPunchLeftFistUpward(442), percipientPunchRightFistStraight(443),  percipientPunchRightFistSideways(444), percipientPunchRightFistUpward(445),
-
-//percipientListenToStatement(448), percipientListenToQuestion(449), percipientListenToInstruction(450), percipientUnderstand(451),
-
-percipientAskNormal(456), percipientAskScream(457), percipientAskWhisper(458), percipientAnswerNormal(459), percipientAnswerScream(460), percipientAnswerWhisper(461),
-
-//percipientSayNormal(464), percipientSayScream(465), percipientSayWhisper(466), 
-
-percipientExistsDistance100000(506),
-percipientExistsDistance10000(507),
-percipientExistsDistance5000(508),
-percipientExistsDistance2000(509),
-percipientExistsDistance1000(510),
-percipientExistsDistance100(511);
-*/	
-

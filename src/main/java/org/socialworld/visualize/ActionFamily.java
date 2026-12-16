@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -83,13 +84,12 @@ public enum ActionFamily {
 	}
 
 	/**
-	 * The modes are numbered by their type: mode index / 10 is the type index
-	 * (sleep 1 .. shit 5 bodilyFunction 0, walk 11 .. fly 16 move 1, .., sayNormal 101 .. sayWhisper 103 say 10).
+	 * Every mode names its type (ActionMode.getActionType(), since 2026-12-16).
 	 * @return the type of the mode, null for null and ignore
 	 */
 	static ActionType typeOf(ActionMode mode) {
 		if (mode == null || mode == ActionMode.ignore) return null;
-		return ActionType.getName(mode.getIndex() / 10);
+		return mode.getActionType();
 	}
 
 	/**

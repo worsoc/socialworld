@@ -230,7 +230,7 @@ public class PerceptionDescriptionComposerTest {
     assumeTrue(Files.exists(Paths.get(SQL_EPD)), SQL_EPD + " is not available");
 
     String sql = new String(Files.readAllBytes(Paths.get(SQL_EPD)), StandardCharsets.UTF_8);
-    Matcher row = Pattern.compile("\\(508," + perceptionType + ",'(.*?)'\\)\\s*[,;]").matcher(sql);
+    Matcher row = Pattern.compile("\\(" + EventType.percipientExistsDistance5000.getIndex() + "," + perceptionType + ",'(.*?)'\\)\\s*[,;]").matcher(sql);
     assertThat(row.find()).as("row " + perceptionType + " in " + SQL_EPD).isTrue();
     return row.group(1);
   }

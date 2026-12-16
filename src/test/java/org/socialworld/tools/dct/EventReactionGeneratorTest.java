@@ -53,7 +53,7 @@ public class EventReactionGeneratorTest {
   @Test
   void generate_writes540Rules_40PairsStayWithoutReaction() {
     InMemoryEventReactionStore store = new InMemoryEventReactionStore();
-    store.insert(337, 1, "old");
+    store.insert(EventType.candidatesSayScream.getIndex(), 1, "old");
 
     EventReactionGenerator.Result result = GENERATOR.generate(store);
 
@@ -63,7 +63,7 @@ public class EventReactionGeneratorTest {
     // per family: 6 styles × (8 × 1 + 8 × 2) + indifferent 8 × 1 + former 4 × 2 = 160
     assertThat(result.getCountEntries()).isEqualTo(800);
     assertThat(store.size()).isEqualTo(540);
-    assertThat(store.get(337, 1)).isNotEqualTo("old").startsWith("{");
+    assertThat(store.get(EventType.candidatesSayScream.getIndex(), 1)).isNotEqualTo("old").startsWith("{");
   }
 
   @Test

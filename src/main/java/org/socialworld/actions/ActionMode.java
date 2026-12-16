@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2014  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -33,51 +34,51 @@ import org.socialworld.core.EventTypeGeneral;
  */
 public enum ActionMode {
 	
-	ignore(0, EventTypeGeneral.nothing),
+	ignore(0, ActionType.ignore, EventTypeGeneral.nothing),
 	
-	// for ActionType bodilyFunction
-	sleep(1, EventTypeGeneral.sleep), drink(2, EventTypeGeneral.drink), eat(3, EventTypeGeneral.eat),
-	piss(4,EventTypeGeneral.piss), shit(5, EventTypeGeneral.shit), 	
+	// for ActionType bodilyFunction (111..115 since 2026-12-16: index / 10 = index of the type)
+	sleep(111, ActionType.bodilyFunction, EventTypeGeneral.sleep), drink(112, ActionType.bodilyFunction, EventTypeGeneral.drink), eat(113, ActionType.bodilyFunction, EventTypeGeneral.eat),
+	piss(114, ActionType.bodilyFunction, EventTypeGeneral.piss), shit(115, ActionType.bodilyFunction, EventTypeGeneral.shit), 	
 	
 	// for ActionType move
-	walk(11, EventTypeGeneral.moveWalk), run(12, EventTypeGeneral.moveRun), sneak(13, EventTypeGeneral.moveSneak), 
-	jump(14, EventTypeGeneral.moveJump), swim(15, EventTypeGeneral.moveSwim), fly(16, EventTypeGeneral.moveFly), 
+	walk(11, ActionType.move, EventTypeGeneral.moveWalk), run(12, ActionType.move, EventTypeGeneral.moveRun), sneak(13, ActionType.move, EventTypeGeneral.moveSneak), 
+	jump(14, ActionType.move, EventTypeGeneral.moveJump), swim(15, ActionType.move, EventTypeGeneral.moveSwim), fly(16, ActionType.move, EventTypeGeneral.moveFly), 
 
 	// for ActionType examine
-	look(21, EventTypeGeneral.examineByLook), smell(22, EventTypeGeneral.examineBySmell),
-	taste(23, EventTypeGeneral.examineByTaste), touch(24, EventTypeGeneral.examineByTouch),
+	look(21, ActionType.examine, EventTypeGeneral.examineByLook), smell(22, ActionType.examine, EventTypeGeneral.examineBySmell),
+	taste(23, ActionType.examine, EventTypeGeneral.examineByTaste), touch(24, ActionType.examine, EventTypeGeneral.examineByTouch),
 	
 	// for ActionType touch
-	hand(31, EventTypeGeneral.touchByHand), foot(32, EventTypeGeneral.touchByFoot),
+	hand(31, ActionType.touch, EventTypeGeneral.touchByHand), foot(32, ActionType.touch, EventTypeGeneral.touchByFoot),
 	
 	// for ActionType equip
-	takeItem(41, EventTypeGeneral.inventoryTake), dropItem(42, EventTypeGeneral.inventoryDrop), switchItemToOtherHand(43, EventTypeGeneral.inventorySwitch),
-	setItemToInventory(44, EventTypeGeneral.inventorySet), getItemFromInventory(45, EventTypeGeneral.inventoryGet),
+	takeItem(41, ActionType.equip, EventTypeGeneral.inventoryTake), dropItem(42, ActionType.equip, EventTypeGeneral.inventoryDrop), switchItemToOtherHand(43, ActionType.equip, EventTypeGeneral.inventorySwitch),
+	setItemToInventory(44, ActionType.equip, EventTypeGeneral.inventorySet), getItemFromInventory(45, ActionType.equip, EventTypeGeneral.inventoryGet),
 
 	// for ActionType handleItem
-	useTwoItems(51, EventTypeGeneral.handleItemUse2),	useItemLeftHand(52, EventTypeGeneral.handleItemUseLeft), useItemRightHand(53, EventTypeGeneral.handleItemUseRight),
-	combineItems_AddRightToLeft(54, EventTypeGeneral.handleItemAddRtoL), combineItems_AddLeftToRight(55, EventTypeGeneral.handleItemAddLtoR),
-	pull(56, EventTypeGeneral.handleItemPull), push(57, EventTypeGeneral.handleItemPush),
+	useTwoItems(51, ActionType.handleItem, EventTypeGeneral.handleItemUse2),	useItemLeftHand(52, ActionType.handleItem, EventTypeGeneral.handleItemUseLeft), useItemRightHand(53, ActionType.handleItem, EventTypeGeneral.handleItemUseRight),
+	combineItems_AddRightToLeft(54, ActionType.handleItem, EventTypeGeneral.handleItemAddRtoL), combineItems_AddLeftToRight(55, ActionType.handleItem, EventTypeGeneral.handleItemAddLtoR),
+	pull(56, ActionType.handleItem, EventTypeGeneral.handleItemPull), push(57, ActionType.handleItem, EventTypeGeneral.handleItemPush),
 
 	// for ActionType useWeapon
-	weaponLeftStab(61, EventTypeGeneral.weaponLeftStab), weaponLeftStroke(62, EventTypeGeneral.weaponLeftStroke), weaponLeftBackhand(63, EventTypeGeneral.weaponLeftBackhand),
-	weaponRightStab(64, EventTypeGeneral.weaponRightStab), weaponRightStroke(65, EventTypeGeneral.weaponRightStroke), weaponRightBackhand(66, EventTypeGeneral.weaponRightBackhand),
-	weaponClub(67, EventTypeGeneral.weaponClub), 
+	weaponLeftStab(61, ActionType.useWeapon, EventTypeGeneral.weaponLeftStab), weaponLeftStroke(62, ActionType.useWeapon, EventTypeGeneral.weaponLeftStroke), weaponLeftBackhand(63, ActionType.useWeapon, EventTypeGeneral.weaponLeftBackhand),
+	weaponRightStab(64, ActionType.useWeapon, EventTypeGeneral.weaponRightStab), weaponRightStroke(65, ActionType.useWeapon, EventTypeGeneral.weaponRightStroke), weaponRightBackhand(66, ActionType.useWeapon, EventTypeGeneral.weaponRightBackhand),
+	weaponClub(67, ActionType.useWeapon, EventTypeGeneral.weaponClub), 
 
 	// for ActionType punch
-	punchLeftFistStraight(71, EventTypeGeneral.punchLeftFistStraight),  punchLeftFistSideways(72, EventTypeGeneral.punchLeftFistSideways), punchLeftFistUpward(73, EventTypeGeneral.punchLeftFistUpward),
-	punchRightFistStraight(74, EventTypeGeneral.punchRightFistStraight),  punchRightFistSideways(75, EventTypeGeneral.punchRightFistSideways), punchRightFistUpward(76, EventTypeGeneral.punchRightFistUpward),
+	punchLeftFistStraight(71, ActionType.punch, EventTypeGeneral.punchLeftFistStraight),  punchLeftFistSideways(72, ActionType.punch, EventTypeGeneral.punchLeftFistSideways), punchLeftFistUpward(73, ActionType.punch, EventTypeGeneral.punchLeftFistUpward),
+	punchRightFistStraight(74, ActionType.punch, EventTypeGeneral.punchRightFistStraight),  punchRightFistSideways(75, ActionType.punch, EventTypeGeneral.punchRightFistSideways), punchRightFistUpward(76, ActionType.punch, EventTypeGeneral.punchRightFistUpward),
 		
 	// for ActionType hear
-	listenToStatement(81, EventTypeGeneral.listenToStatement), listenToQuestion(82, EventTypeGeneral.listenToQuestion),
-	listenToInstruction(83, EventTypeGeneral.listenToInstruction), understand(84, EventTypeGeneral.understand),
+	listenToStatement(81, ActionType.hear, EventTypeGeneral.listenToStatement), listenToQuestion(82, ActionType.hear, EventTypeGeneral.listenToQuestion),
+	listenToInstruction(83, ActionType.hear, EventTypeGeneral.listenToInstruction), understand(84, ActionType.hear, EventTypeGeneral.understand),
 
 	// for ActionType talk
-	answerNormal(91, EventTypeGeneral.answerNormal), answerScream(92, EventTypeGeneral.answerScream), answerWhisper(93, EventTypeGeneral.answerWhisper),
-	askNormal(94, EventTypeGeneral.askNormal), askScream(95, EventTypeGeneral.askScream), askWhisper(96, EventTypeGeneral.askWhisper),
+	answerNormal(91, ActionType.talk, EventTypeGeneral.answerNormal), answerScream(92, ActionType.talk, EventTypeGeneral.answerScream), answerWhisper(93, ActionType.talk, EventTypeGeneral.answerWhisper),
+	askNormal(94, ActionType.talk, EventTypeGeneral.askNormal), askScream(95, ActionType.talk, EventTypeGeneral.askScream), askWhisper(96, ActionType.talk, EventTypeGeneral.askWhisper),
 	
 	// for ActionType say
-	sayNormal(101, EventTypeGeneral.sayNormal), sayScream(102, EventTypeGeneral.sayScream), sayWhisper(103, EventTypeGeneral.sayWhisper);	
+	sayNormal(101, ActionType.say, EventTypeGeneral.sayNormal), sayScream(102, ActionType.say, EventTypeGeneral.sayScream), sayWhisper(103, ActionType.say, EventTypeGeneral.sayWhisper);	
 
 	private static final Map<String, ActionMode> NAME_CACHE = new HashMap<>();
 	private static final Map<Integer, ActionMode> INDEX_CACHE = new HashMap<>();
@@ -88,10 +89,18 @@ public enum ActionMode {
 	private static final Map<EventTypeGeneral, Value> VALUE_ETG_CACHE = new HashMap<>();
 	
 	private static final Value valueIgnore;
-	
+
+	private static final int MAX_INDEX;
+
 	static {
 		valueIgnore = new Value(Type.actionMode, ignore);
-		
+
+		int max = 0;
+		for (ActionMode mode : values()) {
+			if (mode.index > max) max = mode.index;
+		}
+		MAX_INDEX = max;
+
 		for (ActionMode mode : values()) {
 			NAME_CACHE.put(mode.name(), mode);
 			INDEX_CACHE.put(mode.index, mode);
@@ -106,11 +115,23 @@ public enum ActionMode {
 	
 	
 	private int index;
+	private ActionType type;
 	private EventTypeGeneral etg;
 
-	private ActionMode(int index, EventTypeGeneral etg) {
+	private ActionMode(int index, ActionType type, EventTypeGeneral etg) {
 		this.index = index;
+		this.type = type;
 		this.etg = etg;
+	}
+
+	/**
+	 * The action type this mode belongs to. Every mode names its type in its constant, so the relation
+	 * does not depend on the index (finding F3 of the action numbering concept, 2026-12-16).
+	 *
+	 * @return the action type of the mode; ignore for the mode ignore
+	 */
+	public ActionType getActionType() {
+		return type;
 	}
 	
 	public static ActionMode getName(int index) {
@@ -154,8 +175,14 @@ public enum ActionMode {
 		return index;
 	}
 
+	/**
+	 * The highest index of all modes, computed from the constants (finding F2, 2026-12-16), so a new mode
+	 * with a higher index enlarges the arrays sized by it.
+	 *
+	 * @return the highest action mode index
+	 */
 	public static int maxIndex() {
-		return 103;
+		return MAX_INDEX;
 	}
 
 	/**

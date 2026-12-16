@@ -39,7 +39,7 @@ class EatUpTest {
 	@Test
 	void eatUp_isATechnicalEvent() {
 		assertThat(EventType.eatUp.isTechnical()).isTrue();
-		assertThat(EventType.eatUp.getIndex()).isEqualTo(515);
+		assertThat(EventType.eatUp.getIndex()).isEqualTo(531);
 	}
 
 	@Test

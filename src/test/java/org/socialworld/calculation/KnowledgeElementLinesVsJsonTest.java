@@ -18,6 +18,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.Test;
+import org.socialworld.core.EventType;
 import org.socialworld.calculation.descriptions.EventPerceptionDescriptionEntry;
 import org.socialworld.calculation.expressions.CreateKnowledgeAtomExpression;
 import org.socialworld.calculation.expressions.CreateKnowledgeElementExpression;
@@ -495,7 +496,7 @@ public class KnowledgeElementLinesVsJsonTest {
     assumeTrue(Files.exists(Paths.get(SQL_EPD)), SQL_EPD + " is not available");
 
     String sql = new String(Files.readAllBytes(Paths.get(SQL_EPD)), StandardCharsets.UTF_8);
-    Matcher row = Pattern.compile("\\(508," + perceptionType + ",'(.*?)'\\)\\s*[,;]").matcher(sql);
+    Matcher row = Pattern.compile("\\(" + EventType.percipientExistsDistance5000.getIndex() + "," + perceptionType + ",'(.*?)'\\)\\s*[,;]").matcher(sql);
     assertThat(row.find()).as("row " + perceptionType + " in " + SQL_EPD).isTrue();
 
     JsonEventPerceptionDescription description = GSON.fromJson(row.group(1), JsonEventPerceptionDescription.class);

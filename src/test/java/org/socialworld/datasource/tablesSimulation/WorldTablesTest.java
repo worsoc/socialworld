@@ -46,7 +46,7 @@ class WorldTablesTest {
 
 		List<String> rows = TableTypesByEvent.rowsFor(1234, types);
 
-		// the technical events (positionStep 512 and up) lie beyond the places of the array and have no type
+		// the technical events (positionStep 528 and up) lie beyond the places of the array and have no type
 		int withPlace = 0;
 		for (EventType eventType : EventType.values()) {
 			if (eventType == EventType.nothing) continue;

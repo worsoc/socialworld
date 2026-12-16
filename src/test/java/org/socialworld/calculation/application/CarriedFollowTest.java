@@ -71,7 +71,7 @@ class CarriedFollowTest {
 	@Test
 	void followCarrier_isATechnicalEvent() {
 		assertThat(EventType.followCarrier.isTechnical()).isTrue();
-		assertThat(EventType.followCarrier.getIndex()).isEqualTo(514);
+		assertThat(EventType.followCarrier.getIndex()).isEqualTo(530);
 	}
 
 	@Test

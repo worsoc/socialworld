@@ -65,7 +65,7 @@ public class EventReactionDescriptionTest {
     description.setFunctions();
 
     assertThat(description.getEventType()).isEqualTo(EventType.candidatesSayScream);
-    assertThat(description.getEventType().getIndex()).isEqualTo(337);
+    assertThat(description.getEventType().getIndex()).isEqualTo(331);
     assertThat(description.getReactionType()).isEqualTo(1);
     assertThat(description.countFunctions()).isEqualTo(1);
     // no relevance threshold given: 100 as before

@@ -212,7 +212,7 @@ public class PerceptionDescriptionReaderTest {
 
   private static List<String> rowsOfTheTool() {
     List<String> rows = new ArrayList<String>();
-    Matcher row = Pattern.compile("\\(508,\\d+,'(.*?)'\\)\\s*[,;]").matcher(PerceptionSqlFile.createContent());
+    Matcher row = Pattern.compile("\\(" + EventType.percipientExistsDistance5000.getIndex() + ",\\d+,'(.*?)'\\)\\s*[,;]").matcher(PerceptionSqlFile.createContent());
     while (row.find()) {
       rows.add(row.group(1));
     }

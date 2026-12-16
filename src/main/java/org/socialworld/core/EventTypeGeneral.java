@@ -1,3 +1,21 @@
+/*
+ * Social World
+ * Copyright (C) 2025  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.core;
 
 import java.util.ArrayList;
@@ -10,27 +28,27 @@ public enum EventTypeGeneral {
 
 	nothing(0),
 	
-	sleep(1), drink(2), eat(3), piss(4), shit(5), 	
+	sleep(79), drink(80), eat(81), piss(82), shit(83), 	
 	
-	moveWalk(8), moveRun(9), moveSneak(10), moveJump(11), moveSwim(12), moveFly(13),
+	moveWalk(1), moveRun(2), moveSneak(3), moveJump(4), moveSwim(5), moveFly(6),
 	
-	examineByLook(16), examineBySmell(17), examineByTaste(18), examineByTouch(19),
+	examineByLook(11), examineBySmell(12), examineByTaste(13), examineByTouch(14),
 	
-	touchByHand(24), touchByFoot(25),
+	touchByHand(17), touchByFoot(18),
 	
-	inventoryTake(32), inventoryDrop(33), inventorySwitch(34), inventorySet(35), inventoryGet(36),
+	inventoryTake(21), inventoryDrop(22), inventorySwitch(23), inventorySet(24), inventoryGet(25),
 	
-	handleItemUse2(40), handleItemUseLeft(41), handleItemUseRight(42), handleItemAddRtoL(43), handleItemAddLtoR(44), handleItemPull(45), handleItemPush(46),
+	handleItemUse2(31), handleItemUseLeft(32), handleItemUseRight(33), handleItemAddRtoL(34), handleItemAddLtoR(35), handleItemPull(36), handleItemPush(37),
 	
-	weaponLeftStab(48), weaponLeftStroke(49), weaponLeftBackhand(50), weaponRightStab(51), weaponRightStroke(52), weaponRightBackhand(53), weaponClub(54),
+	weaponLeftStab(41), weaponLeftStroke(42), weaponLeftBackhand(43), weaponRightStab(44), weaponRightStroke(45), weaponRightBackhand(46), weaponClub(47),
 	
-	punchLeftFistStraight(56),  punchLeftFistSideways(57), punchLeftFistUpward(58), punchRightFistStraight(59),  punchRightFistSideways(60), punchRightFistUpward(61),
+	punchLeftFistStraight(50),  punchLeftFistSideways(51), punchLeftFistUpward(52), punchRightFistStraight(53),  punchRightFistSideways(54), punchRightFistUpward(55),
 	
-	listenToStatement(64), listenToQuestion(65), listenToInstruction(66), understand(67),
+	listenToStatement(60), listenToQuestion(61), listenToInstruction(62), understand(63),
 	
-	askNormal(72), askScream(73), askWhisper(74), answerNormal(75), answerScream(76), answerWhisper(77),
+	askNormal(66), askScream(67), askWhisper(68), answerNormal(69), answerScream(70), answerWhisper(71),
 	
-	sayNormal(80), sayScream(81), sayWhisper(82);
+	sayNormal(74), sayScream(75), sayWhisper(76);
 
 	
 	private static final Map<String, EventTypeGeneral> NAME_CACHE = new HashMap<>();
@@ -127,19 +145,20 @@ public enum EventTypeGeneral {
 		map(punchRightFistStraight, EventType.selfPunchRightFistStraight, EventType.targetPunchRightFistStraight, EventType.candidatesPunchRightFistStraight, EventType.percipientPunchRightFistStraight);
 		map(punchRightFistSideways, EventType.selfPunchRightFistSideways, EventType.targetPunchRightFistSideways, EventType.candidatesPunchRightFistSideways, EventType.percipientPunchRightFistSideways);
 		map(punchRightFistUpward, EventType.selfPunchRightFistUpward, EventType.targetPunchRightFistUpward, EventType.candidatesPunchRightFistUpward, EventType.percipientPunchRightFistUpward);
+		// every view an event type has belongs to its general type (talk and say views added 2026-12-16)
 		map(listenToStatement, EventType.selfListenToStatement);
 		map(listenToQuestion, EventType.selfListenToQuestion);
 		map(listenToInstruction, EventType.selfListenToInstruction);
 		map(understand, EventType.selfUnderstand);
-		map(askNormal, EventType.selfAskNormal);
-		map(askScream, EventType.selfAskScream);
-		map(askWhisper, EventType.selfAskWhisper);
-		map(answerNormal, EventType.selfAnswerNormal);
-		map(answerScream, EventType.selfAnswerScream);
-		map(answerWhisper, EventType.selfAnswerWhisper);
-		map(sayNormal, EventType.selfSayNormal);
-		map(sayScream, EventType.selfSayScream);
-		map(sayWhisper, EventType.selfSayWhisper);
+		map(askNormal, EventType.selfAskNormal, EventType.targetAskNormal, EventType.percipientAskNormal);
+		map(askScream, EventType.selfAskScream, EventType.targetAskScream, EventType.percipientAskScream);
+		map(askWhisper, EventType.selfAskWhisper, EventType.targetAskWhisper, EventType.percipientAskWhisper);
+		map(answerNormal, EventType.selfAnswerNormal, EventType.targetAnswerNormal, EventType.percipientAnswerNormal);
+		map(answerScream, EventType.selfAnswerScream, EventType.targetAnswerScream, EventType.percipientAnswerScream);
+		map(answerWhisper, EventType.selfAnswerWhisper, EventType.targetAnswerWhisper, EventType.percipientAnswerWhisper);
+		map(sayNormal, EventType.selfSayNormal, EventType.candidatesSayNormal);
+		map(sayScream, EventType.selfSayScream, EventType.candidatesSayScream);
+		map(sayWhisper, EventType.selfSayWhisper, EventType.candidatesSayWhisper);
 	}
 	private static void map(EventTypeGeneral target, EventType... sources) {
 		for (EventType s : sources) EVENT_TYPE_MAP.put(s, target);

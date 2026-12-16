@@ -24,6 +24,7 @@ import org.socialworld.objects.access.HiddenSimulationObject;
 import org.socialworld.GlobalSwitches;
 import org.socialworld.actions.AbstractAction;
 import org.socialworld.actions.ActionNothing;
+import org.socialworld.actions.ActionMode;
 import org.socialworld.actions.ActionType;
 import org.socialworld.actions.attack.ActionAttack;
 import org.socialworld.actions.bodilyfunctions.ActionBodilyFunction;
@@ -65,6 +66,7 @@ public class ActionCreator extends SocialWorldThread {
 	private static AccessTokenActionCreator token = AccessTokenActionCreator.getValid();
 	
 	private static String namePropertyActionType = Value.VALUE_BY_NAME_ACTION_TYPE;
+	private static String namePropertyActionMode = Value.VALUE_BY_NAME_ACTION_MODE;
 	
 	
 	private static final int REACTOR_POOL_SIZE = 8192;
@@ -96,6 +98,7 @@ public class ActionCreator extends SocialWorldThread {
 		String[] actionPropertyNames;
 		actionPropertyNames = ActionType.getStandardPropertyNames();
 		namePropertyActionType = actionPropertyNames[0];
+		namePropertyActionMode = actionPropertyNames[1];
 
 		
 		for (int i = 0; i < REACTOR_POOL_SIZE; i++) {
@@ -523,6 +526,15 @@ public class ActionCreator extends SocialWorldThread {
 			if (type == null) type = ActionType.ignore;
 		}
 
+		// the mode must belong to the type, else the action class would get a mode it does not know
+		// (finding F3, 2026-12-16); a missing mode is left to AbstractAction as before
+		ActionMode mode = modeOf(actionProperties);
+		if (mode != null && mode.getActionType() != type) {
+			System.out.println("ActionCreator.createAction > mode " + mode + " does not belong to type " + type
+					+ " (it belongs to " + mode.getActionType() + "), no action");
+			return ActionNothing.getInstance();
+		}
+
 		switch (type) {
 		case bodilyFunction: 
 			action = new ActionBodilyFunction(actionProperties); break;
@@ -552,7 +564,17 @@ public class ActionCreator extends SocialWorldThread {
 		
 		return action;
 	}
-	
+
+	/**
+	 * @return the action mode of the properties, or null when the properties hold none
+	 */
+	private static ActionMode modeOf(ValueArrayList actionProperties) {
+		Value v = actionProperties.getValue(namePropertyActionMode);
+		if (v == null) return null;
+		Object o = v.getObject(Type.actionMode);
+		return (o instanceof ActionMode) ? (ActionMode) o : null;
+	}
+
 	private final int getRelevanceThresholdForEventType(int eventTypeID, int eventReactionType) {
 	    
 	    // 1. Hole die spezifische Beschreibung über das performante Singleton-Register

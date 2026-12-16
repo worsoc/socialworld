@@ -94,8 +94,8 @@ public class State2ActionGeneratorTest {
     // starving refugee: goes to eat at 95
     assertThat(entries(STARVING_REFUGEE).get(1).conditions).isEqualTo("hunger >= 9500");
 
-    assertThat(entries(FARMER).get(0).actionMode).isEqualTo("<Const>1</Const>");
-    assertThat(entries(FARMER).get(1).actionMode).isEqualTo("<Const>3</Const>");
+    assertThat(entries(FARMER).get(0).actionMode).isEqualTo("<Const>111</Const>");
+    assertThat(entries(FARMER).get(1).actionMode).isEqualTo("<Const>113</Const>");
   }
 
   @Test

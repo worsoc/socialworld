@@ -22,7 +22,7 @@ Part of the [test overview](TESTS.md): perception paths and the Perception Creat
 
 ## PCT: Perception Creation Tool
 
-All PCT tests use the event `percipientExistsDistance5000` (index 508) and the causer as subject, unless they say otherwise.
+All PCT tests use the event `percipientExistsDistance5000` (index 514, 508 before 2026-12-16) and the causer as subject, unless they say otherwise.
 
 ### `SimulationMetaInformationFeaturesTest`
 
@@ -123,7 +123,7 @@ The logic behind the dialog, without Swing, on a fresh `InMemoryPerceptionDescri
 | Can only be looked at | broken rows, rows of another slot or event; nothing can be added or saved, the store stays unchanged |
 | Changing | `add` keeps criteria together (order as in the JSON), leaves out duplicates; nothing new is no change; `remove` changes nothing in the store yet; threshold > 0; the subject can only change while no path is selected |
 | Perception events | for all six `percipientExistsDistance…` events only the causer is allowed, even if the target was set before; other events (e.g. `percipientMoveWalk`, `candidatesMoveWalk`) allow the target; a stored row with the target can only be looked at |
-| Saving | writes the opened slot; several slots each get their own perception type; saves under `getIndex()` (508), not `ordinal()`; an empty selection cannot be saved; finds other filled slots |
+| Saving | writes the opened slot; several slots each get their own perception type; saves under `getIndex()` (514), not `ordinal()`; an empty selection cannot be saved; finds other filled slots |
 | Clearing | only the opened slot; also rows that can only be looked at; drops unsaved changes; an empty slot is refused; the same slot of other events stays |
 
 ### `PerceptionSlotListTest`
@@ -148,7 +148,7 @@ The input field for several slots, with 100 slots (0–99).
 | Test | Checks |
 |---|---|
 | `writtenFile_isByteForByteTheExistingData` | the export equals `swpool_epd.sql` byte for byte |
-| `everyRow_isLoadedLikeThePoolDoesIt` | all 40 rows load like in the pool (event 508, type, one function) |
+| `everyRow_isLoadedLikeThePoolDoesIt` | all 40 rows load like in the pool (event 514, type, one function) |
 | `existingFile_staysAsItIs` | an existing file is not overwritten |
 | `withoutArgument_nothingIsWritten` | without a file name nothing is written |
 | `templates_reportThePathsOutsideOfTheMetaInformation` | exactly three paths lie outside the meta information |

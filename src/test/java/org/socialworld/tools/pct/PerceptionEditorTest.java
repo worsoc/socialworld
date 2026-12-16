@@ -293,7 +293,7 @@ public class PerceptionEditorTest {
 
     editor.save(Collections.emptyList());
 
-    assertThat(store.loadAll(508)).hasSize(1);
+    assertThat(store.loadAll(EVENT.getIndex())).hasSize(1);
   }
 
   @Test

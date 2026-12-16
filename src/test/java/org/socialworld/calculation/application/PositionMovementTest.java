@@ -125,15 +125,15 @@ public class PositionMovementTest {
       // they never pass the gate of the EventMaster route, they use the bypass
       assertThat(type.isRelevantForChangingPosition()).as(type.name()).isFalse();
     }
-    assertThat(EventType.positionStep.getIndex()).isEqualTo(512);
-    assertThat(EventType.activeMoveStop.getIndex()).isEqualTo(513);
+    assertThat(EventType.positionStep.getIndex()).isEqualTo(528);
+    assertThat(EventType.activeMoveStop.getIndex()).isEqualTo(529);
     assertThat(EventType.selfMoveWalk.isTechnical()).isFalse();
   }
 
   @Test
   void technicalEventTypes_haveTheirOwnBlockBehindAllCategories() {
     assertThat(EventType.TECHNICAL_FIRST).isEqualTo(EventType.MAX_EVENT_TYPE);
-    assertThat(EventType.TECHNICAL_END).isEqualTo(528);
+    assertThat(EventType.TECHNICAL_END).isEqualTo(544);
     for (EventType type : EventType.values()) {
       boolean inBlock = type.getIndex() >= EventType.TECHNICAL_FIRST && type.getIndex() < EventType.TECHNICAL_END;
       // technical exactly in the block, and every other type fits into the pools (index < MAX_EVENT_TYPE)
@@ -144,7 +144,7 @@ public class PositionMovementTest {
     for (int index : new int[] { 128, 256, 384 }) {
       assertThat(EventType.getEventType(index)).as("index " + index).isIn(EventType.nothing, null);
     }
-    assertThat(EventType.getEventType(512)).isEqualTo(EventType.positionStep);
+    assertThat(EventType.getEventType(528)).isEqualTo(EventType.positionStep);
   }
 
   @Test
@@ -183,15 +183,24 @@ public class PositionMovementTest {
     assertThat(PositionCalculator.isOwnEventSeenAsCandidate(EventType.candidatesSayScream, true)).isFalse();
   }
 
+  /** @return the event types whose name starts with the prefix; checks their count */
+  private static java.util.List<EventType> byPrefix(String prefix, int count) {
+    java.util.List<EventType> found = new java.util.ArrayList<>();
+    for (EventType type : EventType.values()) {
+      if (type.name().startsWith(prefix)) found.add(type);
+    }
+    assertThat(found).as(prefix).hasSize(count);
+    return found;
+  }
+
   @Test
   void blowEventKinds_candidatesBlowAndWeapon() {
-    for (int index = 304; index <= 310; index++) {
-      EventType type = EventType.getEventType(index);
+    // by name since the new numbering (2026-12-16)
+    for (EventType type : byPrefix("candidatesWeapon", 7)) {
       assertThat(type.isCandidatesBlow()).as(type.name()).isTrue();
       assertThat(type.isCandidatesWeapon()).as(type.name()).isTrue();
     }
-    for (int index = 312; index <= 317; index++) {
-      EventType type = EventType.getEventType(index);
+    for (EventType type : byPrefix("candidatesPunch", 6)) {
       assertThat(type.isCandidatesBlow()).as(type.name()).isTrue();
       assertThat(type.isCandidatesWeapon()).as(type.name()).isFalse();
     }
@@ -202,9 +211,9 @@ public class PositionMovementTest {
   @Test
   void onlyTheCandidatesEventOfABlowPushes_notTheTargetEvent() {
     // B4: else a target in the cone would be pushed twice
-    for (int index = 176; index <= 189; index++) {
-      EventType type = EventType.getEventType(index);
-      if (type == EventType.nothing) continue;
+    java.util.List<EventType> targetBlows = new java.util.ArrayList<>(byPrefix("targetWeapon", 7));
+    targetBlows.addAll(byPrefix("targetPunch", 6));
+    for (EventType type : targetBlows) {
       assertThat(type.isRelevantForChangingPosition()).as(type.name()).isFalse();
     }
     assertThat(EventType.candidatesPunchRightFistStraight.isRelevantForChangingPosition()).isTrue();
@@ -272,8 +281,8 @@ public class PositionMovementTest {
   @Test
   void placeOnGround_isATechnicalEvent_andACarriedObjectIgnoresIt() {
     // ground concept H2b: the start sets every object on the ground through its own technical event
-    assertThat(EventType.placeOnGround.getIndex()).isEqualTo(516);
-    assertThat(EventType.getEventType(516)).isEqualTo(EventType.placeOnGround);
+    assertThat(EventType.placeOnGround.getIndex()).isEqualTo(532);
+    assertThat(EventType.getEventType(532)).isEqualTo(EventType.placeOnGround);
     assertThat(EventType.placeOnGround.isTechnical()).isTrue();
     assertThat(org.socialworld.core.TechnicalEvent.PLACE_ON_GROUND.getEventType()).isEqualTo(EventType.placeOnGround);
     // carried or inside a container: it follows its carrier instead (Q4)

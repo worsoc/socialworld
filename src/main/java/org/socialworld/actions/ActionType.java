@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2014  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -49,7 +50,8 @@ import org.socialworld.calculation.Value;
  * @author Mathias Sikos (MatWorsoc) 
  */
 public enum ActionType {
-	bodilyFunction(0),
+	// ignore at 0 and bodilyFunction at 11 since 2026-12-16 (action numbering concept)
+	ignore(0),
 	move(1),
 	examine(2),
 	touch(3), 
@@ -60,7 +62,7 @@ public enum ActionType {
 	hear(8),
 	talk(9),
 	say(10),
-	ignore(11);
+	bodilyFunction(11);
 
 	private static final Map<String, ActionType> NAME_CACHE = new HashMap<>();
 	private static final Map<Integer, ActionType> INDEX_CACHE = new HashMap<>();
@@ -71,7 +73,8 @@ public enum ActionType {
 	private static final Value valueIgnore;
 
 	static {
-		valueIgnore = new Value(Type.actionType, ignore.name());
+		// the enum itself, as for every other type: getObject(Type.actionType) is cast to ActionType (finding F1, 2026-12-16)
+		valueIgnore = new Value(Type.actionType, ignore);
 		
 		for (ActionType type : values()) {
 			NAME_CACHE.put(type.name(), type);
