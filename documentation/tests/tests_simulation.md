@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): the running simulation core: start, attributes, core, actions, objects.
 
-**59 test classes, 281 tests.**
+**59 test classes, 284 tests.**
 
 ## Overview
 
@@ -32,7 +32,7 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Core | `ActionEventTimingTest` | 9 | fixed intervals between the events of a running action, one event for single actions | – |
 | Core | `ObjectMasterRemoveTest` | 3 | only a valid token of the cluster inventory may take objects out of the simulation | – |
 | Core | `StartLoadingTest` | 4 | loading builds and links the saved objects anew: created and equipped, saved into memory, read, built, linked and saved again give the same rows, the images of the materials too; a class that is not of the type is not built; a saved offset other than the place's and a held object on no place are problems | no database |
-| Core | `SimulationStartTimeTest` | 2 | the run starts at second 0 only when the world is ready; at any other second never | – |
+| Core | `SimulationStartTimeTest` | 5 | the run starts at second 0 only when the world is ready; at any other second never; the ready line (time, duration, next full minute) | – |
 | Core | `StartCatalogsTest` | 4 | the catalog tables a start needs (creating all seven swcat_, loading swcat_appearance, swcat_interpretation, swcat_eventsenses) and the refusal line for an empty or unreadable one | – |
 | Core | `RunningSavingTest` | 4 | saving the running world: the objects are collected and saved while the threads stand at the gate, then they go on; a thread that does not stop means nothing is saved; a failing step and an exception are reported, and the threads go on | – |
 | Core | `SocialWorldThreadPauseTest` | 4 | the gate of the pause: `pauseAll` stops every loop at its gate, `resumeAll` lets them go on; a thread that does not come to the gate lets the pause fail and the others go on; a stopped thread is not waited for; a thread of the simulation cannot pause all | – |
@@ -471,14 +471,17 @@ An action aborts itself for a technical reason when it cannot be carried out (`A
 
 `src/test/java/org/socialworld/core/SimulationStartTimeTest.java`
 
-The threads of the simulation start before the world is created and before the rule pools are read; `waitForStartTime` waits for second 0. Since 2026-12-14 it starts the run there only when `worldReady` is set (end of `startSimulation`); a second 0 during creating or loading postpones the start to the next full minute and prints that once. The decision is `Simulation.startsNow(second, worldReady)`.
+The threads of the simulation start before the world is created and before the rule pools are read; `waitForStartTime` waits for second 0. Since 2026-12-14 it starts the run there only when `worldReady` is set (end of `startSimulation`); a second 0 during creating or loading postpones the start to the next full minute and prints that once. The decision is `Simulation.startsNow(second, worldReady)`. Since 2026-12-16 `startSimulation` prints one line when the world is ready (`Simulation.readyLine`): local time, how long the start took, and the full minute the run starts at.
 
 | Test | Checks |
 |---|---|
 | `atSecond0_theRunStartsOnlyWhenTheWorldIsReady` | second 0: starts with a ready world, not without |
 | `atAnyOtherSecond_theRunDoesNotStart` | seconds 1 .. 59: never, ready or not |
+| `theReadyLine_namesTheTime_theDuration_andTheNextFullMinute` | ready 14:54:12.7 after a start at 14:53:45: 27 s, the run at 14:55:00 |
+| `aWorldReadyAtSecond0_startsInThatMinute` | ready at 10:00:00.3: the run at 10:00:00 |
+| `aStartOverMidnight_hasAPositiveDuration` | start 23:59:50, ready 00:00:20: 30 s, the run at 00:01:00 |
 
-- **Not checked:** the waiting itself and the notice (thread and clock); a run started around second 40 with "Welt verwerfen" shows it.
+- **Not checked:** the waiting itself and the notice (thread and clock); a run started around second 40 with "Welt verwerfen" shows it (the test aid that waited for second 45 was removed 2026-12-16).
 - **Needs:** no database.
 
 ### `StartCatalogsTest`

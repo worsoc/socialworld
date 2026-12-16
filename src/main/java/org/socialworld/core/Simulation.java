@@ -154,6 +154,7 @@ public class Simulation extends SocialWorldThread {
 	 */
 	public boolean startSimulation() {
 
+		java.time.LocalTime startedAt = java.time.LocalTime.now();
 		// the ground first (ground concept H1b, Q1): from the config, for a new and a saved world alike
 		GroundConfig.Loaded loadedGround = GroundConfig.load();
 		this.ground = loadedGround.ground;
@@ -193,7 +194,22 @@ public class Simulation extends SocialWorldThread {
 		// and the reaction rules (swpool_erd), not only at the first event that asks for a reaction
 		EventReactionDescriptionPool.getInstance();
 		this.worldReady = true;
+		System.out.println(readyLine(startedAt, java.time.LocalTime.now()));
 		return true;
+	}
+
+	/**
+	 * The line when the world is ready (2026-12-16): when, how long creating or loading took, and at which full
+	 * minute the run starts (startsNow: at second 0, so a world ready at second 0 starts in that very minute).
+	 * Local time, as the console shows it.
+	 */
+	static String readyLine(java.time.LocalTime startedAt, java.time.LocalTime readyAt) {
+		java.time.LocalTime ready = readyAt.withNano(0);
+		java.time.LocalTime runAt = ready.getSecond() == 0 ? ready : ready.withSecond(0).plusMinutes(1);
+		long seconds = java.time.Duration.between(startedAt, readyAt).getSeconds();
+		if (seconds < 0) seconds += 24 * 3600;	// over midnight
+		java.time.format.DateTimeFormatter hms = java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss");
+		return "World ready at " + ready.format(hms) + " (start took " + seconds + " s), the run starts at " + runAt.format(hms) + ".";
 	}
 
 	/**
