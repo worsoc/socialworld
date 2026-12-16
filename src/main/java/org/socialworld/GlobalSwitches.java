@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2024  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -68,6 +69,8 @@ public class GlobalSwitches {
 	public static boolean OUTPUT_DEBUG_MOVE_DIRECTION = false;
 	// taking and dropping in the InventoryCalculator (inventory concept V4): what happens and why not
 	public static boolean OUTPUT_DEBUG_INVENTORY = true;
+	// an action aborted for a technical reason (2026-12-16): line "ABORT <actor> <mode> second <s>"
+	public static boolean OUTPUT_DEBUG_ACTION_ABORT = true;
 	// the weapon of a useWeapon action (inventory concept V7): line "WEAPON <actor> <mode> with <weapon>"
 	public static boolean OUTPUT_DEBUG_WEAPON = true;
 

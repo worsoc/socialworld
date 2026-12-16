@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2014  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -28,6 +29,7 @@ import java.lang.Math;
 
 import org.socialworld.objects.SimulationObject;
 import org.socialworld.SocialWorld;
+import org.socialworld.GlobalSwitches;
 import org.socialworld.actions.AbstractAction;
 import org.socialworld.actions.ActionMode;
 import org.socialworld.actions.ActionType;
@@ -110,6 +112,15 @@ public class ActionHandler  {
 	}
 
 
+
+
+	/**
+	 * Whether the end of this action eats up what is in the mouth: a meal that is done, not one that is only
+	 * interrupted and not one that was aborted because there was nothing eatable in the mouth (2026-12-16).
+	 */
+	static boolean eatsUp(AbstractAction action) {
+		return action.isDone() && !action.isAborted() && action.getMode() == ActionMode.eat;
+	}
 
 	/**
 	 * The method gets the first action element from action list and lets the according
@@ -212,10 +223,13 @@ public class ActionHandler  {
 			// and remove it from the list
 			if (this.actualAction.isDone() || interrupt) {
 				SocialWorld.stopAction(object.getObjectID());
+				if (GlobalSwitches.OUTPUT_DEBUG_ACTION_ABORT && this.actualAction.isAborted()) {
+					System.out.println("ABORT " + object.getObjectID() + " " + this.actualAction.getMode() + " second " + actualSecond);
+				}
 				// the own move ends: the active velocity becomes 0 (movement concept G4)
 				if (this.actualAction.getType() == ActionType.move) object.stopActiveMove(this);
 				// a meal that is over (not one that is only interrupted) eats up what is in the mouth (inventory concept V6)
-				if (this.actualAction.isDone() && this.actualAction.getMode() == ActionMode.eat && object instanceof Animal) {
+				if (eatsUp(this.actualAction) && object instanceof Animal) {
 					((Animal) object).eatUp(this);
 				}
 				this.lastExecutedAction = this.actualAction;

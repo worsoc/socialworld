@@ -108,6 +108,8 @@ public class ActionBodilyFunction extends AbstractAction {
 			this.item = getObjectRequester().requestSimulationObject(token, vp, this);
 //			this.item = ((Animal) actor).getMouthItem();
 			if 	(!(this.item instanceof IDrinkable)) {
+				// nothing drinkable in the mouth: the action cannot be carried out (2026-12-16)
+				abort();
 				return;
 			}
 			withEventTotarget = true;
@@ -117,6 +119,9 @@ public class ActionBodilyFunction extends AbstractAction {
 			this.item = getObjectRequester().requestSimulationObject(token, vp, this);
 //			this.item = ((Animal) actor).getMouthItem();
 			if 	(!(this.item instanceof IEatable)) {
+				// nothing eatable in the mouth: the action cannot be carried out, it does not run its duration
+				// and nothing is eaten up (2026-12-16)
+				abort();
 				return;
 			}
 			withEventTotarget = true;

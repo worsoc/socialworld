@@ -97,6 +97,7 @@ public abstract class AbstractAction implements IObjectSender, IObjectReceiver {
 	protected boolean interruptable = false;
 	protected boolean interrupted = false;
 	protected boolean done = false;
+	protected boolean aborted = false;
 	
 	private Simulation simulation = Simulation.getInstance();
 
@@ -321,6 +322,21 @@ public abstract class AbstractAction implements IObjectSender, IObjectReceiver {
 	
 	public boolean isDone() {
 		return done;
+	}
+
+	/**
+	 * Aborts the action for a technical reason: it cannot be carried out (e.g. eating with nothing eatable in the
+	 * mouth). It is done at once and has no consequence of a finished action (no eatUp). Not to be confused with an
+	 * interruption, which comes from the simulation and lets the action go on later (2026-12-16).
+	 */
+	protected void abort() {
+		this.aborted = true;
+		this.done = true;
+	}
+
+	/** @return true if the action was aborted for a technical reason (see abort()) */
+	public boolean isAborted() {
+		return aborted;
 	}
 	
 	public boolean isInterruptable() {

@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): the running simulation core: start, attributes, core, actions, objects.
 
-**58 test classes, 276 tests.**
+**59 test classes, 281 tests.**
 
 ## Overview
 
@@ -26,6 +26,7 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Core | `TickRandomCacheTest` | 10 | random value per object and tick | – |
 | Core | `TickObjectCooldownTest` | 10 | own step of the matrix with an offset per object, cooldown of the effect on the attributes by criticality stage | – |
 | Core | `ActionHandlerTest` | 3 | a new action handler has no running action and nothing to stop | – |
+| Core | `ActionAbortTest` | 5 | an action aborted for a technical reason is done at once, not interrupted; an aborted meal eats up nothing, a finished one does | – |
 | Core | `EventTypeDistancesTest` | 3 | reach of seeing someone move, who can be moved by an event | – |
 | Core | `EventTypeChecksByGeneralTest` | 11 | the checks of `EventType` by general event type and view answer for every event type as the old number ranges did for its old number; the new numbering (base of the view + one number per general type, exists 512..517, technical from 528); every event type of the four views has a general type | – |
 | Core | `ActionEventTimingTest` | 9 | fixed intervals between the events of a running action, one event for single actions | – |
@@ -449,6 +450,22 @@ Taking an object out of the simulation belongs to the `ObjectMaster` since 2026-
 | `newHandler_hasNothingToStop` | `requestStop()` is false without a running action, and the handler still does nothing |
 
 - **Not checked:** a running or finished action and ending one by `requestStop()`, because starting an action needs a simulation object and the display.
+
+### `ActionAbortTest`
+
+`src/test/java/org/socialworld/core/ActionAbortTest.java`
+
+An action aborts itself for a technical reason when it cannot be carried out (`AbstractAction.abort()`, 2026-12-16), e.g. eating or drinking with nothing fitting in the mouth: it is done at once and has no consequence of a finished action. An abort is not an interruption, which comes from the simulation and lets the action go on later. `ActionHandler.eatsUp` decides whether the end of an action eats up what is in the mouth.
+
+| Test | Checks |
+|---|---|
+| `anAbortedAction_isDone_andAborted_butNotInterrupted` | after `abort()` the action is done and aborted, not interrupted |
+| `aFinishedAction_isNotAborted` | `setDone()` does not mark the action as aborted |
+| `aFinishedMeal_eatsUp` | a done meal eats up |
+| `anAbortedMeal_eatsUpNothing` | an aborted meal eats up nothing |
+| `aRunningMeal_andOtherActions_eatUpNothing` | a meal still running and a finished drink eat up nothing |
+
+- **Not checked:** `ActionBodilyFunction.perform` aborting with an empty mouth; it needs an animal with its state and the object requester of a running simulation (checked in a run).
 
 ### `SimulationStartTimeTest`
 
