@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): pools and tables, and the Data Creation Tool that fills them.
 
-**55 test classes, 333 tests.**
+**55 test classes, 335 tests.**
 
 ## Overview
 
@@ -15,7 +15,7 @@ Part of the [test overview](TESTS.md): pools and tables, and the Data Creation T
 | Data | `CompositionCatalogTest` | 6 | composition.csv: every concrete item class and every body build of the humans has its composition, every recipe adds up to 100 with known materials, alternatives and spreads, mistakes named | – |
 | Data | `MassAssignmentTest` | 5 | the mass and volume of a new instance: the same per objectID in every run, within the spread and evenly spread, at least 1 g, volume from shares and densities, shares read from the set | – |
 | Data | `AppearanceCatalogTest` | 4 | appearance.csv: exactly one line for every material but nothing, values of the file read, nothing for a feature that does not apply, mistakes named | – |
-| Data | `SurfaceCatalogTest` | 4 | surface.csv: read without problems, Human with skin and hair, every item key has a composition, the three kinds of keys, mistakes named | – |
+| Data | `SurfaceCatalogTest` | 5 | surface.csv: read without problems, Human with skin and hair, beer and wine are water, every item key has a composition, the three kinds of keys, mistakes named | – |
 | Data | `MassCatalogTest` | 5 | mass.csv: every concrete item class and every body build has its mass, the same keys as composition.csv, the masses of the old code taken over, mass and spread read, mistakes named | – |
 | Data | `CompositionVariantsTest` | 5 | five variants per class: add up to 100, within the spread, alternatives take turns, the same catalog gives the same sets | – |
 | Data | `MaterialImageRowsTest` | 3 | the rows of swknldg_materialimage from the images of a being: encounters under the criterion material, one row per count, decimal point (M11 N6) | – |
@@ -23,7 +23,7 @@ Part of the [test overview](TESTS.md): pools and tables, and the Data Creation T
 | Data | `ColourAssignmentTest` | 5 | which colour set every surface of a new instance gets: palette variant by objectID for all surfaces, natural = ID of the surface set, none without surface, the most exact line, human phenotypes with following surfaces, the right piece of a pair like the left | – |
 | Data | `ColourSetsTest` | 5 | plan of the colour sets: palette sets from 2000 with one swkind_colourset row per alternative (natural without set), natural colour sets with the ID of their surface set, colours of the materials by share, same colours added up, mistakes named | – |
 | Data | `ColourSetTablesTest` | 4 | swkind_colourset row with NULL for natural, valid keys; reading; TableMaterialSet.readRows of a range, fresh and ordered; TableColourSet holds IDs up to 3999, an empty place gives nothing | reading and TableColourSet |
-| Data | `PaletteCatalogTest` | 6 | palette.csv: the project's file without problems, phenotypes of the same length, alternatives (colour set with shares or natural), keys by class, material and surface, surface names from PropertyName, mistakes named | – |
+| Data | `PaletteCatalogTest` | 7 | palette.csv: the project's file without problems, phenotypes of the same length, own colours of beer and wine, alternatives (colour set with shares or natural), keys by class, material and surface, surface names from PropertyName, mistakes named | – |
 | Data | `CatalogFileReadersTest` | 2 | the simulation reads no catalog file: `<Catalog>.fromFile(` and the resource paths of the catalog files occur in the main sources only in tools.dct and the catalogs (since M11 N3 also the three of the interpretation and `CatalogLines`) | – |
 | Data | `CatalogCheckTest` | 5 | the check before "Kataloge in DB": the project's files may be written, also with the three catalogs of the interpretation; a body build without Human.<build> in mass.csv or composition.csv is named; a character of material_knowledge.csv not in characters.csv is named; problems of a file carry its name | – |
 | Data | `InterpretationCatalogTest` | 3 | interpretation.csv: the start values of F1 and tradeEncounters 10; a comma, an unknown name, a value out of range and a missing name are named; file → rows → catalog the same (M11 N3) | – |
@@ -393,6 +393,7 @@ The surfaces of the objects (appearance and features concept A7, A7a, build plan
 | Test | Checks |
 |---|---|
 | `theCatalog_isReadWithoutProblems_andHasTheHuman` | surface.csv has no line with a mistake; `Human` is skin and hair |
+| `beerAndWine_showTheLiquidItself` | `Beer` and `Wine` have one recipe each, water 100 (2026-12-16: before, malt made beer rough and firm) |
 | `everyItemKey_belongsToAClassWithAComposition` | the class of every item key has a line in composition.csv, because only an instance with a composition gets a surface |
 | `theThreeKindsOfKeys_areRead` | `Human`, `Jug` and `Hat/straw` are read; share and spread, two alternatives; an unknown key gives an empty list; `keyOf(Hat, straw)` |
 | `linesWithAMistake_areLeftOut_andNamed` | missing recipe, unknown class (also before `/`), unknown material after `/`, `Human.wiry` (only `Human` stands for the humans), shares not adding up to 100, a key twice: 7 problems, only `Bucket` stays |
@@ -551,6 +552,7 @@ The colour palettes (appearance and features concept A5a, A5b; build plan B3.2, 
 | Test | Checks |
 |---|---|
 | `theFileOfTheProject_hasNoProblems_andItsPhenotypesFit` | the real file: no problems; Human.skin, .hair, .eye of the same length, without natural; Hat/straw only natural |
+| `beerAndWine_haveTheirOwnColours_notTheNaturalOneOfWater` | the real file: `Beer` and `Wine` have 3 alternatives each, none natural; the first are goldenrod and maroon (2026-12-16) |
 | `anAlternative_isAColourSetWithShares_orNatural` | Cloak: natural, darkgreen 100, gray 70 + black 30 |
 | `keys_byClassMaterialAndSurface` | Hat, Hat/straw, Boot.lowerside, Hat/felt.upperside; the class of a key |
 | `theSurfaces_areTheEndingsOfThePropertyNames` | frontside, skin, eye; not the surface set; 20 surfaces |

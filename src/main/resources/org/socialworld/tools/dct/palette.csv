@@ -31,3 +31,8 @@ Hood;natural|darkgreen:100|gray:100
 
 # fruits
 Apple;red:100|green:100|yellow:100|red:70,yellow:30
+
+# liquids: the colour does not come from the main material water (2026-12-16): pale, amber or dark beer;
+# red, dark red or white wine
+Beer;goldenrod:100|peru:100|saddlebrown:100
+Wine;maroon:100|darkred:100|palegoldenrod:100

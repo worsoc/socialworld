@@ -45,6 +45,16 @@ class PaletteCatalogTest {
 	}
 
 	@Test
+	void beerAndWine_haveTheirOwnColours_notTheNaturalOneOfWater() {
+		// 2026-12-16: pale, amber or dark beer; red, dark red or white wine
+		PaletteCatalog catalog = PaletteCatalog.fromFile();
+		assertThat(catalog.get("Beer")).hasSize(3).noneMatch(alternative -> alternative.natural);
+		assertThat(catalog.get("Beer").get(0).colours).containsExactly(Colour.goldenrod);
+		assertThat(catalog.get("Wine")).hasSize(3).noneMatch(alternative -> alternative.natural);
+		assertThat(catalog.get("Wine").get(0).colours).containsExactly(Colour.maroon);
+	}
+
+	@Test
 	void anAlternative_isAColourSetWithShares_orNatural() {
 		PaletteCatalog catalog = PaletteCatalog.parse(Arrays.asList("Cloak;natural|darkgreen:100|gray:70,black:30"));
 		assertThat(catalog.getProblems()).isEmpty();

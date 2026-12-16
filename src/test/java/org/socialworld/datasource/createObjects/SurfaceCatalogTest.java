@@ -45,6 +45,19 @@ class SurfaceCatalogTest {
 	}
 
 	@Test
+	void beerAndWine_showTheLiquidItself() {
+		// 2026-12-16: not the share of malt or fruit, which made beer rough and firm; the colour comes from palette.csv
+		SurfaceCatalog catalog = SurfaceCatalog.fromFile();
+		for (String liquid : List.of("Beer", "Wine")) {
+			assertThat(catalog.get(liquid)).as(liquid).hasSize(1);
+			Recipe recipe = catalog.get(liquid).get(0);
+			assertThat(recipe.parts).as(liquid).hasSize(1);
+			assertThat(recipe.parts.get(0).material).as(liquid).isSameAs(Material.water);
+			assertThat(recipe.parts.get(0).share).as(liquid).isEqualTo(100);
+		}
+	}
+
+	@Test
 	void everyItemKey_belongsToAClassWithAComposition() {
 		// a surface without a composition would never be drawn: only instances with a composition get one
 		CompositionCatalog composition = CompositionCatalog.fromFile();

@@ -17,3 +17,8 @@ Jug;glas:80+-10,clay:20+-10
 Bucket;wood:75+-5,iron:25+-5
 LongSword;steel:85+-5,leather:15+-5
 ShortSword;steel:80+-5,leather:20+-5
+
+# liquids: what one sees and touches is the liquid itself, not the share of malt or fruit in it (2026-12-16);
+# their colour comes from palette.csv
+Beer;water:100
+Wine;water:100
