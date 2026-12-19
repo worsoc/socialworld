@@ -20,10 +20,12 @@ package org.socialworld.core;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.socialworld.actions.AbstractAction;
 import org.socialworld.actions.ActionMode;
 import org.socialworld.collections.ValueArrayList;
+import org.socialworld.datasource.mariaDB.DatabaseAssumptions;
 
 /**
  * An action aborts itself for a technical reason when it cannot be carried out (2026-12-16): it is done at once and
@@ -54,6 +56,12 @@ public class ActionAbortTest {
 		@Override
 		public void perform() {
 		}
+	}
+
+	/** An action gets the Simulation, whose creation reads the database. */
+	@BeforeEach
+	void needsDatabase() {
+		DatabaseAssumptions.assumeDatabaseIsAvailable();
 	}
 
 	@Test

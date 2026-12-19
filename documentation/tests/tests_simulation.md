@@ -26,7 +26,7 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Core | `TickRandomCacheTest` | 10 | random value per object and tick | – |
 | Core | `TickObjectCooldownTest` | 10 | own step of the matrix with an offset per object, cooldown of the effect on the attributes by criticality stage | – |
 | Core | `ActionHandlerTest` | 3 | a new action handler has no running action and nothing to stop | – |
-| Core | `ActionAbortTest` | 5 | an action aborted for a technical reason is done at once, not interrupted; an aborted meal eats up nothing, a finished one does | – |
+| Core | `ActionAbortTest` | 5 | an action aborted for a technical reason is done at once, not interrupted; an aborted meal eats up nothing, a finished one does | no database |
 | Core | `EventTypeDistancesTest` | 3 | reach of seeing someone move, who can be moved by an event | – |
 | Core | `EventTypeChecksByGeneralTest` | 11 | the checks of `EventType` by general event type and view answer for every event type as the old number ranges did for its old number; the new numbering (base of the view + one number per general type, exists 512..517, technical from 528); every event type of the four views has a general type | – |
 | Core | `ActionEventTimingTest` | 9 | fixed intervals between the events of a running action, one event for single actions | – |
@@ -42,7 +42,7 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Actions | `StartEquipmentTest` | 8 | where a piece of the start equipment goes: worn places (the side as parameter for a prototype), more clothes first, first food into the mouth, small to the belt, medium and large to hands and back, liquids, coins and food into their containers | no database (the tests with sides) |
 | Actions | `ContainerContentTest` | 4 | what fits into a container: one liquid in an empty container for liquids, space by carry size within the capacity, no things with a liquid | – |
 | Actions | `WeaponInHandTest` | 2 | a blow with the weapon in the hand: a club blow takes the right hand, else the left; F1 (a real weapon is not nothing) | – |
-| Actions | `ActionModeTypeTest` | 6 | every action mode names its action type (the type of its decade, ignore to ignore), every type has a mode, the highest mode index is computed, an unknown type gives the enum ignore, a mode of another type gives no action | – |
+| Actions | `ActionModeTypeTest` | 6 | every action mode names its action type (the type of its decade, ignore to ignore), every type has a mode, the highest mode index is computed, an unknown type gives the enum ignore, a mode of another type gives no action | no database (the test with a mode of another type) |
 | Actions | `ActionMoveVelocityTest` | 8 | velocity of a move action: start velocity per mode and intensity, then from event to event (uniform, accelerated, braking) | – |
 | Objects | `SimObjectsCompletelyImplemented` | 3 | lexeme mappings of the object enums | – |
 | Objects | `ClothesCatalogTest` | 5 | the 30 concrete clothes: created without database, one place each, lexeme value, side from the state, abilities | no database (the tests with states) |
@@ -465,6 +465,7 @@ An action aborts itself for a technical reason when it cannot be carried out (`A
 | `anAbortedMeal_eatsUpNothing` | an aborted meal eats up nothing |
 | `aRunningMeal_andOtherActions_eatUpNothing` | a meal still running and a finished drink eat up nothing |
 
+- **Needs:** the database for all tests (an action gets the `Simulation` when it is created, and its creation reads the database); without it they skip themselves (`DatabaseAssumptions.assumeDatabaseIsAvailable`, 2026-12-19).
 - **Not checked:** `ActionBodilyFunction.perform` aborting with an empty mouth; it needs an animal with its state and the object requester of a running simulation (checked in a run).
 
 ### `SimulationStartTimeTest`
@@ -669,6 +670,7 @@ Findings F1 to F3 of the action numbering concept (2026-12-16): every `ActionMod
 | `valueOfAnUnknownType_holdsTheEnumIgnore` | `ActionType.getValue` with an unknown name or index gives a value whose object is `ActionType.ignore` (before: the string "ignore", a `ClassCastException` at the cast) |
 | `modeOfAnotherType_givesNoAction` | type move with mode eat gives `ActionNothing` (with a line on the console) |
 
+- **Needs:** the database for `modeOfAnotherType_givesNoAction` (an action gets the `Simulation` when it is created, and its creation reads the database); without it the test skips itself (`DatabaseAssumptions.assumeDatabaseIsAvailable`, 2026-12-19). The other tests run without database.
 - **Not checked:** a fitting pair creating its action class; that needs the properties of a real action.
 
 ---

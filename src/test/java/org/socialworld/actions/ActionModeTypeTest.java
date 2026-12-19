@@ -27,6 +27,7 @@ import org.socialworld.calculation.Type;
 import org.socialworld.calculation.Value;
 import org.socialworld.calculation.application.ActionCreator;
 import org.socialworld.collections.ValueArrayList;
+import org.socialworld.datasource.mariaDB.DatabaseAssumptions;
 
 /**
  * Findings F1 to F3 of the action numbering concept (2026-12-16): the value of ActionType.ignore holds the
@@ -73,6 +74,9 @@ public class ActionModeTypeTest {
 
 	@Test
 	void modeOfAnotherType_givesNoAction() {
+		// an action gets the Simulation, whose creation reads the database
+		DatabaseAssumptions.assumeDatabaseIsAvailable();
+
 		ValueArrayList properties = new ValueArrayList();
 		properties.add(new Value(Type.actionType, Value.VALUE_BY_NAME_ACTION_TYPE, ActionType.move));
 		properties.add(new Value(Type.actionMode, Value.VALUE_BY_NAME_ACTION_MODE, ActionMode.eat));
