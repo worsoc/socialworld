@@ -200,6 +200,15 @@ public final class InventoryCalculator implements IObjectReceiver {
 		return imageCap;
 	}
 
+	/**
+	 * Where the next thing to eat is in the inventory of the being (eating, level 1, 2026-12-16), for the meal that
+	 * the ActionCreator prepares. Here, because only the cluster inventory reads what is inside a container.
+	 */
+	FoodInInventory findFood(StateAnimal state) {
+		if (state == null) return FoodInInventory.find(place -> NoSimulationObject.getObjectNothing(), thing -> java.util.Collections.emptyList());
+		return FoodInInventory.find(state::getInventoryItem, thing -> thing.getContents(token));
+	}
+
 	/** what is eaten up at the end of a meal: an eatable simulation object (whole, D3) */
 	static boolean isEatenUp(SimulationObject inTheMouth) {
 		return inTheMouth != null && inTheMouth.isSimulationObject() && inTheMouth instanceof IEatable;

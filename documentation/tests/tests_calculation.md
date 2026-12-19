@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): expressions, functions, knowledge, positions and vectors.
 
-**21 test classes, 158 tests.**
+**22 test classes, 164 tests.**
 
 ## Overview
 
@@ -25,6 +25,7 @@ Part of the [test overview](TESTS.md): expressions, functions, knowledge, positi
 | Calculation | `PositionMovementTest` | 39 | technical position movement: impulse, friction and rest at 50 mm/s, bystander push 0.2 × v, blows (share of the intensity, away from the hitter, only the candidates event), time step, technical event types in their own block 512..527, no self-push, z on the ground after the step and at the start (ground concept H2), friction μ of the material and sliding downhill (H3b), own speed by material and slope and blocked steps (H3c), the diagnosis line MOVEDIR 4 (H3d) | – |
 | Calculation | `CarriedFollowTest` | 5 | carried objects take carrier + offset per place without drift, ignore every event but followCarrier, followCarrier is technical (530) | – |
 | Calculation | `InventoryCalculatorTest` | 12 | taking, dropping and switching: the hand (requested, else right, else left), the other hand, the reach of 1 m on the ground, the self inventory events; the own cluster inventory and what it may read; the start equipment only with the token core; taking, getting and eating teach the main material (M11 N10) | no database (the two learning tests) |
+| Calculation | `FoodInInventoryTest` | 6 | where the next thing to eat is in the own inventory: hands (right first), places, containers on them; only eatable, not the mouth, one level of containers | – |
 | Calculation | `EatUpTest` | 3 | a meal that is over eats up what is eatable in the mouth: the technical event eatUp, what counts as eatable, removing from the search | partly: no database |
 | Calculation | `CalculationVectorTest` | 11 | vector operations in `Calculation`: add, subtract, negate, scale, component product, normalize, length | – |
 | Calculation | `DirectionToReferenceTest` | 10 | tag `ActionDir`: direction to or away from a reference position, height weight, offset, fallback | – |
@@ -393,6 +394,24 @@ When an eat action is done (not when it is only interrupted), the ActionHandler 
 - **Needs:** for `anObjectThatWasNeverInTheSearch_canBeRemoved_withoutHarm` a reachable database, it only reads: the nodes of the search get `ObjectMaster.getInstance()`, whose loaders and creators reach MariaDB. Without a database it is skipped (`DatabaseAssumptions.assumeDatabaseIsAvailable`, 2026-11-24, after it failed on GitHub CI). The other two tests need no database.
 
 - **Not checked:** the eat action ending in the ActionHandler and the removing from the object master (they need the running simulation).
+
+### `FoodInInventoryTest`
+
+`src/test/java/org/socialworld/calculation/application/FoodInInventoryTest.java`
+
+Eating, level 1, step 1 (2026-12-16): before a meal the food goes from the own inventory into the mouth with the existing equip actions (`getItemFromInventory` into a hand, `setItemToInventory` from the hand to the mouth). `FoodInInventory.find` says where the next thing to eat is: first the hands (right, then left), then the other places in the order of `InventoryPlace`, then the contents of the containers on them. Only `IEatable` (liquids are drinkable), one level of containers (as `getItemFromInventory` takes only from a container on a place), not the mouth. `InventoryCalculator.findFood(state)` calls it with the token of the cluster inventory, which may read the contents of containers.
+
+| Test | Checks |
+|---|---|
+| `anEmptyInventory_hasNoFood` | nothing found: where `nowhere`, place `noWhere`, no object |
+| `foodInAHand_comesFirst_theRightHandBeforeTheLeft` | bread in the left hand beats an apple on the belt; an apple in the right hand beats the bread |
+| `foodOnAPlace_comesBeforeFoodInAContainer` | bread in the satchel is found (`container`, place `bag`); an apple on the belt comes first (`place`, `belt2`) |
+| `onlyEatableThings_countNotDrinksAndNotOtherThings` | beer and caps in hand, on the head and in the satchel: nothing found |
+| `theMouth_isNotSearched` | bread in the mouth: nothing found |
+| `aContainerInAContainer_isNotSearched` | bread in a satchel in a satchel on the back: nothing found |
+
+- **Needs:** no database; the places and the contents are given as maps.
+- **Not checked:** `InventoryCalculator.findFood` with a real state (needs the state with its database tables).
 
 ## Not Covered
 
