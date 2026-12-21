@@ -167,7 +167,17 @@ public final class GroundPhysics {
 	 * @param rise         rise in the walking direction
 	 */
 	public static boolean isPassable(int fromMaterial, int toMaterial, double rise) {
+		return isPassable(fromMaterial, toMaterial, rise, false);
+	}
+
+	/**
+	 * Whether a step may be taken, also by a swimmer (animal plan A3b, 2026-12-21): who swims may go from land into the
+	 * water as well. Not steeper than 45° holds for everybody.
+	 *
+	 * @param swimming the own move of the object is a swim (mode swim)
+	 */
+	public static boolean isPassable(int fromMaterial, int toMaterial, double rise, boolean swimming) {
 		if (Math.abs(rise) > MAX_PASSABLE_RISE) return false;
-		return !isWater(toMaterial) || isWater(fromMaterial);
+		return swimming || !isWater(toMaterial) || isWater(fromMaterial);
 	}
 }

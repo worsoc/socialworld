@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): ground and volume (cubes) and the Map Creation Tool.
 
-**8 test classes, 82 tests.**
+**8 test classes, 84 tests.**
 
 ## Conventions
 
@@ -22,7 +22,7 @@ Part of the [test overview](TESTS.md): ground and volume (cubes) and the Map Cre
 | Ground | `GroundCellTest` | 12 | one cell of a GTE map as the ground of the simulation: origin, material per meter, height, inclination, loading a `.map` file, the fingerprint for `sw_world` | – |
 | Ground | `GroundConfigTest` | 8 | which ground `application.properties` names (`map.file`, `map.cell`), and no ground without it or when it cannot be loaded | – |
 | Ground | `WorldGroundTest` | 9 | the ground service: no ground anywhere without a cell, the cell's answers inside it, no ground outside; the notice when a saved world is loaded on another ground | – |
-| Ground | `GroundPhysicsTest` | 11 | how the ground acts on movement: speed factor and friction per material, Tobler's slope factor, the rise in the walking direction, which steps are blocked (steeper than 45°, from land into water) | – |
+| Ground | `GroundPhysicsTest` | 13 | how the ground acts on movement: speed factor and friction per material, Tobler's slope factor, the rise in the walking direction, which steps are blocked (steeper than 45°, from land into water unless swimming) | – |
 
 ---
 
@@ -184,6 +184,8 @@ Ground concept H3a (section 10.7, 2026-12-03): the numbers and pure functions of
 | `riseAlong_zeroWithoutGradientOrDirection` | no gradient or no direction gives 0 |
 | `isPassable_notSteeperThan45Degrees` | a rise of exactly ±1 may be walked, more not |
 | `isPassable_notFromLandIntoWater_butOutOfIt` | land → water blocked; water → land and water → water allowed (E11); no ground and leaving the cell allowed |
+| `isPassable_aSwimmerMayGoFromLandIntoWater` | animal plan A3b (2026-12-21): a swimmer may go from land into water and salt water, through it and out of it; without swimming as before |
+| `isPassable_aSwimmerToo_notSteeperThan45Degrees` | more than 45° stays blocked for a swimmer as well |
 
 ---
 

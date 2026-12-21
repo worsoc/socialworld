@@ -56,11 +56,6 @@ public abstract class Primate extends Mammal {
 	
 	
 
-	@Override
-	protected State getInitState(String stateClassName) {
-		// TODO Auto-generated method stub
-		return null;
-	}
 	
 
 	

@@ -99,6 +99,36 @@ public class ActionAbortTest {
 		assertThat(ActionHandler.eatsUp(meal)).isFalse();
 	}
 
+	// 2026-12-21: an aborted action with time left was taken for running when the next action came, performed once
+	// more and marked as interrupted
+	@Test
+	void anAbortedAction_withTimeLeft_cannotBeInterrupted() {
+		TestAction say = new TestAction(ActionMode.sayScream);
+		say.setRemainedDuration(3000);
+		say.cannotBeCarriedOut();
+
+		assertThat(ActionHandler.canBeInterrupted(say)).isFalse();
+	}
+
+	@Test
+	void aStoppedAction_withTimeLeft_cannotBeInterrupted() {
+		TestAction walk = new TestAction(ActionMode.walk);
+		walk.setRemainedDuration(3000);
+		walk.setDone();
+
+		assertThat(ActionHandler.canBeInterrupted(walk)).isFalse();
+	}
+
+	@Test
+	void aRunningAction_withTimeLeft_canBeInterrupted_withoutTimeLeftNot() {
+		TestAction walk = new TestAction(ActionMode.walk);
+		walk.setRemainedDuration(3000);
+		assertThat(ActionHandler.canBeInterrupted(walk)).isTrue();
+
+		walk.setRemainedDuration(0);
+		assertThat(ActionHandler.canBeInterrupted(walk)).isFalse();
+	}
+
 	@Test
 	void aRunningMeal_andOtherActions_eatUpNothing() {
 		assertThat(ActionHandler.eatsUp(new TestAction(ActionMode.eat))).isFalse();

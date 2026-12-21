@@ -22,3 +22,9 @@ ShortSword;steel:80+-5,leather:20+-5
 # their colour comes from palette.csv
 Beer;water:100
 Wine;water:100
+
+# animals (animal plan B1, 2026-12-21): living beings, so each has a line
+Husky;fur:95+-3,skin:5+-3
+Chihuahua;fur:92+-4,skin:8+-4
+Stork;feather:85+-3,skin:10+-3,horn:5+-2
+Ostrich;feather:70+-5,skin:30+-5

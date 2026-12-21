@@ -89,16 +89,24 @@ class CompositionSetsTest {
 	// body build concept B2 (2026-11-25): the humans stand at the end of the file, so the sets of the items keep
 	// their IDs (100 .. 634) and the 25 sets of the humans follow
 	@Test
-	void theHumans_comeAfterAllItems() {
+	void theHumans_comeAfterAllItems_theAnimalsAfterTheHumans() {
+		// items, then the humans, then the animals (animal plan B1, 2026-12-21): new kinds at the end keep the set IDs
 		int firstHuman = -1;
+		int firstAnimal = -1;
 		for (int i = 0; i < PLAN.kinds.size(); i++) {
-			boolean human = CompositionCatalog.isHumanKey(PLAN.kinds.get(i).className);
+			String name = PLAN.kinds.get(i).className;
+			boolean human = CompositionCatalog.isHumanKey(name);
+			boolean animal = AnimalClasses.fullClassName(name) != null;
 			if (human && firstHuman < 0) firstHuman = i;
-			if (firstHuman >= 0) assertThat(human).as(PLAN.kinds.get(i).className + " after the humans").isTrue();
+			if (animal && firstAnimal < 0) firstAnimal = i;
+			if (firstAnimal >= 0) assertThat(animal).as(name + " after the animals").isTrue();
+			else if (firstHuman >= 0) assertThat(human).as(name + " after the humans").isTrue();
 		}
 		assertThat(firstHuman).isPositive();
-		assertThat(PLAN.kinds.size() - firstHuman).isEqualTo(5 * CompositionVariants.VARIANTS);
+		assertThat(firstAnimal - firstHuman).isEqualTo(5 * CompositionVariants.VARIANTS);
+		assertThat(PLAN.kinds.size() - firstAnimal).isEqualTo(CompositionCatalogTest.START_ANIMALS.size() * CompositionVariants.VARIANTS);
 		assertThat(PLAN.kinds.get(firstHuman).className).isEqualTo("Human.gaunt");
+		assertThat(PLAN.kinds.get(firstAnimal).className).isEqualTo("Husky");
 	}
 
 	// TableKindMaterialSet.insert leaves out a name it does not accept, without a word: until 2026-11-25 the

@@ -143,3 +143,9 @@ Human.wiry;65000;10
 Human.average;72000;10
 Human.sturdy;85000;10
 Human.stout;100000;10
+
+# animals (animal plan B1, 2026-12-21)
+Husky;22000;15
+Chihuahua;2500;20
+Stork;3500;15
+Ostrich;110000;15

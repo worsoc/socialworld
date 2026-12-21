@@ -55,12 +55,26 @@ class CompositionCatalogTest {
 		assertThat(missing).isEmpty();
 		List<String> itemNames = new ArrayList<>();
 		for (String name : catalog.classNames()) {
-			if (!CompositionCatalog.isHumanKey(name)) itemNames.add(name);
+			if (!CompositionCatalog.isHumanKey(name) && AnimalClasses.fullClassName(name) == null) itemNames.add(name);
 		}
 		assertThat(classes).containsAll(itemNames);
 		// exactly the concrete item classes (until 2026-11-25 a fixed "at least 107", which the merges of the clothes change)
 		assertThat(itemNames).hasSameSizeAs(classes);
 	}
+
+	// animal plan B1 (2026-12-21): the start animals have their recipe, by their simple class name
+	@Test
+	void theStartAnimals_haveTheirRecipe() {
+		CompositionCatalog catalog = CompositionCatalog.fromFile();
+		for (String animal : START_ANIMALS) {
+			assertThat(AnimalClasses.fullClassName(animal)).as(animal).isNotNull();
+			assertThat(catalog.get(animal)).as(animal).isNotEmpty();
+		}
+		assertThat(catalog.get("Stork").get(0).parts.stream().map(part -> part.material)).contains(Material.feather);
+		assertThat(catalog.get("Husky").get(0).parts.stream().map(part -> part.material)).contains(Material.fur);
+	}
+
+	static final List<String> START_ANIMALS = Arrays.asList("Husky", "Chihuahua", "Stork", "Ostrich");
 
 	// body build concept B2 (2026-11-25): the humans are in the catalog as Human.<build>
 	@Test
@@ -127,7 +141,7 @@ class CompositionCatalogTest {
 		assertThat(catalog.getProblems()).hasSize(8);
 		assertThat(catalog.classNames()).containsExactly("Oar", "Human.wiry");
 		assertThat(String.join("\n", catalog.getProblems()))
-				.contains("unknown item class Dragon", "unknown material unobtainium", "add up to 90", "no number",
+				.contains("unknown class Dragon", "unknown material unobtainium", "add up to 90", "no number",
 						"expected <class>;<recipes>", "Oar twice", "wood twice",
 						"unknown body build giant");
 	}

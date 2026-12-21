@@ -138,8 +138,8 @@ public final class MassCatalog {
 					continue;
 				}
 			}
-			else if (StartEquipmentCatalog.fullClassName(className) == null) {
-				catalog.problems.add(where + ": unknown item class " + className);
+			else if (!AnimalClasses.isItemOrAnimalClass(className)) {
+				catalog.problems.add(where + ": unknown class " + className);
 				continue;
 			}
 			if (catalog.entries.containsKey(className)) {

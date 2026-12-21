@@ -46,6 +46,7 @@ class MassCatalogTest {
 		List<String> expected = new ArrayList<>();
 		for (Class<? extends Item> type : ConcreteItemClasses.find()) expected.add(type.getSimpleName());
 		for (BodyBuild build : BodyBuild.values()) expected.add(CompositionCatalog.humanKey(build));
+		expected.addAll(CompositionCatalogTest.START_ANIMALS);	// animal plan B1 (2026-12-21)
 
 		assertThat(catalog.classNames()).containsExactlyInAnyOrderElementsOf(expected);
 		// the same keys as the composition, so every instance that gets a composition gets a mass too
@@ -93,7 +94,7 @@ class MassCatalogTest {
 		assertThat(catalog.getProblems()).hasSize(7);
 		assertThat(catalog.classNames()).containsExactly("Oar", "Human.wiry");
 		assertThat(String.join("\n", catalog.getProblems()))
-				.contains("unknown item class Dragon", "expected <class>;<mass>;<spread>", "whole numbers",
+				.contains("unknown class Dragon", "expected <class>;<mass>;<spread>", "whole numbers",
 						"at least 1 g", "must be 0 .. 50", "Oar twice", "unknown body build giant");
 	}
 }

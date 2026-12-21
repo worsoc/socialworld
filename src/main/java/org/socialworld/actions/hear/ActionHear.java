@@ -107,6 +107,11 @@ public class ActionHear extends AbstractAction {
 		EventToCauser event;
 		EventType eventType;
 		
+		// only a human hears and understands sentences, and only those of a human (animal plan B2, 2026-12-21)
+		if (!canHearSentences(actor, this.target)) {
+			abort();
+			return;
+		}
 		partner = (Human) this.target;
 
 		switch (mode) {
@@ -139,6 +144,11 @@ public class ActionHear extends AbstractAction {
 
 		addEvent(event);
 	
+	}
+
+	/** Whether the listener can hear the sentences of the speaker: both humans (animal plan B2). */
+	static boolean canHearSentences(Object listener, Object speaker) {
+		return listener instanceof Human && speaker instanceof Human;
 	}
 
 	private EventType getEventType(ActionMode mode, String sentence) {

@@ -23,14 +23,14 @@ import org.socialworld.attributes.properties.WeaponProperty;
 import org.socialworld.calculation.functions.FunctionMXplusN;
 import org.socialworld.objects.enums.EnumPlantPart;
 import org.socialworld.objects.properties.IBurnable;
-import org.socialworld.objects.properties.ISwimable;
+import org.socialworld.objects.properties.IFloating;
 import org.socialworld.objects.properties.IThrowable;
 import org.socialworld.objects.properties.IWeapon;
 
 /**
  * A branch, broken off a tree.
  */
-public class Branch extends PlantPart implements IWeapon, IThrowable, IBurnable, ISwimable {
+public class Branch extends PlantPart implements IWeapon, IThrowable, IBurnable, IFloating {
 
 ///////////////////////////////////////////////////////////////////////////////////////////
 /////////////////////////    creating instance for simulation    //////////////////////////

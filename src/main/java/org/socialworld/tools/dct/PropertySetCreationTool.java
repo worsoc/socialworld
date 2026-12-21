@@ -265,7 +265,7 @@ public class PropertySetCreationTool {
 			    System.out.println("FillStates: finished after " + secondsSince(start) + " s");
 			}
 		});
-		buttonFillStatesWithSets.setBounds(938, 230, 77, 26);
+		buttonFillStatesWithSets.setBounds(938, 510, 77, 26);
 		frame.getContentPane().add(buttonFillStatesWithSets);
 		
 		buttonFillObjectWithDummy.addActionListener(new ActionListener() 
@@ -286,29 +286,39 @@ public class PropertySetCreationTool {
 			    reportRows("FillObject: sw_object", table);
 			}
 		});
-		buttonFillObjectWithDummy.setBounds(938, 430, 77, 26);
+		buttonFillObjectWithDummy.setBounds(938, 460, 77, 26);
 		frame.getContentPane().add(buttonFillObjectWithDummy);
 
 		buttonSurfaceSetsFromCatalog.addActionListener(event -> writeSurfaceSetsFromCatalog());
-		buttonSurfaceSetsFromCatalog.setBounds(938, 280, 177, 26);
+		buttonSurfaceSetsFromCatalog.setBounds(938, 330, 177, 26);
 		frame.getContentPane().add(buttonSurfaceSetsFromCatalog);
 
 		buttonMaterialSetsFromCatalog.addActionListener(event -> writeMaterialSetsFromCatalog());
-		buttonMaterialSetsFromCatalog.setBounds(938, 330, 177, 26);
+		buttonMaterialSetsFromCatalog.setBounds(938, 280, 177, 26);
 		frame.getContentPane().add(buttonMaterialSetsFromCatalog);
 
 		buttonColourPalettesFromCatalog.addActionListener(event -> writeColourPalettesFromCatalog());
-		buttonColourPalettesFromCatalog.setBounds(938, 530, 177, 26);
+		buttonColourPalettesFromCatalog.setBounds(938, 380, 177, 26);
 		frame.getContentPane().add(buttonColourPalettesFromCatalog);
 
 		buttonCatalogsIntoDatabase.addActionListener(event -> writeCatalogsIntoDatabase());
-		buttonCatalogsIntoDatabase.setBounds(938, 480, 177, 26);
+		buttonCatalogsIntoDatabase.setBounds(938, 230, 177, 26);
 		frame.getContentPane().add(buttonCatalogsIntoDatabase);
 
 		buttonClearComposition.addActionListener(event -> clearComposition());
-		buttonClearComposition.setBounds(938, 380, 177, 26);
+		buttonClearComposition.setBounds(938, 560, 177, 26);
 		frame.getContentPane().add(buttonClearComposition);
 		
+		// order of the buttons (2026-12-21): from top to bottom in the order they are usually pressed; the four catalog
+		// buttons first (palettes need the material and surface sets), then FillObject before FillStates, last the
+		// button that is no longer needed before a run
+		JLabel lblCatalogOrder = new JLabel("Kataloge, von oben nach unten:");
+		lblCatalogOrder.setBounds(938, 210, 250, 14);
+		frame.getContentPane().add(lblCatalogOrder);
+		JLabel lblStatesOrder = new JLabel("Objekte und States:");
+		lblStatesOrder.setBounds(938, 440, 250, 14);
+		frame.getContentPane().add(lblStatesOrder);
+
 		JLabel lblPropertySets = new JLabel("PropertySets:");
 		lblPropertySets.setBounds(10, 240, 77, 14);
 		frame.getContentPane().add(lblPropertySets);

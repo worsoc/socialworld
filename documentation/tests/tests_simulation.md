@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): the running simulation core: start, attributes, core, actions, objects.
 
-**61 test classes, 298 tests.**
+**67 test classes, 317 tests.**
 
 ## Overview
 
@@ -26,7 +26,7 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Core | `TickRandomCacheTest` | 10 | random value per object and tick | – |
 | Core | `TickObjectCooldownTest` | 10 | own step of the matrix with an offset per object, cooldown of the effect on the attributes by criticality stage | – |
 | Core | `ActionHandlerTest` | 3 | a new action handler has no running action and nothing to stop | – |
-| Core | `ActionAbortTest` | 5 | an action aborted for a technical reason is done at once, not interrupted; an aborted meal eats up nothing, a finished one does | no database |
+| Core | `ActionAbortTest` | 8 | an action aborted for a technical reason is done at once, not interrupted; an aborted meal eats up nothing, a finished one does; a done action with time left cannot be interrupted by the next one | no database |
 | Core | `EventTypeDistancesTest` | 3 | reach of seeing someone move, who can be moved by an event | – |
 | Core | `EventTypeChecksByGeneralTest` | 11 | the checks of `EventType` by general event type and view answer for every event type as the old number ranges did for its old number; the new numbering (base of the view + one number per general type, exists 512..517, technical from 528); every event type of the four views has a general type | – |
 | Core | `ActionEventTimingTest` | 9 | fixed intervals between the events of a running action, one event for single actions | – |
@@ -36,6 +36,7 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Core | `StartCatalogsTest` | 4 | the catalog tables a start needs (creating all seven swcat_, loading swcat_appearance, swcat_interpretation, swcat_eventsenses) and the refusal line for an empty or unreadable one | – |
 | Core | `RunningSavingTest` | 4 | saving the running world: the objects are collected and saved while the threads stand at the gate, then they go on; a thread that does not stop means nothing is saved; a failing step and an exception are reported, and the threads go on | – |
 | Core | `SocialWorldThreadPauseTest` | 4 | the gate of the pause: `pauseAll` stops every loop at its gate, `resumeAll` lets them go on; a thread that does not come to the gate lets the pause fail and the others go on; a stopped thread is not waited for; a thread of the simulation cannot pause all | – |
+| Core | `StartAnimalsTest` | 3 | the animals of a new world: five of each of four kinds, every kind an animal class with its lines in composition, mass, surface and palette | – |
 | Core | `ObjectMasterIdRangeTest` | 11 | every type keeps to its band of 10000 IDs; beyond it the simulation stops; the perception jumps from band to band; the highest given ID counts only types with objects | – |
 | Actions | `InventoryMouthTest` | 1 | the inventory gives the item in the mouth as property (eating, drinking) | – |
 | Actions | `InventoryPlacesTest` | 13 | the places of the inventory: empty places give NoSimulationObject, what fits where (IWearable, mouth, ICarryable with its size), dress and overgarment places, old setters; `holds` | no database (the test with sides) |
@@ -44,9 +45,14 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Actions | `WeaponInHandTest` | 2 | a blow with the weapon in the hand: a club blow takes the right hand, else the left; F1 (a real weapon is not nothing) | – |
 | Actions | `ActionModeTypeTest` | 6 | every action mode names its action type (the type of its decade, ignore to ignore), every type has a mode, the highest mode index is computed, an unknown type gives the enum ignore, a mode of another type gives no action | no database (the test with a mode of another type) |
 | Actions | `ActionMoveVelocityTest` | 8 | velocity of a move action: start velocity per mode and intensity, then from event to event (uniform, accelerated, braking) | – |
+| Actions | `ActionMoveAbilityTest` | 6 | which object may move in which mode: legs (`IRunning`) for walk, run, sneak, jump; `ISwimming` for swim; `IFlying` for fly | – |
+| Actions | `ActionSayHumanOnlyTest` | 1 | only humans speak; for an animal the say action is aborted | – |
+| Actions | `ActionHearHumanOnlyTest` | 2 | sentences are heard by a human from a human | – |
+| Actions | `ActionHandleHandsTest` | 2 | the modes with items in the hands need a human; touching, pulling, pushing not | – |
 | Objects | `SimObjectsCompletelyImplemented` | 3 | lexeme mappings of the object enums | – |
 | Objects | `GroupingNumberLayoutTest` | 8 | the layout of the grouping numbers: group, order and species counted in 4 + 4 + 8 bits, reserved values, "all ..." numbers, lexemes and words of the levels without a class, enums found by class name | – |
 | Objects | `BelongsToGroupTest` | 6 | membership of objects in the sets of grouping numbers (`IsElem`) on every level, from the numbers alone | – |
+| Objects | `AnimalAddOnStatesTest` | 2 | every animal and the human get the same six add-on states from `Animal` | no database (the test that creates the states) |
 | Objects | `ClothesCatalogTest` | 5 | the 30 concrete clothes: created without database, one place each, lexeme value, side from the state, abilities | no database (the tests with states) |
 | Objects | `ToolsAndWeaponsCatalogTest` | 5 | the 29 tools and 7 weapons: created without database, lexeme value in its level, weapon properties, abilities | – |
 | Objects | `FoodAndDrinksCatalogTest` | 5 | the 16 kinds of food and 2 drinks: created without database, eatable or drinkable, lexeme value, food values, perishable, abilities | – |
@@ -457,7 +463,7 @@ Taking an object out of the simulation belongs to the `ObjectMaster` since 2026-
 
 `src/test/java/org/socialworld/core/ActionAbortTest.java`
 
-An action aborts itself for a technical reason when it cannot be carried out (`AbstractAction.abort()`, 2026-12-16), e.g. eating or drinking with nothing fitting in the mouth: it is done at once and has no consequence of a finished action. An abort is not an interruption, which comes from the simulation and lets the action go on later. `ActionHandler.eatsUp` decides whether the end of an action eats up what is in the mouth.
+An action aborts itself for a technical reason when it cannot be carried out (`AbstractAction.abort()`, 2026-12-16), e.g. eating or drinking with nothing fitting in the mouth: it is done at once and has no consequence of a finished action. An abort is not an interruption, which comes from the simulation and lets the action go on later. `ActionHandler.eatsUp` decides whether the end of an action eats up what is in the mouth. `ActionHandler.canBeInterrupted` (2026-12-21) decides whether the next action interrupts the running one: only if it has time left and is not done. Before, an aborted or stopped action kept its remaining time, was performed once more and marked as interrupted (seen in the run with the animals).
 
 | Test | Checks |
 |---|---|
@@ -466,9 +472,27 @@ An action aborts itself for a technical reason when it cannot be carried out (`A
 | `aFinishedMeal_eatsUp` | a done meal eats up |
 | `anAbortedMeal_eatsUpNothing` | an aborted meal eats up nothing |
 | `aRunningMeal_andOtherActions_eatUpNothing` | a meal still running and a finished drink eat up nothing |
+| `anAbortedAction_withTimeLeft_cannotBeInterrupted` | an aborted say with 3 s left cannot be interrupted |
+| `aStoppedAction_withTimeLeft_cannotBeInterrupted` | a walk stopped from outside (`setDone`) with 3 s left cannot be interrupted |
+| `aRunningAction_withTimeLeft_canBeInterrupted_withoutTimeLeftNot` | a running walk with time left can be interrupted, without time left not |
 
 - **Needs:** the database for all tests (an action gets the `Simulation` when it is created, and its creation reads the database); without it they skip themselves (`DatabaseAssumptions.assumeDatabaseIsAvailable`, 2026-12-19).
-- **Not checked:** `ActionBodilyFunction.perform` aborting with an empty mouth; it needs an animal with its state and the object requester of a running simulation (checked in a run).
+- **Not checked:** the path through `doActualAction` itself (it needs a simulation object and the display); `ActionBodilyFunction.perform` aborting with an empty mouth; it needs an animal with its state and the object requester of a running simulation (checked in a run).
+
+### `StartAnimalsTest`
+
+`src/test/java/org/socialworld/core/StartAnimalsTest.java`
+
+Animal plan B3 (2026-12-21): `StartCreation` creates the animals of a new world after the apples, `ANIMALS_PER_KIND` of each class in `START_ANIMALS`. Their composition, surface, colours and mass come from the catalogs like those of the items (B1).
+
+| Test | Checks |
+|---|---|
+| `fiveOfEachOfTheFourKinds` | four kinds, five of each |
+| `everyKind_isAnAnimalClass` | every class name is a subclass of `Animal` |
+| `everyKind_hasItsLinesInTheFourCatalogs` | composition.csv, mass.csv, surface.csv and palette.csv read without problems and have a line for every kind |
+
+- **Not checked:** the creation itself (it needs the database and the start of the simulation).
+- **Needs:** no database.
 
 ### `SimulationStartTimeTest`
 
@@ -657,6 +681,41 @@ The move action keeps its velocity and gives every event a new `Move` with the c
 
 - **Not checked:** `ActionMove.perform` itself (start velocity at the first event, a new `Move` per event, the event carrying `move_velocity`), it needs a running simulation.
 
+### `ActionMoveAbilityTest`
+
+`src/test/java/org/socialworld/actions/move/ActionMoveAbilityTest.java`
+
+A move action whose actor lacks the ability for the mode is aborted at its first performing (animal plan A2, 2026-12-21). `ActionMove.canMoveInMode` decides: walk, run, sneak and jump need `IRunning`, swim needs `ISwimming`, fly needs `IFlying`; other modes are not checked. `IRunning` is no longer part of every `Animal` (A1).
+
+| Test | Checks |
+|---|---|
+| `human_walksRunsSneaksJumpsAndSwims_butDoesNotFly` | a human has legs and swims, but cannot fly |
+| `husky_runs_butNeitherSwimsNorFlies` | the husky runs; swimming and flying are refused |
+| `stork_runsAndFlies` | the stork walks and flies, but does not swim |
+| `ostrich_runs_butDoesNotFly` | the ostrich runs, but cannot fly |
+| `anItem_cannotMoveByItself` | an apple has no ability to move |
+| `modesThatAreNoMoves_areNotChecked` | a mode that is no move (eat) is always allowed here |
+
+- **Not checked:** the abort inside `ActionMove.perform` (it needs a running simulation).
+- **Needs:** no database.
+
+### `ActionSayHumanOnlyTest`, `ActionHearHumanOnlyTest`, `ActionHandleHandsTest`
+
+`src/test/java/org/socialworld/actions/say/ActionSayHumanOnlyTest.java`, `…/hear/ActionHearHumanOnlyTest.java`, `…/handle/ActionHandleHandsTest.java`
+
+Animal plan B2 (2026-12-21): animals get the rules of the humans, so a rule may let an animal speak or use an item. `ActionSay`, `ActionHear` and `ActionHandle` cast to `Human`; they now abort instead. A talk (ask, answer) needs a human partner as well; saying something to the candidates does not.
+
+| Test | Checks |
+|---|---|
+| `aHumanSpeaks_anAnimalNot` | `ActionSay.canSpeak`: human yes, husky and stork no |
+| `aHumanHearsAHuman` | `ActionHear.canHearSentences`: a human hears a human |
+| `anAnimalHearsNoSentences_andNobodyHearsSentencesOfAnAnimal` | no sentences for an animal listener, from an animal speaker or without a speaker |
+| `theItemModes_needHands` | `ActionHandle.needsHands`: the five modes with items in the hands |
+| `touchingPullingPushing_needNoHands` | hand, foot, pull and push need no human |
+
+- **Not checked:** the abort inside the three `perform` methods (they need a running simulation).
+- **Needs:** no database.
+
 ### `ActionModeTypeTest`
 
 `src/test/java/org/socialworld/actions/ActionModeTypeTest.java`
@@ -729,6 +788,19 @@ Membership of an object in the set of a grouping number (property `IsElem`), sin
 
 - **Assumes:** the objects are created without a state, so no database is needed.
 - **Not checked:** the effect on the rules in `swpool_epd` (only the number of a set is checked, not a whole expression).
+
+### `AnimalAddOnStatesTest`
+
+`src/test/java/org/socialworld/objects/AnimalAddOnStatesTest.java`
+
+Animal plan B0 (2026-12-21): `Animal.getInitState` gives every animal and the human the six add-on states perceptible, appearance, composition, seer, body and inventory. Before, `Human` had its own list, the dogs only perceptible and seer, and the birds none (the stork could not even be created: `Animal` casts the result to `StateSeer`).
+
+| Test | Checks |
+|---|---|
+| `everyAnimalAndTheHuman_getTheSixAddOnStates` | husky, chihuahua, stork, ostrich and human get an instance of each of the six states, none is the state nothing |
+| `anUnknownState_isTheStateNothing` | a class name that is no add-on state gives `State.getObjectNothing()` |
+
+- **Needs:** the database for the first test (every state reads its `CacheTableState…`); without it the test is skipped.
 
 ### `ClothesCatalogTest`
 
@@ -830,7 +902,7 @@ Every concrete item gets its initial states (2026-11-24). Most classes do not ov
 
 | Test | Checks |
 |---|---|
-| `allConcreteItems_areFound_asManyAsCompositionCsvNames` | the search finds exactly as many classes as composition.csv names item classes (by hand), more than 90; classes named Test… are not counted. guards against an empty search that would let the other two pass. Until 2026-11-25 a fixed "at least 104", which the merges of the clothes changed |
+| `allConcreteItems_areFound_asManyAsCompositionCsvNames` | the search finds exactly as many classes as composition.csv names item classes (by hand, the animals left aside since 2026-12-21), more than 90; classes named Test… are not counted. guards against an empty search that would let the other two pass. Until 2026-11-25 a fixed "at least 104", which the merges of the clothes changed |
 | `everyConcreteItem_givesTheThreeStates_andFoodTheEatableToo` | StatePerceptible, StateAppearance, StateComposition for every class, StateEatable for food |
 | `everyConcreteItem_canBeCreatedWithItsState` | `new WriteAccessToItem(item, new StateItem())` as in `CreateItem`, without exception |
 

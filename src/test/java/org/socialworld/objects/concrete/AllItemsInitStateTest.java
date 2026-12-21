@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.socialworld.datasource.createObjects.AnimalClasses;
 import org.socialworld.datasource.createObjects.CompositionCatalog;
 import org.socialworld.datasource.mariaDB.DatabaseAssumptions;
 import org.socialworld.objects.Item;
@@ -67,7 +68,8 @@ class AllItemsInitStateTest {
 		List<Class<? extends Item>> items = concreteItems();
 		long withoutTestClasses = items.stream().filter(type -> !type.getSimpleName().startsWith("Test")).count();
 		long inTheCatalog = CompositionCatalog.fromFile().classNames().stream()
-				.filter(name -> !CompositionCatalog.isHumanKey(name)).count();
+				.filter(name -> !CompositionCatalog.isHumanKey(name))
+				.filter(name -> AnimalClasses.fullClassName(name) == null).count();	// animals since 2026-12-21 (B1)
 		assertThat(withoutTestClasses).isEqualTo(inTheCatalog).isGreaterThan(90);
 	}
 

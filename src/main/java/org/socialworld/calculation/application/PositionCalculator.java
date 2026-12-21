@@ -96,6 +96,9 @@ public class PositionCalculator extends SocialWorldThread {
 	static final float MAX_BLOW_IMPULSE = 3000.0f;
 
 	private final Set<SimulationObject> movingObjects = ConcurrentHashMap.newKeySet();
+	// who moves by itself in the mode swim (animal plan A3b, 2026-12-21): set by its own move selfMoveSwim, gone with
+	// any other own move, a stop, sleep or rest; the step does not know the mode, only the velocities
+	private final Set<SimulationObject> swimmingObjects = ConcurrentHashMap.newKeySet();
 
 
 	/**
@@ -288,15 +291,19 @@ public class PositionCalculator extends SocialWorldThread {
 
 		if (eventType == EventType.activeMoveStop) {
 			active = Vector.get0Vector();
+			swimmingObjects.remove(state.getObject());
 		}
 		else if (eventType == EventType.selfSleep) {
 			// sleeping means rest
 			active = Vector.get0Vector();
 			passive = Vector.get0Vector();
+			swimmingObjects.remove(state.getObject());
 		}
 		else if (eventType.isSelfMove()) {
 			// the own move SETS the active velocity: direction × the current velocity of the move action
 			active = scaled(eventDirection(event), event.getMoveVelocity());
+			if (eventType == EventType.selfMoveSwim) swimmingObjects.add(state.getObject());
+			else swimmingObjects.remove(state.getObject());
 		}
 		else {
 			// the causer is a candidate of its own move or blow as well; for a mover only selfMove changes the
@@ -403,20 +410,22 @@ public class PositionCalculator extends SocialWorldThread {
 
 		if (sum.is000()) {
 			movingObjects.remove(state.getObject());
+			swimmingObjects.remove(state.getObject());
 			return POSITION_CALCULATOR_RETURNS_NO_CHANGE;
 		}
+		boolean swimming = swimmingObjects.contains(state.getObject());
 
 		Position positionOriginal = getObjectRequester().requestPosition(token, state.getProperty(token, PropertyName.simobj_position), this);
 		if (positionOriginal.checkIsObjectNothing()) return POSITION_CALCULATOR_RETURNS_NO_CHANGE;
 
 		Vector start = new Vector(positionOriginal.getVector(token));
 		// the own velocity as material and slope at the start allow it (H3c, F1: the active velocity itself stays)
-		Vector effectiveSum = sumOf(effectiveActive(active, start, ground), passive);
+		Vector effectiveSum = sumOf(effectiveActive(active, start, ground, swimming), passive);
 		Vector position = new Vector(start);
 		position.add(scaled(effectiveSum, STEP_SECONDS));
-		if (isStepBlocked(start, position, active, ground)) {
+		if (isStepBlocked(start, position, active, ground, swimming)) {
 			if (GlobalSwitches.OUTPUT_DEBUG_MOVE_DIRECTION) {
-				System.out.println(stepDiagnosis(state.getObjectID(), start, position, active, passive, Vector.get0Vector(), true, ground));
+				System.out.println(stepDiagnosis(state.getObjectID(), start, position, active, passive, Vector.get0Vector(), true, ground, swimming));
 			}
 			int resultBlocked = writeVelocities(state, hiddenWriteAccess, active, Vector.get0Vector());
 			if (resultBlocked != WriteAccessToSimulationObject.WRITE_ACCESS_RETURNS_SUCCESS) return resultBlocked;
@@ -437,7 +446,7 @@ public class PositionCalculator extends SocialWorldThread {
 		int result = writeVelocities(state, hiddenWriteAccess, active, nextPassive);
 
 		if (GlobalSwitches.OUTPUT_DEBUG_MOVE_DIRECTION) {
-			System.out.println(stepDiagnosis(state.getObjectID(), start, position, active, passive, nextPassive, false, ground));
+			System.out.println(stepDiagnosis(state.getObjectID(), start, position, active, passive, nextPassive, false, ground, swimming));
 		}
 		if (result != WriteAccessToSimulationObject.WRITE_ACCESS_RETURNS_SUCCESS) return result;
 		return POSITION_CALCULATOR_RETURNS_CHANGE;
@@ -450,12 +459,12 @@ public class PositionCalculator extends SocialWorldThread {
 	 * whether the step was blocked (and why). Speeds in mm/s (horizontal), positions in m.
 	 */
 	static String stepDiagnosis(int objectID, Vector start, Vector target, Vector active, Vector passive,
-			Vector nextPassive, boolean blocked, WorldGround ground) {
+			Vector nextPassive, boolean blocked, WorldGround ground, boolean swimming) {
 		int material = ground.materialAt(start.getX(), start.getY());
 		boolean noGround = Double.isNaN(GroundPhysics.friction(material));
 		String materialName = noGround ? "no-ground" : GroundMaterial.fromGteId(material).toString();
 		double rise = GroundPhysics.riseAlong(ground.gradientAt(start.getX(), start.getY()), active.getX(), active.getY());
-		Vector effective = effectiveActive(active, start, ground);
+		Vector effective = effectiveActive(active, start, ground, swimming);
 		Vector where = blocked ? start : target;
 
 		StringBuilder line = new StringBuilder(String.format(Locale.ROOT,
@@ -464,6 +473,7 @@ public class PositionCalculator extends SocialWorldThread {
 				horizontalSpeed(active), horizontalSpeed(effective), horizontalSpeed(passive), horizontalSpeed(nextPassive),
 				where.getX() / 1000.0, where.getY() / 1000.0, where.getZ() / 1000.0));
 		if (active.getZ() != 0) line.append(" flying");
+		if (swimming) line.append(" swimming");
 		if (blocked) {
 			int to = ground.materialAt(target.getX(), target.getY());
 			boolean intoWater = GroundPhysics.isWater(to) && !GroundPhysics.isWater(material);
@@ -504,7 +514,10 @@ public class PositionCalculator extends SocialWorldThread {
 		int returnPassive = hiddenWriteAccess.setVelocityPassive(asDirection(PropertyName.simobj_velocityPassive, passive));
 		if (returnPassive != WriteAccessToSimulationObject.WRITE_ACCESS_RETURNS_SUCCESS) return returnPassive;
 
-		if (sumOf(active, passive).is000()) movingObjects.remove(state.getObject());
+		if (sumOf(active, passive).is000()) {
+			movingObjects.remove(state.getObject());
+			swimmingObjects.remove(state.getObject());
+		}
 		else movingObjects.add(state.getObject());
 
 		return WriteAccessToSimulationObject.WRITE_ACCESS_RETURNS_SUCCESS;
@@ -580,8 +593,18 @@ public class PositionCalculator extends SocialWorldThread {
 	 * outside the cell both factors are 1.
 	 */
 	static Vector effectiveActive(Vector active, Vector start, WorldGround ground) {
+		return effectiveActive(active, start, ground, false);
+	}
+
+	/**
+	 * As {@link #effectiveActive(Vector, Vector, WorldGround)}; a swimmer in the water (animal plan A3b) keeps its own
+	 * velocity: the swim already has its own base speed, wading and Tobler are for feet on the ground. On land the
+	 * swimmer is slowed like everybody.
+	 */
+	static Vector effectiveActive(Vector active, Vector start, WorldGround ground, boolean swimming) {
 		if (active.getZ() != 0) return active;
 		int material = ground.materialAt(start.getX(), start.getY());
+		if (swimming && GroundPhysics.isWater(material)) return active;
 		double rise = GroundPhysics.riseAlong(ground.gradientAt(start.getX(), start.getY()), active.getX(), active.getY());
 		return scaled(active, (float) (GroundPhysics.speedFactor(material) * GroundPhysics.slopeFactor(rise)));
 	}
@@ -592,12 +615,20 @@ public class PositionCalculator extends SocialWorldThread {
 	 * nothing is blocked.
 	 */
 	static boolean isStepBlocked(Vector start, Vector target, Vector active, WorldGround ground) {
+		return isStepBlocked(start, target, active, ground, false);
+	}
+
+	/**
+	 * As {@link #isStepBlocked(Vector, Vector, Vector, WorldGround)}; a swimmer may step from land into the water
+	 * (animal plan A3b, 2026-12-21). More than 45° stays blocked for it as well.
+	 */
+	static boolean isStepBlocked(Vector start, Vector target, Vector active, WorldGround ground, boolean swimming) {
 		if (active.getZ() != 0) return false;
 		int from = ground.materialAt(start.getX(), start.getY());
 		int to = ground.materialAt(target.getX(), target.getY());
 		double rise = GroundPhysics.riseAlong(ground.gradientAt(start.getX(), start.getY()),
 				target.getX() - start.getX(), target.getY() - start.getY());
-		return !GroundPhysics.isPassable(from, to, rise);
+		return !GroundPhysics.isPassable(from, to, rise, swimming);
 	}
 
 	/**

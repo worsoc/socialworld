@@ -531,7 +531,7 @@ public class PositionMovementTest {
   @Test
   void stepDiagnosis_namesMaterialFactorsSpeedsAndPosition() {
     String line = PositionCalculator.stepDiagnosis(17, new Vector(0, 0, 0), new Vector(980, 0, 0), new Vector(1400, 0, 0),
-        Vector.get0Vector(), Vector.get0Vector(), false, flatGroundOf(GroundMaterial.sand));
+        Vector.get0Vector(), Vector.get0Vector(), false, flatGroundOf(GroundMaterial.sand), false);
 
     assertThat(line).startsWith("MOVEDIR 4 step obj 17 sand m 0.70 rise +0.0% s 1.00 want 1400 eff 980 passive 0 -> 0 at (0.98, 0.00, ");
     assertThat(line).doesNotContain("BLOCKED").doesNotContain("flying");
@@ -540,7 +540,7 @@ public class PositionMovementTest {
   @Test
   void stepDiagnosis_blockedAtTheShore_staysAtTheStart() {
     String line = PositionCalculator.stepDiagnosis(5, new Vector(0, 0, 0), new Vector(10000, 0, 0), new Vector(1400, 0, 0),
-        new Vector(300, 0, 0), Vector.get0Vector(), true, shoreGround());
+        new Vector(300, 0, 0), Vector.get0Vector(), true, shoreGround(), false);
 
     assertThat(line).contains(" grass m 1.00 ").contains("passive 300 -> 0").contains("at (0.00, 0.00, ").endsWith(" BLOCKED water");
   }
@@ -548,8 +548,45 @@ public class PositionMovementTest {
   @Test
   void stepDiagnosis_withoutGround_andFlying() {
     String line = PositionCalculator.stepDiagnosis(3, new Vector(0, 0, 0), new Vector(1400, 0, 500), new Vector(1400, 0, 500),
-        Vector.get0Vector(), Vector.get0Vector(), false, WorldGround.none());
+        Vector.get0Vector(), Vector.get0Vector(), false, WorldGround.none(), false);
 
     assertThat(line).contains(" no-ground m 1.00 ").contains("want 1400 eff 1400").endsWith("at (1.40, 0.00, 0.50) m flying");
+  }
+
+  // ---------------------------------------------------------------- swimming (animal plan A3b, 2026-12-21)
+
+  @Test
+  void isStepBlocked_aSwimmerMayGoFromLandIntoTheWater() {
+    WorldGround shore = shoreGround();
+    Vector swim = new Vector(700, 0, 0);
+
+    assertThat(PositionCalculator.isStepBlocked(new Vector(0, 0, 0), new Vector(10000, 0, 0), swim, shore, true)).isFalse();
+    assertThat(PositionCalculator.isStepBlocked(new Vector(0, 0, 0), new Vector(10000, 0, 0), swim, shore, false)).isTrue();
+  }
+
+  @Test
+  void effectiveActive_aSwimmerInTheWater_keepsItsVelocity_aWaderIsSlowed() {
+    Vector swim = new Vector(700, 0, 0);
+    WorldGround water = flatGroundOf(GroundMaterial.water);
+
+    assertNear(PositionCalculator.effectiveActive(swim, new Vector(0, 0, 0), water, true), 700, 0, 0);
+    assertNear(PositionCalculator.effectiveActive(swim, new Vector(0, 0, 0), water, false),
+        (float) (700 * GroundPhysics.WADING_SPEED_FACTOR), 0, 0);
+  }
+
+  @Test
+  void effectiveActive_aSwimmerOnLand_isSlowedLikeEverybody() {
+    Vector swim = new Vector(700, 0, 0);
+    WorldGround sand = flatGroundOf(GroundMaterial.sand);
+
+    assertNear(PositionCalculator.effectiveActive(swim, new Vector(0, 0, 0), sand, true), 490, 0, 0);
+  }
+
+  @Test
+  void stepDiagnosis_namesTheSwimmer() {
+    String line = PositionCalculator.stepDiagnosis(9, new Vector(10000, 0, 0), new Vector(10700, 0, 0),
+        new Vector(700, 0, 0), Vector.get0Vector(), Vector.get0Vector(), false, shoreGround(), true);
+
+    assertThat(line).contains(" water ").contains("want 700 eff 700").endsWith(" swimming");
   }
 }

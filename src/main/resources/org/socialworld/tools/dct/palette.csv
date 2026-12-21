@@ -42,3 +42,10 @@ Elderberry;black:60,indigo:40
 # red, dark red or white wine
 Beer;goldenrod:100|peru:100|saddlebrown:100
 Wine;maroon:100|darkred:100|palegoldenrod:100
+
+# animals (animal plan B1, 2026-12-21): one colour set for all surfaces, the instance draws one by its object ID;
+# a living being has no natural colour
+Husky;gray:60,white:40|black:50,white:50|sienna:50,white:50|white:100
+Chihuahua;tan:100|sandybrown:100|black:60,tan:40|white:70,tan:30
+Stork;white:75,black:25
+Ostrich;black:70,white:30|gray:100

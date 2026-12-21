@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): pools and tables, and the Data Creation Tool that fills them.
 
-**55 test classes, 335 tests.**
+**55 test classes, 336 tests.**
 
 ## Overview
 
@@ -12,11 +12,11 @@ Part of the [test overview](TESTS.md): pools and tables, and the Data Creation T
 | Data | `FunctionPoolTest` | 6 | building a matrix from flat arrays, table functions under func_id 0..10, func_ids for functions created at runtime, func_id 0 for a matrix not from swpool_matrix | – |
 | Data | `GaussPoolAAACMMappingTest` | 4 | mapping of the two drawn indices | – |
 | Data | `StartEquipmentCatalogTest` | 8 | equipment.csv: all 100 characters, kits as pieces with pairs, the material in brackets, more clothes first, barefoot, container and content apart, class names, totals | – |
-| Data | `CompositionCatalogTest` | 6 | composition.csv: every concrete item class and every body build of the humans has its composition, every recipe adds up to 100 with known materials, alternatives and spreads, mistakes named | – |
+| Data | `CompositionCatalogTest` | 7 | composition.csv: every concrete item class, every body build of the humans and every start animal has its composition, every recipe adds up to 100 with known materials, alternatives and spreads, mistakes named | – |
 | Data | `MassAssignmentTest` | 5 | the mass and volume of a new instance: the same per objectID in every run, within the spread and evenly spread, at least 1 g, volume from shares and densities, shares read from the set | – |
 | Data | `AppearanceCatalogTest` | 4 | appearance.csv: exactly one line for every material but nothing, values of the file read, nothing for a feature that does not apply, mistakes named | – |
 | Data | `SurfaceCatalogTest` | 5 | surface.csv: read without problems, Human with skin and hair, beer and wine are water, every item key has a composition, the three kinds of keys, mistakes named | – |
-| Data | `MassCatalogTest` | 5 | mass.csv: every concrete item class and every body build has its mass, the same keys as composition.csv, the masses of the old code taken over, mass and spread read, mistakes named | – |
+| Data | `MassCatalogTest` | 5 | mass.csv: every concrete item class, every body build and every start animal has its mass, the same keys as composition.csv, the masses of the old code taken over, mass and spread read, mistakes named | – |
 | Data | `CompositionVariantsTest` | 5 | five variants per class: add up to 100, within the spread, alternatives take turns, the same catalog gives the same sets | – |
 | Data | `MaterialImageRowsTest` | 3 | the rows of swknldg_materialimage from the images of a being: encounters under the criterion material, one row per count, decimal point (M11 N6) | – |
 | Data | `AppearanceRowsTest` | 3 | the rows the start writes into swstate_appearance for a new world: colours per surface, NULL behind them and for none, surface set NULL without | – |
@@ -33,7 +33,7 @@ Part of the [test overview](TESTS.md): pools and tables, and the Data Creation T
 | Data | `TableCatTest` | 3 | the tables of the catalogs (swcat_): value list of a row with escaped text, the columns, reading as many rows as counted | the reading test |
 | Data | `SurfaceAssignmentTest` | 4 | which surface set a new instance gets: Human for the humans, class/material before class, objectID % variants, the right piece of a pair like the left one, without a line the composition, without a composition none | – |
 | Data | `SurfaceSetsTest` | 4 | what "Oberflächen aus Katalog" writes: five sets per key of surface.csv from ID 1000, behind the composition, each adds up to 100, keys accepted by swkind_surfaceset | – |
-| Data | `CompositionSetsTest` | 6 | what "Material-Sets aus Katalog" writes: five sets per class from ID 100 without gaps, each adds up to 100, the coupling class + variant -> set, the humans after all items, every name accepted by swkind_materialset | – |
+| Data | `CompositionSetsTest` | 6 | what "Material-Sets aus Katalog" writes: five sets per class from ID 100 without gaps, each adds up to 100, the coupling class + variant -> set, the humans after all items, the animals after the humans, every name accepted by swkind_materialset | – |
 | Data | `BodyBuildCatalogTest` | 3 | the body builds of characters.csv for the running simulation: all 100 read, the same as the DCT reads, default and problems | – |
 | Data | `CompositionAssignmentTest` | 7 | which set a new instance gets from swkind_materialset: item by class, human by its build, variant objectID % n, with a material only its variants, the right piece of a pair the set of the left, no template no set; the private setter the simulation calls | – |
 | Data | `StartEquipmentDistributionTest` | 1 | the whole start equipment distributed as at the start of the simulation: nothing at the feet, every liquid in its container, 24 kit pieces left out | no database |
@@ -361,7 +361,8 @@ The typical composition of the item classes (composition concept Z2, 2026-11-24)
 | Test | Checks |
 |---|---|
 | `theCatalog_isReadWithoutProblems` | composition.csv has no line with a mistake |
-| `everyConcreteItemClass_hasItsComposition_andTheCatalogNoOther` | every concrete item class has a line, the catalog names no other item class, exactly as many as there are concrete item classes (the `Human.` lines left aside; until 2026-11-25 a fixed "at least 107") |
+| `everyConcreteItemClass_hasItsComposition_andTheCatalogNoOther` | every concrete item class has a line, the catalog names no other item class, exactly as many as there are concrete item classes (the `Human.` lines and the animals left aside; until 2026-11-25 a fixed "at least 107") |
+| `theStartAnimals_haveTheirRecipe` | animal plan B1 (2026-12-21): husky, chihuahua, stork and ostrich are animal classes (`AnimalClasses`) and have a recipe; the stork has feathers, the husky fur |
 | `everyBodyBuild_hasItsRecipe_andNoOtherHumanIsThere` | exactly the 5 lines `Human.<build>`, one per `BodyBuild`; `humanKey(stout)` is `Human.stout`; the main material of a human is meat |
 | `everyRecipe_addsUpTo100_withKnownMaterials` | every material is known, no spread larger than its share, every recipe adds up to 100 |
 | `alternatives_andSpreads_areRead` | comments and empty lines are skipped; `Bowl` has two alternatives; `linen:7±3` (also written `+-`) gives share 7 and spread 3; the main part is the largest |
@@ -409,7 +410,7 @@ The typical mass of the item classes and of the humans by body build (mass conce
 | Test | Checks |
 |---|---|
 | `theCatalog_isReadWithoutProblems` | mass.csv has no line with a mistake |
-| `everyConcreteItemClass_andEveryBodyBuild_hasItsMass_andTheCatalogNoOther` | exactly the concrete item classes (`ConcreteItemClasses`) and one `Human.<build>` per `BodyBuild`; the same keys as `CompositionCatalog` |
+| `everyConcreteItemClass_andEveryBodyBuild_hasItsMass_andTheCatalogNoOther` | exactly the concrete item classes (`ConcreteItemClasses`), one `Human.<build>` per `BodyBuild` and the four start animals; the same keys as `CompositionCatalog` |
 | `theOldMasses_areTakenOver` | hammer 800 g, axe 1800, knife 150, stone 500, shield 4000 as in the old code; apple and banana 150 (before 20 and 15 g, too light for a whole piece) |
 | `massAndSpread_areRead` | comments and empty lines are skipped, blanks around the fields too; `Hammer; 800 ;10` gives 800 g and 10 %; spread 0 is allowed; an unknown class gives `null` |
 | `linesWithAMistake_areLeftOut_andNamed` | unknown class, missing field, no whole number, mass 0, spread 51, a class twice, unknown body build `Human.giant`: 7 problems, only `Oar` and `Human.wiry` stay |
@@ -462,7 +463,7 @@ What the button "Material-Sets aus Katalog" of the PropertySetCreationTool write
 | `everySet_addsUpTo100_withLfdNrFrom1_andKnownMaterials` | lfd_nr counts from 1 per set, every material is known, every set adds up to 100 |
 | `everyClass_isCoupledToFiveSetsOfItsOwn` | every class of the catalog has 5 sets, no set belongs to two variants, variants 0 .. 4 |
 | `theFirstClassOfTheFile_isTheBeret_withItsFirstVariantInSet100` | the order of the file: Beret variant 0 is set 100, wool first |
-| `theHumans_comeAfterAllItems` | the 25 sets of the humans come after all item sets, starting with `Human.gaunt`, so the item sets keep their IDs |
+| `theHumans_comeAfterAllItems_theAnimalsAfterTheHumans` | the 25 sets of the humans come after all item sets, starting with `Human.gaunt`, and the 20 sets of the four start animals after them, starting with `Husky` (animal plan B1, 2026-12-21), so the earlier sets keep their IDs |
 | `everyNameOfThePlan_isAcceptedBySwkindMaterialset` | `TableKindMaterialSet.isValidClassName` accepts every name of the plan, also `Human.<build>` with its dot (until 2026-11-25 the humans were left out without a word); a name with a quote and `null` are refused |
 
 - **Not checked:** the writing itself (it needs the database, and tests do not write into it).

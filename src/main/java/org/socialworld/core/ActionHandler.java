@@ -123,6 +123,15 @@ public class ActionHandler  {
 	}
 
 	/**
+	 * Whether a new action interrupts this one: it still has time left and is not done (2026-12-21). An aborted or
+	 * stopped action keeps its remaining time; before, it was taken for running, performed once more and marked as
+	 * interrupted (seen with the animals: "ABORT", "interrupt", "ABORT" in one second).
+	 */
+	static boolean canBeInterrupted(AbstractAction action) {
+		return action.getRemainedDuration() > 0 && !action.isDone();
+	}
+
+	/**
 	 * The method gets the first action element from action list and lets the according
 	 * object execute the action.
 	 * 
@@ -158,7 +167,7 @@ public class ActionHandler  {
 		}
 		else 
 			if ((action != this.actualAction) && (this.actualAction != null)) {
-				if (this.actualAction.getRemainedDuration() > 0) {
+				if (canBeInterrupted(this.actualAction)) {
 					interrupt = true;
 				}
 				else

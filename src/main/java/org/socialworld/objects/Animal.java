@@ -37,8 +37,10 @@ import org.socialworld.core.ActionHandler;
 import org.socialworld.core.IAccessToken;
 import org.socialworld.core.IEventParam;
 import org.socialworld.knowledge.KnowledgeFact_Criterion;
-import org.socialworld.objects.concrete.animals.IRunning;
 import org.socialworld.objects.concrete.animals.ISeer;
+import org.socialworld.objects.concrete.StateAppearance;
+import org.socialworld.objects.concrete.StateComposition;
+import org.socialworld.objects.concrete.StatePerceptible;
 import org.socialworld.objects.concrete.animals.StateBody;
 import org.socialworld.objects.concrete.animals.StateInventory;
 import org.socialworld.objects.concrete.animals.StateSeer;
@@ -52,7 +54,7 @@ import org.socialworld.tools.StringTupel;
  * @author Mathias Sikos (MatWorsoc)
  * 
  */
-public abstract class Animal extends SimulationObject implements ISeer, IRunning {
+public abstract class Animal extends SimulationObject implements ISeer {
 
 	private StateAnimal state;
 
@@ -160,6 +162,35 @@ public abstract class Animal extends SimulationObject implements ISeer, IRunning
 		return result;
 		
 	};
+
+	/**
+	 * The add-on states of every animal and every human (animal plan B0, 2026-12-21): perceptible, appearance,
+	 * composition, seer, body and inventory. Before, each class had its own list, and most animals had none: the
+	 * dogs only perceptible and seer, the birds nothing at all. Abilities with a state of their own (IFlying,
+	 * IRunning ...) will add theirs here or in their class.
+	 */
+	protected State getInitState(String stateClassName) {
+		if (stateClassName.equals(StatePerceptible.class.getName())) {
+			return new StatePerceptible(this);
+		}
+		else if (stateClassName.equals(StateAppearance.class.getName())) {
+			return new StateAppearance(this);
+		}
+		else if (stateClassName.equals(StateComposition.class.getName())) {
+			return new StateComposition(this);
+		}
+		else if (stateClassName.equals(StateSeer.class.getName())) {
+			return new StateSeer(this);
+		}
+		else if (stateClassName.equals(StateBody.class.getName())) {
+			return new StateBody(this);
+		}
+		else if (stateClassName.equals(StateInventory.class.getName())) {
+			return new StateInventory(this);
+		}
+
+		return State.getObjectNothing();
+	}
 
 
 	public ValueProperty getProperty(IAccessToken token, PropertyName prop, String name) {

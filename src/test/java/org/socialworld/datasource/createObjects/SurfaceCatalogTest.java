@@ -99,11 +99,11 @@ class SurfaceCatalogTest {
 		List<String> problems = catalog.getProblems();
 		assertThat(problems).hasSize(7);
 		assertThat(problems.get(0)).contains("expected <key>;<recipes>");
-		assertThat(problems.get(1)).contains("unknown item class Teapot");
+		assertThat(problems.get(1)).contains("unknown class Teapot");
 		assertThat(problems.get(2)).contains("unknown material unobtainium");
-		assertThat(problems.get(3)).contains("unknown item class Unicorn");
+		assertThat(problems.get(3)).contains("unknown class Unicorn");
 		// only Human stands for the humans: the surface does not depend on the body build (E1)
-		assertThat(problems.get(4)).contains("unknown item class Human.wiry");
+		assertThat(problems.get(4)).contains("unknown class Human.wiry");
 		assertThat(problems.get(5)).contains("add up to 90");
 		assertThat(problems.get(6)).contains("Bucket twice");
 		assertThat(catalog.keys()).containsExactly("Bucket");

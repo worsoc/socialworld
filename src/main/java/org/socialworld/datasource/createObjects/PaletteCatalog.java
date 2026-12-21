@@ -231,7 +231,7 @@ public final class PaletteCatalog {
 			if (Material.fromName(materialName) == Material.nothing) return "unknown material " + materialName;
 		}
 		if (className.equals(HUMAN)) return null;
-		if (StartEquipmentCatalog.fullClassName(className) == null) return "unknown item class " + className;
+		if (!AnimalClasses.isItemOrAnimalClass(className)) return "unknown class " + className;
 		return null;
 	}
 

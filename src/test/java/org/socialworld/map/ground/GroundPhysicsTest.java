@@ -129,4 +129,19 @@ public class GroundPhysicsTest {
 		assertTrue(GroundPhysics.isPassable(GroundCell.NO_MATERIAL, GroundCell.NO_MATERIAL, 0), "no ground");
 		assertTrue(GroundPhysics.isPassable(GRASS, GroundCell.NO_MATERIAL, 0), "leaving the cell");
 	}
+
+	@Test
+	void isPassable_aSwimmerMayGoFromLandIntoWater() {
+		assertTrue(GroundPhysics.isPassable(GRASS, WATER, 0, true));
+		assertTrue(GroundPhysics.isPassable(SAND, SALTWATER, 0, true));
+		assertTrue(GroundPhysics.isPassable(WATER, WATER, 0, true));
+		assertTrue(GroundPhysics.isPassable(WATER, GRASS, 0, true), "out of the water");
+		assertFalse(GroundPhysics.isPassable(GRASS, WATER, 0, false), "without swimming as before");
+	}
+
+	@Test
+	void isPassable_aSwimmerToo_notSteeperThan45Degrees() {
+		assertFalse(GroundPhysics.isPassable(GRASS, WATER, 1.01, true));
+		assertFalse(GroundPhysics.isPassable(WATER, WATER, -1.01, true));
+	}
 }

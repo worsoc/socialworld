@@ -41,7 +41,7 @@ import org.socialworld.objects.properties.ICountable;
 import org.socialworld.objects.properties.IEatable;
 import org.socialworld.objects.properties.IHealing;
 import org.socialworld.objects.properties.IPerishable;
-import org.socialworld.objects.properties.ISwimable;
+import org.socialworld.objects.properties.IFloating;
 import org.socialworld.objects.properties.IThrowable;
 import org.socialworld.objects.properties.IValuable;
 import org.socialworld.objects.properties.IWeapon;
@@ -102,8 +102,8 @@ class NatureCatalogTest {
 			assertThat(w.getClubProperties()).isNotNull();
 			assertThat(w.getClubProperties().getSharpness()).isZero();
 		}
-		assertThat(new Branch()).isInstanceOf(ISwimable.class).isInstanceOf(IBurnable.class);
-		assertThat(new Stone()).isNotInstanceOf(ISwimable.class);
+		assertThat(new Branch()).isInstanceOf(IFloating.class).isInstanceOf(IBurnable.class);
+		assertThat(new Stone()).isNotInstanceOf(IFloating.class);
 	}
 
 	@Test

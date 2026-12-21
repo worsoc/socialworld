@@ -21,13 +21,13 @@ package org.socialworld.objects.concrete.containers;
 import org.socialworld.objects.properties.CarrySize;
 import org.socialworld.objects.enums.EnumHumanCrafted;
 import org.socialworld.objects.properties.IContainer;
-import org.socialworld.objects.properties.ISwimable;
+import org.socialworld.objects.properties.IFloating;
 import org.socialworld.objects.properties.IBurnable;
 
 /**
  * A waterskin of leather.
  */
-public class Waterskin extends Container implements IContainer, ISwimable, IBurnable {
+public class Waterskin extends Container implements IContainer, IFloating, IBurnable {
 
 ///////////////////////////////////////////////////////////////////////////////////////////
 /////////////////////////    creating instance for simulation    //////////////////////////

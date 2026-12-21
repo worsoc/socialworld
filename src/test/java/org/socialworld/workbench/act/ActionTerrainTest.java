@@ -136,7 +136,7 @@ public class ActionTerrainTest {
 		// ground concept H3d (E14): the tooltip helps to check H3 in a run
 		assertEquals("Tempo ×1,00, μ 0,60", ActionTerrain.physicsOf(GroundMaterial.grass.getGteId()));
 		assertEquals("Tempo ×0,60, μ 0,10", ActionTerrain.physicsOf(GroundMaterial.ice.getGteId()));
-		assertEquals("nicht betretbar, hinaus Tempo ×0,30, μ 0,50", ActionTerrain.physicsOf(GroundMaterial.water.getGteId()));
+		assertEquals("zu Fuß nicht betretbar, schwimmend ja; hinaus Tempo ×0,30, μ 0,50", ActionTerrain.physicsOf(GroundMaterial.water.getGteId()));
 		assertEquals("", ActionTerrain.physicsOf(GroundCell.NO_MATERIAL));
 	}
 }

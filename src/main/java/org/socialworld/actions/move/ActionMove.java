@@ -37,6 +37,9 @@ import org.socialworld.core.EventType;
 import org.socialworld.core.IEventParam;
 import org.socialworld.objects.Animal;
 import org.socialworld.objects.access.HiddenAnimal;
+import org.socialworld.objects.concrete.animals.IFlying;
+import org.socialworld.objects.concrete.animals.IRunning;
+import org.socialworld.objects.concrete.animals.ISwimming;
 
 /**
  * @author Mathias Sikos
@@ -144,6 +147,12 @@ public class ActionMove extends AbstractAction {
 		
 		if (!this.actor.isSimulationObject()) return;
 
+		// an actor without the ability for the mode cannot carry out the move: abort, no events (animal plan A2, 2026-12-21)
+		if (firstPerforming && !canMoveInMode(this.actor, this.mode)) {
+			abort();
+			return;
+		}
+
 		firstStep = firstPerforming;
 		
 		if ((!firstStep) && (!path.isObjectNothing())) {
@@ -203,6 +212,26 @@ public class ActionMove extends AbstractAction {
 			addEvent(event);
 		}
 
+	}
+
+	/**
+	 * Whether the object has the ability for the move mode: walk, run, sneak and jump need IRunning (legs),
+	 * swim needs ISwimming, fly needs IFlying. Other modes are not moves and are not checked here.
+	 */
+	static boolean canMoveInMode(Object actor, ActionMode mode) {
+		switch (mode) {
+		case walk:
+		case run:
+		case sneak:
+		case jump:
+			return actor instanceof IRunning;
+		case swim:
+			return actor instanceof ISwimming;
+		case fly:
+			return actor instanceof IFlying;
+		default:
+			return true;
+		}
 	}
 
 	private EventType getEventToCauserType(ActionMode mode) {

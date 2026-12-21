@@ -27,14 +27,12 @@ import org.socialworld.knowledge.Acquaintance;
 import org.socialworld.knowledge.IAnswer;
 import org.socialworld.objects.concrete.*;
 import org.socialworld.objects.concrete.animals.Primate;
-import org.socialworld.objects.concrete.animals.StateBody;
-import org.socialworld.objects.concrete.animals.StateInventory;
-import org.socialworld.objects.concrete.animals.StateSeer;
 import org.socialworld.objects.enums.EnumMammal;
 import org.socialworld.tools.StringTupel;
 import org.socialworld.conversation.Talk_SentenceType;
 import org.socialworld.core.IAccessToken;
 import org.socialworld.core.IEventParam;
+import org.socialworld.objects.concrete.animals.ISwimming;
 
 /**
  * A human is described in most details. It is the most important simulation
@@ -47,7 +45,7 @@ import org.socialworld.core.IEventParam;
  * @author Mathias Sikos (MatWorsoc)
  * 
  */
- public class Human extends Primate {
+ public class Human extends Primate implements ISwimming {
 	
 	 private StateHuman state;
 	
@@ -117,29 +115,6 @@ import org.socialworld.core.IEventParam;
 		if (checkIsMyState(state) ) this.state = (StateHuman) state;
 	}
 
-	protected State getInitState(String stateClassName) {
-		if (stateClassName.equals(StatePerceptible.class.getName())) {
-			return new StatePerceptible(this);
-		}
-		else if (stateClassName.equals(StateAppearance.class.getName())) {
-			return new StateAppearance(this);
-		}
-		else if (stateClassName.equals(StateComposition.class.getName())) {
-			return new StateComposition(this);
-		}
-		else if (stateClassName.equals(StateSeer.class.getName())) {
-			return new StateSeer(this);
-		}
-		else if (stateClassName.equals(StateBody.class.getName())) {
-			return new StateBody(this);
-		}
-		else if (stateClassName.equals(StateInventory.class.getName())) {
-			return new StateInventory(this);
-		}
-		
-		return State.getObjectNothing();
-		
-	}
 	
 
 	public PropertyName[] getUsedStateAppearanceColourPropertyNames() {

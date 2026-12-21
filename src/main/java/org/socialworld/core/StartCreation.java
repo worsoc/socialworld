@@ -81,6 +81,15 @@ final class StartCreation {
 
 	private static final AccessTokenCore tokenCore = AccessTokenCore.getValid();
 
+	/** The animals of a new world (animal plan B3, 2026-12-21): of each kind ANIMALS_PER_KIND, after the apples. */
+	static final String[] START_ANIMALS = {
+		"org.socialworld.objects.concrete.animals.mammals.Husky",
+		"org.socialworld.objects.concrete.animals.mammals.Chihuahua",
+		"org.socialworld.objects.concrete.animals.birds.aequorlithornithes.Stork",
+		"org.socialworld.objects.concrete.animals.birds.palaeognathae.Ostrich"
+	};
+	static final int ANIMALS_PER_KIND = 5;
+
 	private final ObjectMaster objectMaster;
 	private final ObjectByPositionSearch searchByPosition;
 
@@ -217,6 +226,23 @@ final class StartCreation {
 			myItem = (Item) incompleteObject.getObject();
 			if (GlobalSwitches.OUTPUT_CREATE_OBJECT) System.out.println("Apple(" + myItem.getObjectID() + "):" + myItem.getPosition(tokenCore).toString());
 		}
+
+		System.out.println("Start Erstellen Tiere "+ ActualTime.asTime().toString());
+
+		// the start animals (animal plan B3): composition, surface, colours and mass from the catalogs like the items;
+		// CreateAnimal gives them character, attributes, rules, start position and an empty inventory
+		int animalsCreated = 0;
+		for (String animalClass : START_ANIMALS) {
+			for (int i = 0; i < ANIMALS_PER_KIND; i++) {
+				incompleteObject = createSimulationObject(SimulationObject_Type.animal, animalClass);
+				if (incompleteObject.getObject().isSimulationObject()) {
+					animalsCreated++;
+					if (GlobalSwitches.OUTPUT_CREATE_OBJECT) System.out.println("Animal(" + incompleteObject.getObject().getObjectID() + "): "
+							+ animalClass.substring(animalClass.lastIndexOf('.') + 1));
+				}
+			}
+		}
+		System.out.println("Start animals: " + animalsCreated + " of " + (START_ANIMALS.length * ANIMALS_PER_KIND) + " created");
 
 		System.out.println("Ende Erstellen Objekte "+ ActualTime.asTime().toString());
 

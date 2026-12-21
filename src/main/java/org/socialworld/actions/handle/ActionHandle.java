@@ -127,6 +127,12 @@ public class ActionHandle extends AbstractAction {
 		
 		ValueProperty vp;
 
+		// items in the hands are a matter of humans (animal plan B2, 2026-12-21): for any other actor abort
+		if (needsHands(mode) && !(actor instanceof Human)) {
+			abort();
+			return;
+		}
+
    		switch (mode) {
 		case useItemLeftHand:
 			vp =  ((Human) actor).getStateProperty(token, PropertyName.stateInventory, PropertyName.inventory_leftHand, PropertyName.inventory_leftHand.toString());
@@ -203,6 +209,20 @@ public class ActionHandle extends AbstractAction {
 		}
 		
 		
+	}
+
+	/** Whether the mode works with the items in the hands (animal plan B2): then the actor must be a human. */
+	static boolean needsHands(ActionMode mode) {
+		switch (mode) {
+		case useItemLeftHand:
+		case useItemRightHand:
+		case useTwoItems:
+		case combineItems_AddLeftToRight:
+		case combineItems_AddRightToLeft:
+			return true;
+		default:
+			return false;
+		}
 	}
 
 	private EventType getEventToTargetType(ActionType type, ActionMode mode) {

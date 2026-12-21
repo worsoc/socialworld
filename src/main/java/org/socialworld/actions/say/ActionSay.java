@@ -127,11 +127,20 @@ public class ActionSay extends AbstractAction {
 		Event event = null;
 		EventType eventType;
 		
-		final Human partner = (Human) target;
+		// only humans speak (animal plan B2, 2026-12-21); a talk needs a human as partner too: else abort
+		if (!canSpeak(actor)) {
+			abort();
+			return;
+		}
+		final Human partner = (target instanceof Human) ? (Human) target : null;
 		
 		switch (type) {
 			case talk:
 				
+				if (partner == null) {
+					abort();
+					return;
+				}
 				
 				switch (mode) {
 					case answerNormal:
@@ -228,6 +237,11 @@ public class ActionSay extends AbstractAction {
 	}
 
 
+
+	/** Whether the object can speak: only humans (animal plan B2); later every ISpeaking (animal plan, phase H). */
+	static boolean canSpeak(Object actor) {
+		return actor instanceof Human;
+	}
 
 	private EventType getEventType(ActionType type, ActionMode mode) {
 		switch (type) {

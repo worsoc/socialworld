@@ -153,13 +153,13 @@ final class ActionTerrain {
 
 	/**
 	 * How the material acts on movement (ground concept H3d, E14): the speed factor m and the friction μ, for water
-	 * that it cannot be entered from land. Empty without ground.
+	 * that it cannot be entered from land on foot, only swimming (animal plan A3b). Empty without ground.
 	 */
 	static String physicsOf(int material) {
 		double mu = GroundPhysics.friction(material);
 		if (Double.isNaN(mu)) return "";
 		String speed = String.format(Locale.GERMANY, "Tempo ×%.2f, μ %.2f", GroundPhysics.speedFactor(material), mu);
-		return GroundPhysics.isWater(material) ? "nicht betretbar, hinaus " + speed : speed;
+		return GroundPhysics.isWater(material) ? "zu Fuß nicht betretbar, schwimmend ja; hinaus " + speed : speed;
 	}
 
 	int getMapWidthInCells() { return ground.getCell().getMapWidthInCells(); }

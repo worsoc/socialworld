@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): expressions, functions, knowledge, positions and vectors.
 
-**22 test classes, 164 tests.**
+**22 test classes, 168 tests.**
 
 ## Overview
 
@@ -22,7 +22,7 @@ Part of the [test overview](TESTS.md): expressions, functions, knowledge, positi
 | Calculation | `EventReactionDescriptionTest` | 4 | reaction rules as JSON for swpool_erd: readable tags, pair and one function, unknown event type | – |
 | Calculation | `EventInfluenceRulesFromDatabaseTest` | 1 | real rules with real arrays | no database or empty table |
 | Calculation | `PositionCalculatorSectorsTest` | 9 | whether a new position stays in the same search sectors | – |
-| Calculation | `PositionMovementTest` | 39 | technical position movement: impulse, friction and rest at 50 mm/s, bystander push 0.2 × v, blows (share of the intensity, away from the hitter, only the candidates event), time step, technical event types in their own block 512..527, no self-push, z on the ground after the step and at the start (ground concept H2), friction μ of the material and sliding downhill (H3b), own speed by material and slope and blocked steps (H3c), the diagnosis line MOVEDIR 4 (H3d) | – |
+| Calculation | `PositionMovementTest` | 43 | technical position movement: impulse, friction and rest at 50 mm/s, bystander push 0.2 × v, blows (share of the intensity, away from the hitter, only the candidates event), time step, technical event types in their own block 512..527, no self-push, z on the ground after the step and at the start (ground concept H2), friction μ of the material and sliding downhill (H3b), own speed by material and slope and blocked steps (H3c), the diagnosis line MOVEDIR 4 (H3d), swimmers into the water (animal plan A3b) | – |
 | Calculation | `CarriedFollowTest` | 5 | carried objects take carrier + offset per place without drift, ignore every event but followCarrier, followCarrier is technical (530) | – |
 | Calculation | `InventoryCalculatorTest` | 12 | taking, dropping and switching: the hand (requested, else right, else left), the other hand, the reach of 1 m on the ground, the self inventory events; the own cluster inventory and what it may read; the start equipment only with the token core; taking, getting and eating teach the main material (M11 N10) | no database (the two learning tests) |
 | Calculation | `FoodInInventoryTest` | 6 | where the next thing to eat is in the own inventory: hands (right first), places, containers on them; only eatable, not the mouth, one level of containers | – |
@@ -280,8 +280,12 @@ The technical position movement (movement concept 2026-11-19, steps M2 and M3): 
 | `stepDiagnosis_namesMaterialFactorsSpeedsAndPosition` | ground concept H3d (2026-12-03): the diagnosis line of a step names object, material, m, rise, Tobler factor, wanted and effective speed, passive speed before and after and the position; on sand `m 0.70 … want 1400 eff 980` |
 | `stepDiagnosis_blockedAtTheShore_staysAtTheStart` | a blocked step stays at the start, the passive speed goes to 0, the line ends with `BLOCKED water` |
 | `stepDiagnosis_withoutGround_andFlying` | without ground `no-ground m 1.00`, the speed unchanged; flying ends the line with `flying` |
+| `isStepBlocked_aSwimmerMayGoFromLandIntoTheWater` | animal plan A3b (2026-12-21): on the shore a swimmer may step into the water, the same step without swimming is blocked |
+| `effectiveActive_aSwimmerInTheWater_keepsItsVelocity_aWaderIsSlowed` | in the water a swimmer keeps its 700 mm/s, without swimming the wading factor applies |
+| `effectiveActive_aSwimmerOnLand_isSlowedLikeEverybody` | on sand a swimmer is slowed to 0.7 like everybody |
+| `stepDiagnosis_namesTheSwimmer` | the diagnosis line of a swimmer in the water shows `want 700 eff 700` and ends with `swimming` |
 
-- **Not checked:** the processing in `PositionCalculator` (it reads and writes the state of an object), the list of moving objects, the time step from `Simulation.nextTimeStep` and the stop at the end of a move in `ActionHandler`; they need a running simulation.
+- **Not checked:** the processing in `PositionCalculator` (it reads and writes the state of an object), the list of moving objects and the list of swimmers (set by `selfMoveSwim`), the time step from `Simulation.nextTimeStep` and the stop at the end of a move in `ActionHandler`; they need a running simulation.
 
 ### `CalculationVectorTest`
 

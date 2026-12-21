@@ -326,7 +326,7 @@ What the range map shows of the ground (2026-12-01; since ground concept H1b the
 | `takesTheGroundFromTheGroundCell` | material, height, inclination, "no material" outside and the cell numbers come from the `GroundCell` |
 | `shadesFlatGroundAndGroundWithoutHeightsWithOne` | shade 1 on flat ground, on a cell without height raster and outside the cell |
 | `zOffsetToGround_setsTheDraggedHumanOnTheGround` | ground concept H2c: a human dragged to a new place gets the height of the ground there as z; no change where there is no ground |
-| `physicsOf_namesSpeedFactorAndFriction_andWaterAsNotEnterable` | ground concept H3d (2026-12-03): the text for the tooltip names m and μ of the material ("Tempo ×1,00, μ 0,60" for grass), water as not enterable from land with its wading factor, nothing without ground |
+| `physicsOf_namesSpeedFactorAndFriction_andWaterAsNotEnterable` | ground concept H3d (2026-12-03): the text for the tooltip names m and μ of the material ("Tempo ×1,00, μ 0,60" for grass), water as not enterable from land on foot but swimming (animal plan A3b, 2026-12-21) with its wading factor, nothing without ground |
 
 ---
 

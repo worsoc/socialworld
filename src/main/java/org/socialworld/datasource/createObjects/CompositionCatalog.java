@@ -154,8 +154,8 @@ public final class CompositionCatalog {
 					continue;
 				}
 			}
-			else if (StartEquipmentCatalog.fullClassName(className) == null) {
-				catalog.problems.add(where + ": unknown item class " + className);
+			else if (!AnimalClasses.isItemOrAnimalClass(className)) {
+				catalog.problems.add(where + ": unknown class " + className);
 				continue;
 			}
 			if (catalog.recipes.containsKey(className)) {

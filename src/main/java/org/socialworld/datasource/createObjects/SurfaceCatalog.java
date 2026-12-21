@@ -134,7 +134,7 @@ public final class SurfaceCatalog {
 			String materialName = key.substring(at + MATERIAL_SEPARATOR.length());
 			if (Material.fromName(materialName) == Material.nothing) return "unknown material " + materialName;
 		}
-		if (StartEquipmentCatalog.fullClassName(className) == null) return "unknown item class " + className;
+		if (!AnimalClasses.isItemOrAnimalClass(className)) return "unknown class " + className;
 		return null;
 	}
 

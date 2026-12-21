@@ -24,13 +24,13 @@ import org.socialworld.calculation.functions.FunctionMXplusN;
 import org.socialworld.objects.concrete.tools.Tool;
 import org.socialworld.objects.enums.EnumHumanCrafted;
 import org.socialworld.objects.properties.IBurnable;
-import org.socialworld.objects.properties.ISwimable;
+import org.socialworld.objects.properties.IFloating;
 import org.socialworld.objects.properties.IWeapon;
 
 /**
  * An oar.
  */
-public class Oar extends Tool implements IWeapon, IBurnable, ISwimable {
+public class Oar extends Tool implements IWeapon, IBurnable, IFloating {
 
 ///////////////////////////////////////////////////////////////////////////////////////////
 /////////////////////////    creating instance for simulation    //////////////////////////
