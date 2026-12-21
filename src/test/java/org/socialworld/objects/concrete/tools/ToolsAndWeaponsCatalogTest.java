@@ -19,6 +19,7 @@
 package org.socialworld.objects.concrete.tools;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.socialworld.objects.GroupingOfSimulationObjects.*;
 
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -48,19 +49,18 @@ class ToolsAndWeaponsCatalogTest {
 	/** class to the lower lexem value of its level (purpose of a tool, or the weapon itself) */
 	private static Map<Class<? extends HumanCrafted>, Integer> catalog() {
 		Map<Class<? extends HumanCrafted>, Integer> c = new LinkedHashMap<>();
-		List.of(Pitchfork.class, Flail.class, Sickle.class, Hoe.class, Shovel.class, Pickaxe.class).forEach(k -> c.put(k, 528));
-		List.of(Axe.class, Hammer.class, Saw.class, Tongs.class, Awl.class, Knife.class).forEach(k -> c.put(k, 544));
-		List.of(Needle.class, Spindle.class, Shears.class).forEach(k -> c.put(k, 560));
-		List.of(Crook.class, FishingNet.class, Oar.class, Whip.class, Currycomb.class).forEach(k -> c.put(k, 576));
-		List.of(Rope.class, Scales.class, Mortar.class, Razor.class, Key.class).forEach(k -> c.put(k, 592));
-		List.of(Lantern.class, Candle.class, SignalHorn.class).forEach(k -> c.put(k, 608));
-		c.put(Staff.class, 624);
-		int level = 1024;
-		for (Class<? extends HumanCrafted> k : List.of(Cudgel.class, Dagger.class, ShortSword.class, LongSword.class,
-				Spear.class, Bow.class, Shield.class)) {
-			level += 16;
-			c.put(k, level - 1);	// the weapon itself is the level: value = level, checked as "level - 1 + 1"
-		}
+		List.of(Pitchfork.class, Flail.class, Sickle.class, Hoe.class, Shovel.class, Pickaxe.class).forEach(k -> c.put(k, LEXEMID_LOWERVALUE_TOOL_FIELD));
+		List.of(Axe.class, Hammer.class, Saw.class, Tongs.class, Awl.class, Knife.class).forEach(k -> c.put(k, LEXEMID_LOWERVALUE_TOOL_CRAFT));
+		List.of(Needle.class, Spindle.class, Shears.class).forEach(k -> c.put(k, LEXEMID_LOWERVALUE_TOOL_TEXTILE));
+		List.of(Crook.class, FishingNet.class, Oar.class, Whip.class, Currycomb.class).forEach(k -> c.put(k, LEXEMID_LOWERVALUE_TOOL_HERDING));
+		List.of(Rope.class, Scales.class, Mortar.class, Razor.class, Key.class).forEach(k -> c.put(k, LEXEMID_LOWERVALUE_TOOL_HOUSEHOLD));
+		List.of(Lantern.class, Candle.class, SignalHorn.class).forEach(k -> c.put(k, LEXEMID_LOWERVALUE_TOOL_LIGHT));
+		c.put(Staff.class, LEXEMID_LOWERVALUE_TOOL_TRAVEL);
+		c.put(Cudgel.class, LEXEMID_LOWERVALUE_WEAPON_BLUNT);
+		List.of(Dagger.class, ShortSword.class, LongSword.class).forEach(k -> c.put(k, LEXEMID_LOWERVALUE_WEAPON_BLADE));
+		c.put(Spear.class, LEXEMID_LOWERVALUE_WEAPON_POLEARM);
+		c.put(Bow.class, LEXEMID_LOWERVALUE_WEAPON_RANGED);
+		c.put(Shield.class, LEXEMID_LOWERVALUE_WEAPON_SHIELD);
 		return c;
 	}
 
@@ -83,7 +83,8 @@ class ToolsAndWeaponsCatalogTest {
 		Set<Integer> seen = new HashSet<>();
 		for (Map.Entry<Class<? extends HumanCrafted>, Integer> e : catalog().entrySet()) {
 			int value = GetLexemIDLowerPartFromMapping.getForClassName(e.getKey().getName());
-			assertThat(value).as(e.getKey().getSimpleName()).isBetween(e.getValue() + 1, e.getValue() + 15);
+			assertThat(isLowerValueInGroup(value, e.getValue())).as(e.getKey().getSimpleName() + " in its level " + e.getValue()).isTrue();
+			assertThat(getSpeciesField(value)).as(e.getKey().getSimpleName() + " is a species").isBetween(1, LOWERVALUE_SPECIES_ALL - 1);
 			assertThat(seen.add(value)).as(e.getKey().getSimpleName() + " unique").isTrue();
 		}
 	}

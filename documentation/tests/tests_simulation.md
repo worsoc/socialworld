@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): the running simulation core: start, attributes, core, actions, objects.
 
-**59 test classes, 284 tests.**
+**61 test classes, 298 tests.**
 
 ## Overview
 
@@ -45,16 +45,18 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Actions | `ActionModeTypeTest` | 6 | every action mode names its action type (the type of its decade, ignore to ignore), every type has a mode, the highest mode index is computed, an unknown type gives the enum ignore, a mode of another type gives no action | no database (the test with a mode of another type) |
 | Actions | `ActionMoveVelocityTest` | 8 | velocity of a move action: start velocity per mode and intensity, then from event to event (uniform, accelerated, braking) | – |
 | Objects | `SimObjectsCompletelyImplemented` | 3 | lexeme mappings of the object enums | – |
+| Objects | `GroupingNumberLayoutTest` | 8 | the layout of the grouping numbers: group, order and species counted in 4 + 4 + 8 bits, reserved values, "all ..." numbers, lexemes and words of the levels without a class, enums found by class name | – |
+| Objects | `BelongsToGroupTest` | 6 | membership of objects in the sets of grouping numbers (`IsElem`) on every level, from the numbers alone | – |
 | Objects | `ClothesCatalogTest` | 5 | the 30 concrete clothes: created without database, one place each, lexeme value, side from the state, abilities | no database (the tests with states) |
 | Objects | `ToolsAndWeaponsCatalogTest` | 5 | the 29 tools and 7 weapons: created without database, lexeme value in its level, weapon properties, abilities | – |
-| Objects | `FoodAndDrinksCatalogTest` | 5 | the 11 kinds of food and 2 new drinks: created without database, eatable or drinkable, lexeme value, food values, perishable, abilities | – |
+| Objects | `FoodAndDrinksCatalogTest` | 5 | the 16 kinds of food and 2 drinks: created without database, eatable or drinkable, lexeme value, food values, perishable, abilities | – |
 | Objects | `ContainerAccessTest` | 2 | only a valid token of the cluster inventory may put into or take out of a container | – |
 | Objects | `ReadConnectionsTest` | 5 | isCarried, getCarrier, isInside and getContents only with a token: inventory all four, act two, visualize getContents, others the neutral answer | no database |
 | Objects | `SaveDataTest` | 4 | an object writes its data itself into an ISaveData (save concept D10): object, state, animal and item part, inventory places, holder with offset, side; only for the cluster persistence; arrays as copies | no database |
 | Objects | `OwnActionHandlerTest` | 2 | only the own action handler may end the meal (eatUp) or stop the active move, as in doAction | no database (eatUp test) |
 | Objects | `LeaveSimulationTest` | 4 | an object leaving the simulation lets go of everything and everything lets go of it: container, content, carrier's place; only with the right to remove | no database |
 | Objects | `ItemSideTest` | 4 | the side of an item lies in its state, written only through HiddenItem and WriteAccessToItem with the grant side (or all) | no database (tests with states) |
-| Objects | `NatureCatalogTest` | 5 | the 7 things of nature (parts of plants and animals, solids): created without database, lexeme value in its own base group, abilities | – |
+| Objects | `NatureCatalogTest` | 5 | the 7 things of nature (parts of plants and animals, solids): created without database, lexeme value on the species level of its own base group, abilities | – |
 | Objects | `LiquidStatesTest` | 1 | a liquid gets the three states of every item (before NoState, so no liquid could be created) | no database |
 | Objects | `AllItemsInitStateTest` | 3 | every concrete item (found in the package) gets its states, food the eatable too, and can be created with its state | no database (the last two) |
 | Objects | `CarriedConnectionTest` | 3 | the connection carried: offset (0 by default, a copy), carrier and carried find each other in their lists | – |
@@ -691,17 +693,54 @@ Findings F1 to F3 of the action numbering concept (2026-12-16): every `ActionMod
 - **Note:** `generatedLexemID_isUnique` scans the classpath with ClassGraph. On failure the details go to the console, and the assertion only says `false`.
 - **Commented out:** `everySimObjClass_HasEnumElem` would check that every class of a simulation object has an enum entry.
 
+### `GroupingNumberLayoutTest`
+
+`src/test/java/org/socialworld/objects/GroupingNumberLayoutTest.java`
+
+The lower value of the lexeme ID (the suffix of a grouping number) since the renumbering of 2026-12: group in bits 12-15 (1..14), order in bits 8-11 (1..14), species in bits 0-7 (1..254), all three counted. In every field 0 means "any" and all ones mean "all". Until then the group had one bit each, the order bits 4-7, the species bits 0-3.
+
+| Test | Checks |
+|---|---|
+| `lowerValueConstantsUseNoReservedAllValue` | no `LEXEMID_LOWERVALUE_…` constant uses an "all" value or has a level without the level above it |
+| `concreteClassesSitOnTheSpeciesLevel` | every concrete class of the 8 enums has group, order and species; no lower value twice within an enum |
+| `groupingNumbersAllSetAllOnesBelowTheirOwnLevel` | every `GROUPING_NUMBER_ALL_…` below the class sets its own levels and all ones below them |
+| `membershipIsCheckedFieldByField` | the husky is in all dogs, not in all cats; accipitriformes are not in all falcons (bitwise they would be), falcons are in all raptors; several groups by an "or" of two checks |
+| `groupingNumberAllLeadsToTheLexemOfItsLevel` | "all fruits" gives the lower value of fruit, "all caps" that of headwear, "all mammals" 0, a species stays itself |
+| `makeLowerValueBuildsTheFields` | 1/1/1 is the apple, 5/1/2 the chihuahua, all "all" values give 0xFFFF |
+| `enumsFindTheirConstantForAClassNameThatIsNotTheSameStringObject` | `getName` of the 8 enums compares with `equals`, not with `==` |
+| `lexemsForLevelsWithoutClassDoNotCollide` | the entries of `GroupingLevelWords` are groups or orders, no lexeme ID twice (not shared with a class either), words in lower camel case; the same word for several lexemes is allowed |
+
+- **Not checked:** the lexemes and words in the database (`sw_lexem`, `sw_word`) and the fallback of `getLexemForGroupingNumber` to the level above, both need loaded words.
+
+### `BelongsToGroupTest`
+
+`src/test/java/org/socialworld/objects/BelongsToGroupTest.java`
+
+Membership of an object in the set of a grouping number (property `IsElem`), since 2026-12 one rule from the numbers alone: object kind, class, then group, order and species field by field. Until then only a few numbers were known, the rest always gave false or true.
+
+| Test | Checks |
+|---|---|
+| `theLevelsAboveTheClass_kindAndUnionsOfKinds` | all objects, animals, items, animals and items, plants and items, gods |
+| `theClassAndBelow_mammals` | human and husky in mammals, primates, humans, dogs; neither in cats or bats |
+| `theClassAndBelow_items` | foods, fruits, liquids, clothes and headwear (`ALL_CAPS`) with members and non-members |
+| `anOrderAndASpeciesWithoutConstant_areCheckedLikeAnyOtherNumber` | all berries and the single species apple, built with `makeLowerValue` |
+| `severalClassBits_areAUnion` | one number for food and liquids together |
+| `thePraefixOfAnObject_isTheReverseOfTheHigherLexemValue` | the praefix of food, mammal and human crafted; no simulation object is in no set, not even in all objects |
+
+- **Assumes:** the objects are created without a state, so no database is needed.
+- **Not checked:** the effect on the rules in `swpool_epd` (only the number of a set is checked, not a whole expression).
+
 ### `ClothesCatalogTest`
 
 `src/test/java/org/socialworld/objects/concrete/clothes/ClothesCatalogTest.java`
 
-The concrete clothes of the item hierarchy (2026-11-23): 9 caps, 4 shirts, 2 trousers, 2 dresses, 5 overgarments, 4 shoes, 1 sock, 2 gloves, 1 neckerchief. Since 2026-11-25 (item class or composition, step 1) Cap, Shirt, Shoe, Sock, Glove and Dress are concrete themselves and stand for the ordinary piece; WoolCap, LinenShirt, LinenDress, LeatherShoe, WoolSock and LeatherGlove are gone, WoolTunic is called Tunic. In step 2 StrawHat and FeltHat became Hat, in step 3 SilkShirt, FineDress, LeatherApron and FurCloak became Shirt, Dress, Apron and Cloak of that material (their value and protection are gone until they come from the material). The material comes from the composition. In step 4 nine new clothes came: coif, crown and wreath (caps), doublet (shirt), gambeson and tabard (overgarments), gauntlet (glove), clogs (shoe) and the neckerchief, a kind of its own (lexeme 400) worn at the neck.
+The concrete clothes of the item hierarchy (2026-11-23): 9 caps, 4 shirts, 2 trousers, 2 dresses, 5 overgarments, 4 shoes, 1 sock, 2 gloves, 1 neckerchief. Since 2026-11-25 (item class or composition, step 1) Cap, Shirt, Shoe, Sock, Glove and Dress are concrete themselves and stand for the ordinary piece; WoolCap, LinenShirt, LinenDress, LeatherShoe, WoolSock and LeatherGlove are gone, WoolTunic is called Tunic. In step 2 StrawHat and FeltHat became Hat, in step 3 SilkShirt, FineDress, LeatherApron and FurCloak became Shirt, Dress, Apron and Cloak of that material (their value and protection are gone until they come from the material). The material comes from the composition. In step 4 nine new clothes came: coif, crown and wreath (caps), doublet (shirt), gambeson and tabard (overgarments), gauntlet (glove), clogs (shoe) and the neckerchief, a kind of its own (the order neckwear) worn at the neck.
 
 | Test | Checks |
 |---|---|
 | `all30_areCreatedWithoutDatabase` | every class has a constructor without arguments and is `IWearable` |
 | `eachOne_saysExactlyOnePlace` | of cap, shirt, trousers, dress, overgarment, shoe, sock, glove, neck, finger and bag exactly one is true (neck and finger instead of "jewellery" since 2026-11-25: the neckerchief is at the neck but no jewellery) (each piece with a state and the side left) |
-| `lexemLowerValue_isUniqueAndJustAboveItsKind` | `GetLexemIDLowerPartFromMapping` gives kind + 1 .. 15 (e.g. straw hat 273), the six concrete kinds exactly their kind (cap 272, shirt 288, shoe 320, sock 336, glove 352, dress 368), no value twice |
+| `lexemLowerValue_isUniqueAndJustAboveItsKind` | `GetLexemIDLowerPartFromMapping` gives a species (1..254) in the order of the kind (headwear, upper body, ...); the six concrete kinds (cap, shirt, shoe, sock, glove, dress) are species 1 of their order (since the renumbering of 2026-12), no value twice |
 | `side_isAPropertyOfTheState_noneUntilSet` | without state shoe, sock and glove are neither left nor right; with the side in the state (S3) they are on that side |
 | `abilities_asInTheCatalogue` | helmet, chain mail and glove `IProtective`, beret and chain mail `IValuable`, since 2026-11-26 also cloak, dress and shirt (the value comes from the material), habit `ISacred`, shirt not `IProtective`; since 2026-11-26 cap, glove, crown and gauntlet are `IBurnable` (whether they burn comes from the material, see `ItemBurningFromMaterialTest`); crown `IValuable`, gauntlet without composition protecting 0 (since 2026-11-26 the protection comes from the material; gauntlet above glove is in `ItemProtectionFromMaterialTest`), gambeson `IProtective` and burnable, the neckerchief no jewellery |
 
@@ -714,12 +753,12 @@ The concrete clothes of the item hierarchy (2026-11-23): 9 caps, 4 shirts, 2 tro
 
 `src/test/java/org/socialworld/objects/concrete/tools/ToolsAndWeaponsCatalogTest.java`
 
-The 29 tools and 7 weapons of the item hierarchy (2026-11-23). Tools have purpose levels of + 16 below `TOOL` 512 (field 528, craft 544, textile 560, herding 576, household 592, light 608, travel 624), only as numbers; each tool is its level + 1, + 2, .... Each weapon is `WEAPON` 1024 + 16, + 32, ....
+The 29 tools and 7 weapons of the item hierarchy (2026-11-23). Since the renumbering of 2026-12 the purposes of the tools are orders (field, craft, textile, herding, household, light, travel), and the weapons have orders too (blunt, blades, polearms, ranged, shields); orders have no classes.
 
 | Test | Checks |
 |---|---|
 | `all36_areCreatedWithoutDatabase` | every class has a constructor without arguments; tools are `Tool`, weapons are `Weapon` |
-| `lexemLowerValue_isUniqueAndInItsLevel` | the lower lexeme value lies in its level, no value twice |
+| `lexemLowerValue_isUniqueAndInItsLevel` | the lower lexeme value is a species (1..254) in its order, no value twice |
 | `everyWeaponIsAnIWeapon_andToolsCanBeOneToo` | every `Weapon` is `IWeapon`; the knife is `IWeapon` without being a `Weapon`; the axe also cuts and can be thrown; the needle is no weapon |
 | `weaponProperties_existForAllFourBlows_andCuttersHaveAnEdge` | every `IWeapon` gives stab, club, stroke and backhand properties with hardness and sharpness 0..100; cutting ones have a sharp edge for the stroke (since 2026-11-27 without mass > 0: the mass is that of the object itself, mass concept D9, see `SimulationObjectMassTest` and `MassCatalogTest`) |
 | `otherAbilities_asInTheCatalogue` | shovel and pickaxe dig, lantern and candle give light (the candle less far), the horn can be played, the shield protects, both swords are worth 0 without a composition (the value comes from the material since 2026-11-26; the order of the swords is in `ItemValueFromMaterialTest`) |
@@ -801,12 +840,12 @@ Every concrete item gets its initial states (2026-11-24). Most classes do not ov
 
 `src/test/java/org/socialworld/objects/concrete/containers/ContainersAndGoodsCatalogTest.java`
 
-The 11 containers and the 13 other human crafted goods of the item hierarchy (2026-11-23; quiver and signet ring since 2026-11-25): 3 valuables, 3 devotional, 3 writing, 4 pastime. Each class is its group + 16, + 32, ... (container 2048, valuable 4096, devotional 8192, writing 16384, pastime 32768).
+The 11 containers and the 13 other human crafted goods of the item hierarchy (2026-11-23; quiver and signet ring since 2026-11-25): 3 valuables, 3 devotional, 3 writing, 4 pastime. Each class is a species in an order of its group (container, valuable, devotional, writing, pastime; numbers since 2026-12).
 
 | Test | Checks |
 |---|---|
 | `all24_areCreatedWithoutDatabase` | every class has a constructor without arguments |
-| `lexemLowerValue_isUniqueAndInItsGroup` | the lower lexeme value is its group + 16 .. 240 on a level of 16, no value twice |
+| `lexemLowerValue_isUniqueAndInItsGroup` | the lower lexeme value is a species (1..254) in its group, no value twice |
 | `everyContainer_holdsSomething` | every `Container` has a capacity > 0; jug and waterskin hold liquids, sack, purse and quiver do not; the quiver may go on the back like the lute |
 | `jewelleryAndBag_areWornWithoutAClothesPlace` | ring, signet ring, rosary and amulet are jewellery and no clothes place, the satchel is a bag, the relic is not worn |
 | `abilities_asInTheCatalogue` | coins valuable and countable, relic holier than the amulet, book readable and longer than the scroll, quill writes, lute and flute can be played, dice and jug can be thrown |
@@ -818,12 +857,12 @@ The 11 containers and the 13 other human crafted goods of the item hierarchy (20
 
 `src/test/java/org/socialworld/objects/concrete/eatable/FoodAndDrinksCatalogTest.java`
 
-The 11 kinds of food and the 2 new drinks of the item hierarchy (2026-11-23): berries (fruit), turnip, onion, root (veggie), sausage, ham (meat), dried fish (fish), bread, cake (bakery), cheese (dairy), honey (sweets); beer and wine (liquid, in `eatable/liquids/`). Each class is its group + 16, + 32, ... (fruit 256 after apple and banana, veggie 512, meat 1024, fish 2048, bakery 4096, dairy 8192, sweets 16384; liquid 256 after water).
+The 16 kinds of food and the 2 drinks of the item hierarchy (2026-11-23; five kinds of berries since 2026-12): berries, strawberry, raspberry, blackberry, bilberry, elderberry (fruit), turnip, onion, root (veggie), sausage, ham (meat), dried fish (fish), bread, cake (bakery), cheese (dairy), honey (sweets); beer and wine (liquid, in `eatable/liquids/`). Each class is a species in an order of its group (numbers since 2026-12).
 
 | Test | Checks |
 |---|---|
-| `all13_areCreatedWithoutDatabase_foodIsEatable_drinksAreDrinkable` | every class has a constructor without arguments; food is `Food` and `IEatable`, drinks are `IDrinkable` and no `Food` |
-| `lexemLowerValue_isUniqueAndInItsGroup` | the lower lexeme value is its group + 16 .. 240 on a level of 16; unique together with the higher part (berries and wine both have 304, in food 45 and liquid 41) |
+| `all18_areCreatedWithoutDatabase_foodIsEatable_drinksAreDrinkable` | every class has a constructor without arguments; food is `Food` and `IEatable`, drinks are `IDrinkable` and no `Food` |
+| `lexemLowerValue_isUniqueAndInItsGroup` | the lower lexeme value is a species (1..254) in its group or order; unique together with the higher part (food 45 and liquid 41 count independently) |
 | `foodValues_areInRange` | consistence and firmness of every food lie in 0..100 |
 | `perishable_allFoodButHoney` | every food except honey is `IPerishable` with a shelf life > 0; bread keeps shorter than dried fish |
 | `otherAbilities_asInTheCatalogue` | berries countable, turnip throwable, honey healing and valuable, wine valuable, beer perishable |
@@ -928,12 +967,12 @@ The side (none, left, right) of an item lies in `StateItem` (protection concept 
 
 `src/test/java/org/socialworld/objects/concrete/plantparts/NatureCatalogTest.java`
 
-The 7 things of nature of the item hierarchy (2026-11-23): branch, herb, flower (`PlantPart`, higher lexeme value 44), hide (`AnimalPart`, 43), stone, charcoal, ore (`Solid`, 42). Each is + 16, + 32, ... in its group (as the liquids: 272, 288, 304).
+The 7 things of nature of the item hierarchy (2026-11-23): branch, herb, flower (`PlantPart`, higher lexeme value 44), hide (`AnimalPart`, 43), stone, charcoal, ore (`Solid`, 42). Each is a species in an order of the only group (1) of its class (numbers since 2026-12).
 
 | Test | Checks |
 |---|---|
 | `all7_areCreatedWithoutDatabase_inTheirGroup` | every class has a constructor without arguments and belongs to its group |
-| `lexemId_higherPartIsTheGroup_lowerPartUniqueInIt` | the higher part is the group's value, the lower part 272..496 on a level of 16, unique together with the higher part |
+| `lexemId_higherPartIsTheGroup_lowerPartUniqueInIt` | the higher part is the group's value, the lower part has group 1, an order and a species, unique together with the higher part |
 | `branchAndStone_canBeWeaponsAndThrown_onlyTheBranchFloats` | branch and stone are `IWeapon` (blunt: sharpness 0) and `IThrowable`; the branch floats and burns, the stone does not float |
 | `herb_isEatableWithoutBeingFood` | the herb is `IEatable` but no `Food`, it heals and wilts |
 | `otherAbilities_asInTheCatalogue` | flower wilts, hide valuable and burns, charcoal burns and is countable, ore valuable and countable |

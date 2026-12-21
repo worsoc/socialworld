@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -18,6 +19,7 @@
 package org.socialworld.objects.concrete.plantparts;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.socialworld.objects.GroupingOfSimulationObjects.*;
 
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -85,8 +87,9 @@ class NatureCatalogTest {
 			int higher = GetLexemIDHigherPartFromMapping.getForClassName(name);
 			int lower = GetLexemIDLowerPartFromMapping.getForClassName(name);
 			assertThat(higher).as(e.getKey().getSimpleName()).isEqualTo(e.getValue());
-			assertThat(lower).as(e.getKey().getSimpleName()).isBetween(272, 496);
-			assertThat(lower % 16).as(e.getKey().getSimpleName()).isZero();
+			assertThat(getGroupField(lower)).as(e.getKey().getSimpleName() + " group").isEqualTo(1);
+			assertThat(getOrderField(lower)).as(e.getKey().getSimpleName() + " order").isBetween(1, LOWERVALUE_ORDER_ALL - 1);
+			assertThat(getSpeciesField(lower)).as(e.getKey().getSimpleName() + " species").isBetween(1, LOWERVALUE_SPECIES_ALL - 1);
 			assertThat(seen.add(higher * 100000 + lower)).as(e.getKey().getSimpleName() + " unique").isTrue();
 		}
 	}

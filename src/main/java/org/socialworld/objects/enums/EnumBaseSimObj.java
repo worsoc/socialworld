@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2023  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -51,7 +52,7 @@ public enum EnumBaseSimObj {
 	 */
 	public static EnumBaseSimObj getName(String className) {
 		for (EnumBaseSimObj value : EnumBaseSimObj.values())
-			if (value.className == className)
+			if (className != null && className.equals(value.className))
 				return value;
 		return ignore;
 	}

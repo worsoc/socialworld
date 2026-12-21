@@ -31,6 +31,12 @@ Hood;natural|darkgreen:100|gray:100
 
 # fruits
 Apple;red:100|green:100|yellow:100|red:70,yellow:30
+Berries;red:60,midnightblue:40
+Strawberry;red:100|crimson:100
+Raspberry;crimson:100|red:70,pink:30
+Blackberry;black:80,purple:20|darkred:60,black:40
+Bilberry;midnightblue:100|navy:100
+Elderberry;black:60,indigo:40
 
 # liquids: the colour does not come from the main material water (2026-12-16): pale, amber or dark beer;
 # red, dark red or white wine

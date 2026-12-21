@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2023  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -41,7 +42,13 @@ public enum EnumFood {
 	Bread("org.socialworld.objects.concrete.eatable.bakery.Bread"),
 	Cake("org.socialworld.objects.concrete.eatable.bakery.Cake"),
 	Cheese("org.socialworld.objects.concrete.eatable.dairy.Cheese"),
-	Honey("org.socialworld.objects.concrete.eatable.sweets.Honey");
+	Honey("org.socialworld.objects.concrete.eatable.sweets.Honey"),
+	// berries (2026-12), species 2 .. 6 of the order berry
+	Strawberry("org.socialworld.objects.concrete.eatable.fruits.Strawberry"),
+	Raspberry("org.socialworld.objects.concrete.eatable.fruits.Raspberry"),
+	Blackberry("org.socialworld.objects.concrete.eatable.fruits.Blackberry"),
+	Bilberry("org.socialworld.objects.concrete.eatable.fruits.Bilberry"),
+	Elderberry("org.socialworld.objects.concrete.eatable.fruits.Elderberry");
 	
 	private String className;
 
@@ -57,7 +64,7 @@ public enum EnumFood {
 	 */
 	public static EnumFood getName(String className) {
 		for (EnumFood value : EnumFood.values())
-			if (value.className == className)
+			if (className != null && className.equals(value.className))
 				return value;
 		return ignore;
 	}

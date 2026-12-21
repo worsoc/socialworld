@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2022  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -39,12 +40,6 @@ public abstract class HumanCrafted extends Item implements ICarryable {
 		return Mapping_HumanCrafted2LexemIDLowerPart.getInstance().get(belongsTo);
 	}
 	
-	@Override
-	public boolean checkObjectBelongsToGroup(int groupNumberSuffix) {
-		// TODO Auto-generated method stub
-		return false;
-	}
-
 	/**
 	 * Every human crafted thing can be perceived, has an appearance and a composition (as the test clothes; moved up from Clothes 2026-11-23, was null here).
 	 */

@@ -746,7 +746,7 @@ The start equipment of the 100 characters (inventory concept V3, 2026-11-23) is 
 | `barefoot_leavesOutShoesAndSocks` | character 33 has no shoes and socks, but `Dress[linen]`, apron and headscarf |
 | `aContainerWithContent_isTheContainer_andTheContentApart` | the barmaid's jug and its beer; the shepherd's waterskin with water |
 | `classNames_areFoundInTheirPackages_unknownOnesAreProblems` | Helmet and Stone are found in their packages; an unknown class and an unknown kit are listed as problems |
-| `totals_asCountedInTheConcept` | 731 pieces of clothing (before replacing; 697 until the 34 new pieces of 2026-11-25), 235 items with the contents (231 until 2 signet rings and 2 quivers came) |
+| `totals_asCountedInTheConcept` | 731 pieces of clothing (before replacing; 697 until the 34 new pieces of 2026-11-25), 241 items with the contents (231 until 2 signet rings and 2 quivers came; 235 until the kinds of berries of 2026-12-19, 238 until berries for the more frequent characters 22, 30 and 37 on 2026-12-21) |
 
 - **Needs:** the file on the class path (it is in `src/main/resources`), no database.
 

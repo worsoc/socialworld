@@ -271,7 +271,8 @@ public abstract class SimulationObject implements IObjectSender, IObjectReceiver
 		this.belongsTo = belongsTo;
 	}
 	
-	private int getLexemIdHighPart() {
+	// GroupingOfSimulationObjects checks the membership in groups with it (NoSimulationObject: 0)
+	protected int getLexemIdHighPart() {
 		return Mapping_Base2LexemIDHigherPart.getInstance().get(belongsTo);
 	}
 	
@@ -292,7 +293,6 @@ public abstract class SimulationObject implements IObjectSender, IObjectReceiver
 		return this.levelObjectSearchBase9;
 	}
 
-	public abstract boolean checkObjectBelongsToGroup(int groupNumberSuffix);
 	
 ///////////////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////    STATE      ///////////////////////////////////////////////

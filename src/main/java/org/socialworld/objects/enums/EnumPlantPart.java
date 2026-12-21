@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -38,7 +39,7 @@ public enum EnumPlantPart {
 	 */
 	public static EnumPlantPart getName(String className) {
 		for (EnumPlantPart value : EnumPlantPart.values())
-			if (value.className == className)
+			if (className != null && className.equals(value.className))
 				return value;
 		return ignore;
 	}

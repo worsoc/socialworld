@@ -165,7 +165,7 @@ public enum EnumHumanCrafted {
 	 */
 	public static EnumHumanCrafted getName(String className) {
 		for (EnumHumanCrafted value : EnumHumanCrafted.values())
-			if (value.className == className)
+			if (className != null && className.equals(value.className))
 				return value;
 		return ignore;
 	}

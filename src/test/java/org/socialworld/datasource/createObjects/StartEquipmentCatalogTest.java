@@ -118,8 +118,10 @@ class StartEquipmentCatalogTest {
 		// 697 clothes objects in the concept, before more clothes replace kit pieces; 231 items with the contents.
 		// Since 2026-11-25 (item class or composition, step 4) 34 more pieces of clothing (clogs 10, coif 4, crown 1,
 		// wreath 2, doublet 4, gambeson 3, tabard 3, gauntlet 2, neckerchief 5) and 4 more items (2 signet rings and
-		// 2 quivers added; the signet rings of 48 and 60 replace their rings)
+		// 2 quivers added; the signet rings of 48 and 60 replace their rings).
+		// Since 2026-12-19 3 more items: elderberries for 55 and 82, blackberries and bilberries instead of berries for 79;
+		// 3 more for characters that are drawn more often: blackberries for 22, elderberries for 30, bilberries for 37
 		assertThat(clothes).isEqualTo(731);
-		assertThat(items + contents).isEqualTo(235);
+		assertThat(items + contents).isEqualTo(241);
 	}
 }

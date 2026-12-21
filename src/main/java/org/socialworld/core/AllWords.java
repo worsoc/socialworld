@@ -1,24 +1,21 @@
 /*
-* Social World
-* Copyright (C) 2015  Mathias Sikos
-*
-* This program is free software; you can redistribute it and/or
-* modify it under the terms of the GNU General Public License
-* as published by the Free Software Foundation; either version 2
-* of the License, or (at your option) any later version.
-*
-* This program is distributed in the hope that it will be useful,
-* but WITHOUT ANY WARRANTY; without even the implied warranty of
-* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-* GNU General Public License for more details.
-*
-* You should have received a copy of the GNU General Public License
-* along with this program; if not, write to the Free Software
-* Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.  
-*
-* or see http://www.gnu.org/licenses/gpl-2.0.html
-*
-*/
+ * Social World
+ * Copyright (C) 2015  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.core;
 
 import org.socialworld.collections.IntHashMap;
@@ -29,6 +26,9 @@ import org.socialworld.conversation.Word;
 import org.socialworld.conversation.Word_Type;
 import org.socialworld.datasource.loadFromDB.LoadWords;
 import org.socialworld.datasource.tablesSimulation.ViewWordJoinLexem;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * @author Mathias Sikos
@@ -94,6 +94,33 @@ public class AllWords {
 		return;
 	}
 
+	/**
+	 * Returns all words with the given spelling and word type, one per lexem,
+	 * ordered by word id. A word is not unique: as in natural language one
+	 * spelling may stand for several lexems (for example "root" for the order
+	 * of root vegetables and for the species root). The caller decides which
+	 * meaning is meant, or misunderstands.
+	 */
+	public static List<Word> findAndGetWords(String word, Word_Type type) {
+		ViewWordJoinLexem words;
+		List<Word> result = new ArrayList<Word>();
+		int index;
+		Word element;
+
+		words = new ViewWordJoinLexem();
+		words.select(words.SELECT_ALL_COLUMNS, " WHERE word = '" + word + "' AND type = " + type.getIndex(), " ORDER BY word_id");
+		for (index = 0; index < words.rowCount(); index++) {
+			element = AllWords.getWord(words.getWordID(index));
+			if (element != null) result.add(element);
+		}
+		return result;
+	}
+
+	/**
+	 * Returns the first of the words with the given spelling and word type
+	 * (the one with the lowest word id), or null. With several meanings the
+	 * others are dropped; use findAndGetWords() to get all of them.
+	 */
 	public static Word findAndGetWord(String word, Word_Type type) {
 		
 		ViewWordJoinLexem words;
@@ -111,7 +138,7 @@ public class AllWords {
 		rowCount = words.rowCount();
 		
 		element = null;
-		// assumption: only one result entry for combination word and word_type
+		// a word may have several meanings: only the first one is taken here (see findAndGetWords)
 		if (rowCount > 0)
 			
 			for (index = 0; index < 1; index++) {

@@ -108,6 +108,11 @@ DriedFish;fish:90+-5,salt:10+-5
 Apple;fruit:100
 Banana;fruit:100
 Berries;fruit:100
+Strawberry;fruit:100
+Raspberry;fruit:100
+Blackberry;fruit:100
+Bilberry;fruit:100
+Elderberry;fruit:100
 Ham;meat:80+-5,fat:15+-5,salt:5+-2
 Sausage;meat:70+-10,fat:20+-8,salt:3+-1,plant:7+-5
 Honey;honey:100

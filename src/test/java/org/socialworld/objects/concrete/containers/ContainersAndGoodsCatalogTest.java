@@ -19,6 +19,7 @@
 package org.socialworld.objects.concrete.containers;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.socialworld.objects.GroupingOfSimulationObjects.*;
 
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -53,11 +54,11 @@ class ContainersAndGoodsCatalogTest {
 	private static Map<Class<? extends HumanCrafted>, Integer> catalog() {
 		Map<Class<? extends HumanCrafted>, Integer> c = new LinkedHashMap<>();
 		List.of(Sack.class, Basket.class, Jug.class, Waterskin.class, Bucket.class, Purse.class, Satchel.class,
-				Bowl.class, Pot.class, Flask.class, Quiver.class).forEach(k -> c.put(k, 2048));
-		List.of(Coins.class, Ring.class, SignetRing.class).forEach(k -> c.put(k, 4096));
-		List.of(Rosary.class, Amulet.class, Relic.class).forEach(k -> c.put(k, 8192));
-		List.of(Book.class, Scroll.class, Quill.class).forEach(k -> c.put(k, 16384));
-		List.of(Lute.class, Flute.class, Dice.class, JugglingBalls.class).forEach(k -> c.put(k, 32768));
+				Bowl.class, Pot.class, Flask.class, Quiver.class).forEach(k -> c.put(k, LEXEMID_LOWERVALUE_CONTAINER));
+		List.of(Coins.class, Ring.class, SignetRing.class).forEach(k -> c.put(k, LEXEMID_LOWERVALUE_VALUABLE));
+		List.of(Rosary.class, Amulet.class, Relic.class).forEach(k -> c.put(k, LEXEMID_LOWERVALUE_DEVOTIONAL));
+		List.of(Book.class, Scroll.class, Quill.class).forEach(k -> c.put(k, LEXEMID_LOWERVALUE_WRITING));
+		List.of(Lute.class, Flute.class, Dice.class, JugglingBalls.class).forEach(k -> c.put(k, LEXEMID_LOWERVALUE_PASTIME));
 		return c;
 	}
 
@@ -78,8 +79,8 @@ class ContainersAndGoodsCatalogTest {
 		Set<Integer> seen = new HashSet<>();
 		for (Map.Entry<Class<? extends HumanCrafted>, Integer> e : catalog().entrySet()) {
 			int value = GetLexemIDLowerPartFromMapping.getForClassName(e.getKey().getName());
-			assertThat(value).as(e.getKey().getSimpleName()).isBetween(e.getValue() + 16, e.getValue() + 240);
-			assertThat(value % 16).as(e.getKey().getSimpleName() + " on a level of 16").isZero();
+			assertThat(isLowerValueInGroup(value, e.getValue())).as(e.getKey().getSimpleName() + " in its level " + e.getValue()).isTrue();
+			assertThat(getSpeciesField(value)).as(e.getKey().getSimpleName() + " is a species").isBetween(1, LOWERVALUE_SPECIES_ALL - 1);
 			assertThat(seen.add(value)).as(e.getKey().getSimpleName() + " unique").isTrue();
 		}
 	}

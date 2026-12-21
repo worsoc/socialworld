@@ -19,6 +19,7 @@
 package org.socialworld.objects.concrete.clothes;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.socialworld.objects.GroupingOfSimulationObjects.*;
 
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -55,16 +56,16 @@ class ClothesCatalogTest {
 	private static Map<Class<? extends Clothes>, Integer> catalog() {
 		Map<Class<? extends Clothes>, Integer> c = new LinkedHashMap<>();
 		for (Class<? extends Clothes> k : java.util.List.of(Hat.class, Cap.class, Headscarf.class,
-				Beret.class, Hood.class, Helmet.class, Coif.class, Crown.class, Wreath.class)) c.put(k, 272);
-		for (Class<? extends Clothes> k : java.util.List.of(Shirt.class, Tunic.class, Rags.class, Doublet.class)) c.put(k, 288);
-		for (Class<? extends Clothes> k : java.util.List.of(WorkTrousers.class, Hose.class)) c.put(k, 304);
-		for (Class<? extends Clothes> k : java.util.List.of(Shoe.class, Boot.class, Sandal.class, Clogs.class)) c.put(k, 320);
-		c.put(Sock.class, 336);
-		for (Class<? extends Clothes> k : java.util.List.of(Glove.class, Gauntlet.class)) c.put(k, 352);
-		for (Class<? extends Clothes> k : java.util.List.of(Dress.class, Habit.class)) c.put(k, 368);
+				Beret.class, Hood.class, Helmet.class, Coif.class, Crown.class, Wreath.class)) c.put(k, LEXEMID_LOWERVALUE_CLOTHES_HEADWEAR);
+		for (Class<? extends Clothes> k : java.util.List.of(Shirt.class, Tunic.class, Rags.class, Doublet.class)) c.put(k, LEXEMID_LOWERVALUE_CLOTHES_UPPER_BODY);
+		for (Class<? extends Clothes> k : java.util.List.of(WorkTrousers.class, Hose.class)) c.put(k, LEXEMID_LOWERVALUE_TROUSERS);
+		for (Class<? extends Clothes> k : java.util.List.of(Shoe.class, Boot.class, Sandal.class, Clogs.class)) c.put(k, LEXEMID_LOWERVALUE_CLOTHES_FOOTWEAR);
+		c.put(Sock.class, LEXEMID_LOWERVALUE_CLOTHES_HOSIERY);
+		for (Class<? extends Clothes> k : java.util.List.of(Glove.class, Gauntlet.class)) c.put(k, LEXEMID_LOWERVALUE_CLOTHES_HANDWEAR);
+		for (Class<? extends Clothes> k : java.util.List.of(Dress.class, Habit.class)) c.put(k, LEXEMID_LOWERVALUE_CLOTHES_DRESSES);
 		for (Class<? extends Clothes> k : java.util.List.of(Apron.class, Cloak.class,
-				ChainMail.class, Gambeson.class, Tabard.class)) c.put(k, 384);
-		c.put(Neckerchief.class, 400);	// a kind of its own (step 4)
+				ChainMail.class, Gambeson.class, Tabard.class)) c.put(k, LEXEMID_LOWERVALUE_OVERGARMENT);
+		c.put(Neckerchief.class, LEXEMID_LOWERVALUE_CLOTHES_NECKWEAR);	// a kind of its own (step 4)
 		return c;
 	}
 
@@ -103,11 +104,11 @@ class ClothesCatalogTest {
 		Set<Integer> seen = new HashSet<>();
 		for (Map.Entry<Class<? extends Clothes>, Integer> e : catalog().entrySet()) {
 			int value = GetLexemIDLowerPartFromMapping.getForClassName(e.getKey().getName());
-			if (CONCRETE_KINDS.contains(e.getKey())) {
-				assertThat(value).as(e.getKey().getSimpleName() + " is its kind").isEqualTo(e.getValue());
-			} else {
-				assertThat(value).as(e.getKey().getSimpleName()).isBetween(e.getValue() + 1, e.getValue() + 15);
-			}
+			assertThat(isLowerValueInGroup(value, e.getValue())).as(e.getKey().getSimpleName() + " in its level " + e.getValue()).isTrue();
+			assertThat(getSpeciesField(value)).as(e.getKey().getSimpleName() + " is a species").isBetween(1, LOWERVALUE_SPECIES_ALL - 1);
+			// since the renumbering of 2026-12 a concrete kind is the first species of its order
+			if (CONCRETE_KINDS.contains(e.getKey()))
+				assertThat(getSpeciesField(value)).as(e.getKey().getSimpleName() + " is the first of its kind").isEqualTo(1);
 			assertThat(seen.add(value)).as(e.getKey().getSimpleName() + " unique").isTrue();
 		}
 	}

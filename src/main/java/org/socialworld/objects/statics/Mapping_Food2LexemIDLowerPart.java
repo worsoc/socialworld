@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2023  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -65,5 +66,10 @@ public class Mapping_Food2LexemIDLowerPart {
 		mapping.put(EnumFood.Cake, GroupingOfSimulationObjects.LEXEMID_LOWERVALUE_CAKE);
 		mapping.put(EnumFood.Cheese, GroupingOfSimulationObjects.LEXEMID_LOWERVALUE_CHEESE);
 		mapping.put(EnumFood.Honey, GroupingOfSimulationObjects.LEXEMID_LOWERVALUE_HONEY);
+		mapping.put(EnumFood.Strawberry, GroupingOfSimulationObjects.LEXEMID_LOWERVALUE_STRAWBERRY);
+		mapping.put(EnumFood.Raspberry, GroupingOfSimulationObjects.LEXEMID_LOWERVALUE_RASPBERRY);
+		mapping.put(EnumFood.Blackberry, GroupingOfSimulationObjects.LEXEMID_LOWERVALUE_BLACKBERRY);
+		mapping.put(EnumFood.Bilberry, GroupingOfSimulationObjects.LEXEMID_LOWERVALUE_BILBERRY);
+		mapping.put(EnumFood.Elderberry, GroupingOfSimulationObjects.LEXEMID_LOWERVALUE_ELDERBERRY);
 	}
 }
