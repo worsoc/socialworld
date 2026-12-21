@@ -42,7 +42,8 @@ public class PerceptionGenerationTest {
   @Test
   void theSearch_goesThroughEveryGroupingNumber() {
     assertThat(generation.getAllGroupingNumbers()).doesNotHaveDuplicates();
-    assertThat(generation.getAllGroupingNumbers()).containsExactlyElementsOf(org.socialworld.objects.grouping.GroupingClasses.allGroupingNumbers());
+    // since animal plan G5 (2026-12-21) only the numbers marked for the perception
+    assertThat(generation.getAllGroupingNumbers()).containsExactlyElementsOf(org.socialworld.objects.grouping.GroupingClasses.perceivedGroupingNumbers());
   }
 
   // animal plan C1 (2026-12-21): at the subject every grouping, also the concrete ones such as all humans

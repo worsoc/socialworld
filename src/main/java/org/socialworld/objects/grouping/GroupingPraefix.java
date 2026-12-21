@@ -66,6 +66,10 @@ public final class GroupingPraefix {
 	public static final int GROUPING_NUMBER_PRAEFIX_FISH		 		= 0b0000001000000100; // 	516
 	public static final int GROUPING_NUMBER_PRAEFIX_REPTILE	 			= 0b0000001000001000; // 	520
 	public static final int GROUPING_NUMBER_PRAEFIX_AMPHIBIAN	 		= 0b0000001000010000; // 	528
+	// animal plan G2 (2026-12-21): the last three animal classes; the class byte of the animals is full with them
+	public static final int GROUPING_NUMBER_PRAEFIX_INSECT	 			= 0b0000001000100000; // 	544
+	public static final int GROUPING_NUMBER_PRAEFIX_INVERTEBRATE		= 0b0000001001000000; // 	576
+	public static final int GROUPING_NUMBER_PRAEFIX_MYTHICAL_CREATURE	= 0b0000001010000000; // 	640
 	public static final int GROUPING_NUMBER_PRAEFIX_TREE		 		= 0b0000010000000001; // 	1025
 	public static final int GROUPING_NUMBER_PRAEFIX_FLOWER	 			= 0b0000010000000010; // 	1026
 	public static final int GROUPING_NUMBER_PRAEFIX_LIQUID		 		= 0b0000100000000001; // 	2049
@@ -87,6 +91,9 @@ public final class GroupingPraefix {
 	public static final short LEXEMID_HIGHERVALUE_FISH				= 23;
 	public static final short LEXEMID_HIGHERVALUE_REPTILE			= 24;
 	public static final short LEXEMID_HIGHERVALUE_AMPHIBIAN			= 25;
+	public static final short LEXEMID_HIGHERVALUE_INSECT			= 26;
+	public static final short LEXEMID_HIGHERVALUE_INVERTEBRATE		= 27;
+	public static final short LEXEMID_HIGHERVALUE_MYTHICAL_CREATURE	= 28;
 	public static final short LEXEMID_HIGHERVALUE_PLANT			 	= 30;
 	public static final short LEXEMID_HIGHERVALUE_TREE			 	= 31;
 	public static final short LEXEMID_HIGHERVALUE_FLOWER		 	= 32;

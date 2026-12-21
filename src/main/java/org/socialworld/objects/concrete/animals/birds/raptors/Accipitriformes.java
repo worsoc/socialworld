@@ -21,7 +21,9 @@ package org.socialworld.objects.concrete.animals.birds.raptors;
 
 import org.socialworld.objects.concrete.animals.birds.Raptor;
 import org.socialworld.objects.enums.EnumBird;
+import org.socialworld.objects.ModifiedByDeveloper;
 
+@ModifiedByDeveloper
 public abstract class Accipitriformes extends Raptor {
 
 ///////////////////////////////////////////////////////////////////////////////////////////

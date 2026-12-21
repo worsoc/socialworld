@@ -43,6 +43,12 @@ import org.socialworld.objects.enums.EnumFood;
 import org.socialworld.objects.enums.EnumHumanCrafted;
 import org.socialworld.objects.enums.EnumLiquid;
 import org.socialworld.objects.enums.EnumMammal;
+import org.socialworld.objects.enums.EnumFish;
+import org.socialworld.objects.enums.EnumReptile;
+import org.socialworld.objects.enums.EnumAmphibian;
+import org.socialworld.objects.enums.EnumInsect;
+import org.socialworld.objects.enums.EnumInvertebrate;
+import org.socialworld.objects.enums.EnumMythicalCreature;
 import org.socialworld.objects.enums.EnumPlantPart;
 import org.socialworld.objects.enums.EnumSolid;
 import org.socialworld.objects.statics.GetLexemIDHigherPartFromMapping;
@@ -57,7 +63,9 @@ import org.socialworld.objects.statics.GroupingLevelWords;
 class GroupingNumberLayoutTest {
 
 	private static final Class<?>[] FAMILIES = { EnumMammal.class, EnumBird.class, EnumFood.class, EnumHumanCrafted.class,
-			EnumLiquid.class, EnumSolid.class, EnumAnimalPart.class, EnumPlantPart.class };
+			EnumLiquid.class, EnumSolid.class, EnumAnimalPart.class, EnumPlantPart.class,
+			// animal plan G4 (2026-12-21)
+			EnumFish.class, EnumReptile.class, EnumAmphibian.class, EnumInsect.class, EnumInvertebrate.class, EnumMythicalCreature.class };
 
 	@Test
 	void lowerValueConstantsUseNoReservedAllValue() throws Exception {

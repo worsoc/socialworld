@@ -91,7 +91,7 @@ class PaletteCatalogTest {
 	@Test
 	void mistakes_areNamed_andTheOtherLinesAreRead() {
 		PaletteCatalog catalog = PaletteCatalog.parse(Arrays.asList(
-				"Unicorn;white:100",
+				"Snark;white:100",
 				"Hat/plasticine;black:100",
 				"Hat.elbow;black:100",
 				"Shirt;purpleish:100",
@@ -104,7 +104,7 @@ class PaletteCatalogTest {
 				"Hood;navy:100",
 				"Apple;red:100"));
 		assertThat(catalog.getProblems()).hasSize(10);
-		assertThat(String.join("\n", catalog.getProblems())).contains("unknown class Unicorn", "unknown material plasticine",
+		assertThat(String.join("\n", catalog.getProblems())).contains("unknown class Snark", "unknown material plasticine",
 				"unknown surface elbow", "unknown colour purpleish", "give 90, not 100", "white twice", "expected <colour>:<share>",
 				"no line by material", "no natural colour", "Hood twice");
 		assertThat(catalog.keys()).containsExactly("Hood", "Apple");

@@ -91,7 +91,7 @@ class SurfaceCatalogTest {
 				"Jug",
 				"Teapot;clay:100",
 				"Hat/unobtainium;straw:100",
-				"Unicorn/straw;straw:100",
+				"Snark/straw;straw:100",
 				"Human.wiry;skin:100",
 				"Jug;glas:80,clay:10",
 				"Bucket;wood:100",
@@ -101,7 +101,7 @@ class SurfaceCatalogTest {
 		assertThat(problems.get(0)).contains("expected <key>;<recipes>");
 		assertThat(problems.get(1)).contains("unknown class Teapot");
 		assertThat(problems.get(2)).contains("unknown material unobtainium");
-		assertThat(problems.get(3)).contains("unknown class Unicorn");
+		assertThat(problems.get(3)).contains("unknown class Snark");
 		// only Human stands for the humans: the surface does not depend on the body build (E1)
 		assertThat(problems.get(4)).contains("unknown class Human.wiry");
 		assertThat(problems.get(5)).contains("add up to 90");

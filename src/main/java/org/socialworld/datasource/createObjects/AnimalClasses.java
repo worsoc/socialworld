@@ -18,6 +18,19 @@
  */
 package org.socialworld.datasource.createObjects;
 
+import java.util.HashMap;
+import java.util.Map;
+
+import org.socialworld.objects.enums.EnumAmphibian;
+import org.socialworld.objects.enums.EnumBaseSimObj;
+import org.socialworld.objects.enums.EnumBird;
+import org.socialworld.objects.enums.EnumFish;
+import org.socialworld.objects.enums.EnumInsect;
+import org.socialworld.objects.enums.EnumInvertebrate;
+import org.socialworld.objects.enums.EnumMammal;
+import org.socialworld.objects.enums.EnumMythicalCreature;
+import org.socialworld.objects.enums.EnumReptile;
+
 /**
  * Finds an animal class by its simple name (animal plan B1, 2026-12-21), as {@link StartEquipmentCatalog#fullClassName}
  * does for the items. The catalogs of composition, surface, mass and colours take a line for an item class or for an
@@ -25,16 +38,33 @@ package org.socialworld.datasource.createObjects;
  */
 public final class AnimalClasses {
 
-	private static final String BASE = "org.socialworld.objects.concrete.animals.";
+	// the enums of the animal families hold the full class names (animal plan G4, 2026-12-21: with some 600 generated
+	// classes in about 90 packages a list of packages by hand no longer works); the base enum holds Mammal, Bird ...
+	private static final String ANIMALS = "org.socialworld.objects.concrete.animals.";
 
-	// "" is the package animals itself (Mammal, Bird, Primate), "birds" that of the groups of birds (animal plan E2,
-	// 2026-12-21: the diets name groups such as Dog); coraciimorphae and galloanserae are empty since phase D
-	private static final String[] PACKAGES = {
-		"", "mammals", "birds",
-		"birds.aequorlithornithes", "birds.columbaves", "birds.palaeognathae", "birds.passeriformes", "birds.raptors"
-	};
+	private static final Map<String, String> BY_SIMPLE_NAME = collect();
 
 	private AnimalClasses() {
+	}
+
+	private static Map<String, String> collect() {
+		Map<String, String> bySimpleName = new HashMap<String, String>();
+		for (EnumBaseSimObj value : EnumBaseSimObj.values()) add(bySimpleName, value.getClassName());
+		for (EnumMammal value : EnumMammal.values()) add(bySimpleName, value.getClassName());
+		for (EnumBird value : EnumBird.values()) add(bySimpleName, value.getClassName());
+		for (EnumFish value : EnumFish.values()) add(bySimpleName, value.getClassName());
+		for (EnumReptile value : EnumReptile.values()) add(bySimpleName, value.getClassName());
+		for (EnumAmphibian value : EnumAmphibian.values()) add(bySimpleName, value.getClassName());
+		for (EnumInsect value : EnumInsect.values()) add(bySimpleName, value.getClassName());
+		for (EnumInvertebrate value : EnumInvertebrate.values()) add(bySimpleName, value.getClassName());
+		for (EnumMythicalCreature value : EnumMythicalCreature.values()) add(bySimpleName, value.getClassName());
+		return bySimpleName;
+	}
+
+	/** only the classes in the package of the animals: Human (objects) is not one of the catalogs' animals */
+	private static void add(Map<String, String> bySimpleName, String className) {
+		if (className == null || !className.startsWith(ANIMALS)) return;
+		bySimpleName.put(className.substring(className.lastIndexOf('.') + 1), className);
 	}
 
 	/**
@@ -42,16 +72,7 @@ public final class AnimalClasses {
 	 * @return the full name of the animal class, null if there is none of that name
 	 */
 	public static String fullClassName(String simpleName) {
-		for (String pkg : PACKAGES) {
-			String candidate = pkg.isEmpty() ? BASE + simpleName : BASE + pkg + "." + simpleName;
-			try {
-				Class.forName(candidate, false, AnimalClasses.class.getClassLoader());
-				return candidate;
-			} catch (ClassNotFoundException e) {
-				// next package
-			}
-		}
-		return null;
+		return BY_SIMPLE_NAME.get(simpleName);
 	}
 
 	/** @return whether the simple name is the class of an item or of an animal, as the catalogs accept it */

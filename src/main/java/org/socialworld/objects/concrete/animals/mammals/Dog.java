@@ -24,7 +24,9 @@ import java.util.List;
 import org.socialworld.objects.concrete.animals.Mammal;
 import org.socialworld.objects.enums.EnumMammal;
 import org.socialworld.tools.StringTupel;
+import org.socialworld.objects.ModifiedByDeveloper;
 
+@ModifiedByDeveloper
 public abstract class Dog extends Mammal {
 	
 

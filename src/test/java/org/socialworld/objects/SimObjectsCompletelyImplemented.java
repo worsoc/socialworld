@@ -35,6 +35,12 @@ import org.socialworld.objects.enums.EnumFood;
 import org.socialworld.objects.enums.EnumHumanCrafted;
 import org.socialworld.objects.enums.EnumLiquid;
 import org.socialworld.objects.enums.EnumMammal;
+import org.socialworld.objects.enums.EnumFish;
+import org.socialworld.objects.enums.EnumReptile;
+import org.socialworld.objects.enums.EnumAmphibian;
+import org.socialworld.objects.enums.EnumInsect;
+import org.socialworld.objects.enums.EnumInvertebrate;
+import org.socialworld.objects.enums.EnumMythicalCreature;
 import org.socialworld.objects.enums.EnumSolid;
 import org.socialworld.objects.enums.EnumAnimalPart;
 import org.socialworld.objects.enums.EnumPlantPart;
@@ -48,6 +54,11 @@ import org.socialworld.objects.grouping.GroupingPraefix;
 import org.socialworld.objects.grouping.SognAnimalPart;
 import org.socialworld.objects.grouping.SognBird;
 import org.socialworld.objects.grouping.SognFish;
+import org.socialworld.objects.grouping.SognReptile;
+import org.socialworld.objects.grouping.SognAmphibian;
+import org.socialworld.objects.grouping.SognInsect;
+import org.socialworld.objects.grouping.SognInvertebrate;
+import org.socialworld.objects.grouping.SognMythicalCreature;
 import org.socialworld.objects.grouping.SognFood;
 import org.socialworld.objects.grouping.SognHumanCrafted;
 import org.socialworld.objects.grouping.SognLiquid;
@@ -323,13 +334,20 @@ public class SimObjectsCompletelyImplemented {
 				"org.socialworld.objects.concrete.animals.birds.passeriformes.Suboscines");
 
 		private static final Class<?>[] FAMILIES = { EnumBaseSimObj.class, EnumMammal.class, EnumBird.class, EnumFood.class,
-				EnumHumanCrafted.class, EnumLiquid.class, EnumSolid.class, EnumAnimalPart.class, EnumPlantPart.class };
+				EnumHumanCrafted.class, EnumLiquid.class, EnumSolid.class, EnumAnimalPart.class, EnumPlantPart.class,
+				// animal plan G4 (2026-12-21)
+				EnumFish.class, EnumReptile.class, EnumAmphibian.class, EnumInsect.class, EnumInvertebrate.class, EnumMythicalCreature.class };
 
 		/** The family classes of objects.grouping with the higher value of their lexem ids. */
 		private static final Object[][] SOGN_FAMILIES = {
 				{ SognMammal.class, GroupingPraefix.LEXEMID_HIGHERVALUE_MAMMAL },
 				{ SognBird.class, GroupingPraefix.LEXEMID_HIGHERVALUE_BIRD },
 				{ SognFish.class, GroupingPraefix.LEXEMID_HIGHERVALUE_FISH },
+				{ SognReptile.class, GroupingPraefix.LEXEMID_HIGHERVALUE_REPTILE },
+				{ SognAmphibian.class, GroupingPraefix.LEXEMID_HIGHERVALUE_AMPHIBIAN },
+				{ SognInsect.class, GroupingPraefix.LEXEMID_HIGHERVALUE_INSECT },
+				{ SognInvertebrate.class, GroupingPraefix.LEXEMID_HIGHERVALUE_INVERTEBRATE },
+				{ SognMythicalCreature.class, GroupingPraefix.LEXEMID_HIGHERVALUE_MYTHICAL_CREATURE },
 				{ SognLiquid.class, GroupingPraefix.LEXEMID_HIGHERVALUE_LIQUID },
 				{ SognSolid.class, GroupingPraefix.LEXEMID_HIGHERVALUE_SOLID },
 				{ SognAnimalPart.class, GroupingPraefix.LEXEMID_HIGHERVALUE_ANIMALPART },

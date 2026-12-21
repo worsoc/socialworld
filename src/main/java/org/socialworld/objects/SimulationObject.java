@@ -138,6 +138,14 @@ public abstract class SimulationObject implements IObjectSender, IObjectReceiver
 			} ;
 	private static StringTupel[] propMethodsMetaInfos = new StringTupel[] {} ;
 
+	/**
+	 * @return true if a developer has changed the class by hand (annotation ModifiedByDeveloper, set by hand); a
+	 *         generator then leaves the class alone. False by default (animal plan G4, 2026-12-21).
+	 */
+	public static boolean isModifiedByDeveloper(Class<?> simulationObjectClass) {
+		return simulationObjectClass != null && simulationObjectClass.isAnnotationPresent(ModifiedByDeveloper.class);
+	}
+
 	public static List<StringTupel> getPropertiesMetaInfos() {
 		List<StringTupel> listOfPropertyMetaInfo = new ArrayList<StringTupel>();
 		for (int indexAdd = 0; indexAdd < propertiesMetaInfos.length; indexAdd++) {

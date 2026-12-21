@@ -66,7 +66,7 @@ class MassAssignmentTest {
 		for (int objectID = 1; objectID <= 200; objectID++) {
 			assertThat(MassAssignment.grams(new MassCatalog.Entry(1, 50), "Needle", objectID)).isGreaterThanOrEqualTo(1);
 		}
-		assertThat(MassAssignment.grams(null, "Dragon", 1)).isZero();
+		assertThat(MassAssignment.grams(null, "Snark", 1)).isZero();
 	}
 
 	@Test

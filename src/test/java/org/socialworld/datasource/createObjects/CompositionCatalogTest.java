@@ -128,7 +128,7 @@ class CompositionCatalogTest {
 	@Test
 	void linesWithAMistake_areLeftOut_andNamed() {
 		CompositionCatalog catalog = CompositionCatalog.parse(Arrays.asList(
-				"Dragon;wood:100",
+				"Snark;wood:100",
 				"Bowl;unobtainium:100",
 				"Jug;clay:90",
 				"Rope;hemp:x",
@@ -141,7 +141,7 @@ class CompositionCatalogTest {
 		assertThat(catalog.getProblems()).hasSize(8);
 		assertThat(catalog.classNames()).containsExactly("Oar", "Human.wiry");
 		assertThat(String.join("\n", catalog.getProblems()))
-				.contains("unknown class Dragon", "unknown material unobtainium", "add up to 90", "no number",
+				.contains("unknown class Snark", "unknown material unobtainium", "add up to 90", "no number",
 						"expected <class>;<recipes>", "Oar twice", "wood twice",
 						"unknown body build giant");
 	}

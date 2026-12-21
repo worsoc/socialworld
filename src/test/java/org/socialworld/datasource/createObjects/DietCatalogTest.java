@@ -117,7 +117,7 @@ class DietCatalogTest {
 		DietCatalog wrong = DietCatalog.parse(Arrays.asList(
 				"Husky;meat:60,fish:30",
 				"Dog;meat:70,stones:30",
-				"Unicorn;grass:100",
+				"Snark;grass:100",
 				"Stork;fish:120",
 				"Ostrich;seeds:100",
 				"Ostrich;grass:100",
@@ -125,7 +125,7 @@ class DietCatalogTest {
 		assertThat(wrong.getProblems()).hasSize(6);
 		assertThat(wrong.getProblems()).anyMatch(p -> p.contains("add up to 90"));
 		assertThat(wrong.getProblems()).anyMatch(p -> p.contains("unknown kind of food stones"));
-		assertThat(wrong.getProblems()).anyMatch(p -> p.contains("unknown class Unicorn"));
+		assertThat(wrong.getProblems()).anyMatch(p -> p.contains("unknown class Snark"));
 		assertThat(wrong.getProblems()).anyMatch(p -> p.contains("must be 1 .. 100"));
 		assertThat(wrong.getProblems()).anyMatch(p -> p.contains("Ostrich twice"));
 		assertThat(wrong.classNames()).containsExactly("Ostrich");

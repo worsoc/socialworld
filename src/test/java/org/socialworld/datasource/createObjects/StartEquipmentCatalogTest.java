@@ -101,9 +101,9 @@ class StartEquipmentCatalogTest {
 	void classNames_areFoundInTheirPackages_unknownOnesAreProblems() {
 		assertThat(StartEquipmentCatalog.fullClassName("Helmet")).isEqualTo("org.socialworld.objects.concrete.clothes.caps.Helmet");
 		assertThat(StartEquipmentCatalog.fullClassName("Stone")).isEqualTo("org.socialworld.objects.concrete.solids.Stone");
-		assertThat(StartEquipmentCatalog.fullClassName("Unicorn")).isNull();
-		StartEquipmentCatalog parsed = StartEquipmentCatalog.parse(List.of("kit;K1;Shirt", "1;K1;;Unicorn;", "2;K9;;;"));
-		assertThat(parsed.getProblems()).anyMatch(p -> p.contains("Unicorn")).anyMatch(p -> p.contains("K9"));
+		assertThat(StartEquipmentCatalog.fullClassName("Snark")).isNull();
+		StartEquipmentCatalog parsed = StartEquipmentCatalog.parse(List.of("kit;K1;Shirt", "1;K1;;Snark;", "2;K9;;;"));
+		assertThat(parsed.getProblems()).anyMatch(p -> p.contains("Snark")).anyMatch(p -> p.contains("K9"));
 	}
 
 	@Test

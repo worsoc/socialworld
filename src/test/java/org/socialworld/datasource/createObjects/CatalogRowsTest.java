@@ -131,13 +131,13 @@ class CatalogRowsTest {
 		assertThat(MassCatalog.fromRows(Arrays.asList(new TableCatMass.Row("Hat", 0, 10))).getProblems().get(0)).contains("out of range");
 		assertThat(BodyBuildCatalog.fromRows(Arrays.asList(new TableCatBodyBuild.Row(1, "giant"))).getProblems().get(0)).contains("character 1");
 		StartEquipmentCatalog equipment = StartEquipmentCatalog.fromRows(Arrays.asList(
-				new TableCatStartEquipment.Row(1, 1, 1, "Unicorn", 0, 0),
+				new TableCatStartEquipment.Row(1, 1, 1, "Snark", 0, 0),
 				new TableCatStartEquipment.Row(1, 2, 9, "Hat", 0, 0),
 				new TableCatStartEquipment.Row(1, 3, 1, "Boot", 5, 0),
 				new TableCatStartEquipment.Row(1, 4, 1, "Hat", 0, 777),
 				new TableCatStartEquipment.Row(1, 5, 1, "Hat", 0, 0)));
 		assertThat(equipment.getProblems()).hasSize(4);
-		assertThat(equipment.getProblems().get(0)).contains("unknown item class Unicorn");
+		assertThat(equipment.getProblems().get(0)).contains("unknown item class Snark");
 		assertThat(equipment.getProblems().get(1)).contains("unknown part 9");
 		assertThat(equipment.getProblems().get(2)).contains("unknown side 5");
 		assertThat(equipment.getProblems().get(3)).contains("unknown material 777");

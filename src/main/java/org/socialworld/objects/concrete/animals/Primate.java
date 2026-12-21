@@ -23,7 +23,9 @@ import java.util.List;
 import org.socialworld.objects.State;
 import org.socialworld.objects.enums.EnumMammal;
 import org.socialworld.tools.StringTupel;
+import org.socialworld.objects.ModifiedByDeveloper;
 
+@ModifiedByDeveloper
 public abstract class Primate extends Mammal {
 
 	

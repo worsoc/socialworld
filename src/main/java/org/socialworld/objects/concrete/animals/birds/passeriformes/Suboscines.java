@@ -21,7 +21,9 @@ package org.socialworld.objects.concrete.animals.birds.passeriformes;
 
 import org.socialworld.objects.concrete.animals.birds.Passeriformes;
 import org.socialworld.objects.enums.EnumBird;
+import org.socialworld.objects.ModifiedByDeveloper;
 
+@ModifiedByDeveloper
 public abstract class Suboscines extends Passeriformes {
 
 ///////////////////////////////////////////////////////////////////////////////////////////

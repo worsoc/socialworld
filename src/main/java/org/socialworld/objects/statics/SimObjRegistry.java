@@ -24,12 +24,18 @@ import java.util.function.Function;
 
 import org.socialworld.objects.enums.EnumAnimalPart;
 import org.socialworld.objects.enums.EnumBaseSimObj;
+import org.socialworld.objects.enums.EnumAmphibian;
 import org.socialworld.objects.enums.EnumBird;
+import org.socialworld.objects.enums.EnumFish;
 import org.socialworld.objects.enums.EnumFood;
 import org.socialworld.objects.enums.EnumHumanCrafted;
+import org.socialworld.objects.enums.EnumInsect;
+import org.socialworld.objects.enums.EnumInvertebrate;
 import org.socialworld.objects.enums.EnumLiquid;
 import org.socialworld.objects.enums.EnumMammal;
+import org.socialworld.objects.enums.EnumMythicalCreature;
 import org.socialworld.objects.enums.EnumPlantPart;
+import org.socialworld.objects.enums.EnumReptile;
 import org.socialworld.objects.enums.EnumSolid;
 import org.socialworld.objects.grouping.GroupingNumber;
 
@@ -64,6 +70,25 @@ public final class SimObjRegistry {
 		MAMMAL(EnumMammal.class, EnumBaseSimObj.Mammal,
 				key -> Mapping_Mammal2LexemIDLowerPart.getInstance().get((EnumMammal) key),
 				key -> Mapping_Mammal2WordString.getInstance().get((EnumMammal) key)),
+		// animal plan G4 (2026-12-21): the other six animal classes
+		FISH(EnumFish.class, EnumBaseSimObj.Fish,
+				key -> Mapping_Fish2LexemIDLowerPart.getInstance().get((EnumFish) key),
+				key -> Mapping_Fish2WordString.getInstance().get((EnumFish) key)),
+		REPTILE(EnumReptile.class, EnumBaseSimObj.Reptile,
+				key -> Mapping_Reptile2LexemIDLowerPart.getInstance().get((EnumReptile) key),
+				key -> Mapping_Reptile2WordString.getInstance().get((EnumReptile) key)),
+		AMPHIBIAN(EnumAmphibian.class, EnumBaseSimObj.Amphibian,
+				key -> Mapping_Amphibian2LexemIDLowerPart.getInstance().get((EnumAmphibian) key),
+				key -> Mapping_Amphibian2WordString.getInstance().get((EnumAmphibian) key)),
+		INSECT(EnumInsect.class, EnumBaseSimObj.Insect,
+				key -> Mapping_Insect2LexemIDLowerPart.getInstance().get((EnumInsect) key),
+				key -> Mapping_Insect2WordString.getInstance().get((EnumInsect) key)),
+		INVERTEBRATE(EnumInvertebrate.class, EnumBaseSimObj.Invertebrate,
+				key -> Mapping_Invertebrate2LexemIDLowerPart.getInstance().get((EnumInvertebrate) key),
+				key -> Mapping_Invertebrate2WordString.getInstance().get((EnumInvertebrate) key)),
+		MYTHICALCREATURE(EnumMythicalCreature.class, EnumBaseSimObj.MythicalCreature,
+				key -> Mapping_MythicalCreature2LexemIDLowerPart.getInstance().get((EnumMythicalCreature) key),
+				key -> Mapping_MythicalCreature2WordString.getInstance().get((EnumMythicalCreature) key)),
 		SOLID(EnumSolid.class, EnumBaseSimObj.Solid,
 				key -> Mapping_Solid2LexemIDLowerPart.getInstance().get((EnumSolid) key),
 				key -> Mapping_Solid2WordString.getInstance().get((EnumSolid) key)),
@@ -102,6 +127,12 @@ public final class SimObjRegistry {
 			case HUMANCRAFTED:	key = EnumHumanCrafted.getName(className); break;
 			case LIQUID:		key = EnumLiquid.getName(className); break;
 			case MAMMAL:		key = EnumMammal.getName(className); break;
+			case FISH:			key = EnumFish.getName(className); break;
+			case REPTILE:			key = EnumReptile.getName(className); break;
+			case AMPHIBIAN:		key = EnumAmphibian.getName(className); break;
+			case INSECT:			key = EnumInsect.getName(className); break;
+			case INVERTEBRATE:	key = EnumInvertebrate.getName(className); break;
+			case MYTHICALCREATURE:	key = EnumMythicalCreature.getName(className); break;
 			case SOLID:			key = EnumSolid.getName(className); break;
 			case ANIMALPART:	key = EnumAnimalPart.getName(className); break;
 			case PLANTPART:		key = EnumPlantPart.getName(className); break;

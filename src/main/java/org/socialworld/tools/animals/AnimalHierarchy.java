@@ -68,6 +68,12 @@ public final class AnimalHierarchy {
 		private String enumName;
 		private String word;
 		private boolean technical;
+		// animal plan G1 (2026-12-21): the data of animal_hierarchy.md that the code does not have yet
+		private boolean planned;
+		private String plannedClass;
+		private String classWith;
+		private boolean perception;
+		private List<String> interfaces;
 
 		public int getGroup() {
 			return g;
@@ -118,6 +124,34 @@ public final class AnimalHierarchy {
 			return className != null && !className.isEmpty();
 		}
 
+		/** @return true if the level is not in the code yet; the generator leaves it out */
+		public boolean isPlanned() {
+			return planned;
+		}
+
+		/** @return the simple name of the class the level is to get, null if it gets none or has it already */
+		public String getPlannedClass() {
+			return plannedClass;
+		}
+
+		/**
+		 * @return true if the perception (PCT) offers the number "all ..." of the level (animal plan G5: kept small on
+		 *         purpose, the number of a family always)
+		 */
+		public boolean isPerceived() {
+			return perception;
+		}
+
+		/** @return the phase that builds the class ("H" for the hominids), null if the generator writes it */
+		public String getClassWith() {
+			return classWith;
+		}
+
+		/** @return the interfaces of animal_hierarchy.md that the level adds; not given to the classes yet */
+		public List<String> getInterfaces() {
+			return (interfaces == null) ? Collections.<String>emptyList() : Collections.unmodifiableList(interfaces);
+		}
+
 		public boolean isGroup() {
 			return o == 0 && s == 0;
 		}
@@ -166,6 +200,8 @@ public final class AnimalHierarchy {
 		private FileInfo enumFile;
 		private FileInfo lowerPartFile;
 		private FileInfo wordFile;
+		private boolean planned;
+		private String className;
 		private List<Level> levels;
 
 		/** @return "Mammal": SognMammal, EnumMammal, Mapping_Mammal2... */
@@ -227,8 +263,26 @@ public final class AnimalHierarchy {
 			return wordFile;
 		}
 
+		/** @return the levels in the code, without the planned ones */
 		public List<Level> getLevels() {
+			List<Level> inCode = new ArrayList<Level>();
+			for (Level level : getAllLevels()) if (!level.isPlanned()) inCode.add(level);
+			return Collections.unmodifiableList(inCode);
+		}
+
+		/** @return all levels, the planned ones too */
+		public List<Level> getAllLevels() {
 			return (levels == null) ? Collections.<Level>emptyList() : Collections.unmodifiableList(levels);
+		}
+
+		/** @return the full name of the class of the family (Mammal, Fish ...), null if none (animal plan G4) */
+		public String getClassName() {
+			return className;
+		}
+
+		/** @return true if the family is not in the code yet (no praefix constant, no files) */
+		public boolean isPlanned() {
+			return planned;
 		}
 
 		/** @return the grouping number "all ..." of a level of this family */
@@ -247,7 +301,15 @@ public final class AnimalHierarchy {
 		return levelWordsFile;
 	}
 
+	/** @return the families in the code, without the planned ones */
 	public List<Family> getFamilies() {
+		List<Family> inCode = new ArrayList<Family>();
+		for (Family family : getAllFamilies()) if (!family.isPlanned()) inCode.add(family);
+		return Collections.unmodifiableList(inCode);
+	}
+
+	/** @return all families, the planned ones too */
+	public List<Family> getAllFamilies() {
 		return (families == null) ? Collections.<Family>emptyList() : Collections.unmodifiableList(families);
 	}
 
@@ -305,7 +367,8 @@ public final class AnimalHierarchy {
 					if (names.contains(name)) problems.add(where + ": name twice " + name.substring(2));
 					names.add(name);
 				}
-				if (level.isSpecies() && !level.hasClass()) problems.add(where + ": species without a class");
+				// a species has its class or is to get it (animal plan G3: numbers and words come before the classes)
+				if (level.isSpecies() && !level.hasClass() && level.getPlannedClass() == null) problems.add(where + ": species without a class");
 				if (level.hasClass()) {
 					if (!family.hasClasses()) problems.add(where + ": class in a family without enum");
 					if (level.getLexemName() == null) problems.add(where + ": class without lexemName");
@@ -322,6 +385,68 @@ public final class AnimalHierarchy {
 			}
 		}
 		return problems;
+	}
+
+	/**
+	 * Checks all levels, the planned ones too (animal plan G1): fields in range, levels below an existing level, no
+	 * lower value and no name twice in a family, no class name twice in all families, every species with a class
+	 * (existing or planned), every level with a word, words as in check(), a planned level with a lexemName, a planned
+	 * level only in a planned family or below a level of the code.
+	 *
+	 * @return the problems, empty if the data are fine
+	 */
+	public List<String> checkAll() {
+		List<String> problems = new ArrayList<String>();
+		List<String> classNames = new ArrayList<String>();
+		for (Family family : getAllFamilies()) {
+			String f = family.getName();
+			if (family.getAllName() == null) problems.add(f + ": no allName");
+			List<Integer> lowerValues = new ArrayList<Integer>();
+			List<String> names = new ArrayList<String>();
+			for (Level level : family.getAllLevels()) {
+				String where = f + " " + level.getPath();
+				if (level.getGroup() < 1 || level.getGroup() >= GroupingNumber.LOWERVALUE_GROUP_ALL
+						|| level.getOrder() < 0 || level.getOrder() >= GroupingNumber.LOWERVALUE_ORDER_ALL
+						|| level.getSpecies() < 0 || level.getSpecies() >= GroupingNumber.LOWERVALUE_SPECIES_ALL
+						|| (level.getSpecies() > 0 && level.getOrder() == 0)) {
+					problems.add(where + ": field out of range");
+					continue;
+				}
+				if (lowerValues.contains(level.getLowerValue())) problems.add(where + ": twice");
+				lowerValues.add(level.getLowerValue());
+				if (!level.isGroup() && !containsParentAll(family, level)) problems.add(where + ": the level above is missing");
+				for (String name : new String[] { "L:" + level.getLexemName(), "A:" + level.getAllName() }) {
+					if (name.endsWith(":null")) continue;
+					if (names.contains(name)) problems.add(where + ": name twice " + name.substring(2));
+					names.add(name);
+				}
+				String simple = level.hasClass() ? level.getClassName().substring(level.getClassName().lastIndexOf('.') + 1)
+						: level.getPlannedClass();
+				if (simple != null) {
+					if (!simple.matches("[A-Z][A-Za-z0-9]*")) problems.add(where + ": class name " + simple);
+					if (classNames.contains(simple)) problems.add(where + ": class twice " + simple);
+					classNames.add(simple);
+				}
+				if (level.hasClass() && level.getPlannedClass() != null) problems.add(where + ": class and planned class");
+				if (level.isSpecies() && simple == null) problems.add(where + ": species without a class");
+				String word = level.getWord();
+				if (word == null) problems.add(where + ": no word");
+				else if (!word.matches(level.isTechnical() ? "[A-Z]+" : "[a-z][A-Za-z]*")) problems.add(where + ": word " + word);
+				if (level.isPlanned() && level.getLexemName() == null) problems.add(where + ": planned without lexemName");
+				if (level.isPerceived() && level.getAllName() == null) problems.add(where + ": perceived without a number all");
+				if (family.isPlanned() && !level.isPlanned()) problems.add(where + ": in the code, but the family is planned");
+			}
+		}
+		return problems;
+	}
+
+	private static boolean containsParentAll(Family family, Level level) {
+		for (Level other : family.getAllLevels()) {
+			if (other.getGroup() != level.getGroup()) continue;
+			if (level.isOrder() && other.isGroup()) return true;
+			if (level.isSpecies() && other.isOrder() && other.getOrder() == level.getOrder()) return true;
+		}
+		return false;
 	}
 
 	private static boolean containsParent(Family family, Level level) {

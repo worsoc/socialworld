@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): perception paths and the Perception Creation Tool.
 
-**10 test classes, 117 tests.**
+**10 test classes, 118 tests.**
 
 ## Overview
 
@@ -10,7 +10,7 @@ Part of the [test overview](TESTS.md): perception paths and the Perception Creat
 |---|---|--:|---|---|
 | PCT | `PerceptionGenerationTest` | 18 | generated perception paths; since B4.5 the paths to the eight features, since M11 N11 also over `stateInventory_inventory`; since C1 every grouping at the subject, examples behind a property | – |
 | PCT | `SimulationMetaInformationFeaturesTest` | 2 | the meta information knows the eight features as classes of values (B4.4) | – |
-| PCT | `GroupingNumberClassesTest` | 6 | which class stands for a grouping number: its own, one per kind for a union, else the next level up | – |
+| PCT | `GroupingNumberClassesTest` | 7 | which class stands for a grouping number: its own, one per kind for a union, else the next level up | – |
 | PCT | `PerceptionPathCatalogTest` | 14 | filters of the path catalog; the material offered as interpretation (M11 N11) | – |
 | PCT | `PerceptionDescriptionComposerTest` | 12 | paths → JSON, also the category interpretation | partly: no `swpool_epd.sql` |
 | PCT | `PerceptionDescriptionReaderTest` | 15 | JSON → paths, round trip, also interpretations | – |
@@ -51,7 +51,8 @@ Animal plan C1 (2026-12-21): `SimulationMetaInformation` finds the class whose p
 | `oneLevelHigher_isTheLowestFieldThatIsNotAllYet` | humans (the species since C6) → hominids → primates → mammals → animals; caps → clothes → made by humans → items → all objects |
 | `aUnionOfKinds_givesOneClassPerKind_andOnlyTheCommonProperties` | animals or items → `Animal`, `Item`; plants or items → `SimulationObject`, `Item`; the properties are exactly those of both, `stateSeer` of the animal is not among them |
 | `theListsOfTheGroupingClasses_holdEveryConstantAll` | C3 (2026-12-21): the lists `ALL_GROUPING_NUMBERS` of the classes of `objects.grouping` hold every `GROUPING_NUMBER_ALL_…` constant, none twice |
-| `everyGroupingNumber_hasProperties_andCriteriaLikeItsClass` | each of the 55 constants (52 until C6 added all hominids, 53 until phase D added groups 9 and 10 of the birds and two orders) has properties; all humans gives the criteria of an animal |
+| `thePerception_offersOnlyTheMarkedNumbers` | G5 (2026-12-21): `perceivedGroupingNumbers()` holds 60 numbers (the 55 of before and the number of each new animal class), none twice, in the order of all numbers; among them all humans, all dogs, all fish, all insects, all mythical creatures |
+| `everyGroupingNumber_hasProperties_andCriteriaLikeItsClass` | each of the 327 constants (since G3 every group and order of the 8 animal classes; 55 before, 52 until C6 added all hominids, 53 until phase D added groups 9 and 10 of the birds and two orders) has properties; all humans gives the criteria of an animal |
 
 - **Needs:** no database.
 
@@ -74,7 +75,7 @@ Animal plan C1 (2026-12-21): `SimulationMetaInformation` finds the class whose p
 | `propertyPaths_containTheGlossOfTheCauser_andOfItsCap` | the gloss of the causer itself and, over `stateInventory` (F2), of its cap |
 | `featurePaths_leadAlsoThroughStateInventory_inventory_theWayOfTheSavedRules` | M11 N11 (M12a): `Inventory` reports the eight features, so the gloss of the cap is found over `stateInventory > stateInventory_inventory` too |
 | `theSearch_stillFindsThePathsToTheMainMaterial` | the search still finds paths ending on `getMainMaterial` (the metadata say what can be asked) |
-| `theSearch_goesThroughEveryGroupingNumber` | C1 (2026-12-21): the list of the search holds every grouping number once; since C3 it is `GroupingClasses.allGroupingNumbers()` in its order |
+| `theSearch_goesThroughEveryGroupingNumber` | C1 (2026-12-21): the list of the search holds every grouping number once; since C3 it is `GroupingClasses.allGroupingNumbers()` in its order, since G5 `perceivedGroupingNumbers()` (only the numbers marked for the perception) |
 | `atTheSubject_aConcreteGroupingIsOffered` | C1: paths start with the causer as human or as a member of the group of the stork |
 | `behindAProperty_onlyTheExamplesAreOffered_amongThemConcreteOnes` | C1: behind a property only `GROUPING_NUMBERS_BEHIND_A_PROPERTY` (12 examples, among them the three of the saved rules); the cap may be a cap, but no shirt is offered there |
 

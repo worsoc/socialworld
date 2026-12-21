@@ -54,11 +54,13 @@ class AnimalHierarchyGeneratorTest {
 	/** praefix and higher value of each family are those of GroupingPraefix */
 	@Test
 	void praefixAndHigherValue_matchGroupingPraefix() throws Exception {
-		for (Family family : hierarchy.getFamilies()) {
+		// all families, the planned ones too (animal plan G2, 2026-12-21: the praefixes of all 8 animal classes exist)
+		for (Family family : hierarchy.getAllFamilies()) {
 			assertThat(GroupingPraefix.class.getField(family.getPraefixConstant()).getInt(null)).as(family.getName()).isEqualTo(family.getPraefix());
 			assertThat(((Number) GroupingPraefix.class.getField(family.getHigherValueConstant()).get(null)).intValue()).as(family.getName())
 					.isEqualTo(family.getHigherValue());
 			assertThat(GroupingNumber.getPraefixForLexemIdHigherValue(family.getHigherValue())).as(family.getName()).isEqualTo(family.getPraefix());
+			assertThat(GroupingNumber.translateGNP2lexemIdHigherPart(family.getPraefix())).as(family.getName()).isEqualTo(family.getHigherValue());
 		}
 	}
 
@@ -77,7 +79,9 @@ class AnimalHierarchyGeneratorTest {
 			String inTree = new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
 			if (!inTree.equals(file.getValue())) differ.add(file.getKey() + ": " + firstDifference(inTree, file.getValue()));
 		}
-		assertThat(files).hasSize(10);
+		// per family Sogn, enum and two mappings (since G3/G4 all 8 families), AnimalLevelWords, and since G4 the classes
+		// that are not marked @ModifiedByDeveloper: 6 families, 577 groups, orders and species
+		assertThat(files).hasSize(8 * 4 + 1 + 6 + 577);
 		assertThat(differ).as("press \"Tier-Hierarchie erzeugen\" in the DCT").isEmpty();
 	}
 
@@ -92,7 +96,51 @@ class AnimalHierarchyGeneratorTest {
 				count++;
 			}
 		}
-		assertThat(count).isEqualTo(24);
+		// 24 until animal plan G4 (2026-12-21)
+		assertThat(count).isEqualTo(601);
+		for (Family family : hierarchy.getFamilies())
+			assertThat(SimulationObject.class.isAssignableFrom(Class.forName(family.getClassName()))).as(family.getClassName()).isTrue();
+	}
+
+	/**
+	 * G4 (2026-12-21): every class extends the class above it in the data (the order with a class, else the group with a
+	 * class, else the family); groups and orders are abstract, species concrete
+	 */
+	@Test
+	void everyClass_extendsTheClassAboveIt_andOnlySpeciesAreConcrete() throws Exception {
+		for (Family family : hierarchy.getFamilies()) {
+			assertThat(Class.forName(family.getClassName()).getSuperclass()).isEqualTo(org.socialworld.objects.Animal.class);
+			for (Level level : family.getLevels()) {
+				if (!level.hasClass() || level.getClassName().equals("org.socialworld.objects.Human")) continue;
+				Class<?> c = Class.forName(level.getClassName());
+				assertThat(c.getSuperclass().getName()).as(level.getClassName())
+						.isEqualTo(AnimalHierarchyGenerator.parentClassName(family, level));
+				assertThat(java.lang.reflect.Modifier.isAbstract(c.getModifiers())).as(level.getClassName()).isEqualTo(!level.isSpecies());
+			}
+		}
+	}
+
+	/**
+	 * the classes there were before G4 are marked as changed by hand (annotation ModifiedByDeveloper, 2026-12-21), so the
+	 * generator of the classes leaves them alone; the generated ones are not marked
+	 */
+	@Test
+	void theClassesWrittenByHand_areModifiedByDeveloper_theGeneratedOnesNot() throws Exception {
+		int marked = 0;
+		for (Family family : hierarchy.getFamilies()) {
+			for (Level level : family.getLevels()) {
+				if (!level.hasClass()) continue;
+				if (SimulationObject.isModifiedByDeveloper(Class.forName(level.getClassName()))) marked++;
+			}
+		}
+		assertThat(marked).isEqualTo(24);
+		assertThat(SimulationObject.isModifiedByDeveloper(org.socialworld.objects.concrete.animals.mammals.Husky.class)).isTrue();
+		assertThat(SimulationObject.isModifiedByDeveloper(Class.forName("org.socialworld.objects.concrete.animals.fish.coarsefish.Carp"))).isFalse();
+		assertThat(SimulationObject.isModifiedByDeveloper(Class.forName("org.socialworld.objects.concrete.animals.Fish"))).isFalse();
+		assertThat(SimulationObject.isModifiedByDeveloper(org.socialworld.objects.concrete.animals.Mammal.class)).isTrue();
+		assertThat(SimulationObject.isModifiedByDeveloper(org.socialworld.objects.concrete.animals.Bird.class)).isTrue();
+		assertThat(SimulationObject.isModifiedByDeveloper(org.socialworld.objects.concrete.eatable.fruits.Apple.class)).isFalse();
+		assertThat(SimulationObject.isModifiedByDeveloper(null)).isFalse();
 	}
 
 	/** the numbers come from group, order and species */
@@ -127,6 +175,97 @@ class AnimalHierarchyGeneratorTest {
 		assertThat(problems).anyMatch(p -> p.contains("2/1/0: level without class has neither word nor technical"));
 		assertThat(problems).anyMatch(p -> p.contains("3/0/0: word Zed"));
 		assertThat(problems).anyMatch(p -> p.contains("15/0/0: field out of range"));
+	}
+
+	// animal plan G1 (2026-12-21): the whole hierarchy of animal_hierarchy.md is in the data, planned where the code
+	// does not have it yet
+
+	/** all of animal_hierarchy.md: 8 families, 70 groups, 229 orders, 542 species, without problems; only English */
+	@Test
+	void theWholeHierarchy_isInTheData() throws Exception {
+		assertThat(hierarchy.checkAll()).isEmpty();
+		assertThat(hierarchy.getAllFamilies()).extracting(Family::getName).containsExactly("Mammal", "Bird", "Fish", "Reptile",
+				"Amphibian", "Insect", "Invertebrate", "MythicalCreature");
+		int groups = 0, orders = 0, species = 0;
+		for (Family family : hierarchy.getAllFamilies()) {
+			for (Level level : family.getAllLevels()) {
+				if (level.isGroup()) groups++;
+				else if (level.isOrder()) orders++;
+				else species++;
+			}
+		}
+		assertThat(groups).isEqualTo(70);
+		assertThat(orders).isEqualTo(229);
+		assertThat(species).isEqualTo(542);
+		// the German names stay in the concept; the data and the generated Java are English
+		String json = new String(Files.readAllBytes(Paths.get("src/main/resources" + AnimalHierarchy.RESOURCE)), StandardCharsets.UTF_8);
+		assertThat(json).doesNotContainPattern("[äöüÄÖÜß]");
+	}
+
+	/** since G3 (2026-12-21) nothing is planned any more: every family and every level is in the code */
+	@Test
+	void nothingIsPlanned_sinceG3() {
+		assertThat(hierarchy.getFamilies()).hasSameSizeAs(hierarchy.getAllFamilies());
+		for (Family family : hierarchy.getAllFamilies()) assertThat(family.getLevels()).hasSameSizeAs(family.getAllLevels());
+	}
+
+	/** a planned family or level is left out of what the generator sees */
+	@Test
+	void aPlannedPart_isLeftOut() {
+		String json = "{\"families\": [{\"family\": \"Mammal\", \"allName\": \"MAMMALS\", \"levels\": ["
+				+ "{\"g\": 1, \"o\": 0, \"s\": 0, \"allName\": \"A\"},"
+				+ "{\"g\": 2, \"o\": 0, \"s\": 0, \"planned\": true, \"allName\": \"B\"}]},"
+				+ "{\"family\": \"Reptile\", \"planned\": true, \"allName\": \"REPTILES\", \"levels\": []}]}";
+		AnimalHierarchy planned = AnimalHierarchy.read(new StringReader(json));
+		assertThat(planned.getFamilies()).extracting(Family::getName).containsExactly("Mammal");
+		assertThat(planned.getAllFamilies()).hasSize(2);
+		assertThat(planned.getFamilies().get(0).getLevels()).extracting(Level::getAllName).containsExactly("A");
+		assertThat(planned.getFamilies().get(0).getAllLevels()).hasSize(2);
+	}
+
+	/** a planned class does not exist yet: since G4 only those of the hominids, which come with phase H */
+	@Test
+	void aPlannedClass_doesNotExistYet() {
+		int planned = 0;
+		for (Family family : hierarchy.getAllFamilies()) {
+			for (Level level : family.getAllLevels()) {
+				if (level.getPlannedClass() == null) continue;
+				planned++;
+				assertThat(org.socialworld.datasource.createObjects.AnimalClasses.fullClassName(level.getPlannedClass()))
+						.as(level.getPlannedClass()).isNull();
+			}
+		}
+		// more than 500 until G4 (2026-12-21); the order Hominid and its 9 species besides the human
+		assertThat(planned).isEqualTo(10);
+	}
+
+	/** the hominids get their classes with phase H */
+	@Test
+	void theHominids_waitForPhaseH() {
+		Family mammals = family("Mammal");
+		for (Level level : mammals.getAllLevels()) {
+			boolean hominid = level.getGroup() == 2 && level.getOrder() == 1 && level.getSpecies() != 1;
+			if (level.getPlannedClass() != null) assertThat(level.getClassWith()).as(level.getPath()).isEqualTo(hominid ? "H" : null);
+		}
+	}
+
+	/** checkAll finds wrong data in the planned part */
+	@Test
+	void theCheckOfAll_findsWrongData() {
+		String json = "{\"families\": [{\"family\": \"Reptile\", \"planned\": true, \"allName\": \"REPTILES\", \"levels\": ["
+				+ "{\"g\": 1, \"o\": 0, \"s\": 0, \"planned\": true, \"lexemName\": \"A\", \"word\": \"a\"},"
+				+ "{\"g\": 1, \"o\": 1, \"s\": 1, \"planned\": true, \"lexemName\": \"B\", \"word\": \"b\"},"
+				+ "{\"g\": 2, \"o\": 0, \"s\": 0, \"lexemName\": \"C\", \"plannedClass\": \"Snake\", \"word\": \"c\"},"
+				+ "{\"g\": 3, \"o\": 0, \"s\": 0, \"planned\": true, \"plannedClass\": \"Snake\", \"word\": \"d\"},"
+				+ "{\"g\": 4, \"o\": 0, \"s\": 0, \"planned\": true, \"lexemName\": \"A\"}]}]}";
+		List<String> problems = AnimalHierarchy.read(new StringReader(json)).checkAll();
+		assertThat(problems).anyMatch(p -> p.contains("1/1/1: the level above is missing"));
+		assertThat(problems).anyMatch(p -> p.contains("1/1/1: species without a class"));
+		assertThat(problems).anyMatch(p -> p.contains("2/0/0: in the code, but the family is planned"));
+		assertThat(problems).anyMatch(p -> p.contains("3/0/0: class twice Snake"));
+		assertThat(problems).anyMatch(p -> p.contains("3/0/0: planned without lexemName"));
+		assertThat(problems).anyMatch(p -> p.contains("4/0/0: name twice A"));
+		assertThat(problems).anyMatch(p -> p.contains("4/0/0: no word"));
 	}
 
 	private Family family(String name) {

@@ -20,7 +20,9 @@ package org.socialworld.objects.concrete.animals.birds;
 
 import org.socialworld.objects.concrete.animals.Bird;
 import org.socialworld.objects.enums.EnumBird;
+import org.socialworld.objects.ModifiedByDeveloper;
 
+@ModifiedByDeveloper
 public abstract class Strisores extends Bird {
 
 ///////////////////////////////////////////////////////////////////////////////////////////

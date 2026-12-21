@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2023  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -56,6 +57,12 @@ public class Mapping_Base2WordString {
 		mapping.put(EnumBaseSimObj.PlantPart, "plantPart");
 		mapping.put(EnumBaseSimObj.Bird, "bird");
 		mapping.put(EnumBaseSimObj.Mammal, "mammal");
+		mapping.put(EnumBaseSimObj.Fish, "fish");
+		mapping.put(EnumBaseSimObj.Reptile, "reptile");
+		mapping.put(EnumBaseSimObj.Amphibian, "amphibian");
+		mapping.put(EnumBaseSimObj.Insect, "insect");
+		mapping.put(EnumBaseSimObj.Invertebrate, "creature");
+		mapping.put(EnumBaseSimObj.MythicalCreature, "monster");
 		mapping.put(EnumBaseSimObj.Sea, "sea");
 		mapping.put(EnumBaseSimObj.Weather, "weather");
 		mapping.put(EnumBaseSimObj.Lightning, "lightning");

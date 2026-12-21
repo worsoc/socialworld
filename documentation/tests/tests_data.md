@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): pools and tables, and the Data Creation Tool that fills them.
 
-**57 test classes, 348 tests.**
+**57 test classes, 356 tests.**
 
 ## Overview
 
@@ -64,7 +64,7 @@ Part of the [test overview](TESTS.md): pools and tables, and the Data Creation T
 | DCT | `AttributeMatrixCellTest` | 6 | text of a matrix cell | – |
 | DCT | `AttributeMatrixTargetsTest` | 8 | target values of a matrix | partly: no database or empty table |
 | DCT | `TablePoolAttributeDataReaderTest` | 5 | reading the real attribute tables | no database or empty table |
-| DCT | `AnimalHierarchyGeneratorTest` | 6 | the animal hierarchy (`animal_hierarchy.json`) and the Java files generated from it | – |
+| DCT | `AnimalHierarchyGeneratorTest` | 14 | the animal hierarchy (`animal_hierarchy.json`, since G1 the whole of animal_hierarchy.md, partly planned) and the Java files generated from it | – |
 
 ---
 
@@ -982,14 +982,23 @@ Animal plan C5 (2026-12-21): `AnimalHierarchyGenerator` (DCT, button "Tier-Hiera
 | Test | Checks |
 |---|---|
 | `theData_haveNoProblems` | `AnimalHierarchy.check()` finds nothing in the real data (mammals, birds, fish) |
-| `praefixAndHigherValue_matchGroupingPraefix` | praefix and higher value of each family are those of `GroupingPraefix` and fit together |
-| `theFilesInTheTree_areGenerated` | the 10 files in `src/main/java` are exactly what the generator makes of the data; a change by hand or a forgotten generation fails, with the first different line |
-| `everyClassOfTheData_exists` | the 24 classes of the data exist and are simulation objects |
+| `praefixAndHigherValue_matchGroupingPraefix` | praefix and higher value of each family, the planned ones too (G2: insects 544/26, invertebrates 576/27, mythical creatures 640/28), are those of `GroupingPraefix` and translate into each other both ways |
+| `theFilesInTheTree_areGenerated` | the 616 files in `src/main/java` (Sogn, enum and two mappings of all 8 families, `AnimalLevelWords`, and since G4 the 583 classes not marked `@ModifiedByDeveloper`) are exactly what the generator makes of the data; a change by hand or a forgotten generation fails, with the first different line |
+| `theClassesWrittenByHand_areModifiedByDeveloper_theGeneratedOnesNot` | 2026-12-21: the 24 classes of the data written by hand, `Mammal` and `Bird` carry `@ModifiedByDeveloper` (`SimulationObject.isModifiedByDeveloper` true), so the class generator leaves them alone; the generated ones (`Carp`, `Fish`), `Apple` and `null` give false |
+| `everyClass_extendsTheClassAboveIt_andOnlySpeciesAreConcrete` | G4 (2026-12-21): every family class extends `Animal`; every other class (but `Human`) extends the order with a class above it, else the group with a class, else its family; groups and orders are abstract, species concrete |
+| `everyClassOfTheData_exists` | the 601 classes of the data (24 until G4) and the 8 family classes exist and are simulation objects |
 | `theNumbers_areComputed` | lower value of the chihuahua, "all dogs", "all primates", "all mammals"; the binary form |
 | `theCheck_findsWrongData` | the check finds a level without the level above, a species without a class, a level twice, a level without class with neither word nor technical, a word in the wrong style, a field out of range |
+| `theWholeHierarchy_isInTheData` | animal plan G1 (2026-12-21): `checkAll()` finds nothing; the 8 families in their order; 70 groups, 229 orders, 542 species as in animal_hierarchy.md; no German letter in the json (the German names stay in the md) |
+| `nothingIsPlanned_sinceG3` | G3 (2026-12-21): every family and every level of the data is in the code (numbers and words; the classes are still `plannedClass`) |
+| `aPlannedPart_isLeftOut` | with test data: a planned family and a planned level are left out of what the generator sees, `getAll…` still gives them |
+| `aPlannedClass_doesNotExistYet` | since G4 only the 10 classes of the hominids (order and 9 species) are planned, and none of them exists yet |
+| `theHominids_waitForPhaseH` | the planned classes of the hominids (order and species but the human) are marked for phase H, no other |
+| `theCheckOfAll_findsWrongData` | `checkAll()` finds a missing level above, a species without a class, a level in the code in a planned family, a class name twice, a planned level without lexemName, a name twice, a level without a word |
 
 - **Note:** before the first generation a temporary probe compared all 145 values (constants, enum values with class names, mapping entries, level words) before and after: no difference. The probe is not kept.
 - **Assumes:** the tests run in the project folder (Gradle), so `src/main/java` is found.
+- **Note (G1):** the planned part came once from animal_hierarchy.md by a script outside the project; the md itself is not read by any test.
 
 ---
 

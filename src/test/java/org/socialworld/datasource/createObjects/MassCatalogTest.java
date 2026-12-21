@@ -82,7 +82,7 @@ class MassCatalogTest {
 	@Test
 	void linesWithAMistake_areLeftOut_andNamed() {
 		MassCatalog catalog = MassCatalog.parse(Arrays.asList(
-				"Dragon;100;10",
+				"Snark;100;10",
 				"Bowl;300",
 				"Jug;1,2;10",
 				"Rope;0;10",
@@ -94,7 +94,7 @@ class MassCatalogTest {
 		assertThat(catalog.getProblems()).hasSize(7);
 		assertThat(catalog.classNames()).containsExactly("Oar", "Human.wiry");
 		assertThat(String.join("\n", catalog.getProblems()))
-				.contains("unknown class Dragon", "expected <class>;<mass>;<spread>", "whole numbers",
+				.contains("unknown class Snark", "expected <class>;<mass>;<spread>", "whole numbers",
 						"at least 1 g", "must be 0 .. 50", "Oar twice", "unknown body build giant");
 	}
 }

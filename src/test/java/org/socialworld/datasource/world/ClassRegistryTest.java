@@ -94,9 +94,9 @@ class ClassRegistryTest {
 		String lost = "org.socialworld.objects.old.Shirt";
 		String other = "org.socialworld.objects.other.Shirt";
 
-		ClassRegistry.Problem none = ClassRegistry.check(entries(1, "org.socialworld.objects.Unicorn"), Arrays.asList(SHIRT)).get(0);
+		ClassRegistry.Problem none = ClassRegistry.check(entries(1, "org.socialworld.objects.Snark"), Arrays.asList(SHIRT)).get(0);
 		assertThat(none.proposal).isNull();
-		assertThat(none.hint).isEqualTo("keine Klasse mit dem Namen Unicorn");
+		assertThat(none.hint).isEqualTo("keine Klasse mit dem Namen Snark");
 
 		ClassRegistry.Problem several = ClassRegistry.check(entries(1, lost), Arrays.asList(SHIRT, other)).get(0);
 		assertThat(several.proposal).isNull();
@@ -135,11 +135,11 @@ class ClassRegistryTest {
 		store.insert(1, SHIRT);
 		ClassRegistry.checkBeforeLoad(store);
 
-		store.insert(2, "org.socialworld.objects.Unicorn");
+		store.insert(2, "org.socialworld.objects.Snark");
 		assertThatThrownBy(() -> ClassRegistry.checkBeforeLoad(store))
 				.isInstanceOf(IllegalStateException.class)
 				.hasMessageContaining("1 Klassen lassen sich nicht laden")
-				.hasMessageContaining("class_id 2 org.socialworld.objects.Unicorn: Klasse nicht gefunden, keine Klasse mit dem Namen Unicorn");
+				.hasMessageContaining("class_id 2 org.socialworld.objects.Snark: Klasse nicht gefunden, keine Klasse mit dem Namen Snark");
 	}
 
 	@Test

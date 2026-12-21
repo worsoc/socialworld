@@ -21,7 +21,9 @@ package org.socialworld.objects.concrete.animals.birds.columbaves;
 
 import org.socialworld.objects.concrete.animals.birds.Columbaves;
 import org.socialworld.objects.enums.EnumBird;
+import org.socialworld.objects.ModifiedByDeveloper;
 
+@ModifiedByDeveloper
 public abstract class Otidimorphae extends Columbaves {
 
 ///////////////////////////////////////////////////////////////////////////////////////////

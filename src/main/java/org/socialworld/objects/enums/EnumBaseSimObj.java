@@ -34,6 +34,13 @@ public enum EnumBaseSimObj {
 	PlantPart("org.socialworld.objects.concrete.plantparts.PlantPart"),
 	Bird("org.socialworld.objects.concrete.animals.Bird"),
 	Mammal("org.socialworld.objects.concrete.animals.Mammal"),
+	// animal plan G4 (2026-12-21): the other six animal classes
+	Fish("org.socialworld.objects.concrete.animals.Fish"),
+	Reptile("org.socialworld.objects.concrete.animals.Reptile"),
+	Amphibian("org.socialworld.objects.concrete.animals.Amphibian"),
+	Insect("org.socialworld.objects.concrete.animals.Insect"),
+	Invertebrate("org.socialworld.objects.concrete.animals.Invertebrate"),
+	MythicalCreature("org.socialworld.objects.concrete.animals.MythicalCreature"),
 	Sea("org.socialworld.objects.concrete.gods.Sea"),
 	Weather("org.socialworld.objects.concrete.gods.Weather"),
 	Lightning("org.socialworld.objects.concrete.spells.Lightning");
@@ -55,5 +62,10 @@ public enum EnumBaseSimObj {
 			if (className != null && className.equals(value.className))
 				return value;
 		return ignore;
+	}
+
+	/** @return the full class name, "ignore" for ignore */
+	public String getClassName() {
+		return className;
 	}
 }

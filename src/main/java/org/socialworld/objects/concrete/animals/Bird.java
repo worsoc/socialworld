@@ -27,8 +27,10 @@ import org.socialworld.objects.Animal;
 import org.socialworld.objects.enums.EnumBaseSimObj;
 import org.socialworld.objects.enums.EnumBird;
 import org.socialworld.objects.statics.Mapping_Bird2LexemIDLowerPart;
+import org.socialworld.objects.ModifiedByDeveloper;
 
 // IFeeding: animal plan E3 (2026-12-21), what it eats comes from swcat_diet
+@ModifiedByDeveloper
 public abstract class Bird extends Animal implements IFeeding {
 
 ///////////////////////////////////////////////////////////////////////////////////////////

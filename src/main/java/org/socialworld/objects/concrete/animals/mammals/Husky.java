@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2022  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -29,7 +30,9 @@ import org.socialworld.core.IAccessToken;
 import org.socialworld.objects.concrete.animals.IRunning;
 import org.socialworld.objects.concrete.animals.StateRunning;
 import org.socialworld.objects.enums.EnumMammal;
+import org.socialworld.objects.ModifiedByDeveloper;
 
+@ModifiedByDeveloper
 public class Husky extends Dog implements IRunning {
 	
 	private StateRunning stateRunning = StateRunning.getObjectNothing();

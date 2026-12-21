@@ -43,7 +43,7 @@ class ColourSetTablesTest {
 	void reading_givesAsManyRowsAsCounted_andNoLineForAnUnknownKey() {
 		DatabaseAssumptions.assumeDatabaseIsAvailable();
 		TableKindColourSet table = TableKindColourSet.getInstance();
-		assertThat(table.getColourSetIDs("Unicorn", "all")).isEmpty();
+		assertThat(table.getColourSetIDs("Snark", "all")).isEmpty();
 		assertThat(new TableKindColourSet().count()).isGreaterThanOrEqualTo(0);
 	}
 

@@ -20,11 +20,13 @@ package org.socialworld.objects.concrete.animals.birds;
 
 import org.socialworld.objects.concrete.animals.Bird;
 import org.socialworld.objects.enums.EnumBird;
+import org.socialworld.objects.ModifiedByDeveloper;
 
 /**
  * A group of birds of its own (animal plan phase D, 2026-12-21); until then an order below
  * Galloanserae (3/1), now group 9, as bird_concept.md proposes.
  */
+@ModifiedByDeveloper
 public abstract class Gruiformes extends Bird {
 
 ///////////////////////////////////////////////////////////////////////////////////////////

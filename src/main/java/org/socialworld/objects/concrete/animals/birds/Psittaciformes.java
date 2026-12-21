@@ -20,11 +20,13 @@ package org.socialworld.objects.concrete.animals.birds;
 
 import org.socialworld.objects.concrete.animals.Bird;
 import org.socialworld.objects.enums.EnumBird;
+import org.socialworld.objects.ModifiedByDeveloper;
 
 /**
  * A group of birds of its own (animal plan phase D, 2026-12-21); until then an order below
  * Coraciimorphae (6/1), now group 10, as bird_concept.md proposes.
  */
+@ModifiedByDeveloper
 public abstract class Psittaciformes extends Bird {
 
 ///////////////////////////////////////////////////////////////////////////////////////////

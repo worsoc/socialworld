@@ -59,6 +59,12 @@ public class Mapping_Base2LexemIDHigherPart {
 		mapping.put(EnumBaseSimObj.PlantPart, GroupingPraefix.LEXEMID_HIGHERVALUE_PLANTPART);
 		mapping.put(EnumBaseSimObj.Bird, GroupingPraefix.LEXEMID_HIGHERVALUE_BIRD);
 		mapping.put(EnumBaseSimObj.Mammal, GroupingPraefix.LEXEMID_HIGHERVALUE_MAMMAL);
+		mapping.put(EnumBaseSimObj.Fish, GroupingPraefix.LEXEMID_HIGHERVALUE_FISH);
+		mapping.put(EnumBaseSimObj.Reptile, GroupingPraefix.LEXEMID_HIGHERVALUE_REPTILE);
+		mapping.put(EnumBaseSimObj.Amphibian, GroupingPraefix.LEXEMID_HIGHERVALUE_AMPHIBIAN);
+		mapping.put(EnumBaseSimObj.Insect, GroupingPraefix.LEXEMID_HIGHERVALUE_INSECT);
+		mapping.put(EnumBaseSimObj.Invertebrate, GroupingPraefix.LEXEMID_HIGHERVALUE_INVERTEBRATE);
+		mapping.put(EnumBaseSimObj.MythicalCreature, GroupingPraefix.LEXEMID_HIGHERVALUE_MYTHICAL_CREATURE);
 		mapping.put(EnumBaseSimObj.Sea, GroupingPraefix.LEXEMID_HIGHERVALUE_SEA);
 		mapping.put(EnumBaseSimObj.Weather, GroupingPraefix.LEXEMID_HIGHERVALUE_WEATHER);
 		mapping.put(EnumBaseSimObj.Lightning, GroupingPraefix.LEXEMID_HIGHERVALUE_LIGHTNING);

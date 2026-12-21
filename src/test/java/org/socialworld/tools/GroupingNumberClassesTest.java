@@ -70,6 +70,23 @@ class GroupingNumberClassesTest {
 		assertThat(GroupingClasses.allGroupingNumbers()).containsExactlyInAnyOrderElementsOf(allGroupingNumberConstants());
 	}
 
+	/** the constants "all ..." since animal plan G3 (2026-12-21): top level, all groups and orders of the animals, the items */
+	static final int ALL_SINCE_G3 = 327;
+
+	// animal plan G5 (2026-12-21): the perception offers the 55 numbers of before and the number of each new animal
+	// class, in the order of all numbers
+	@Test
+	void thePerception_offersOnlyTheMarkedNumbers() {
+		List<Integer> perceived = GroupingClasses.perceivedGroupingNumbers();
+		assertThat(perceived).hasSize(60).doesNotHaveDuplicates();
+		List<Integer> inOrder = new ArrayList<Integer>(GroupingClasses.allGroupingNumbers());
+		inOrder.retainAll(perceived);
+		assertThat(perceived).containsExactlyElementsOf(inOrder);
+		assertThat(perceived).contains(SognMammal.GROUPING_NUMBER_ALL_HUMANS, SognMammal.GROUPING_NUMBER_ALL_DOGS,
+				SognFish.GROUPING_NUMBER_ALL_FISHS, org.socialworld.objects.grouping.SognInsect.GROUPING_NUMBER_ALL_INSECTS,
+				org.socialworld.objects.grouping.SognMythicalCreature.GROUPING_NUMBER_ALL_MYTHICAL_CREATURES);
+	}
+
 	private static String sogn(int groupingNumber) {
 		return GroupingNumber.PRAEFIX_SIMOBJECT_GROUPING_NUMBER + groupingNumber;
 	}
@@ -145,7 +162,8 @@ class GroupingNumberClassesTest {
 	@Test
 	void everyGroupingNumber_hasProperties_andCriteriaLikeItsClass() throws Exception {
 		List<Integer> numbers = allGroupingNumberConstants();
-		assertThat(numbers).hasSize(55);
+		// 55 until animal plan G3 (2026-12-21); since then every group and order of all 8 animal classes has its number
+		assertThat(numbers).hasSize(ALL_SINCE_G3);
 		for (int number : numbers) {
 			assertThat(meta.getPropertiesMetaInfosForClass(sogn(number))).as("properties of " + number).isNotEmpty();
 		}

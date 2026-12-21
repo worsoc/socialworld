@@ -45,6 +45,7 @@ import org.socialworld.objects.concrete.animals.ISwimming;
  * @author Mathias Sikos (MatWorsoc)
  * 
  */
+@ModifiedByDeveloper
  public class Human extends Primate implements ISwimming {
 	
 	 private StateHuman state;

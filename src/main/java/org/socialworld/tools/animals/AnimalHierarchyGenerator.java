@@ -28,6 +28,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.socialworld.objects.SimulationObject;
 import org.socialworld.tools.animals.AnimalHierarchy.Family;
 import org.socialworld.tools.animals.AnimalHierarchy.FileInfo;
 import org.socialworld.tools.animals.AnimalHierarchy.Level;
@@ -64,7 +65,28 @@ public final class AnimalHierarchyGenerator {
 			}
 		}
 		files.put("org/socialworld/objects/statics/AnimalLevelWords.java", levelWords(hierarchy));
+		// animal plan G4 (2026-12-21): the classes, except those a developer has changed by hand
+		for (Family family : hierarchy.getFamilies()) {
+			if (family.getClassName() != null && !isModifiedByDeveloper(family.getClassName()))
+				files.put(path(family.getClassName()), familyClass(family));
+			for (Level level : classes(family)) {
+				if (!isModifiedByDeveloper(level.getClassName())) files.put(path(level.getClassName()), levelClass(family, level));
+			}
+		}
 		return files;
+	}
+
+	/** @return true if the class exists and carries @ModifiedByDeveloper: then the generator leaves it alone */
+	static boolean isModifiedByDeveloper(String className) {
+		try {
+			return SimulationObject.isModifiedByDeveloper(Class.forName(className, false, AnimalHierarchyGenerator.class.getClassLoader()));
+		} catch (ClassNotFoundException e) {
+			return false;
+		}
+	}
+
+	private static String path(String className) {
+		return className.replace('.', '/') + ".java";
 	}
 
 	/**
@@ -115,9 +137,12 @@ public final class AnimalHierarchyGenerator {
 		// the groups first, then the orders, then the species, each by their numbers
 		withAll.sort(Comparator.comparingInt((Level l) -> l.isGroup() ? 0 : (l.isOrder() ? 1 : 2)).thenComparingInt(Level::getGroup)
 				.thenComparingInt(Level::getOrder).thenComparingInt(Level::getSpecies));
+		List<String> perceivedNames = new ArrayList<String>();
+		perceivedNames.add(allNames.get(0));
 		for (Level level : withAll) {
 			int number = family.getAllNumber(level);
 			allNames.add("GROUPING_NUMBER_ALL_" + level.getAllName());
+			if (level.isPerceived()) perceivedNames.add("GROUPING_NUMBER_ALL_" + level.getAllName());
 			allLines.add(new String[] { "GROUPING_NUMBER_ALL_" + level.getAllName(), binary32(number),
 					number + "  " + level.getKind() + " " + level.getPath() });
 		}
@@ -127,6 +152,12 @@ public final class AnimalHierarchyGenerator {
 		b.append("\tpublic static final List<Integer> ALL_GROUPING_NUMBERS = Collections.unmodifiableList(Arrays.asList(").append(NL);
 		for (int i = 0; i < allNames.size(); i++) {
 			b.append("\t\t\t").append(allNames.get(i)).append(i + 1 < allNames.size() ? "," : "));").append(NL);
+		}
+		b.append(NL);
+		b.append("\t/** The grouping numbers \"all ...\" the perception (PCT) offers: the family and the levels marked for it. */").append(NL);
+		b.append("\tpublic static final List<Integer> PERCEIVED_GROUPING_NUMBERS = Collections.unmodifiableList(Arrays.asList(").append(NL);
+		for (int i = 0; i < perceivedNames.size(); i++) {
+			b.append("\t\t\t").append(perceivedNames.get(i)).append(i + 1 < perceivedNames.size() ? "," : "));").append(NL);
 		}
 
 		List<Level> withLexem = new ArrayList<Level>();
@@ -179,6 +210,10 @@ public final class AnimalHierarchyGenerator {
 		b.append("\t\t\tif (className != null && className.equals(value.className))").append(NL);
 		b.append("\t\t\t\treturn value;").append(NL);
 		b.append("\t\treturn ignore;").append(NL);
+		b.append("\t}").append(NL).append(NL);
+		b.append("\t/** @return the full class name, \"ignore\" for ignore */").append(NL);
+		b.append("\tpublic String getClassName() {").append(NL);
+		b.append("\t\treturn className;").append(NL);
 		b.append("\t}").append(NL);
 		b.append("}").append(NL);
 		return b.toString();
@@ -260,13 +295,105 @@ public final class AnimalHierarchyGenerator {
 		return b.toString();
 	}
 
+	private static final String CLASS_NOTE = " * To give the class code of its own, mark it @ModifiedByDeveloper: the generator leaves it alone then.";
+
+	private static String packageOf(String className) {
+		return className.substring(0, className.lastIndexOf('.'));
+	}
+
+	private static String simpleName(String className) {
+		return className.substring(className.lastIndexOf('.') + 1);
+	}
+
+	/** the class of a family (Fish, Reptile ...), made like Bird: the base enum, the lower value, the colours */
+	private static String familyClass(Family family) {
+		String f = family.getName();
+		String cls = simpleName(family.getClassName());
+		StringBuilder b = new StringBuilder(header(null));
+		b.append("package ").append(packageOf(family.getClassName())).append(";").append(NL).append(NL);
+		b.append("import org.socialworld.attributes.PropertyName;").append(NL);
+		b.append("import org.socialworld.objects.Animal;").append(NL);
+		b.append("import org.socialworld.objects.enums.EnumBaseSimObj;").append(NL);
+		b.append("import org.socialworld.objects.enums.Enum").append(f).append(";").append(NL);
+		b.append("import org.socialworld.objects.statics.Mapping_").append(f).append("2LexemIDLowerPart;").append(NL).append(NL);
+		b.append("/**").append(NL);
+		b.append(" * The ").append(family.getDescription()).append(" (praefix ").append(family.getPraefix()).append("): the class above their groups, orders and species.").append(NL);
+		b.append(" *").append(NL);
+		b.append(" * ").append(GENERATED).append(NL);
+		b.append(CLASS_NOTE).append(NL);
+		b.append(" */").append(NL);
+		b.append("public abstract class ").append(cls).append(" extends Animal {").append(NL).append(NL);
+		b.append("\tprivate static PropertyName[] usedStateAppearanceColourPropertyNames = new PropertyName[] {").append(NL);
+		String[] parts = { "Head", "Breast", "Back", "Tail", "Legs", "Arms" };
+		for (int i = 0; i < parts.length; i++) {
+			b.append("\t\t\tPropertyName.stateAppearance_colour").append(parts[i]).append(i + 1 < parts.length ? "," : "").append(NL);
+		}
+		b.append("\t};").append(NL).append(NL);
+		b.append("\tprotected Enum").append(f).append(" belongsTo;").append(NL).append(NL);
+		b.append("\tpublic ").append(cls).append("() {").append(NL);
+		b.append("\t\tsuper();").append(NL);
+		b.append("\t\tsetBaseSimObjEnum(EnumBaseSimObj.").append(f).append(");").append(NL);
+		b.append("\t}").append(NL).append(NL);
+		b.append("\t@Override").append(NL);
+		b.append("\tprotected final int getLexemIdLowPart() {").append(NL);
+		b.append("\t\treturn Mapping_").append(f).append("2LexemIDLowerPart.getInstance().get(belongsTo);").append(NL);
+		b.append("\t}").append(NL).append(NL);
+		b.append("\tpublic PropertyName[] getUsedStateAppearanceColourPropertyNames() {").append(NL);
+		b.append("\t\treturn usedStateAppearanceColourPropertyNames;").append(NL);
+		b.append("\t}").append(NL);
+		b.append("}").append(NL);
+		return b.toString();
+	}
+
+	/** the class of a group, an order or a species: only its enum value; groups and orders are abstract */
+	private static String levelClass(Family family, Level level) {
+		String f = family.getName();
+		String cls = simpleName(level.getClassName());
+		String pkg = packageOf(level.getClassName());
+		String parent = parentClassName(family, level);
+		StringBuilder b = new StringBuilder(header(null));
+		b.append("package ").append(pkg).append(";").append(NL).append(NL);
+		if (!packageOf(parent).equals(pkg)) b.append("import ").append(parent).append(";").append(NL);
+		b.append("import org.socialworld.objects.enums.Enum").append(f).append(";").append(NL).append(NL);
+		b.append("/**").append(NL);
+		b.append(" * The ").append(level.getKind()).append(" ").append(level.getPath()).append(" of the ").append(family.getDescription())
+				.append(" (\"").append(level.getWord()).append("\").").append(NL);
+		b.append(" *").append(NL);
+		b.append(" * ").append(GENERATED).append(NL);
+		b.append(CLASS_NOTE).append(NL);
+		b.append(" */").append(NL);
+		b.append("public ").append(level.isSpecies() ? "" : "abstract ").append("class ").append(cls).append(" extends ")
+				.append(simpleName(parent)).append(" {").append(NL).append(NL);
+		b.append("\tpublic ").append(cls).append("() {").append(NL);
+		b.append("\t\tsuper();").append(NL);
+		b.append("\t\tbelongsTo = Enum").append(f).append(".").append(level.getEnumName()).append(";").append(NL);
+		b.append("\t}").append(NL);
+		b.append("}").append(NL);
+		return b.toString();
+	}
+
+	/** the order with a class above a species, else the group with a class, else the class of the family */
+	static String parentClassName(Family family, Level level) {
+		if (level.isSpecies()) {
+			for (Level other : family.getLevels())
+				if (other.isOrder() && other.getGroup() == level.getGroup() && other.getOrder() == level.getOrder() && other.hasClass())
+					return other.getClassName();
+		}
+		if (!level.isGroup()) {
+			for (Level other : family.getLevels())
+				if (other.isGroup() && other.getGroup() == level.getGroup() && other.hasClass()) return other.getClassName();
+		}
+		return family.getClassName();
+	}
+
 	private static String levelWords(AnimalHierarchy hierarchy) {
 		List<String> imports = new ArrayList<String>();
 		List<String> words = new ArrayList<String>();
 		List<String> technical = new ArrayList<String>();
 		for (Family family : hierarchy.getFamilies()) {
 			for (Level level : sorted(family.getLevels())) {
-				if (level.hasClass() || level.getLexemName() == null) continue;
+				// a species gets its word with its class (animal plan G3/G4): until then it is not a level word
+				if (level.hasClass() || level.getLexemName() == null || level.isSpecies()) continue;
 				String entry = "\t\t\t{ GroupingPraefix." + family.getHigherValueConstant() + ", Sogn" + family.getName()
 						+ ".LEXEMID_LOWERVALUE_" + level.getLexemName();
 				if (level.getWord() != null && !level.isTechnical()) words.add(entry + ", \"" + level.getWord() + "\" },\t// " + level.getKind() + " " + level.getPath());

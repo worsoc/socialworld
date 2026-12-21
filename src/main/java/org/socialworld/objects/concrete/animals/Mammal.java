@@ -37,12 +37,14 @@ import org.socialworld.objects.enums.EnumBaseSimObj;
 import org.socialworld.objects.enums.EnumMammal;
 import org.socialworld.objects.statics.Mapping_Mammal2LexemIDLowerPart;
 import org.socialworld.tools.StringTupel;
+import org.socialworld.objects.ModifiedByDeveloper;
 
 /**
  * @author Mathias Sikos (MatWorsoc)
  * 
  */
 // IFeeding: animal plan E3 (2026-12-21), what it eats comes from swcat_diet
+@ModifiedByDeveloper
 public abstract class Mammal extends Animal implements IRunning, IFeeding {
 
 	protected EnumMammal belongsTo;

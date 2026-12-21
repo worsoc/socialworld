@@ -330,7 +330,8 @@ public class PerceptionGeneration extends Generation{
 	private void initArrayAllGroupingNumbers() {
 		// since animal plan C3 (2026-12-21) the families give their grouping numbers themselves; until then a list
 		// of the 52 numbers by hand stood here
-		allGroupingNumbers = new ArrayList<Integer>(GroupingClasses.allGroupingNumbers());
+		// since animal plan G5 (2026-12-21) only the numbers marked for the perception: the PCT is kept small on purpose
+		allGroupingNumbers = new ArrayList<Integer>(GroupingClasses.perceivedGroupingNumbers());
 	}
 	
 }
