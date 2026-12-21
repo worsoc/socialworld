@@ -18,6 +18,7 @@
  */
 package org.socialworld.calculation.application;
 
+import org.socialworld.objects.concrete.animals.IFeeding;
 import org.socialworld.objects.properties.IEatable;
 import org.socialworld.core.ObjectMaster;
 import org.socialworld.GlobalSwitches;
@@ -161,12 +162,14 @@ public final class InventoryCalculator implements IObjectReceiver {
 
 	/**
 	 * eatUp (V6): the meal is over, what is eatable in the mouth is eaten up: it leaves the mouth and the simulation.
-	 * Something that is not eatable stays in the mouth.
+	 * Something that is not eatable stays in the mouth, as does food the holder does not eat (IFeeding, animal plan
+	 * E4, 2026-12-21).
 	 */
 	private int eatUp(StateAnimal state, HiddenAnimal hiddenWriteAccess) {
 		SimulationObject holder = state.getObject();
 		SimulationObject food = state.getInventoryItem(InventoryPlace.mouth);
 		if (!isEatenUp(food)) return noChange("eatUp: nothing eatable in the mouth", holder);
+		if (!IFeeding.eats(holder, food)) return noChange("eatUp: not food for " + holder.getClass().getSimpleName(), holder);
 		SimulationObject removed = hiddenWriteAccess.removeFromInventory(InventoryPlace.mouth);
 		if (removed != food) return noChange("eatUp: remove refused", holder);
 		learnFrom(hiddenWriteAccess, food, imageCap());	// before the food leaves the simulation
@@ -205,8 +208,10 @@ public final class InventoryCalculator implements IObjectReceiver {
 	 * the ActionCreator prepares. Here, because only the cluster inventory reads what is inside a container.
 	 */
 	FoodInInventory findFood(StateAnimal state) {
-		if (state == null) return FoodInInventory.find(place -> NoSimulationObject.getObjectNothing(), thing -> java.util.Collections.emptyList());
-		return FoodInInventory.find(state::getInventoryItem, thing -> thing.getContents(token));
+		if (state == null) return FoodInInventory.find(place -> NoSimulationObject.getObjectNothing(), thing -> java.util.Collections.emptyList(),
+				thing -> false);
+		SimulationObject eater = state.getObject();
+		return FoodInInventory.find(state::getInventoryItem, thing -> thing.getContents(token), thing -> IFeeding.eats(eater, thing));
 	}
 
 	/** what is eaten up at the end of a meal: an eatable simulation object (whole, D3) */

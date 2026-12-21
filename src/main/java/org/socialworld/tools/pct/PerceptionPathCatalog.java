@@ -30,7 +30,7 @@ import java.util.Map;
 import java.util.Set;
 
 import org.socialworld.knowledge.KnowledgeFact_Criterion;
-import org.socialworld.objects.GroupingOfSimulationObjects;
+import org.socialworld.objects.grouping.GroupingClasses;
 
 /**
  * All paths a perception can use, per subject. The paths come from the meta information
@@ -132,13 +132,16 @@ public final class PerceptionPathCatalog {
 	private static Map<Integer, String> readGroupNames() {
 
 		Map<Integer, String> names = new HashMap<Integer, String>();
-		for (Field field : GroupingOfSimulationObjects.class.getFields()) {
-			if (Modifier.isStatic(field.getModifiers()) && field.getType() == int.class
-					&& field.getName().startsWith(PRAEFIX_GROUPING_CONSTANT)) {
-				try {
-					names.putIfAbsent(field.getInt(null), field.getName().substring(PRAEFIX_GROUPING_CONSTANT.length()));
-				} catch (IllegalAccessException e) {
-					throw new IllegalStateException(e);
+		// since animal plan C3 (2026-12-21) the constants are spread over the classes of objects.grouping
+		for (Class<?> groupingClass : GroupingClasses.CLASSES) {
+			for (Field field : groupingClass.getFields()) {
+				if (Modifier.isStatic(field.getModifiers()) && field.getType() == int.class
+						&& field.getName().startsWith(PRAEFIX_GROUPING_CONSTANT)) {
+					try {
+						names.putIfAbsent(field.getInt(null), field.getName().substring(PRAEFIX_GROUPING_CONSTANT.length()));
+					} catch (IllegalAccessException e) {
+						throw new IllegalStateException(e);
+					}
 				}
 			}
 		}

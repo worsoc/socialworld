@@ -27,10 +27,11 @@ public final class AnimalClasses {
 
 	private static final String BASE = "org.socialworld.objects.concrete.animals.";
 
+	// "" is the package animals itself (Mammal, Bird, Primate), "birds" that of the groups of birds (animal plan E2,
+	// 2026-12-21: the diets name groups such as Dog); coraciimorphae and galloanserae are empty since phase D
 	private static final String[] PACKAGES = {
-		"mammals",
-		"birds.aequorlithornithes", "birds.columbaves", "birds.coraciimorphae", "birds.galloanserae",
-		"birds.palaeognathae", "birds.passeriformes", "birds.raptors"
+		"", "mammals", "birds",
+		"birds.aequorlithornithes", "birds.columbaves", "birds.palaeognathae", "birds.passeriformes", "birds.raptors"
 	};
 
 	private AnimalClasses() {
@@ -42,7 +43,7 @@ public final class AnimalClasses {
 	 */
 	public static String fullClassName(String simpleName) {
 		for (String pkg : PACKAGES) {
-			String candidate = BASE + pkg + "." + simpleName;
+			String candidate = pkg.isEmpty() ? BASE + simpleName : BASE + pkg + "." + simpleName;
 			try {
 				Class.forName(candidate, false, AnimalClasses.class.getClassLoader());
 				return candidate;

@@ -19,7 +19,8 @@
 package org.socialworld.objects.concrete.plantparts;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.socialworld.objects.GroupingOfSimulationObjects.*;
+import static org.socialworld.objects.grouping.GroupingNumber.*;
+import static org.socialworld.objects.grouping.GroupingPraefix.*;
 
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -27,7 +28,6 @@ import java.util.Map;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
-import org.socialworld.objects.GroupingOfSimulationObjects;
 import org.socialworld.objects.Item;
 import org.socialworld.objects.concrete.Food;
 import org.socialworld.objects.concrete.animalparts.AnimalPart;
@@ -47,6 +47,7 @@ import org.socialworld.objects.properties.IValuable;
 import org.socialworld.objects.properties.IWeapon;
 import org.socialworld.objects.statics.GetLexemIDHigherPartFromMapping;
 import org.socialworld.objects.statics.GetLexemIDLowerPartFromMapping;
+import org.socialworld.objects.grouping.GroupingPraefix;
 
 /**
  * The 7 things of nature of the item hierarchy (2026-11-23): parts of plants and animals and solids, each its
@@ -57,13 +58,13 @@ class NatureCatalogTest {
 	/** class to the higher lexem value of its base group */
 	private static Map<Class<? extends Item>, Integer> catalog() {
 		Map<Class<? extends Item>, Integer> c = new LinkedHashMap<>();
-		c.put(Branch.class, (int) GroupingOfSimulationObjects.LEXEMID_HIGHERVALUE_PLANTPART);
-		c.put(Herb.class, (int) GroupingOfSimulationObjects.LEXEMID_HIGHERVALUE_PLANTPART);
-		c.put(Flower.class, (int) GroupingOfSimulationObjects.LEXEMID_HIGHERVALUE_PLANTPART);
-		c.put(Hide.class, (int) GroupingOfSimulationObjects.LEXEMID_HIGHERVALUE_ANIMALPART);
-		c.put(Stone.class, (int) GroupingOfSimulationObjects.LEXEMID_HIGHERVALUE_SOLID);
-		c.put(Charcoal.class, (int) GroupingOfSimulationObjects.LEXEMID_HIGHERVALUE_SOLID);
-		c.put(Ore.class, (int) GroupingOfSimulationObjects.LEXEMID_HIGHERVALUE_SOLID);
+		c.put(Branch.class, (int) GroupingPraefix.LEXEMID_HIGHERVALUE_PLANTPART);
+		c.put(Herb.class, (int) GroupingPraefix.LEXEMID_HIGHERVALUE_PLANTPART);
+		c.put(Flower.class, (int) GroupingPraefix.LEXEMID_HIGHERVALUE_PLANTPART);
+		c.put(Hide.class, (int) GroupingPraefix.LEXEMID_HIGHERVALUE_ANIMALPART);
+		c.put(Stone.class, (int) GroupingPraefix.LEXEMID_HIGHERVALUE_SOLID);
+		c.put(Charcoal.class, (int) GroupingPraefix.LEXEMID_HIGHERVALUE_SOLID);
+		c.put(Ore.class, (int) GroupingPraefix.LEXEMID_HIGHERVALUE_SOLID);
 		return c;
 	}
 

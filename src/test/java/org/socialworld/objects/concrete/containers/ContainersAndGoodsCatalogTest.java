@@ -19,7 +19,8 @@
 package org.socialworld.objects.concrete.containers;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.socialworld.objects.GroupingOfSimulationObjects.*;
+import static org.socialworld.objects.grouping.GroupingNumber.*;
+import static org.socialworld.objects.grouping.SognHumanCrafted.*;
 
 import java.util.HashSet;
 import java.util.LinkedHashMap;

@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2019  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -35,6 +36,9 @@ public interface IEatable {
 	public abstract NutrientSet getNutrientSet();
 	
 	public abstract TasteSet getTasteSet();
+
+	/** @return what kind of food it is, as an animal sees it (animal plan E1, 2026-12-21) */
+	public abstract FoodKind getFoodKind();
 	
 
 }

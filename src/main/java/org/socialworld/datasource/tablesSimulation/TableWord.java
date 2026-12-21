@@ -39,7 +39,6 @@ import org.socialworld.attributes.properties.Taste;
 import org.socialworld.conversation.Lexem;
 import org.socialworld.conversation.Relation;
 import org.socialworld.datasource.mariaDB.Table;
-import org.socialworld.objects.GroupingOfSimulationObjects;
 import org.socialworld.objects.statics.GetLexemIDHigherPartFromMapping;
 import org.socialworld.objects.statics.GetLexemIDLowerPartFromMapping;
 import org.socialworld.objects.statics.GetWordStringFromMapping;
@@ -48,6 +47,8 @@ import io.github.classgraph.ClassGraph;
 import io.github.classgraph.ClassInfoList;
 import io.github.classgraph.ScanResult;
 import org.socialworld.objects.statics.GroupingLevelWords;
+import org.socialworld.objects.grouping.GroupingNumber;
+import org.socialworld.objects.grouping.GroupingPraefix;
 
 /**
  * @author Mathias Sikos
@@ -328,12 +329,12 @@ public class TableWord extends Table {
 
 				     		
  		
-						    int lexemID = Lexem.OFFSET_LEXEMID_NOUN_SIMOBJ + lexemIdHigherValue * GroupingOfSimulationObjects.RANGE_FOR_LOWER_VALUE + lexemIdLowerValue;
+						    int lexemID = Lexem.OFFSET_LEXEMID_NOUN_SIMOBJ + lexemIdHigherValue * GroupingPraefix.RANGE_FOR_LOWER_VALUE + lexemIdLowerValue;
 				     		System.out.println(" : " + lexemID);
 
 				     		// ignore if both id parts are 0
-				      		if (lexemIdHigherValue  == GroupingOfSimulationObjects.LEXEMID_LOWERVALUE_IGNORE &&
-				      				lexemIdLowerValue == GroupingOfSimulationObjects.LEXEMID_LOWERVALUE_IGNORE) continue;
+				      		if (lexemIdHigherValue  == GroupingNumber.LEXEMID_LOWERVALUE_IGNORE &&
+				      				lexemIdLowerValue == GroupingNumber.LEXEMID_LOWERVALUE_IGNORE) continue;
 
 				      		// word for the simulation object class
 				      		word = GetWordStringFromMapping.getForClassName(className);

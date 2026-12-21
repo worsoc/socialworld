@@ -18,7 +18,14 @@
  */
 package org.socialworld.objects.statics;
 
-import static org.socialworld.objects.GroupingOfSimulationObjects.*;
+import static org.socialworld.objects.grouping.GroupingNumber.*;
+import static org.socialworld.objects.grouping.GroupingPraefix.*;
+import static org.socialworld.objects.grouping.SognAnimalPart.*;
+import static org.socialworld.objects.grouping.SognFood.*;
+import static org.socialworld.objects.grouping.SognHumanCrafted.*;
+import static org.socialworld.objects.grouping.SognLiquid.*;
+import static org.socialworld.objects.grouping.SognPlantPart.*;
+import static org.socialworld.objects.grouping.SognSolid.*;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -83,15 +90,19 @@ public final class GroupingLevelWords {
 
 	private static final List<Entry> ENTRIES;
 
+	/**
+	 * The levels without a class of their own that are technical on purpose: they have no everyday word, so they get
+	 * no lexem; looking one up gives the lexem of the next level above (animal plan C3e, 2026-12-21). Their entries
+	 * have no word.
+	 */
+	private static final List<Entry> TECHNICAL_LEVELS;
+
 	static {
 		List<Entry> e = new ArrayList<Entry>();
 
-		// mammals
-		e.add(new Entry(LEXEMID_HIGHERVALUE_MAMMAL, LEXEMID_LOWERVALUE_HOMINIDS, "hominid"));
-
-		// birds: the order of ostriches and storks has the same word as its only species
-		e.add(new Entry(LEXEMID_HIGHERVALUE_BIRD, LEXEMID_LOWERVALUE_STRUTHIONIFORMES, "ostrich"));
-		e.add(new Entry(LEXEMID_HIGHERVALUE_BIRD, LEXEMID_LOWERVALUE_CICONIIFORMES, "stork"));
+		// animals: generated from the animal hierarchy (animal plan C5, 2026-12-21)
+		for (Object[] level : AnimalLevelWords.LEVELS)
+			e.add(new Entry(((Number) level[0]).intValue(), ((Number) level[1]).intValue(), (String) level[2]));
 
 		// food
 		e.add(new Entry(LEXEMID_HIGHERVALUE_FOOD, LEXEMID_LOWERVALUE_FRUIT_POME, "pomeFruit"));
@@ -137,7 +148,7 @@ public final class GroupingLevelWords {
 		e.add(new Entry(LEXEMID_HIGHERVALUE_HUMANCRAFTED, LEXEMID_LOWERVALUE_CONTAINER_BAG, "bag"));
 		e.add(new Entry(LEXEMID_HIGHERVALUE_HUMANCRAFTED, LEXEMID_LOWERVALUE_CONTAINER_LIQUID, "vessel"));
 		e.add(new Entry(LEXEMID_HIGHERVALUE_HUMANCRAFTED, LEXEMID_LOWERVALUE_CONTAINER_COOKWARE, "cookware"));
-		// no everyday word: CONTAINER_OPEN
+		// no everyday word: CONTAINER_OPEN (in the technical levels below)
 
 		// valuables, devotional, writing, pastime
 		e.add(new Entry(LEXEMID_HIGHERVALUE_HUMANCRAFTED, LEXEMID_LOWERVALUE_VALUABLE_MONEY, "money"));
@@ -147,7 +158,7 @@ public final class GroupingLevelWords {
 		e.add(new Entry(LEXEMID_HIGHERVALUE_HUMANCRAFTED, LEXEMID_LOWERVALUE_WRITING_TOOL, "pen"));
 		e.add(new Entry(LEXEMID_HIGHERVALUE_HUMANCRAFTED, LEXEMID_LOWERVALUE_PASTIME_MUSIC, "instrument"));
 		e.add(new Entry(LEXEMID_HIGHERVALUE_HUMANCRAFTED, LEXEMID_LOWERVALUE_PASTIME_GAME, "game"));
-		// no everyday word: DEVOTIONAL_WORSHIP, PASTIME_JUGGLING
+		// no everyday word: DEVOTIONAL_WORSHIP, PASTIME_JUGGLING (in the technical levels below)
 
 		// liquids, solids, parts of plants
 		e.add(new Entry(LEXEMID_HIGHERVALUE_LIQUID, LEXEMID_LOWERVALUE_LIQUID_FERMENTED, "alcohol"));
@@ -161,6 +172,14 @@ public final class GroupingLevelWords {
 		e.add(new Entry(LEXEMID_HIGHERVALUE_PLANTPART, LEXEMID_LOWERVALUE_PLANTPART_FLOWER, "flower"));
 
 		ENTRIES = Collections.unmodifiableList(e);
+
+		List<Entry> t = new ArrayList<Entry>();
+		for (Object[] level : AnimalLevelWords.TECHNICAL_LEVELS)
+			t.add(new Entry(((Number) level[0]).intValue(), ((Number) level[1]).intValue(), null));
+		t.add(new Entry(LEXEMID_HIGHERVALUE_HUMANCRAFTED, LEXEMID_LOWERVALUE_CONTAINER_OPEN, null));
+		t.add(new Entry(LEXEMID_HIGHERVALUE_HUMANCRAFTED, LEXEMID_LOWERVALUE_DEVOTIONAL_WORSHIP, null));
+		t.add(new Entry(LEXEMID_HIGHERVALUE_HUMANCRAFTED, LEXEMID_LOWERVALUE_PASTIME_JUGGLING, null));
+		TECHNICAL_LEVELS = Collections.unmodifiableList(t);
 	}
 
 	private GroupingLevelWords() {
@@ -171,5 +190,12 @@ public final class GroupingLevelWords {
 	 */
 	public static List<Entry> getAll() {
 		return ENTRIES;
+	}
+
+	/**
+	 * Returns the levels without a class of their own that are technical on purpose (no word, see TECHNICAL_LEVELS).
+	 */
+	public static List<Entry> getTechnicalLevels() {
+		return TECHNICAL_LEVELS;
 	}
 }

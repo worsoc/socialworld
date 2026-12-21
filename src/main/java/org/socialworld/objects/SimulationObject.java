@@ -64,6 +64,7 @@ import org.socialworld.objects.enums.EnumBaseSimObj;
 import org.socialworld.objects.properties.IPerceptible;
 import org.socialworld.objects.statics.Mapping_Base2LexemIDHigherPart;
 import org.socialworld.tools.StringTupel;
+import org.socialworld.objects.grouping.GroupingPraefix;
 
 /**
  * Every simulation object (actor in the simulation) is inherited from the abstract class SimulationObject:
@@ -196,7 +197,7 @@ public abstract class SimulationObject implements IObjectSender, IObjectReceiver
 	public void init() {
 		
 		if (justCreated) {
-			this.lexem = AllWords.getLexem(Lexem.OFFSET_LEXEMID_NOUN_SIMOBJ + getLexemIdHighPart() * GroupingOfSimulationObjects.RANGE_FOR_LOWER_VALUE + getLexemIdLowPart());
+			this.lexem = AllWords.getLexem(Lexem.OFFSET_LEXEMID_NOUN_SIMOBJ + getLexemIdHighPart() * GroupingPraefix.RANGE_FOR_LOWER_VALUE + getLexemIdLowPart());
 			//System.out.println(this.belongsTo.toString() + ". " +  this.lexem.getLexemID());
 			
 			if (!initialized) {

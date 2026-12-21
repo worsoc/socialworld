@@ -16,13 +16,16 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://gnu.org>.
  */
-package org.socialworld.objects.concrete.animals.birds.coraciimorphae;
+package org.socialworld.objects.concrete.animals.birds;
 
-
-import org.socialworld.objects.concrete.animals.birds.Coraciimorphae;
+import org.socialworld.objects.concrete.animals.Bird;
 import org.socialworld.objects.enums.EnumBird;
 
-public abstract class Psittaciformes extends Coraciimorphae {
+/**
+ * A group of birds of its own (animal plan phase D, 2026-12-21); until then an order below
+ * Coraciimorphae (6/1), now group 10, as bird_concept.md proposes.
+ */
+public abstract class Psittaciformes extends Bird {
 
 ///////////////////////////////////////////////////////////////////////////////////////////
 /////////////////////////    creating instance for simulation    //////////////////////////
@@ -32,7 +35,5 @@ public abstract class Psittaciformes extends Coraciimorphae {
 		super();
 		belongsTo = EnumBird.Psittaciformes;
 	}
-	
-
 
 }

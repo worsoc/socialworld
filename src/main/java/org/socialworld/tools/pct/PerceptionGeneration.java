@@ -1,6 +1,26 @@
+/*
+ * Social World
+ * Copyright (C) 2021  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.tools.pct;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -8,10 +28,17 @@ import java.util.Set;
 import org.socialworld.calculation.Value;
 import org.socialworld.calculation.expressions.GetValue;
 import org.socialworld.knowledge.KnowledgeFact_Criterion;
-import org.socialworld.objects.GroupingOfSimulationObjects;
 import org.socialworld.tools.Generation;
 import org.socialworld.tools.SimulationMetaInformation;
 import org.socialworld.tools.StringTupel;
+import org.socialworld.objects.grouping.GroupingClasses;
+import org.socialworld.objects.grouping.GroupingNumber;
+import org.socialworld.objects.grouping.GroupingPraefix;
+import org.socialworld.objects.grouping.SognBird;
+import org.socialworld.objects.grouping.SognFood;
+import org.socialworld.objects.grouping.SognHumanCrafted;
+import org.socialworld.objects.grouping.SognLiquid;
+import org.socialworld.objects.grouping.SognMammal;
 
 /**
  * Generates all paths along which a perception can read something from the subject of an event.
@@ -23,9 +50,36 @@ public class PerceptionGeneration extends Generation{
 	
 	
 	private List<Integer> allGroupingNumbers; 
+
+	/**
+	 * The groupings offered behind a property, e.g. for what is on an inventory place (animal plan C1, 2026-12-21).
+	 * At the subject of a path every grouping is offered; behind a property all of them multiplied the paths by
+	 * about 15 at every step. So only examples are offered there: the general ones the saved rules use and some
+	 * concrete ones. Later the place decides what may be there (open point "PCT groupings at inventory places").
+	 */
+	static final List<Integer> GROUPING_NUMBERS_BEHIND_A_PROPERTY = Collections.unmodifiableList(Arrays.asList(
+			GroupingPraefix.GROUPING_NUMBER_ALL_ANIMALS_AND_ITEMS,
+			GroupingPraefix.GROUPING_NUMBER_ALL_ANIMALS,
+			GroupingPraefix.GROUPING_NUMBER_ALL_ITEMS,
+			SognMammal.GROUPING_NUMBER_ALL_HUMANS,
+			SognMammal.GROUPING_NUMBER_ALL_DOGS,
+			SognBird.GROUPING_NUMBER_ALL_BIRDS,
+			SognHumanCrafted.GROUPING_NUMBER_ALL_CLOTHES,
+			SognHumanCrafted.GROUPING_NUMBER_ALL_CAPS,
+			SognLiquid.GROUPING_NUMBER_ALL_LIQUIDS,
+			SognFood.GROUPING_NUMBER_ALL_FOODS,
+			SognFood.GROUPING_NUMBER_ALL_MEATS,
+			SognFood.GROUPING_NUMBER_ALL_FRUITS));
+
+	private final List<Integer> groupingNumbersBehindAProperty = GROUPING_NUMBERS_BEHIND_A_PROPERTY;
 	
 	PerceptionGeneration() {
 		initArrayAllGroupingNumbers();
+	}
+
+	/** The groupings the search goes through, in their order (for the test that compares them with the constants). */
+	List<Integer> getAllGroupingNumbers() {
+		return Collections.unmodifiableList(allGroupingNumbers);
 	}
 	
 
@@ -69,7 +123,7 @@ public class PerceptionGeneration extends Generation{
 			startSteps.add(GetValue.getValue(Value.VALUE_BY_NAME_EVENT_PARAMS));
 			startSteps.add(GetValue.getValue(subjectValueName) + "#" + GetValue.getIsElementOf(groupingNumber));
 			
-			String className = GroupingOfSimulationObjects.PRAEFIX_SIMOBJECT_GROUPING_NUMBER + groupingNumber;
+			String className = GroupingNumber.PRAEFIX_SIMOBJECT_GROUPING_NUMBER + groupingNumber;
 			
 			collectPaths(0, className, nrKFC, startSteps, "", new ArrayList<String>(), paths);
 		}
@@ -151,10 +205,10 @@ public class PerceptionGeneration extends Generation{
 				nextDotElement = GetValue.getProperty(selectedProperty.getRight());
 				knowledgeAtomNamePart = selectedProperty.get(2);
 				
-				for (int indexGN = 0; indexGN < allGroupingNumbers.size();  indexGN++ ) {
+				for (int indexGN = 0; indexGN < groupingNumbersBehindAProperty.size();  indexGN++ ) {
 					
 					addToResult = true;
-					propertyClassName = GroupingOfSimulationObjects.PRAEFIX_SIMOBJECT_GROUPING_NUMBER + allGroupingNumbers.get(indexGN);
+					propertyClassName = GroupingNumber.PRAEFIX_SIMOBJECT_GROUPING_NUMBER + groupingNumbersBehindAProperty.get(indexGN);
 					
 					if (nrKFC >= 0) {
 
@@ -166,8 +220,8 @@ public class PerceptionGeneration extends Generation{
 					if (addToResult) {
 						nde = new NextDotElement();
 						nde.className = propertyClassName;
-						nde.nextDotElement = nextDotElement + "#" + GetValue.getIsElementOf(allGroupingNumbers.get(indexGN));
-						nde.knowledgeAtomNamePart = knowledgeAtomNamePart + CHAINED_NAME_SEPARATOR + GroupingOfSimulationObjects.PRAEFIX_SIMOBJECT_GROUPING_NUMBER + Integer.toString(allGroupingNumbers.get(indexGN));
+						nde.nextDotElement = nextDotElement + "#" + GetValue.getIsElementOf(groupingNumbersBehindAProperty.get(indexGN));
+						nde.knowledgeAtomNamePart = knowledgeAtomNamePart + CHAINED_NAME_SEPARATOR + GroupingNumber.PRAEFIX_SIMOBJECT_GROUPING_NUMBER + Integer.toString(groupingNumbersBehindAProperty.get(indexGN));
 						nextDotElements.add(nde);
 					}
 				}
@@ -207,10 +261,10 @@ public class PerceptionGeneration extends Generation{
 				
 				nextDotElement = GetValue.getFctValue(selectedPropertyFromMethod.getRight());
 				
-				for (int indexGN = 0; indexGN < allGroupingNumbers.size();  indexGN++ ) {
+				for (int indexGN = 0; indexGN < groupingNumbersBehindAProperty.size();  indexGN++ ) {
 					
 					addToResult = true;
-					propertyClassName = GroupingOfSimulationObjects.PRAEFIX_SIMOBJECT_GROUPING_NUMBER + allGroupingNumbers.get(indexGN);
+					propertyClassName = GroupingNumber.PRAEFIX_SIMOBJECT_GROUPING_NUMBER + groupingNumbersBehindAProperty.get(indexGN);
 					
 					if (nrKFC >= 0) {
 
@@ -222,9 +276,9 @@ public class PerceptionGeneration extends Generation{
 					
 					if (addToResult) {
 						nde = new NextDotElement();
-						nde.className = GroupingOfSimulationObjects.PRAEFIX_SIMOBJECT_GROUPING_NUMBER + allGroupingNumbers.get(indexGN);
-						nde.nextDotElement = nextDotElement + "#" + GetValue.getIsElementOf(allGroupingNumbers.get(indexGN));
-						nde.knowledgeAtomNamePart = GroupingOfSimulationObjects.PRAEFIX_SIMOBJECT_GROUPING_NUMBER + Integer.toString(allGroupingNumbers.get(indexGN));
+						nde.className = GroupingNumber.PRAEFIX_SIMOBJECT_GROUPING_NUMBER + groupingNumbersBehindAProperty.get(indexGN);
+						nde.nextDotElement = nextDotElement + "#" + GetValue.getIsElementOf(groupingNumbersBehindAProperty.get(indexGN));
+						nde.knowledgeAtomNamePart = GroupingNumber.PRAEFIX_SIMOBJECT_GROUPING_NUMBER + Integer.toString(groupingNumbersBehindAProperty.get(indexGN));
 						nextDotElements.add(nde);
 					}
 					
@@ -274,85 +328,9 @@ public class PerceptionGeneration extends Generation{
 	}
 	
 	private void initArrayAllGroupingNumbers() {
-		
-		allGroupingNumbers = new ArrayList<Integer>();
-		
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_OBJECTS); 
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_ANIMALS_AND_ITEMS); 
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_PLANTS_AND_ITEMS); 
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_ANIMALS);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_PLANTS); 	
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_ITEMS); 	
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_GODS);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_MAGICS);
-
-
-
-
-		// for GROUPING_NUMBER_ALL_MAMMALS 
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_MAMMALS);
-		
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_MARSUPIALS);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_PRIMATES);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_RODENTS);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_BATS);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_PREDATORS);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_WHALES);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_UNGULATES);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_ELSEMAMMALS);
-
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_HUMANS);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_DOGS);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_CATS);
-		
-		// for GROUPING_NUMBER_ALL_BIRDS 
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_BIRDS);
-		
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_RAPTORS);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_COLUMBAVES);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_PASSERIFORMES);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_PALAEOGNATHAE);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_GALLOANSERAE);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_STRISORES);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_OTIDIMORPHAE);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_COLUMBIMORPHAE);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_GRUIFORMES);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_AEQUORLITHORNIHES);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_ACCIPITRIFORMES);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_STRIGIFORMES);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_CORACIIMORPHAE);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_FALCONIFORMES);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_PSITTACIFORMES);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_SUBOSCINES);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_OSCINES);
-	
-		
-		// for GROUPING_NUMBER_ALL_FISHS 
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_FISHS);
-		
-		// for GROUPING_NUMBER_ALL_LIQUIDS 
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_LIQUIDS);
-		
-		// for GROUPING_NUMBER_ALL_EATABLES 
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_FOODS);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_FRUITS);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_VEGGIES);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_MEATS);
-
-		
-		// for GROUPING_NUMBER_ALL_HUMANCRAFTEDS 
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_HUMANCRAFTEDS);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_CLOTHES);
-		
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_CAPS);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_SHIRTS);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_TROUSERS);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_SHOES);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_SOCKS);
-		allGroupingNumbers.add(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_GLOVES);
-		
-		
-
+		// since animal plan C3 (2026-12-21) the families give their grouping numbers themselves; until then a list
+		// of the 52 numbers by hand stood here
+		allGroupingNumbers = new ArrayList<Integer>(GroupingClasses.allGroupingNumbers());
 	}
 	
 }

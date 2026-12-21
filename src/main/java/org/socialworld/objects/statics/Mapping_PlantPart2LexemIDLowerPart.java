@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -20,8 +21,9 @@ package org.socialworld.objects.statics;
 import java.util.EnumMap;
 
 import org.socialworld.Constants;
-import org.socialworld.objects.GroupingOfSimulationObjects;
 import org.socialworld.objects.enums.EnumPlantPart;
+import org.socialworld.objects.grouping.GroupingNumber;
+import org.socialworld.objects.grouping.SognPlantPart;
 
 public class Mapping_PlantPart2LexemIDLowerPart {
 
@@ -37,15 +39,15 @@ public class Mapping_PlantPart2LexemIDLowerPart {
 	private  EnumMap<EnumPlantPart,Integer> mapping  = new EnumMap<>(EnumPlantPart.class);
 	
 	public int get(EnumPlantPart key) {
-		if (key == EnumPlantPart.ignore) return GroupingOfSimulationObjects.LEXEMID_LOWERVALUE_IGNORE;
+		if (key == EnumPlantPart.ignore) return GroupingNumber.LEXEMID_LOWERVALUE_IGNORE;
 		Integer value = (mapping.containsKey(key) ? mapping.get(key) : Constants.MAPPING_NO_ENTRY_FOR_KEY);
 		return (int) value;
 	}
 	
 	private Mapping_PlantPart2LexemIDLowerPart() {
-		mapping.put(EnumPlantPart.Branch, GroupingOfSimulationObjects.LEXEMID_LOWERVALUE_BRANCH);
-		mapping.put(EnumPlantPart.Herb, GroupingOfSimulationObjects.LEXEMID_LOWERVALUE_HERB);
-		mapping.put(EnumPlantPart.Flower, GroupingOfSimulationObjects.LEXEMID_LOWERVALUE_FLOWER);
+		mapping.put(EnumPlantPart.Branch, SognPlantPart.LEXEMID_LOWERVALUE_BRANCH);
+		mapping.put(EnumPlantPart.Herb, SognPlantPart.LEXEMID_LOWERVALUE_HERB);
+		mapping.put(EnumPlantPart.Flower, SognPlantPart.LEXEMID_LOWERVALUE_FLOWER);
 		
 	}
 }

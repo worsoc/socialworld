@@ -58,6 +58,7 @@ import org.socialworld.objects.Item;
 import org.socialworld.objects.NoSimulationObject;
 import org.socialworld.objects.SimulationObject;
 import org.socialworld.objects.SimulationObject_Type;
+import org.socialworld.objects.access.HiddenAnimal;
 import org.socialworld.objects.access.HiddenHuman;
 import org.socialworld.objects.access.HiddenItem;
 import org.socialworld.objects.access.HiddenSimulationObject;
@@ -89,6 +90,18 @@ final class StartCreation {
 		"org.socialworld.objects.concrete.animals.birds.palaeognathae.Ostrich"
 	};
 	static final int ANIMALS_PER_KIND = 5;
+
+	/**
+	 * The food each start animal has in its mouth (animal plan E5, 2026-12-21), in the order of START_ANIMALS, so that
+	 * a run shows the diets: the dogs and the stork eat theirs, the ostrich does not eat sausage (meat is not in its
+	 * diet) and aborts. A test aid like the start animals themselves, until animals find food in the world.
+	 */
+	static final String[] START_FOOD = {
+		"org.socialworld.objects.concrete.eatable.meat.Sausage",
+		"org.socialworld.objects.concrete.eatable.meat.Ham",
+		"org.socialworld.objects.concrete.eatable.fish.DriedFish",
+		"org.socialworld.objects.concrete.eatable.meat.Sausage"
+	};
 
 	private final ObjectMaster objectMaster;
 	private final ObjectByPositionSearch searchByPosition;
@@ -232,17 +245,21 @@ final class StartCreation {
 		// the start animals (animal plan B3): composition, surface, colours and mass from the catalogs like the items;
 		// CreateAnimal gives them character, attributes, rules, start position and an empty inventory
 		int animalsCreated = 0;
-		for (String animalClass : START_ANIMALS) {
+		int animalsFed = 0;
+		for (int kind = 0; kind < START_ANIMALS.length; kind++) {
+			String animalClass = START_ANIMALS[kind];
 			for (int i = 0; i < ANIMALS_PER_KIND; i++) {
 				incompleteObject = createSimulationObject(SimulationObject_Type.animal, animalClass);
 				if (incompleteObject.getObject().isSimulationObject()) {
 					animalsCreated++;
+					if (feed(incompleteObject, START_FOOD[kind])) animalsFed++;
 					if (GlobalSwitches.OUTPUT_CREATE_OBJECT) System.out.println("Animal(" + incompleteObject.getObject().getObjectID() + "): "
 							+ animalClass.substring(animalClass.lastIndexOf('.') + 1));
 				}
 			}
 		}
-		System.out.println("Start animals: " + animalsCreated + " of " + (START_ANIMALS.length * ANIMALS_PER_KIND) + " created");
+		System.out.println("Start animals: " + animalsCreated + " of " + (START_ANIMALS.length * ANIMALS_PER_KIND) + " created, "
+				+ animalsFed + " with food in the mouth");
 
 		System.out.println("Ende Erstellen Objekte "+ ActualTime.asTime().toString());
 
@@ -326,6 +343,21 @@ final class StartCreation {
 			if (bread != null) owned.add(bread);
 			if (bread != null && rail.startPutToInventory(tokenCore, hiddenHuman, InventoryPlace.mouth, bread)) counts[3]++;
 		}
+	}
+
+	/**
+	 * Puts the start food into the mouth of a new animal (animal plan E5), by the rail inventory like the start
+	 * equipment of the humans.
+	 *
+	 * @return true if the food is in the mouth
+	 */
+	private boolean feed(IncompleteSimulationObject animal, String foodClass) {
+		if (!(animal.getHiddenObject() instanceof HiddenAnimal)) return false;
+		Position at = animal.getObject().getPosition(tokenCore);
+		Item food = createCarried(foodClass, StartEquipmentCatalog.Side.none, at, Material.nothing, CompositionAssignment.NO_SET);
+		if (food == null) return false;
+		return InventoryCalculator.getInstance().startPutToInventory(tokenCore, (HiddenAnimal) animal.getHiddenObject(),
+				InventoryPlace.mouth, food);
 	}
 
 	/** An object of the class without state (and so without side), only to see where it fits (or nothing). */

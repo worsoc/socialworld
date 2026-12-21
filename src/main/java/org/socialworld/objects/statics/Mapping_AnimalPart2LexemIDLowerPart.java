@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -20,8 +21,9 @@ package org.socialworld.objects.statics;
 import java.util.EnumMap;
 
 import org.socialworld.Constants;
-import org.socialworld.objects.GroupingOfSimulationObjects;
 import org.socialworld.objects.enums.EnumAnimalPart;
+import org.socialworld.objects.grouping.GroupingNumber;
+import org.socialworld.objects.grouping.SognAnimalPart;
 
 public class Mapping_AnimalPart2LexemIDLowerPart {
 
@@ -37,13 +39,13 @@ public class Mapping_AnimalPart2LexemIDLowerPart {
 	private  EnumMap<EnumAnimalPart,Integer> mapping  = new EnumMap<>(EnumAnimalPart.class);
 	
 	public int get(EnumAnimalPart key) {
-		if (key == EnumAnimalPart.ignore) return GroupingOfSimulationObjects.LEXEMID_LOWERVALUE_IGNORE;
+		if (key == EnumAnimalPart.ignore) return GroupingNumber.LEXEMID_LOWERVALUE_IGNORE;
 		Integer value = (mapping.containsKey(key) ? mapping.get(key) : Constants.MAPPING_NO_ENTRY_FOR_KEY);
 		return (int) value;
 	}
 	
 	private Mapping_AnimalPart2LexemIDLowerPart() {
-		mapping.put(EnumAnimalPart.Hide, GroupingOfSimulationObjects.LEXEMID_LOWERVALUE_HIDE);
+		mapping.put(EnumAnimalPart.Hide, SognAnimalPart.LEXEMID_LOWERVALUE_HIDE);
 		
 	}
 }

@@ -19,7 +19,12 @@
 package org.socialworld.objects;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.socialworld.objects.GroupingOfSimulationObjects.*;
+import static org.socialworld.objects.grouping.GroupingNumber.*;
+import static org.socialworld.objects.grouping.GroupingPraefix.*;
+import static org.socialworld.objects.grouping.SognFood.*;
+import static org.socialworld.objects.grouping.SognHumanCrafted.*;
+import static org.socialworld.objects.grouping.SognLiquid.*;
+import static org.socialworld.objects.grouping.SognMammal.*;
 
 import org.junit.jupiter.api.Test;
 import org.socialworld.objects.concrete.animals.mammals.Husky;
@@ -84,6 +89,10 @@ class BelongsToGroupTest {
 		expect(husky, GROUPING_NUMBER_ALL_PRIMATES, false, "all primates");
 		expect(human, GROUPING_NUMBER_ALL_HUMANS, true, "all humans");
 		expect(husky, GROUPING_NUMBER_ALL_HUMANS, false, "all humans");
+		// animal plan C6 (2026-12-21): all humans are the species, the hominids the order around it
+		expect(human, GROUPING_NUMBER_ALL_HOMINIDS, true, "all hominids");
+		expect(husky, GROUPING_NUMBER_ALL_HOMINIDS, false, "all hominids");
+		assertThat(GROUPING_NUMBER_ALL_HUMANS).isNotEqualTo(GROUPING_NUMBER_ALL_HOMINIDS);
 		expect(husky, GROUPING_NUMBER_ALL_DOGS, true, "all dogs");
 		expect(human, GROUPING_NUMBER_ALL_DOGS, false, "all dogs");
 		// until 2026-12 true: Human and Dog answered every question below the class with true

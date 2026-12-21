@@ -32,10 +32,12 @@ import org.junit.jupiter.api.Test;
 class StartCatalogsTest {
 
 	@Test
-	void creatingNeedsAllSeven_loadingOnlyThoseValidAlways() {
+	void creatingNeedsAllEight_loadingOnlyThoseValidAlways() {
+		// swcat_diet since animal plan E2 (2026-12-21), for both: the diets are read while the world runs
 		assertThat(StartCatalogs.needed(true)).containsExactly("swcat_appearance", "swcat_mass", "swcat_bodybuild",
-				"swcat_startequipment", "swcat_interpretation", "swcat_eventsenses", "swcat_materialknowledge");
-		assertThat(StartCatalogs.needed(false)).containsExactly("swcat_appearance", "swcat_interpretation", "swcat_eventsenses");
+				"swcat_startequipment", "swcat_interpretation", "swcat_eventsenses", "swcat_materialknowledge", "swcat_diet");
+		assertThat(StartCatalogs.needed(false)).containsExactly("swcat_appearance", "swcat_interpretation", "swcat_eventsenses",
+				"swcat_diet");
 	}
 
 	@Test
@@ -54,6 +56,7 @@ class StartCatalogsTest {
 		rows.put("swcat_interpretation", 5);
 		rows.put("swcat_eventsenses", 37);
 		rows.put("swcat_materialknowledge", 0);
+		rows.put("swcat_diet", 4);
 		assertThat(StartCatalogs.refusal(true, rows::get))
 				.isEqualTo("Start refused: swcat_mass is empty. Press \"Kataloge in DB\" in the DCT.");
 		// loading needs neither the mass nor the material knowledge (start catalogs)

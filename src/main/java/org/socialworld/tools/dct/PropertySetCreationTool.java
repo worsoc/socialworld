@@ -33,6 +33,13 @@ import javax.swing.JLabel;
 import javax.swing.JComboBox;
 import javax.swing.JOptionPane;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
+import org.socialworld.tools.animals.AnimalHierarchy;
+import org.socialworld.tools.animals.AnimalHierarchyGenerator;
 import org.socialworld.attributes.properties.Colour;
 import org.socialworld.attributes.properties.Material;
 import org.socialworld.attributes.properties.Nutrient;
@@ -42,6 +49,7 @@ import org.socialworld.datasource.createObjects.AppearanceCatalog;
 import org.socialworld.datasource.createObjects.BodyBuildCatalog;
 import org.socialworld.datasource.createObjects.CatalogCheck;
 import org.socialworld.datasource.createObjects.CompositionCatalog;
+import org.socialworld.datasource.createObjects.DietCatalog;
 import org.socialworld.datasource.createObjects.EventSensesCatalog;
 import org.socialworld.datasource.createObjects.InterpretationCatalog;
 import org.socialworld.datasource.createObjects.MassCatalog;
@@ -55,6 +63,7 @@ import org.socialworld.datasource.createObjects.SurfaceCatalog;
 import org.socialworld.datasource.createObjects.SurfaceSets;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatAppearance;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatBodyBuild;
+import org.socialworld.datasource.tablesSimulation.catalogs.TableCatDiet;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatEventSenses;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatInterpretation;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatMass;
@@ -99,7 +108,11 @@ public class PropertySetCreationTool {
 	JButton buttonClearComposition = button("Zusammensetzung leeren", "Leert swstate_composition (fragt vorher).", "Nicht mehr nötig vor einem Lauf: Seit 2026-11-26 leert der Start der Simulation die Tabelle selbst,", "denn das Laden der States ist noch nicht fertig. Danach leitet die Simulation", "die Zusammensetzung jeder Instanz aus swkind_materialset ab und speichert sie hier.");
 	JButton buttonMaterialSetsFromCatalog = button("Material-Sets aus Katalog", "Liest composition.csv und schreibt 5 Varianten pro Klasse:", "die Sets ab 100 in swset_material und die Zuordnung Klasse + Variante → Set in swkind_materialset.", "Löscht vorher die Sets 100 .. 999 und alle Zuordnungen; die Sets unter 100 und die Oberflächen ab 1000 bleiben.");
 	JButton buttonColourPalettesFromCatalog = button("Farbpaletten aus Katalog", "Liest palette.csv, appearance.csv und die Oberflächensätze 100 .. 1999 aus swset_material und schreibt in swset_colour:", "je Oberflächensatz den Naturfarbsatz mit derselben ID (Farben der Materialien nach Anteil),", "ab 2000 die Palettensätze, und die Zuordnung Klasse + Fläche + Variante → Satz in swkind_colourset (natural ohne Satz).", "Löscht vorher die Farbsätze 100 .. 3999 und alle Zeilen von swkind_colourset; die alten Sätze unter 100 bleiben.", "Vorher „Material-Sets aus Katalog“ und „Oberflächen aus Katalog“, wenn die Oberflächen nicht aktuell sind.");
-	JButton buttonCatalogsIntoDatabase = button("Kataloge in DB", "Liest appearance.csv, mass.csv, characters.csv (Körperbau), equipment.csv, interpretation.csv, event_senses.csv", "und material_knowledge.csv und schreibt ihr Abbild in swcat_appearance, swcat_mass, swcat_bodybuild, swcat_startequipment,", "swcat_interpretation, swcat_eventsenses und swcat_materialknowledge; die Simulation liest nur diese Tabellen.", "Alles oder nichts: Hat eine Datei ein Problem, fehlt zu einem Körperbau Human.<build> in mass.csv oder composition.csv", "oder nennt material_knowledge.csv einen Charakter, den es nicht gibt, wird nichts geschrieben. Leert vorher die sieben Tabellen.");
+	JButton buttonAnimalHierarchy = button("Tier-Hierarchie erzeugen", "Liest animal_hierarchy.json und schreibt daraus die Java-Dateien der Tiere:",
+			"SognMammal, SognBird, SognFish, EnumMammal, EnumBird, die Mappings auf unteren Wert und Wort, AnimalLevelWords.",
+			"Schreibt nur Dateien, deren Text sich ändert, nach src/main/java (vom Arbeitsverzeichnis aus); schreibt nichts in die DB.",
+			"Hat die Datei ein Problem, wird nichts geschrieben. Danach neu kompilieren und die Wörter neu erzeugen.");
+	JButton buttonCatalogsIntoDatabase = button("Kataloge in DB", "Liest appearance.csv, mass.csv, characters.csv (Körperbau), equipment.csv, interpretation.csv, event_senses.csv,", "material_knowledge.csv und diet.csv und schreibt ihr Abbild in swcat_appearance, swcat_mass, swcat_bodybuild, swcat_startequipment,", "swcat_interpretation, swcat_eventsenses, swcat_materialknowledge und swcat_diet; die Simulation liest nur diese Tabellen.", "Alles oder nichts: Hat eine Datei ein Problem, fehlt zu einem Körperbau Human.<build> in mass.csv oder composition.csv", "oder nennt material_knowledge.csv einen Charakter, den es nicht gibt, wird nichts geschrieben. Leert vorher die acht Tabellen.");
 	JButton buttonSurfaceSetsFromCatalog = button("Oberflächen aus Katalog", "Liest surface.csv und schreibt 5 Varianten pro Schlüssel (Human, Klasse, Klasse/Material):", "die Sets ab 1000 in swset_material und die Zuordnung Schlüssel + Variante → Set in swkind_surfaceset.", "Löscht vorher die Sets 1000 .. 1999 und alle Zuordnungen von swkind_surfaceset.", "Ein Gegenstand ohne Zeile bekommt beim Start die Oberfläche seiner Zusammensetzung.");
 
 	private String[] comboBoxSetsEntrys = {
@@ -300,6 +313,14 @@ public class PropertySetCreationTool {
 		buttonColourPalettesFromCatalog.addActionListener(event -> writeColourPalettesFromCatalog());
 		buttonColourPalettesFromCatalog.setBounds(938, 380, 177, 26);
 		frame.getContentPane().add(buttonColourPalettesFromCatalog);
+
+		// animal plan C5 (2026-12-21): writes source files, not the database; comes before the catalogs
+		buttonAnimalHierarchy.addActionListener(event -> writeAnimalHierarchy());
+		buttonAnimalHierarchy.setBounds(938, 160, 177, 26);
+		frame.getContentPane().add(buttonAnimalHierarchy);
+		JLabel lblSourceFiles = new JLabel("Quelltext (danach kompilieren):");
+		lblSourceFiles.setBounds(938, 140, 250, 14);
+		frame.getContentPane().add(lblSourceFiles);
 
 		buttonCatalogsIntoDatabase.addActionListener(event -> writeCatalogsIntoDatabase());
 		buttonCatalogsIntoDatabase.setBounds(938, 230, 177, 26);
@@ -518,6 +539,37 @@ public class PropertySetCreationTool {
 	 * together (CatalogCheck), and only if all is well empties and writes the seven tables; no transaction. Reports the
 	 * rows per table.
 	 */
+	/**
+	 * Writes the Java files of the animal hierarchy from animal_hierarchy.json (animal plan C5, 2026-12-21). Writes
+	 * nothing if the data have a problem or src/main/java is not below the working directory.
+	 */
+	private void writeAnimalHierarchy() {
+		AnimalHierarchy hierarchy = AnimalHierarchy.load();
+		java.util.List<String> problems = hierarchy.check();
+		if (!problems.isEmpty()) {
+			for (String problem : problems) System.out.println("Tier-Hierarchie: " + problem);
+			System.out.println("Tier-Hierarchie: nothing written, " + problems.size() + " problems");
+			JOptionPane.showMessageDialog(frame, "Nichts geschrieben: " + problems.size() + " Probleme in animal_hierarchy.json (siehe Konsole).");
+			return;
+		}
+		Path sourceRoot = Paths.get(System.getProperty("user.dir"), "src", "main", "java");
+		if (!Files.isDirectory(sourceRoot.resolve("org/socialworld"))) {
+			System.out.println("Tier-Hierarchie: nothing written, no source folder " + sourceRoot);
+			JOptionPane.showMessageDialog(frame, "Nichts geschrieben: kein Quellordner " + sourceRoot);
+			return;
+		}
+		try {
+			java.util.List<String> written = AnimalHierarchyGenerator.writeInto(sourceRoot, hierarchy);
+			for (String file : written) System.out.println("Tier-Hierarchie: written " + file);
+			System.out.println("Tier-Hierarchie: " + written.size() + " files written, the others are up to date");
+			JOptionPane.showMessageDialog(frame, written.isEmpty() ? "Alle Dateien sind aktuell."
+					: written.size() + " Dateien geschrieben (siehe Konsole). Jetzt neu kompilieren.");
+		} catch (IOException e) {
+			System.out.println("Tier-Hierarchie: writing failed: " + e.getMessage());
+			JOptionPane.showMessageDialog(frame, "Schreiben fehlgeschlagen: " + e.getMessage());
+		}
+	}
+
 	private void writeCatalogsIntoDatabase() {
 		long start = System.currentTimeMillis();
 		AppearanceCatalog appearance = AppearanceCatalog.fromFile();
@@ -528,8 +580,9 @@ public class PropertySetCreationTool {
 		InterpretationCatalog interpretation = InterpretationCatalog.fromFile();
 		EventSensesCatalog eventSenses = EventSensesCatalog.fromFile();
 		MaterialKnowledgeCatalog materialKnowledge = MaterialKnowledgeCatalog.fromFile();
+		DietCatalog diet = DietCatalog.fromFile();
 		java.util.List<String> problems = CatalogCheck.problems(appearance, mass, bodyBuild, equipment, composition,
-				interpretation, eventSenses, materialKnowledge);
+				interpretation, eventSenses, materialKnowledge, diet);
 		if (!problems.isEmpty()) {
 			for (String problem : problems) System.out.println("Kataloge: " + problem);
 			System.out.println("Kataloge: nothing written, " + problems.size() + " problems");
@@ -543,6 +596,7 @@ public class PropertySetCreationTool {
 		TableCatInterpretation tableInterpretation = new TableCatInterpretation();
 		TableCatEventSenses tableEventSenses = new TableCatEventSenses();
 		TableCatMaterialKnowledge tableMaterialKnowledge = new TableCatMaterialKnowledge();
+		TableCatDiet tableDiet = new TableCatDiet();
 		tableAppearance.clear();
 		tableMass.clear();
 		tableBodyBuild.clear();
@@ -550,13 +604,15 @@ public class PropertySetCreationTool {
 		tableInterpretation.clear();
 		tableEventSenses.clear();
 		tableMaterialKnowledge.clear();
+		tableDiet.clear();
 		String written = reportCatalog(TableCatAppearance.TABLE_NAME, tableAppearance.write(appearance.toRows()), tableAppearance.count())
 				+ ", " + reportCatalog(TableCatMass.TABLE_NAME, tableMass.write(mass.toRows()), tableMass.count())
 				+ ", " + reportCatalog(TableCatBodyBuild.TABLE_NAME, tableBodyBuild.write(bodyBuild.toRows()), tableBodyBuild.count())
 				+ ", " + reportCatalog(TableCatStartEquipment.TABLE_NAME, tableEquipment.write(equipment.toRows()), tableEquipment.count())
 				+ ", " + reportCatalog(TableCatInterpretation.TABLE_NAME, tableInterpretation.write(interpretation.toRows()), tableInterpretation.count())
 				+ ", " + reportCatalog(TableCatEventSenses.TABLE_NAME, tableEventSenses.write(eventSenses.toRows()), tableEventSenses.count())
-				+ ", " + reportCatalog(TableCatMaterialKnowledge.TABLE_NAME, tableMaterialKnowledge.write(materialKnowledge.toRows()), tableMaterialKnowledge.count());
+				+ ", " + reportCatalog(TableCatMaterialKnowledge.TABLE_NAME, tableMaterialKnowledge.write(materialKnowledge.toRows()), tableMaterialKnowledge.count())
+				+ ", " + reportCatalog(TableCatDiet.TABLE_NAME, tableDiet.write(diet.toRows()), tableDiet.count());
 		System.out.println("Kataloge: " + written + " (" + secondsSince(start) + " s)");
 	}
 

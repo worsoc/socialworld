@@ -18,58 +18,41 @@
  */
 package org.socialworld.objects.enums;
 
-
+/**
+ * The classes of the birds, each with its full class name.
+ *
+ * Generated from animal_hierarchy.json by AnimalHierarchyGenerator (DCT, button "Tier-Hierarchie erzeugen").
+ * Do not edit: change the data and generate again.
+ */
 public enum EnumBird {
-	
+
 	ignore("ignore"),
-	Aequorlithornithes("org.socialworld.objects.concrete.animals.birds.Aequorlithornithes"),
-	Columbaves("org.socialworld.objects.concrete.animals.birds.Columbaves"),
-	Coraciimorphae("org.socialworld.objects.concrete.animals.birds.Coraciimorphae"),
-
-	Galloanserae("org.socialworld.objects.concrete.animals.birds.Galloanserae"),
 	Palaeognathae("org.socialworld.objects.concrete.animals.birds.Palaeognathae"),
-	Passeriformes("org.socialworld.objects.concrete.animals.birds.Passeriformes"),
-	Raptor("org.socialworld.objects.concrete.animals.birds.Raptor"),
-	Strisores("org.socialworld.objects.concrete.animals.birds.Strisores"),
-	
-	/* Aequorlithornithes */
-	
-	Stork("org.socialworld.objects.concrete.animals.birds.aequorlithornithes.Stork"),
-
-	/* Columbaves */
-	
-	Columbimorphae("org.socialworld.objects.concrete.animals.birds.columbaves.Columbimorphae"),
-	Otidimorphae("org.socialworld.objects.concrete.animals.birds.columbaves.Otidimorphae"),
-
-	/* Coraciimorphae */
-
-	Psittaciformes("org.socialworld.objects.concrete.animals.birds.coraciimorphae.Psittaciformes"),
-
-	/* Galloanserae */
-
-	Gruiformes("org.socialworld.objects.concrete.animals.birds.galloanserae.Gruiformes"),
-
-	/* Palaeognathae */
-
 	Ostrich("org.socialworld.objects.concrete.animals.birds.palaeognathae.Ostrich"),
-
-	/* Passeriformes */
-
-	Oscines("org.socialworld.objects.concrete.animals.birds.passeriformes.Oscines"),
-	Suboscines("org.socialworld.objects.concrete.animals.birds.passeriformes.Suboscines"),
-
-	/* Raptor */
-
+	Strisores("org.socialworld.objects.concrete.animals.birds.Strisores"),
+	Galloanserae("org.socialworld.objects.concrete.animals.birds.Galloanserae"),
+	Aequorlithornithes("org.socialworld.objects.concrete.animals.birds.Aequorlithornithes"),
+	Stork("org.socialworld.objects.concrete.animals.birds.aequorlithornithes.Stork"),
+	Raptor("org.socialworld.objects.concrete.animals.birds.Raptor"),
 	Accipitriformes("org.socialworld.objects.concrete.animals.birds.raptors.Accipitriformes"),
+	Strigiformes("org.socialworld.objects.concrete.animals.birds.raptors.Strigiformes"),
 	Falconiformes("org.socialworld.objects.concrete.animals.birds.raptors.Falconiformes"),
-	Strigiformes("org.socialworld.objects.concrete.animals.birds.raptors.Strigiformes");
+	Coraciimorphae("org.socialworld.objects.concrete.animals.birds.Coraciimorphae"),
+	Columbaves("org.socialworld.objects.concrete.animals.birds.Columbaves"),
+	Otidimorphae("org.socialworld.objects.concrete.animals.birds.columbaves.Otidimorphae"),
+	Columbimorphae("org.socialworld.objects.concrete.animals.birds.columbaves.Columbimorphae"),
+	Passeriformes("org.socialworld.objects.concrete.animals.birds.Passeriformes"),
+	Suboscines("org.socialworld.objects.concrete.animals.birds.passeriformes.Suboscines"),
+	Oscines("org.socialworld.objects.concrete.animals.birds.passeriformes.Oscines"),
+	Gruiformes("org.socialworld.objects.concrete.animals.birds.Gruiformes"),
+	Psittaciformes("org.socialworld.objects.concrete.animals.birds.Psittaciformes");
 
 	private String className;
 
 	private EnumBird(String className) {
 		this.className = className;
 	}
-	
+
 	/**
 	 * The method returns the enum name which belongs to the parameter className
 	 * 

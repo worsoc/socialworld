@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): the running simulation core: start, attributes, core, actions, objects.
 
-**67 test classes, 317 tests.**
+**68 test classes, 325 tests.**
 
 ## Overview
 
@@ -33,10 +33,10 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Core | `ObjectMasterRemoveTest` | 3 | only a valid token of the cluster inventory may take objects out of the simulation | – |
 | Core | `StartLoadingTest` | 4 | loading builds and links the saved objects anew: created and equipped, saved into memory, read, built, linked and saved again give the same rows, the images of the materials too; a class that is not of the type is not built; a saved offset other than the place's and a held object on no place are problems | no database |
 | Core | `SimulationStartTimeTest` | 5 | the run starts at second 0 only when the world is ready; at any other second never; the ready line (time, duration, next full minute) | – |
-| Core | `StartCatalogsTest` | 4 | the catalog tables a start needs (creating all seven swcat_, loading swcat_appearance, swcat_interpretation, swcat_eventsenses) and the refusal line for an empty or unreadable one | – |
+| Core | `StartCatalogsTest` | 4 | the catalog tables a start needs (creating all eight swcat_, loading swcat_appearance, swcat_interpretation, swcat_eventsenses, swcat_diet) and the refusal line for an empty or unreadable one | – |
 | Core | `RunningSavingTest` | 4 | saving the running world: the objects are collected and saved while the threads stand at the gate, then they go on; a thread that does not stop means nothing is saved; a failing step and an exception are reported, and the threads go on | – |
 | Core | `SocialWorldThreadPauseTest` | 4 | the gate of the pause: `pauseAll` stops every loop at its gate, `resumeAll` lets them go on; a thread that does not come to the gate lets the pause fail and the others go on; a stopped thread is not waited for; a thread of the simulation cannot pause all | – |
-| Core | `StartAnimalsTest` | 3 | the animals of a new world: five of each of four kinds, every kind an animal class with its lines in composition, mass, surface and palette | – |
+| Core | `StartAnimalsTest` | 4 | the animals of a new world: five of each of four kinds, every kind an animal class with its lines in composition, mass, surface and palette; its start food shows its diet | – |
 | Core | `ObjectMasterIdRangeTest` | 11 | every type keeps to its band of 10000 IDs; beyond it the simulation stops; the perception jumps from band to band; the highest given ID counts only types with objects | – |
 | Actions | `InventoryMouthTest` | 1 | the inventory gives the item in the mouth as property (eating, drinking) | – |
 | Actions | `InventoryPlacesTest` | 13 | the places of the inventory: empty places give NoSimulationObject, what fits where (IWearable, mouth, ICarryable with its size), dress and overgarment places, old setters; `holds` | no database (the test with sides) |
@@ -49,9 +49,10 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Actions | `ActionSayHumanOnlyTest` | 1 | only humans speak; for an animal the say action is aborted | – |
 | Actions | `ActionHearHumanOnlyTest` | 2 | sentences are heard by a human from a human | – |
 | Actions | `ActionHandleHandsTest` | 2 | the modes with items in the hands need a human; touching, pulling, pushing not | – |
-| Objects | `SimObjectsCompletelyImplemented` | 3 | lexeme mappings of the object enums | – |
+| Objects | `SimObjectsCompletelyImplemented` | 6 | every class of a simulation object has an enum entry, both lexeme parts, a unique lexeme ID and a word; every level without a class a word or is technical | – |
 | Objects | `GroupingNumberLayoutTest` | 8 | the layout of the grouping numbers: group, order and species counted in 4 + 4 + 8 bits, reserved values, "all ..." numbers, lexemes and words of the levels without a class, enums found by class name | – |
 | Objects | `BelongsToGroupTest` | 6 | membership of objects in the sets of grouping numbers (`IsElem`) on every level, from the numbers alone | – |
+| Objects | `SimObjRegistryTest` | 4 | the register of the classes: family, enum value, lexeme parts and word of a class name from one search | – |
 | Objects | `AnimalAddOnStatesTest` | 2 | every animal and the human get the same six add-on states from `Animal` | no database (the test that creates the states) |
 | Objects | `ClothesCatalogTest` | 5 | the 30 concrete clothes: created without database, one place each, lexeme value, side from the state, abilities | no database (the tests with states) |
 | Objects | `ToolsAndWeaponsCatalogTest` | 5 | the 29 tools and 7 weapons: created without database, lexeme value in its level, weapon properties, abilities | – |
@@ -490,6 +491,7 @@ Animal plan B3 (2026-12-21): `StartCreation` creates the animals of a new world 
 | `fiveOfEachOfTheFourKinds` | four kinds, five of each |
 | `everyKind_isAnAnimalClass` | every class name is a subclass of `Animal` |
 | `everyKind_hasItsLinesInTheFourCatalogs` | composition.csv, mass.csv, surface.csv and palette.csv read without problems and have a line for every kind |
+| `everyKind_hasStartFood_thatShowsItsDiet` | animal plan E5 (2026-12-21): `START_FOOD` has one eatable class per kind; by diet.csv the husky eats sausage, the chihuahua ham, the stork dried fish, the ostrich does not eat sausage |
 
 - **Not checked:** the creation itself (it needs the database and the start of the simulation).
 - **Needs:** no database.
@@ -519,7 +521,7 @@ The simulation reads no catalog file (catalogs in the DB, K6, build plan C5, 202
 
 | Test | Checks |
 |---|---|
-| `creatingNeedsAllSeven_loadingOnlyThoseValidAlways` | the two lists in their order |
+| `creatingNeedsAllEight_loadingOnlyThoseValidAlways` | the two lists in their order; `swcat_diet` (animal plan E2, 2026-12-21) in both, the diets are read while the world runs |
 | `allFilled_refusesNothing` | no refusal when every table has rows |
 | `anEmptyNeededTable_refusesTheStart_withItsName` | empty swcat_mass: "Start refused: swcat_mass is empty. Press \"Kataloge in DB\" in the DCT." when creating, nothing when loading (it needs neither the mass nor the material knowledge) |
 | `aTableThatCannotBeRead_refusesTheStart_also` | a count below 0: "… cannot be read …" |
@@ -746,17 +748,20 @@ Findings F1 to F3 of the action numbering concept (2026-12-16): every `ActionMod
 |---|---|
 | `existsMappingToLexemIDHigherPart` | every `EnumBaseSimObj` has an entry in `Mapping_Base2LexemIDHigherPart` |
 | `existsMappingToLexemIDLowerPart` | every element of `EnumMammal`, `EnumBird`, `EnumFood`, `EnumLiquid`, `EnumSolid`, `EnumAnimalPart`, `EnumPlantPart` (since 2026-11-23) and `EnumHumanCrafted` has an entry in its lower-part mapping |
-| `generatedLexemID_isUnique` | no two subclasses of `SimulationObject` get the same lexeme ID |
+| `everySimObjClass_HasEnumElem` | every subclass of `SimulationObject` has an enum entry (`GetEnumSimObjForClassName`); commented out until 2026-12-21, switched on again in animal plan C2 |
+| `generatedLexemID_isUnique` | every subclass of `SimulationObject` has both lexeme parts (since C2 a missing one is a problem, before it was skipped), and no two get the same lexeme ID |
+| `everyClassOfAFamily_hasAWord` | C2: every class named in `EnumBaseSimObj` and the eight family enums has a word, lower case and camel case; the four technical bird groups (`Columbaves`, `Coraciimorphae`, `Strisores`, `Suboscines`, bird concept 2.3) keep their placeholder in capitals |
 
-- **Assumes:** the lexeme ID is `OFFSET_LEXEMID_NOUN_SIMOBJ + higher × RANGE_FOR_LOWER_VALUE + lower`. Classes without a mapping, and classes where both parts are 0, are left out of the uniqueness check.
-- **Note:** `generatedLexemID_isUnique` scans the classpath with ClassGraph. On failure the details go to the console, and the assertion only says `false`.
-- **Commented out:** `everySimObjClass_HasEnumElem` would check that every class of a simulation object has an enum entry.
+- **Assumes:** the lexeme ID is `OFFSET_LEXEMID_NOUN_SIMOBJ + higher × RANGE_FOR_LOWER_VALUE + lower`. Classes where both parts are 0 are left out of the uniqueness check.
+- **Left out:** the null objects (`NoSimulationObject` and its subclasses such as `IWeapon.NoIWeapon`); they stand for "no object", not for a kind.
+- **Note:** the two class checks scan the classpath with ClassGraph; fewer than 100 classes found is a problem, so an empty scan cannot pass. The problems are listed in the assertion message.
+- **`everyLevelWithoutAClass_hasAWordOrIsTechnical`** (C3e, 2026-12-21): every group and order (`LEXEMID_LOWERVALUE_…` with species 0) of the nine `Sogn…` classes is a class, has a word in `GroupingLevelWords.getAll()` or stands in `GroupingLevelWords.getTechnicalLevels()` (open containers, objects of worship, juggling). At least 50 levels must be found. When it was switched on it found the order of cats without a word; it got "cat".
 
 ### `GroupingNumberLayoutTest`
 
 `src/test/java/org/socialworld/objects/GroupingNumberLayoutTest.java`
 
-The lower value of the lexeme ID (the suffix of a grouping number) since the renumbering of 2026-12: group in bits 12-15 (1..14), order in bits 8-11 (1..14), species in bits 0-7 (1..254), all three counted. In every field 0 means "any" and all ones mean "all". Until then the group had one bit each, the order bits 4-7, the species bits 0-3.
+Since animal plan C6 (2026-12-21) a species may have its own number as "all ..." (all humans); `groupingNumbersAllSetAllOnesBelowTheirOwnLevel` allows it. Since animal plan C3 (2026-12-21) the constants are in the package `objects.grouping` (`GroupingNumber`, `GroupingPraefix`, `Sogn…`); the tests read them over `GroupingClasses.CLASSES`. The lower value of the lexeme ID (the suffix of a grouping number) since the renumbering of 2026-12: group in bits 12-15 (1..14), order in bits 8-11 (1..14), species in bits 0-7 (1..254), all three counted. In every field 0 means "any" and all ones mean "all". Until then the group had one bit each, the order bits 4-7, the species bits 0-3.
 
 | Test | Checks |
 |---|---|
@@ -780,7 +785,7 @@ Membership of an object in the set of a grouping number (property `IsElem`), sin
 | Test | Checks |
 |---|---|
 | `theLevelsAboveTheClass_kindAndUnionsOfKinds` | all objects, animals, items, animals and items, plants and items, gods |
-| `theClassAndBelow_mammals` | human and husky in mammals, primates, humans, dogs; neither in cats or bats |
+| `theClassAndBelow_mammals` | human and husky in mammals, primates, humans, hominids, dogs; neither in cats or bats; since C6 (2026-12-21) all humans is the species and differs from all hominids |
 | `theClassAndBelow_items` | foods, fruits, liquids, clothes and headwear (`ALL_CAPS`) with members and non-members |
 | `anOrderAndASpeciesWithoutConstant_areCheckedLikeAnyOtherNumber` | all berries and the single species apple, built with `makeLowerValue` |
 | `severalClassBits_areAUnion` | one number for food and liquids together |
@@ -788,6 +793,21 @@ Membership of an object in the set of a grouping number (property `IsElem`), sin
 
 - **Assumes:** the objects are created without a state, so no database is needed.
 - **Not checked:** the effect on the rules in `swpool_epd` (only the number of a set is checked, not a whole expression).
+
+### `SimObjRegistryTest`
+
+`src/test/java/org/socialworld/objects/statics/SimObjRegistryTest.java`
+
+Animal plan C4 (2026-12-21): `SimObjRegistry` finds the family and the enum value of a class name once and keeps the answer; the four classes `GetEnumSimObjForClassName`, `GetLexemIDHigherPartFromMapping`, `GetLexemIDLowerPartFromMapping` and `GetWordStringFromMapping` ask it instead of going through nine enums each.
+
+| Test | Checks |
+|---|---|
+| `everyEnumValue_isFoundInItsOwnFamily` | every value of the nine family enums (except `ignore`, more than 150) is found in its own family with itself as key |
+| `unknownNames_giveTheOldAnswers` | `null`, `ignore` and an unknown name give no entry; the four `Get…` classes answer as before (`null`, no entry, no entry, `""`) |
+| `theLexemParts_comeFromTheFamily` | the stork takes the higher value of the birds, its lower value and the word "stork"; `Mammal` from the base enum its own higher value and lower value 0 |
+| `theAnswer_isKept` | the second question for the same name gives the same entry |
+
+- **Note:** before the change a temporary probe compared all 188 class names (with empty, `null` and unknown ones) against the old chains from the last commit: no difference. The probe is not kept.
 
 ### `AnimalAddOnStatesTest`
 

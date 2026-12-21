@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2023  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -18,78 +19,15 @@
 package org.socialworld.objects.statics;
 
 import org.socialworld.Constants;
-import org.socialworld.objects.GroupingOfSimulationObjects;
-import org.socialworld.objects.enums.EnumBaseSimObj;
-import org.socialworld.objects.enums.EnumBird;
-import org.socialworld.objects.enums.EnumFood;
-import org.socialworld.objects.enums.EnumHumanCrafted;
-import org.socialworld.objects.enums.EnumLiquid;
-import org.socialworld.objects.enums.EnumMammal;
-import org.socialworld.objects.enums.EnumSolid;
-import org.socialworld.objects.enums.EnumAnimalPart;
-import org.socialworld.objects.enums.EnumPlantPart;
 
+/**
+ * The lower value of the lexem id of a class of simulation objects (0 for the classes of the base enum). Since
+ * animal plan C4 (2026-12-21) the search for the family is in SimObjRegistry.
+ */
 public class GetLexemIDLowerPartFromMapping {
 
-	
 	public static int getForClassName(String className) {
-		
-		{
-			EnumBaseSimObj key = EnumBaseSimObj.getName(className);
-			if (key != EnumBaseSimObj.ignore) {
-				return GroupingOfSimulationObjects.LEXEMID_LOWERVALUE_IGNORE;
-			}
-		}
-
-
-		{
-			EnumBird key = EnumBird.getName(className);
-			if (key != EnumBird.ignore) {
-				return Mapping_Bird2LexemIDLowerPart.getInstance().get(key);
-			}
-		}
-		{
-			EnumFood key = EnumFood.getName(className);
-			if (key != EnumFood.ignore) {
-				return Mapping_Food2LexemIDLowerPart.getInstance().get(key);
-			}
-		}
-		{
-			EnumHumanCrafted key = EnumHumanCrafted.getName(className);
-			if (key != EnumHumanCrafted.ignore) {
-				return Mapping_HumanCrafted2LexemIDLowerPart.getInstance().get(key);
-			}
-		}
-		{
-			EnumLiquid key = EnumLiquid.getName(className);
-			if (key != EnumLiquid.ignore) {
-				return Mapping_Liquid2LexemIDLowerPart.getInstance().get(key);
-			}
-		}
-		{
-			EnumMammal key = EnumMammal.getName(className);
-			if (key != EnumMammal.ignore) {
-				return Mapping_Mammal2LexemIDLowerPart.getInstance().get(key);
-			}
-		}
-		{
-			EnumSolid key = EnumSolid.getName(className);
-			if (key != EnumSolid.ignore) {
-				return Mapping_Solid2LexemIDLowerPart.getInstance().get(key);
-			}
-		}
-		{
-			EnumAnimalPart key = EnumAnimalPart.getName(className);
-			if (key != EnumAnimalPart.ignore) {
-				return Mapping_AnimalPart2LexemIDLowerPart.getInstance().get(key);
-			}
-		}
-		{
-			EnumPlantPart key = EnumPlantPart.getName(className);
-			if (key != EnumPlantPart.ignore) {
-				return Mapping_PlantPart2LexemIDLowerPart.getInstance().get(key);
-			}
-		}
-		return Constants.MAPPING_NO_ENTRY_FOR_KEY;
+		SimObjRegistry.Entry entry = SimObjRegistry.find(className);
+		return (entry == null) ? Constants.MAPPING_NO_ENTRY_FOR_KEY : entry.getLexemIdLowerPart();
 	}
 }

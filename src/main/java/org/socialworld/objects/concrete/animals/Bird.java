@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2022  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -27,7 +28,8 @@ import org.socialworld.objects.enums.EnumBaseSimObj;
 import org.socialworld.objects.enums.EnumBird;
 import org.socialworld.objects.statics.Mapping_Bird2LexemIDLowerPart;
 
-public abstract class Bird extends Animal {
+// IFeeding: animal plan E3 (2026-12-21), what it eats comes from swcat_diet
+public abstract class Bird extends Animal implements IFeeding {
 
 ///////////////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////meta information    ////////////////////////////////////

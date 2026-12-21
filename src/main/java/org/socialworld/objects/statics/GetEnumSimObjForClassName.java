@@ -18,75 +18,16 @@
  */
 package org.socialworld.objects.statics;
 
-import org.socialworld.objects.enums.EnumBaseSimObj;
-import org.socialworld.objects.enums.EnumBird;
-import org.socialworld.objects.enums.EnumFood;
-import org.socialworld.objects.enums.EnumHumanCrafted;
-import org.socialworld.objects.enums.EnumLiquid;
-import org.socialworld.objects.enums.EnumMammal;
-import org.socialworld.objects.enums.EnumSolid;
-import org.socialworld.objects.enums.EnumAnimalPart;
-import org.socialworld.objects.enums.EnumPlantPart;
 
+/**
+ * The enum value of a class of simulation objects, over all families. Since animal plan C4 (2026-12-21) the search
+ * is in SimObjRegistry.
+ */
 public class GetEnumSimObjForClassName {
 
+	/** @return the enum value of the class, null if no family knows it */
 	public static Object getForClassName(String className) {
-		
-		{
-			EnumBaseSimObj key = EnumBaseSimObj.getName(className);
-			if (key != EnumBaseSimObj.ignore) {
-				return key;
-			}
-		}
-		{
-			EnumBird key = EnumBird.getName(className);
-			if (key != EnumBird.ignore) {
-				return key;
-			}
-		}
-		{
-			EnumFood key = EnumFood.getName(className);
-			if (key != EnumFood.ignore) {
-				return key;
-			}
-		}
-		{
-			EnumHumanCrafted key = EnumHumanCrafted.getName(className);
-			if (key != EnumHumanCrafted.ignore) {
-				return key;
-			}
-		}
-		{
-			EnumLiquid key = EnumLiquid.getName(className);
-			if (key != EnumLiquid.ignore) {
-				return key;
-			}
-		}
-		{
-			EnumMammal key = EnumMammal.getName(className);
-			if (key != EnumMammal.ignore) {
-				return key;
-			}
-		}
-		{
-			EnumSolid key = EnumSolid.getName(className);
-			if (key != EnumSolid.ignore) {
-				return key;
-			}
-		}
-		{
-			EnumAnimalPart key = EnumAnimalPart.getName(className);
-			if (key != EnumAnimalPart.ignore) {
-				return key;
-			}
-		}
-		{
-			EnumPlantPart key = EnumPlantPart.getName(className);
-			if (key != EnumPlantPart.ignore) {
-				return key;
-			}
-		}
-		return null;
-
+		SimObjRegistry.Entry entry = SimObjRegistry.find(className);
+		return (entry == null) ? null : entry.getKey();
 	}
 }

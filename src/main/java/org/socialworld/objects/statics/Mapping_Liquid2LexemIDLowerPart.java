@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2023  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -20,8 +21,9 @@ package org.socialworld.objects.statics;
 import java.util.EnumMap;
 
 import org.socialworld.Constants;
-import org.socialworld.objects.GroupingOfSimulationObjects;
 import org.socialworld.objects.enums.EnumLiquid;
+import org.socialworld.objects.grouping.GroupingNumber;
+import org.socialworld.objects.grouping.SognLiquid;
 
 public class Mapping_Liquid2LexemIDLowerPart {
 
@@ -37,15 +39,15 @@ public class Mapping_Liquid2LexemIDLowerPart {
 	private  EnumMap<EnumLiquid,Integer> mapping  = new EnumMap<>(EnumLiquid.class);
 	
 	public int get(EnumLiquid key) {
-		if (key == EnumLiquid.ignore) return GroupingOfSimulationObjects.LEXEMID_LOWERVALUE_IGNORE;
+		if (key == EnumLiquid.ignore) return GroupingNumber.LEXEMID_LOWERVALUE_IGNORE;
 		Integer value = (mapping.containsKey(key) ? mapping.get(key) : Constants.MAPPING_NO_ENTRY_FOR_KEY);
 		return (int) value;
 	}
 	
 	private Mapping_Liquid2LexemIDLowerPart() {
 		
-		mapping.put(EnumLiquid.Water, GroupingOfSimulationObjects.LEXEMID_LOWERVALUE_WATER);
-		mapping.put(EnumLiquid.Beer, GroupingOfSimulationObjects.LEXEMID_LOWERVALUE_BEER);
-		mapping.put(EnumLiquid.Wine, GroupingOfSimulationObjects.LEXEMID_LOWERVALUE_WINE);
+		mapping.put(EnumLiquid.Water, SognLiquid.LEXEMID_LOWERVALUE_WATER);
+		mapping.put(EnumLiquid.Beer, SognLiquid.LEXEMID_LOWERVALUE_BEER);
+		mapping.put(EnumLiquid.Wine, SognLiquid.LEXEMID_LOWERVALUE_WINE);
 	}
 }

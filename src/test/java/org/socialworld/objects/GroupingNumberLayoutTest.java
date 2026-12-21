@@ -19,17 +19,24 @@
 package org.socialworld.objects;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.socialworld.objects.GroupingOfSimulationObjects.*;
+import static org.socialworld.objects.grouping.GroupingNumber.*;
+import static org.socialworld.objects.grouping.GroupingPraefix.*;
+import static org.socialworld.objects.grouping.SognBird.*;
+import static org.socialworld.objects.grouping.SognFood.*;
+import static org.socialworld.objects.grouping.SognHumanCrafted.*;
+import static org.socialworld.objects.grouping.SognMammal.*;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.socialworld.Constants;
+import org.socialworld.objects.grouping.GroupingClasses;
 import org.socialworld.objects.enums.EnumAnimalPart;
 import org.socialworld.objects.enums.EnumBird;
 import org.socialworld.objects.enums.EnumFood;
@@ -55,7 +62,7 @@ class GroupingNumberLayoutTest {
 	@Test
 	void lowerValueConstantsUseNoReservedAllValue() throws Exception {
 		List<String> violations = new ArrayList<String>();
-		for (Field field : GroupingOfSimulationObjects.class.getFields()) {
+		for (Field field : groupingFields()) {
 			if (!field.getName().startsWith("LEXEMID_LOWERVALUE_")) continue;
 			int value = field.getInt(null);
 			int group = getGroupField(value), order = getOrderField(value), species = getSpeciesField(value);
@@ -98,13 +105,16 @@ class GroupingNumberLayoutTest {
 	@Test
 	void groupingNumbersAllSetAllOnesBelowTheirOwnLevel() throws Exception {
 		List<String> violations = new ArrayList<String>();
-		for (Field field : GroupingOfSimulationObjects.class.getFields()) {
+		for (Field field : groupingFields()) {
 			if (!field.getName().startsWith("GROUPING_NUMBER_ALL_")) continue;
 			int suffix = field.getInt(null) & 0xFFFF;
 			if (suffix == 0xFFFF) continue; // whole class or more
 			int group = getGroupField(suffix), order = getOrderField(suffix), species = getSpeciesField(suffix);
 			boolean ok = group >= 1 && group < LOWERVALUE_GROUP_ALL && species == LOWERVALUE_SPECIES_ALL
 					&& (order == LOWERVALUE_ORDER_ALL || order >= 1);
+			// animal plan C6 (2026-12-21): a species may have its own number as "all ...": all humans are the species
+			if (group >= 1 && group < LOWERVALUE_GROUP_ALL && order >= 1 && order < LOWERVALUE_ORDER_ALL && species >= 1
+					&& species < LOWERVALUE_SPECIES_ALL) ok = true;
 			if (!ok) violations.add(field.getName() + ": " + group + "/" + order + "/" + species);
 		}
 		assertThat(violations).as("grouping numbers all ...").isEmpty();
@@ -183,6 +193,13 @@ class GroupingNumberLayoutTest {
 				violations.add("word of lower value " + lower + " is not in the style of the words: " + level.getWord());
 		}
 		assertThat(violations).as("words for grouping levels").isEmpty();
+	}
+
+	/** The constants of all classes of objects.grouping (since animal plan C3, 2026-12-21). */
+	private static List<Field> groupingFields() {
+		List<Field> fields = new ArrayList<Field>();
+		for (Class<?> groupingClass : GroupingClasses.CLASSES) fields.addAll(Arrays.asList(groupingClass.getFields()));
+		return fields;
 	}
 
 	private static String classNameOf(Object enumConstant) throws Exception {

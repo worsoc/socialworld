@@ -20,6 +20,7 @@ package org.socialworld.calculation.application;
 
 import java.util.List;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 import org.socialworld.actions.handle.InventoryPlace;
 import org.socialworld.objects.NoSimulationObject;
@@ -76,19 +77,29 @@ public final class FoodInInventory {
 	 */
 	static FoodInInventory find(Function<InventoryPlace, SimulationObject> itemOn,
 			Function<SimulationObject, List<SimulationObject>> contents) {
+		return find(itemOn, contents, thing -> true);
+	}
+
+	/**
+	 * @param eats whether the being eats an eatable thing (IFeeding.eats, animal plan E4, 2026-12-21); a thing it does
+	 *             not eat is passed over as if it were not eatable
+	 * @return the first eatable thing the being eats, in the order of the class comment, or one that is not found
+	 */
+	static FoodInInventory find(Function<InventoryPlace, SimulationObject> itemOn,
+			Function<SimulationObject, List<SimulationObject>> contents, Predicate<SimulationObject> eats) {
 		for (InventoryPlace hand : new InventoryPlace[] {InventoryPlace.rightHand, InventoryPlace.leftHand}) {
-			if (isFood(itemOn.apply(hand))) return new FoodInInventory(itemOn.apply(hand), Where.hand, hand);
+			if (isFood(itemOn.apply(hand), eats)) return new FoodInInventory(itemOn.apply(hand), Where.hand, hand);
 		}
 		for (InventoryPlace place : InventoryPlace.values()) {
 			if (!isSearchedPlace(place)) continue;
-			if (isFood(itemOn.apply(place))) return new FoodInInventory(itemOn.apply(place), Where.place, place);
+			if (isFood(itemOn.apply(place), eats)) return new FoodInInventory(itemOn.apply(place), Where.place, place);
 		}
 		for (InventoryPlace place : InventoryPlace.values()) {
 			if (place == InventoryPlace.noWhere || place == InventoryPlace.mouth) continue;
 			SimulationObject thing = itemOn.apply(place);
 			if (thing == null || !thing.isSimulationObject()) continue;
 			for (SimulationObject inside : contents.apply(thing)) {
-				if (isFood(inside)) return new FoodInInventory(inside, Where.container, place);
+				if (isFood(inside, eats)) return new FoodInInventory(inside, Where.container, place);
 			}
 		}
 		return NOTHING;
@@ -99,7 +110,7 @@ public final class FoodInInventory {
 		return place != InventoryPlace.noWhere && place != InventoryPlace.mouth && !place.isHand();
 	}
 
-	private static boolean isFood(SimulationObject thing) {
-		return thing != null && thing.isSimulationObject() && thing instanceof IEatable;
+	private static boolean isFood(SimulationObject thing, Predicate<SimulationObject> eats) {
+		return thing != null && thing.isSimulationObject() && thing instanceof IEatable && eats.test(thing);
 	}
 }

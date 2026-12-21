@@ -36,6 +36,7 @@ import org.socialworld.objects.Animal;
 import org.socialworld.objects.NoSimulationObject;
 import org.socialworld.objects.SimulationObject;
 import org.socialworld.objects.properties.IDrinkable;
+import org.socialworld.objects.concrete.animals.IFeeding;
 import org.socialworld.objects.properties.IEatable;
 
 /**
@@ -118,9 +119,10 @@ public class ActionBodilyFunction extends AbstractAction {
 			vp =  ((Animal) actor).getStateProperty(token, PropertyName.stateInventory, PropertyName.inventory_mouth, PropertyName.inventory_mouth.toString());
 			this.item = getObjectRequester().requestSimulationObject(token, vp, this);
 //			this.item = ((Animal) actor).getMouthItem();
-			if 	(!(this.item instanceof IEatable)) {
+			if 	(!(this.item instanceof IEatable) || !IFeeding.eats(actor, this.item)) {
 				// nothing eatable in the mouth: the action cannot be carried out, it does not run its duration
-				// and nothing is eaten up (2026-12-16)
+				// and nothing is eaten up (2026-12-16); the same if the actor does not eat that kind of food
+				// (animal plan E4, 2026-12-21)
 				abort();
 				return;
 			}

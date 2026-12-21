@@ -21,6 +21,7 @@ package org.socialworld.objects.concrete.plantparts;
 import org.socialworld.attributes.properties.NutrientSet;
 import org.socialworld.attributes.properties.TasteSet;
 import org.socialworld.objects.enums.EnumPlantPart;
+import org.socialworld.objects.properties.FoodKind;
 import org.socialworld.objects.properties.IEatable;
 import org.socialworld.objects.properties.IHealing;
 import org.socialworld.objects.properties.IPerishable;
@@ -51,6 +52,12 @@ public class Herb extends PlantPart implements IEatable, IHealing, IPerishable, 
 	public float getConsistence() {return 20; }
 	public float getFirmness() {return 10; }
 	public NutrientSet getNutrientSet() {return null; }
+
+	/** a herb is leaves (animal plan E1, 2026-12-21) */
+	@Override
+	public FoodKind getFoodKind() {
+		return FoodKind.leaves;
+	}
 	public TasteSet getTasteSet() {return null; }
 
 	public float getHealingPower() {return 50; }

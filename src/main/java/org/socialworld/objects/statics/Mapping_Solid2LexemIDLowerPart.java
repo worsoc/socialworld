@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -20,8 +21,9 @@ package org.socialworld.objects.statics;
 import java.util.EnumMap;
 
 import org.socialworld.Constants;
-import org.socialworld.objects.GroupingOfSimulationObjects;
 import org.socialworld.objects.enums.EnumSolid;
+import org.socialworld.objects.grouping.GroupingNumber;
+import org.socialworld.objects.grouping.SognSolid;
 
 public class Mapping_Solid2LexemIDLowerPart {
 
@@ -37,15 +39,15 @@ public class Mapping_Solid2LexemIDLowerPart {
 	private  EnumMap<EnumSolid,Integer> mapping  = new EnumMap<>(EnumSolid.class);
 	
 	public int get(EnumSolid key) {
-		if (key == EnumSolid.ignore) return GroupingOfSimulationObjects.LEXEMID_LOWERVALUE_IGNORE;
+		if (key == EnumSolid.ignore) return GroupingNumber.LEXEMID_LOWERVALUE_IGNORE;
 		Integer value = (mapping.containsKey(key) ? mapping.get(key) : Constants.MAPPING_NO_ENTRY_FOR_KEY);
 		return (int) value;
 	}
 	
 	private Mapping_Solid2LexemIDLowerPart() {
-		mapping.put(EnumSolid.Stone, GroupingOfSimulationObjects.LEXEMID_LOWERVALUE_STONE);
-		mapping.put(EnumSolid.Charcoal, GroupingOfSimulationObjects.LEXEMID_LOWERVALUE_CHARCOAL);
-		mapping.put(EnumSolid.Ore, GroupingOfSimulationObjects.LEXEMID_LOWERVALUE_ORE);
+		mapping.put(EnumSolid.Stone, SognSolid.LEXEMID_LOWERVALUE_STONE);
+		mapping.put(EnumSolid.Charcoal, SognSolid.LEXEMID_LOWERVALUE_CHARCOAL);
+		mapping.put(EnumSolid.Ore, SognSolid.LEXEMID_LOWERVALUE_ORE);
 		
 	}
 }

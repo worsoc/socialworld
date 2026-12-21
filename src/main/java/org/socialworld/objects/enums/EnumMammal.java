@@ -18,22 +18,27 @@
  */
 package org.socialworld.objects.enums;
 
+/**
+ * The classes of the mammals, each with its full class name.
+ *
+ * Generated from animal_hierarchy.json by AnimalHierarchyGenerator (DCT, button "Tier-Hierarchie erzeugen").
+ * Do not edit: change the data and generate again.
+ */
 public enum EnumMammal {
-
 
 	ignore("ignore"),
 	Primate("org.socialworld.objects.concrete.animals.Primate"),
 	Human("org.socialworld.objects.Human"),
 	Dog("org.socialworld.objects.concrete.animals.mammals.Dog"),
-	Chihuahua("org.socialworld.objects.concrete.animals.mammals.Chihuahua"),
-	Husky("org.socialworld.objects.concrete.animals.mammals.Husky");
-	
+	Husky("org.socialworld.objects.concrete.animals.mammals.Husky"),
+	Chihuahua("org.socialworld.objects.concrete.animals.mammals.Chihuahua");
+
 	private String className;
 
 	private EnumMammal(String className) {
 		this.className = className;
 	}
-	
+
 	/**
 	 * The method returns the enum name which belongs to the parameter className
 	 * 
@@ -46,5 +51,4 @@ public enum EnumMammal {
 				return value;
 		return ignore;
 	}
-
 }

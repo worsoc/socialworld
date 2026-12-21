@@ -25,8 +25,8 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.socialworld.calculation.Value;
-import org.socialworld.objects.GroupingOfSimulationObjects;
 import org.socialworld.tools.pct.PerceptionPathFilter.Kind;
+import org.socialworld.objects.grouping.GroupingPraefix;
 
 public class PerceptionPathCatalogTest {
 
@@ -73,7 +73,7 @@ public class PerceptionPathCatalogTest {
 
   @Test
   void subjectGroup_findsOnlyItsPaths() {
-    int animals = GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_ANIMALS;
+    int animals = GroupingPraefix.GROUPING_NUMBER_ALL_ANIMALS;
 
     assertThat(find(PerceptionPathFilter.NONE.withSubjectGroup(animals)))
         .isNotEmpty().allMatch(path -> path.getSteps().get(1).equals("GETVal(event_causer)#IsElem(" + animals + ")"));
@@ -81,7 +81,7 @@ public class PerceptionPathCatalogTest {
 
   @Test
   void subjectGroup_looksOnlyAtTheSubject_notAtGroupsFurtherOnThePath() {
-    int animalsAndItems = GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_ANIMALS_AND_ITEMS;
+    int animalsAndItems = GroupingPraefix.GROUPING_NUMBER_ALL_ANIMALS_AND_ITEMS;
 
     assertThat(find(PerceptionPathFilter.NONE.withSubjectGroup(animalsAndItems)))
         .allMatch(path -> path.getSubjectGroup() == animalsAndItems);
@@ -100,7 +100,7 @@ public class PerceptionPathCatalogTest {
 
   @Test
   void filters_workTogether() {
-    int animals = GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_ANIMALS;
+    int animals = GroupingPraefix.GROUPING_NUMBER_ALL_ANIMALS;
 
     List<PerceptionPath> found = find(PerceptionPathFilter.NONE
         .withKind(Kind.PROPERTY)
@@ -142,7 +142,7 @@ public class PerceptionPathCatalogTest {
 
   @Test
   void groupName_comesFromTheConstant() {
-    assertThat(CATALOG.getGroupName(GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_ANIMALS)).isEqualTo("ALL_ANIMALS");
+    assertThat(CATALOG.getGroupName(GroupingPraefix.GROUPING_NUMBER_ALL_ANIMALS)).isEqualTo("ALL_ANIMALS");
     assertThat(CATALOG.getGroupName(12345)).isEqualTo("12345");
   }
 

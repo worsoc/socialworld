@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2020  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -23,6 +24,7 @@ package org.socialworld.objects.concrete.eatable;
 
 import org.socialworld.objects.concrete.Food;
 import org.socialworld.objects.enums.EnumFood;
+import org.socialworld.objects.properties.FoodKind;
 
 public abstract class Fruit extends Food  {
 
@@ -43,4 +45,9 @@ public abstract class Fruit extends Food  {
 
 	
 
+	/** animal plan E1 (2026-12-21) */
+	@Override
+	public FoodKind getFoodKind() {
+		return FoodKind.fruit;
+	}
 }

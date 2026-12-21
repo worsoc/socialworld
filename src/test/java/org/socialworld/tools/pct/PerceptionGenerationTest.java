@@ -26,12 +26,48 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.socialworld.calculation.Value;
+import org.socialworld.objects.grouping.GroupingPraefix;
+import org.socialworld.objects.grouping.SognBird;
+import org.socialworld.objects.grouping.SognHumanCrafted;
+import org.socialworld.objects.grouping.SognMammal;
 
 public class PerceptionGenerationTest {
 
   private static final String COLOUR_OF_CAP = "inventory_cap.SOGN_184549375.mainColour";
 
   private final PerceptionGeneration generation = new PerceptionGeneration();
+
+  // animal plan C1 (2026-12-21): the search goes through every grouping number, none twice; since C3 the numbers
+  // come from GroupingClasses (GroupingNumberClassesTest checks that its lists hold every constant)
+  @Test
+  void theSearch_goesThroughEveryGroupingNumber() {
+    assertThat(generation.getAllGroupingNumbers()).doesNotHaveDuplicates();
+    assertThat(generation.getAllGroupingNumbers()).containsExactlyElementsOf(org.socialworld.objects.grouping.GroupingClasses.allGroupingNumbers());
+  }
+
+  // animal plan C1 (2026-12-21): at the subject every grouping, also the concrete ones such as all humans
+  @Test
+  void atTheSubject_aConcreteGroupingIsOffered() {
+    String humans = "GETVal(event_causer)#IsElem(" + org.socialworld.objects.grouping.SognMammal.GROUPING_NUMBER_ALL_HUMANS + ")";
+    String storks = "GETVal(event_causer)#IsElem(" + org.socialworld.objects.grouping.SognBird.GROUPING_NUMBER_ALL_AEQUORLITHORNIHES + ")";
+    assertThat(propertyPaths()).anyMatch(path -> path.getSteps().get(1).equals(humans));
+    assertThat(propertyPaths()).anyMatch(path -> path.getSteps().get(1).equals(storks));
+  }
+
+  // behind a property only examples (all of them multiplied the paths by about 15); the place decides later
+  @Test
+  void behindAProperty_onlyTheExamplesAreOffered_amongThemConcreteOnes() {
+    List<Integer> examples = PerceptionGeneration.GROUPING_NUMBERS_BEHIND_A_PROPERTY;
+    assertThat(generation.getAllGroupingNumbers()).containsAll(examples);
+    // the groupings the saved rules use behind a property and at the subject
+    assertThat(examples).contains(org.socialworld.objects.grouping.GroupingPraefix.GROUPING_NUMBER_ALL_ANIMALS_AND_ITEMS,
+        org.socialworld.objects.grouping.GroupingPraefix.GROUPING_NUMBER_ALL_ANIMALS,
+        org.socialworld.objects.grouping.GroupingPraefix.GROUPING_NUMBER_ALL_ITEMS);
+    String capIsACap = "GETProp(inventory_cap)#IsElem(" + org.socialworld.objects.grouping.SognHumanCrafted.GROUPING_NUMBER_ALL_CAPS + ")";
+    String capIsAShirt = "GETProp(inventory_cap)#IsElem(" + org.socialworld.objects.grouping.SognHumanCrafted.GROUPING_NUMBER_ALL_SHIRTS + ")";
+    assertThat(propertyPaths()).anyMatch(path -> path.getSteps().contains(capIsACap));
+    assertThat(propertyPaths()).noneMatch(path -> path.getSteps().contains(capIsAShirt));
+  }
 
   @Test
   void valuePaths_haveNoCriterion() {

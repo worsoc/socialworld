@@ -24,7 +24,10 @@
 package org.socialworld.tools;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
 
 import org.socialworld.actions.handle.Inventory;
 import org.socialworld.attributes.AttributeArray;
@@ -45,20 +48,26 @@ import org.socialworld.calculation.Type;
 import org.socialworld.knowledge.KnowledgeFact_Criterion;
 import org.socialworld.objects.Animal;
 import org.socialworld.objects.God;
-import org.socialworld.objects.GroupingOfSimulationObjects;
+import org.socialworld.objects.Human;
 import org.socialworld.objects.Item;
 import org.socialworld.objects.Magic;
 import org.socialworld.objects.SimulationObject;
+import org.socialworld.objects.concrete.Food;
 import org.socialworld.objects.concrete.StateAppearance;
 import org.socialworld.objects.concrete.StateComposition;
 import org.socialworld.objects.concrete.StateEatable;
 import org.socialworld.objects.concrete.StatePerceptible;
 import org.socialworld.objects.concrete.animals.Mammal;
+import org.socialworld.objects.concrete.animals.Primate;
 import org.socialworld.objects.concrete.animals.StateBody;
 import org.socialworld.objects.concrete.animals.StateInventory;
 import org.socialworld.objects.concrete.animals.StateSeer;
 import org.socialworld.objects.concrete.animals.mammals.Dog;
 import org.socialworld.objects.concrete.eatable.Fruit;
+import org.socialworld.objects.grouping.GroupingNumber;
+import org.socialworld.objects.grouping.GroupingPraefix;
+import org.socialworld.objects.grouping.SognFood;
+import org.socialworld.objects.grouping.SognMammal;
 
 public class SimulationMetaInformation {
 
@@ -75,6 +84,43 @@ public class SimulationMetaInformation {
 		
 	}
 	
+	/**
+	 * The classes that stand for a grouping number of their own (animal plan C1, 2026-12-21). Every other grouping
+	 * number goes up level by level until it reaches one of them (see {@link #classesForGroupingNumber(int)}).
+	 */
+	private static final Map<Integer, MetaSource> CLASS_OF_GROUPING_NUMBER = new LinkedHashMap<Integer, MetaSource>();
+	static {
+		put(GroupingPraefix.GROUPING_NUMBER_ALL_OBJECTS, "SimulationObject", SimulationObject::getPropertiesMetaInfos, SimulationObject::getResultingKFCs);
+		put(GroupingPraefix.GROUPING_NUMBER_ALL_ANIMALS, "Animal", Animal::getPropertiesMetaInfos, Animal::getResultingKFCs);
+		put(GroupingPraefix.GROUPING_NUMBER_ALL_ITEMS, "Item", Item::getPropertiesMetaInfos, Item::getResultingKFCs);
+		put(GroupingPraefix.GROUPING_NUMBER_ALL_GODS, "God", God::getPropertiesMetaInfos, God::getResultingKFCs);
+		put(GroupingPraefix.GROUPING_NUMBER_ALL_MAGICS, "Magic", Magic::getPropertiesMetaInfos, Magic::getResultingKFCs);
+		put(SognMammal.GROUPING_NUMBER_ALL_MAMMALS, "Mammal", Mammal::getPropertiesMetaInfos, Mammal::getResultingKFCs);
+		put(SognMammal.GROUPING_NUMBER_ALL_PRIMATES, "Primate", Primate::getPropertiesMetaInfos, Primate::getResultingKFCs);
+		put(SognMammal.GROUPING_NUMBER_ALL_HUMANS, "Human", Human::getPropertiesMetaInfos, Human::getResultingKFCs);
+		put(SognMammal.GROUPING_NUMBER_ALL_DOGS, "Dog", Dog::getPropertiesMetaInfos, Dog::getResultingKFCs);
+		put(SognFood.GROUPING_NUMBER_ALL_FOODS, "Food", Food::getPropertiesMetaInfos, Food::getResultingKFCs);
+		put(SognFood.GROUPING_NUMBER_ALL_FRUITS, "Fruit", Fruit::getPropertiesMetaInfos, Fruit::getResultingKFCs);
+	}
+
+	/** A class with its meta information: the properties and the knowledge criteria it can give. */
+	private static final class MetaSource {
+		final String className;
+		final Supplier<List<StringTupel>> properties;
+		final Supplier<List<KnowledgeFact_Criterion>> criteria;
+
+		MetaSource(String className, Supplier<List<StringTupel>> properties, Supplier<List<KnowledgeFact_Criterion>> criteria) {
+			this.className = className;
+			this.properties = properties;
+			this.criteria = criteria;
+		}
+	}
+
+	private static void put(int groupingNumber, String className, Supplier<List<StringTupel>> properties,
+			Supplier<List<KnowledgeFact_Criterion>> criteria) {
+		CLASS_OF_GROUPING_NUMBER.put(groupingNumber, new MetaSource(className, properties, criteria));
+	}
+
 	public static SimulationMetaInformation getInstance() {
 		if (instance == null) {
 			instance = new SimulationMetaInformation();
@@ -98,57 +144,9 @@ public class SimulationMetaInformation {
 			}
 		}
 		else {
-			if (className.startsWith(GroupingOfSimulationObjects.PRAEFIX_SIMOBJECT_GROUPING_NUMBER)) {
-				List<StringTupel> resultA;
-				List<StringTupel> resultB;
+			if (className.startsWith(GroupingNumber.PRAEFIX_SIMOBJECT_GROUPING_NUMBER)) {
 				int groupingNumber = (int) Integer.parseInt(className.substring(5)); 
-				switch (groupingNumber) {
-					case GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_OBJECTS: result = SimulationObject.getPropertiesMetaInfos(); break;
-					case GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_ANIMALS_AND_ITEMS: 
-						resultA = Animal.getPropertiesMetaInfos(); 
-						resultB = Item.getPropertiesMetaInfos(); 
-						result = getPropertiesMetaInfosIntersect(resultA, resultB);
-						break;
-					case GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_PLANTS_AND_ITEMS: 
-						//resultA = Plant.getPropertiesMetaInfos(); 
-						// TEMP_SOLUTION
-						resultA = Animal.getPropertiesMetaInfos(); 
-						resultB = Item.getPropertiesMetaInfos(); 
-						result = getPropertiesMetaInfosIntersect(resultA, resultB);
-						break;
-					case GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_ANIMALS: result = Animal.getPropertiesMetaInfos(); break;
-					case GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_PLANTS:
-						//result = Plant.getPropertiesMetaInfos(); 
-						// TEMP_SOLUTION
-						result = Animal.getPropertiesMetaInfos(); break;
-					case GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_ITEMS: result = Item.getPropertiesMetaInfos(); break;
-					case GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_GODS: result = God.getPropertiesMetaInfos(); break;
-					case GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_MAGICS: result = Magic.getPropertiesMetaInfos(); break;
-					case GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_MAMMALS: result = Mammal.getPropertiesMetaInfos(); break;
-					case GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_DOGS: result = Dog.getPropertiesMetaInfos(); break;
-					case GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_CATS: 
-						//result = Cat.getPropertiesMetaInfos(); 
-						// TEMP_SOLUTION
-						result = Animal.getPropertiesMetaInfos(); break;
-					case GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_BIRDS: 
-						//result = Bird.getPropertiesMetaInfos(); 
-						// TEMP_SOLUTION
-						result = Animal.getPropertiesMetaInfos(); break;
-					case GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_FISHS: 
-						//result = Fish.getPropertiesMetaInfos(); 
-						// TEMP_SOLUTION
-						result = Animal.getPropertiesMetaInfos(); break;
-
-					case GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_FOODS: 
-						// TEMP_SOLUTION
-						result = Fruit.getPropertiesMetaInfos(); break;
-					case GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_FRUITS: result = Fruit.getPropertiesMetaInfos(); break;
-					case GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_VEGGIES: 
-						// TEMP_SOLUTION
-						result = Fruit.getPropertiesMetaInfos(); break;
-
-					default: result = new ArrayList<StringTupel>();
-				}
+				result = getPropertiesMetaInfosForGroupingNumber(groupingNumber);
 			}
 			else {
 				switch (className) {
@@ -227,58 +225,9 @@ public class SimulationMetaInformation {
 			}
 		}
 		else {
-			if (className.startsWith(GroupingOfSimulationObjects.PRAEFIX_SIMOBJECT_GROUPING_NUMBER)) {
-				List<KnowledgeFact_Criterion> returnableKFCsA;
-				List<KnowledgeFact_Criterion> returnableKFCsB;
+			if (className.startsWith(GroupingNumber.PRAEFIX_SIMOBJECT_GROUPING_NUMBER)) {
 				int groupingNumber = (int) Integer.parseInt(className.substring(5)); 
-				switch (groupingNumber) {
-					case GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_OBJECTS: returnableKFCs = SimulationObject.getResultingKFCs(); break;
-					case GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_ANIMALS_AND_ITEMS: 
-						returnableKFCsA = Animal.getResultingKFCs(); 
-						returnableKFCsB = Item.getResultingKFCs(); 
-						returnableKFCs = getResultingKFCsIntersect(returnableKFCsA, returnableKFCsB);
-						break;
-					case GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_PLANTS_AND_ITEMS: 
-						//returnableKFCsA = Plant.getResultingKFCs(); 
-						// TEMP_SOLUTION
-						returnableKFCsA = Animal.getResultingKFCs(); 
-						returnableKFCsB = Item.getResultingKFCs(); 
-						returnableKFCs = getResultingKFCsIntersect(returnableKFCsA, returnableKFCsB);
-						break;
-					case GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_ANIMALS: returnableKFCs = Animal.getResultingKFCs(); break;
-					case GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_PLANTS:
-						//returnableKFCs = Plant.getResultingKFCs(); 
-						// TEMP_SOLUTION
-						returnableKFCs = Animal.getResultingKFCs(); break;
-					case GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_ITEMS: returnableKFCs = Item.getResultingKFCs(); break;
-					case GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_GODS: returnableKFCs = God.getResultingKFCs(); break;
-					case GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_MAGICS: returnableKFCs = Magic.getResultingKFCs(); break;
-					case GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_MAMMALS: returnableKFCs = Mammal.getResultingKFCs(); break;
-					case GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_DOGS: returnableKFCs = Dog.getResultingKFCs(); break;
-					case GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_CATS: 
-						//returnableKFCs = Cat.getResultingKFCs(); 
-						// TEMP_SOLUTION
-						returnableKFCs = Animal.getResultingKFCs(); break;
-					case GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_BIRDS: 
-						//returnableKFCs = Bird.getResultingKFCs(); 
-						// TEMP_SOLUTION
-						returnableKFCs = Animal.getResultingKFCs(); break;
-					case GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_FISHS: 
-						//returnableKFCs = Fish.getResultingKFCs(); 
-						// TEMP_SOLUTION
-						returnableKFCs = Animal.getResultingKFCs(); break;
-
-					case GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_FOODS: 
-						// TEMP_SOLUTION
-						returnableKFCs = Fruit.getResultingKFCs(); break;
-					case GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_FRUITS: returnableKFCs = Fruit.getResultingKFCs(); break;
-					case GroupingOfSimulationObjects.GROUPING_NUMBER_ALL_VEGGIES: 
-						// TEMP_SOLUTION
-						returnableKFCs = Fruit.getResultingKFCs(); break;
-					
-						
-					default: returnableKFCs = new ArrayList<KnowledgeFact_Criterion>();
-				}
+				returnableKFCs = getResultingKFCsForGroupingNumber(groupingNumber);
 			}
 			else {
 				switch (className) {
@@ -345,6 +294,71 @@ public class SimulationMetaInformation {
 
 	}
 	
+	/**
+	 * The classes whose meta information stands for the grouping number (animal plan C1, 2026-12-21).
+	 * <ul>
+	 * <li>A number with a class of its own gives that class.</li>
+	 * <li>A number whose prefix names several kinds of objects (e.g. animals and items) is the union of these objects:
+	 * one class per kind. A path must work for every member, so the callers take the properties and criteria that all
+	 * these classes have in common (their intersection).</li>
+	 * <li>Any other number goes up level by level, setting species, order, group and family to "all" in this order,
+	 * until it reaches a number with a class; with all four fields "all" and no class the next level is all objects.</li>
+	 * </ul>
+	 * Until 2026-12-21 a switch by hand gave a class to 16 of the 52 numbers (14 of them a TEMP_SOLUTION); the others
+	 * gave no path at all, among them all humans and all bird groups.
+	 */
+	static List<String> classesForGroupingNumber(int groupingNumber) {
+		List<String> names = new ArrayList<String>();
+		for (MetaSource source : sourcesForGroupingNumber(groupingNumber)) names.add(source.className);
+		return names;
+	}
+
+	private static List<MetaSource> sourcesForGroupingNumber(int groupingNumber) {
+		List<MetaSource> sources = new ArrayList<MetaSource>();
+		MetaSource own = CLASS_OF_GROUPING_NUMBER.get(groupingNumber);
+		if (own != null) {
+			sources.add(own);
+			return sources;
+		}
+		int kinds = groupingNumber >>> 24;
+		if (Integer.bitCount(kinds) > 1) {
+			// a union of kinds: one class per kind
+			int rest = groupingNumber & 0x00FFFFFF;
+			for (int bit = 1; bit < 0x100; bit <<= 1) {
+				if ((kinds & bit) != 0) sources.addAll(sourcesForGroupingNumber((bit << 24) | rest));
+			}
+			return sources;
+		}
+		return sourcesForGroupingNumber(nextHigherGroupingNumber(groupingNumber));
+	}
+
+	/** The grouping number one level higher: the lowest field that is not "all" yet becomes "all". */
+	static int nextHigherGroupingNumber(int groupingNumber) {
+		if ((groupingNumber & 0xFF) != 0xFF) return groupingNumber | 0xFF;				// species
+		if ((groupingNumber & 0xF00) != 0xF00) return groupingNumber | 0xF00;			// order
+		if ((groupingNumber & 0xF000) != 0xF000) return groupingNumber | 0xF000;		// group
+		if ((groupingNumber & 0xFF0000) != 0xFF0000) return groupingNumber | 0xFF0000;	// family
+		return GroupingPraefix.GROUPING_NUMBER_ALL_OBJECTS;
+	}
+
+	private List<StringTupel> getPropertiesMetaInfosForGroupingNumber(int groupingNumber) {
+		List<StringTupel> result = null;
+		for (MetaSource source : sourcesForGroupingNumber(groupingNumber)) {
+			List<StringTupel> properties = source.properties.get();
+			result = (result == null) ? properties : getPropertiesMetaInfosIntersect(result, properties);
+		}
+		return (result == null) ? new ArrayList<StringTupel>() : result;
+	}
+
+	private List<KnowledgeFact_Criterion> getResultingKFCsForGroupingNumber(int groupingNumber) {
+		List<KnowledgeFact_Criterion> result = null;
+		for (MetaSource source : sourcesForGroupingNumber(groupingNumber)) {
+			List<KnowledgeFact_Criterion> criteria = source.criteria.get();
+			result = (result == null) ? criteria : getResultingKFCsIntersect(result, criteria);
+		}
+		return (result == null) ? new ArrayList<KnowledgeFact_Criterion>() : result;
+	}
+
 	private List<StringTupel> getPropertiesMetaInfosIntersect(List<StringTupel> a, List<StringTupel> b) {
 		List<StringTupel> result = new ArrayList<StringTupel>();
 		int indexA;

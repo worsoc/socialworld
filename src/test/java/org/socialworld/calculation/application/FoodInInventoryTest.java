@@ -103,6 +103,25 @@ class FoodInInventoryTest {
 		assertThat(find().isFound()).isFalse();
 	}
 
+	// animal plan E4 (2026-12-21): food the being does not eat is passed over like a thing that is not eatable
+	@Test
+	void foodTheBeingDoesNotEat_isPassedOver() {
+		Bread inTheHand = new Bread();
+		Apple onTheBelt = new Apple();
+		places.put(InventoryPlace.rightHand, inTheHand);
+		places.put(InventoryPlace.belt1, onTheBelt);
+		FoodInInventory found = FoodInInventory.find(
+				place -> places.getOrDefault(place, NoSimulationObject.getObjectNothing()),
+				thing -> contents.getOrDefault(thing, new ArrayList<>()),
+				thing -> thing instanceof Apple);
+		assertThat(found.food).isSameAs(onTheBelt);
+		FoodInInventory nothing = FoodInInventory.find(
+				place -> places.getOrDefault(place, NoSimulationObject.getObjectNothing()),
+				thing -> contents.getOrDefault(thing, new ArrayList<>()),
+				thing -> false);
+		assertThat(nothing.isFound()).isFalse();
+	}
+
 	@Test
 	void theMouth_isNotSearched() {
 		places.put(InventoryPlace.mouth, new Bread());

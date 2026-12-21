@@ -87,6 +87,21 @@ public final class CatalogCheck {
 		return problems;
 	}
 
+	/**
+	 * The check of all catalogs that "Kataloge in DB" writes, with the diets (animal plan E2, 2026-12-21).
+	 *
+	 * @return what speaks against writing, each with the file it is about; empty if the catalogs may be written
+	 */
+	public static List<String> problems(AppearanceCatalog appearance, MassCatalog mass, BodyBuildCatalog bodyBuild,
+			StartEquipmentCatalog equipment, CompositionCatalog composition, InterpretationCatalog interpretation,
+			EventSensesCatalog eventSenses, MaterialKnowledgeCatalog materialKnowledge, DietCatalog diet) {
+		List<String> problems = problems(appearance, mass, bodyBuild, equipment, composition, interpretation, eventSenses,
+				materialKnowledge);
+		add(problems, "diet.csv", diet.getProblems());
+		if (diet.get(DietCatalog.HUMAN) == null) problems.add("diet.csv: no line " + DietCatalog.HUMAN);
+		return problems;
+	}
+
 	private static void add(List<String> problems, String file, List<String> found) {
 		for (String problem : found) problems.add(file + ": " + problem);
 	}

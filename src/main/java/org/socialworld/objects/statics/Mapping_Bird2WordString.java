@@ -22,10 +22,18 @@ import java.util.EnumMap;
 
 import org.socialworld.objects.enums.EnumBird;
 
+/**
+ * The word of each class of the birds: English everyday words, lower case,
+ * compound words in camel case; names in capitals are technical (no everyday word). Only lexems are unique,
+ * a word may stand for several of them.
+ *
+ * Generated from animal_hierarchy.json by AnimalHierarchyGenerator (DCT, button "Tier-Hierarchie erzeugen").
+ * Do not edit: change the data and generate again.
+ */
 public class Mapping_Bird2WordString {
 
 	private static Mapping_Bird2WordString instance;
-	
+
 	public static Mapping_Bird2WordString getInstance() {
 		if (instance == null) {
 			instance = new Mapping_Bird2WordString();
@@ -33,39 +41,33 @@ public class Mapping_Bird2WordString {
 		return instance;
 	}
 
-	private  EnumMap<EnumBird,String> mapping = new EnumMap<>(EnumBird.class);
-	
+	private EnumMap<EnumBird, String> mapping = new EnumMap<>(EnumBird.class);
+
 	public String get(EnumBird key) {
 		if (key == EnumBird.ignore) return "";
 		String value = (mapping.containsKey(key) ? mapping.get(key) : "");
 		return value;
 	}
-	
+
 	private Mapping_Bird2WordString() {
-	
-
-		// everyday words where English has one; the names in capitals are technical (no everyday word):
-		// STRISORES, CORACIIMORPHAE, COLUMBAVES, SUBOSCINES. A word may also stand for a species
-		// or have other meanings ("crane", "hawk"): only lexems are unique, words are not.
-		mapping.put(EnumBird.Aequorlithornithes, "waterbird");
-		mapping.put(EnumBird.Columbaves, "COLUMBAVES");
-		mapping.put(EnumBird.Coraciimorphae, "CORACIIMORPHAE");
-		mapping.put(EnumBird.Galloanserae, "fowl");
 		mapping.put(EnumBird.Palaeognathae, "ratite");
-		mapping.put(EnumBird.Passeriformes, "perchingBird");
-		mapping.put(EnumBird.Raptor, "birdOfPrey");
-		mapping.put(EnumBird.Strisores, "STRISORES");
-		mapping.put(EnumBird.Stork, "stork");
-		mapping.put(EnumBird.Columbimorphae, "pigeon");
-		mapping.put(EnumBird.Otidimorphae, "bustard");
-		mapping.put(EnumBird.Psittaciformes, "parrot");
-		mapping.put(EnumBird.Gruiformes, "crane");
 		mapping.put(EnumBird.Ostrich, "ostrich");
-		mapping.put(EnumBird.Oscines, "songbird");
-		mapping.put(EnumBird.Suboscines, "SUBOSCINES");
+		mapping.put(EnumBird.Strisores, "STRISORES");
+		mapping.put(EnumBird.Galloanserae, "fowl");
+		mapping.put(EnumBird.Aequorlithornithes, "waterbird");
+		mapping.put(EnumBird.Stork, "stork");
+		mapping.put(EnumBird.Raptor, "birdOfPrey");
 		mapping.put(EnumBird.Accipitriformes, "hawk");
-		mapping.put(EnumBird.Falconiformes, "falcon");
 		mapping.put(EnumBird.Strigiformes, "owl");
-
-	}	
+		mapping.put(EnumBird.Falconiformes, "falcon");
+		mapping.put(EnumBird.Coraciimorphae, "CORACIIMORPHAE");
+		mapping.put(EnumBird.Columbaves, "COLUMBAVES");
+		mapping.put(EnumBird.Otidimorphae, "bustard");
+		mapping.put(EnumBird.Columbimorphae, "pigeon");
+		mapping.put(EnumBird.Passeriformes, "perchingBird");
+		mapping.put(EnumBird.Suboscines, "SUBOSCINES");
+		mapping.put(EnumBird.Oscines, "songbird");
+		mapping.put(EnumBird.Gruiformes, "crane");
+		mapping.put(EnumBird.Psittaciformes, "parrot");
+	}
 }

@@ -26,6 +26,7 @@ import org.socialworld.attributes.PropertyName;
 import org.socialworld.conversation.Lexem;
 import org.socialworld.conversation.Relation;
 import org.socialworld.objects.GroupingOfSimulationObjects;
+import org.socialworld.objects.grouping.GroupingNumber;
 
 /**
  * The class KnowledgeItemList holds the knowledge items (facts) of one knowledge element,
@@ -653,7 +654,7 @@ final class KnowledgeItemList  {
 		Lexem lexem = null;
 		Lexem noObject = null;
 		
-		int sogn  = GroupingOfSimulationObjects.getGroupNumber(part);
+		int sogn  = GroupingNumber.getGroupNumber(part);
 		
 		if (sogn >= 0) {
 			

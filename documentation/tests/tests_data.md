@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): pools and tables, and the Data Creation Tool that fills them.
 
-**55 test classes, 336 tests.**
+**57 test classes, 348 tests.**
 
 ## Overview
 
@@ -16,6 +16,7 @@ Part of the [test overview](TESTS.md): pools and tables, and the Data Creation T
 | Data | `MassAssignmentTest` | 5 | the mass and volume of a new instance: the same per objectID in every run, within the spread and evenly spread, at least 1 g, volume from shares and densities, shares read from the set | – |
 | Data | `AppearanceCatalogTest` | 4 | appearance.csv: exactly one line for every material but nothing, values of the file read, nothing for a feature that does not apply, mistakes named | – |
 | Data | `SurfaceCatalogTest` | 5 | surface.csv: read without problems, Human with skin and hair, beer and wine are water, every item key has a composition, the three kinds of keys, mistakes named | – |
+| Data | `DietCatalogTest` | 6 | diet.csv and the kinds of food: every being with `IFeeding` has a diet, every food a kind, `IFeeding.eats` follows the diet, mistakes named, the rows of swcat_diet give the same diets | – |
 | Data | `MassCatalogTest` | 5 | mass.csv: every concrete item class, every body build and every start animal has its mass, the same keys as composition.csv, the masses of the old code taken over, mass and spread read, mistakes named | – |
 | Data | `CompositionVariantsTest` | 5 | five variants per class: add up to 100, within the spread, alternatives take turns, the same catalog gives the same sets | – |
 | Data | `MaterialImageRowsTest` | 3 | the rows of swknldg_materialimage from the images of a being: encounters under the criterion material, one row per count, decimal point (M11 N6) | – |
@@ -63,6 +64,7 @@ Part of the [test overview](TESTS.md): pools and tables, and the Data Creation T
 | DCT | `AttributeMatrixCellTest` | 6 | text of a matrix cell | – |
 | DCT | `AttributeMatrixTargetsTest` | 8 | target values of a matrix | partly: no database or empty table |
 | DCT | `TablePoolAttributeDataReaderTest` | 5 | reading the real attribute tables | no database or empty table |
+| DCT | `AnimalHierarchyGeneratorTest` | 6 | the animal hierarchy (`animal_hierarchy.json`) and the Java files generated from it | – |
 
 ---
 
@@ -400,6 +402,24 @@ The surfaces of the objects (appearance and features concept A7, A7a, build plan
 | `linesWithAMistake_areLeftOut_andNamed` | missing recipe, unknown class (also before `/`), unknown material after `/`, `Human.wiry` (only `Human` stands for the humans), shares not adding up to 100, a key twice: 7 problems, only `Bucket` stays |
 
 - **Needs:** no database.
+
+### `DietCatalogTest`
+
+`src/test/java/org/socialworld/datasource/createObjects/DietCatalogTest.java`
+
+Animal plan E1 to E4 (2026-12-21): every eatable thing has a `FoodKind` (`IEatable.getFoodKind()`: the food groups and the herb; processed food by its main part). `DietCatalog` reads diet.csv (`<class>;<kind>:<share>,...`, shares 1 .. 100, together 100); a being takes the line of its class or of the nearest class above it (Husky → Dog). `IFeeding.eats` (mammals and birds, so also humans): eatable and its kind in the diet; without a diet every eatable thing counts. The simulation reads swcat_diet (`Kataloge in DB`).
+
+| Test | Checks |
+|---|---|
+| `theFile_hasNoProblems_andALineForHumans` | diet.csv reads without problems and has a line `Human` |
+| `everyBeingWithIFeeding_hasADiet` | human, husky, chihuahua, stork and ostrich carry `IFeeding` and have a diet; the husky that of `Dog` |
+| `everyFood_hasAKind` | every concrete class of `EnumFood` has a kind; apple fruit, turnip roots, sausage meat, dried fish fish, bread seeds, cheese milk, honey nectar, herb leaves |
+| `theDiets_decideWhatIsEaten` | the dog eats sausage, not apples; the ostrich apples, not sausage; the stork dried fish; humans bread, apples, sausage, cheese, honey, turnip; without a diet everything eatable; a stork is never food |
+| `mistakesInTheFile_areNamed_andTheLineIsLeftOut` | shares not adding up to 100, an unknown kind, an unknown class, a share above 100, a class twice, a wrong separator: 6 problems, only the first ostrich stays |
+| `theRows_giveTheSameDiets` | the rows of swcat_diet give the same diets back; no rows give "swcat_diet is empty"; an unknown kind index is named |
+
+- **Needs:** no database.
+- **Not checked:** the abort of `eat` and `eatUp` with a real diet in a run.
 
 ### `MassCatalogTest`
 
@@ -952,6 +972,24 @@ The two sources of the generated event influence rules: `event_situations.csv` (
 | Mapping | all combinations and only known matrices |
 
 - **Needs:** MariaDB with data, only read. Without a database or with an empty table all five tests are skipped, errors caused by the data let them fail.
+
+### `AnimalHierarchyGeneratorTest`
+
+`src/test/java/org/socialworld/tools/animals/AnimalHierarchyGeneratorTest.java`
+
+Animal plan C5 (2026-12-21): `AnimalHierarchyGenerator` (DCT, button "Tier-Hierarchie erzeugen") writes the Java files of the animals from `animal_hierarchy.json`: `SognMammal`, `SognBird`, `SognFish`, `EnumMammal`, `EnumBird`, the mappings to the lower value and to the word, `AnimalLevelWords`. One line of the data per group, order or species; the numbers are computed.
+
+| Test | Checks |
+|---|---|
+| `theData_haveNoProblems` | `AnimalHierarchy.check()` finds nothing in the real data (mammals, birds, fish) |
+| `praefixAndHigherValue_matchGroupingPraefix` | praefix and higher value of each family are those of `GroupingPraefix` and fit together |
+| `theFilesInTheTree_areGenerated` | the 10 files in `src/main/java` are exactly what the generator makes of the data; a change by hand or a forgotten generation fails, with the first different line |
+| `everyClassOfTheData_exists` | the 24 classes of the data exist and are simulation objects |
+| `theNumbers_areComputed` | lower value of the chihuahua, "all dogs", "all primates", "all mammals"; the binary form |
+| `theCheck_findsWrongData` | the check finds a level without the level above, a species without a class, a level twice, a level without class with neither word nor technical, a word in the wrong style, a field out of range |
+
+- **Note:** before the first generation a temporary probe compared all 145 values (constants, enum values with class names, mapping entries, level words) before and after: no difference. The probe is not kept.
+- **Assumes:** the tests run in the project folder (Gradle), so `src/main/java` is found.
 
 ---
 

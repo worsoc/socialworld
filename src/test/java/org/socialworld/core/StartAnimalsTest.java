@@ -21,6 +21,10 @@ package org.socialworld.core;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
+import org.socialworld.datasource.createObjects.DietCatalog;
+import org.socialworld.objects.SimulationObject;
+import org.socialworld.objects.concrete.animals.IFeeding;
+import org.socialworld.objects.properties.IEatable;
 import org.socialworld.datasource.createObjects.CompositionCatalog;
 import org.socialworld.datasource.createObjects.MassCatalog;
 import org.socialworld.datasource.createObjects.PaletteCatalog;
@@ -62,6 +66,21 @@ public class StartAnimalsTest {
 			assertThat(mass.get(simple)).as("mass " + simple).isNotNull();
 			assertThat(surface.get(simple)).as("surface " + simple).isNotEmpty();
 			assertThat(palette.get(simple)).as("palette " + simple).isNotEmpty();
+		}
+	}
+
+	// animal plan E5 (2026-12-21): each kind has its food in the mouth; the dogs and the stork eat theirs, the ostrich
+	// does not eat sausage, so a run shows the diets
+	@Test
+	void everyKind_hasStartFood_thatShowsItsDiet() throws Exception {
+		assertThat(StartCreation.START_FOOD).hasSameSizeAs(StartCreation.START_ANIMALS);
+		DietCatalog diets = DietCatalog.fromFile();
+		boolean[] eaten = { true, true, true, false };
+		for (int kind = 0; kind < StartCreation.START_ANIMALS.length; kind++) {
+			Object food = Class.forName(StartCreation.START_FOOD[kind]).getDeclaredConstructor().newInstance();
+			assertThat(food).isInstanceOf(IEatable.class);
+			Class<?> animal = Class.forName(StartCreation.START_ANIMALS[kind]);
+			assertThat(IFeeding.eats(diets.dietOf(animal), (SimulationObject) food)).as(animal.getSimpleName()).isEqualTo(eaten[kind]);
 		}
 	}
 }

@@ -19,7 +19,9 @@
 package org.socialworld.objects.concrete.eatable;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.socialworld.objects.GroupingOfSimulationObjects.*;
+import static org.socialworld.objects.grouping.GroupingNumber.*;
+import static org.socialworld.objects.grouping.SognFood.*;
+import static org.socialworld.objects.grouping.SognLiquid.*;
 
 import java.util.HashSet;
 import java.util.LinkedHashMap;

@@ -16,13 +16,16 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://gnu.org>.
  */
-package org.socialworld.objects.concrete.animals.birds.galloanserae;
+package org.socialworld.objects.concrete.animals.birds;
 
-
-import org.socialworld.objects.concrete.animals.birds.Galloanserae;
+import org.socialworld.objects.concrete.animals.Bird;
 import org.socialworld.objects.enums.EnumBird;
 
-public abstract class Gruiformes extends Galloanserae {
+/**
+ * A group of birds of its own (animal plan phase D, 2026-12-21); until then an order below
+ * Galloanserae (3/1), now group 9, as bird_concept.md proposes.
+ */
+public abstract class Gruiformes extends Bird {
 
 ///////////////////////////////////////////////////////////////////////////////////////////
 /////////////////////////    creating instance for simulation    //////////////////////////
@@ -32,7 +35,5 @@ public abstract class Gruiformes extends Galloanserae {
 		super();
 		belongsTo = EnumBird.Gruiformes;
 	}
-		
-
 
 }
