@@ -27,6 +27,7 @@ import org.socialworld.core.IAccessToken;
 import org.socialworld.core.IEventParam;
 import org.socialworld.knowledge.Acquaintance;
 import org.socialworld.knowledge.IAnswer;
+import org.socialworld.objects.concrete.animals.ISocial;
 import org.socialworld.objects.concrete.animals.ISpeaking;
 import org.socialworld.objects.concrete.animals.Mammal;
 import org.socialworld.objects.enums.EnumMammal;
@@ -45,7 +46,7 @@ import org.socialworld.tools.StringTupel;
  * @author Mathias Sikos
  */
 @ModifiedByDeveloper
-public abstract class Humanoid extends Mammal implements ISpeaking {
+public abstract class Humanoid extends Mammal implements ISpeaking, ISocial {
 
 	private StateHumanoid state;
 
@@ -129,6 +130,8 @@ public abstract class Humanoid extends Mammal implements ISpeaking {
 	protected List<State> createAddOnStates() {
 		List<State> result = super.createAddOnStates();
 		result.add(getInitState(StateTalk.class.getName()));
+		// ISocial (animal plan H3, 2026-12-22): the acquaintances are in the add-on state StateAcquaintance
+		result.add(getInitState(StateAcquaintance.class.getName()));
 		return result;
 	}
 
@@ -150,7 +153,7 @@ public abstract class Humanoid extends Mammal implements ISpeaking {
 /////////////////////////////    KNOWLEDGE  ///////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////////////////
 
-	final public Acquaintance getAcquaintance(Humanoid partner) {
+	final public Acquaintance getAcquaintance(ISocial partner) {
 		return this.state.getAcquaintance(partner);
 	}
 

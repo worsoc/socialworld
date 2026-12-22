@@ -38,11 +38,10 @@ import org.socialworld.knowledge.Acquaintance;
 import org.socialworld.knowledge.IAnswer;
 import org.socialworld.knowledge.KnowledgeSource;
 import org.socialworld.knowledge.KnowledgeSource_Type;
-import org.socialworld.objects.Humanoid;
 import org.socialworld.objects.SimulationObject;
-import org.socialworld.objects.StateHumanoid;
 import org.socialworld.objects.StateAnimal;
 import org.socialworld.objects.access.HiddenAnimal;
+import org.socialworld.objects.concrete.animals.ISocial;
 import org.socialworld.objects.concrete.animals.ISpeaking;
 
 /**
@@ -319,9 +318,9 @@ public class TalkCalculator  extends SocialWorldThread {
 			// But it is ignored for talk calculation.
 			
 			Acquaintance acquaintance;
-			// the acquaintance is kept by the humanoids only (until H3, StateAcquaintance / ISocial)
-			if (stateSpeaker instanceof StateHumanoid && partner instanceof Humanoid)
-				acquaintance = ((StateHumanoid) stateSpeaker).getAcquaintance((Humanoid) partner);
+			// only a social being knows its partner personally (StateAcquaintance / ISocial, animal plan H3); else null
+			if (partner instanceof ISocial)
+				acquaintance = stateSpeaker.getAcquaintance((ISocial) partner);
 			else
 				acquaintance = null;
 

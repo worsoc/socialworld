@@ -191,6 +191,9 @@ public enum PropertyName {
 	stateTalk(1110000),
 	stateTalk_talks(1110001),
 	stateTalk_lastSaidSentence(1110002),
+
+	// animal plan H3 (2026-12-22): the acquaintances of a being that knows others (ISocial)
+	stateAcquaintance(1111000),
 	
 	
 	event_position(2001001),

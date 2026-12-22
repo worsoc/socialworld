@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.Map;
 import org.socialworld.conversation.Talk;
 import org.socialworld.conversation.Talk_SentenceType;
+import org.socialworld.knowledge.Acquaintance;
 import org.socialworld.knowledge.IAnswer;
 import org.socialworld.knowledge.KnowledgeSource;
 import org.socialworld.objects.concrete.animals.ISpeaking;
@@ -76,6 +77,12 @@ public class HiddenAnimal extends HiddenSimulationObject {
 
 	public int setLastSaidSentence(String sentence) {
 		return wa.setLastSaidSentence(sentence, this);
+	}
+
+	// acquaintance (animal plan H3, 2026-12-22): from HiddenHumanoid; written into StateAcquaintance, if the animal is social
+
+	public int addAcquaintance(Acquaintance acquaintance) {
+		return wa.addAcquaintance(acquaintance, this);
 	}
 	
 	public int setInventory(Inventory inventory) {

@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.Map;
 import org.socialworld.conversation.Talk;
 import org.socialworld.conversation.Talk_SentenceType;
+import org.socialworld.knowledge.Acquaintance;
 import org.socialworld.knowledge.IAnswer;
 import org.socialworld.knowledge.KnowledgeSource;
 import org.socialworld.objects.concrete.animals.ISpeaking;
@@ -100,6 +101,20 @@ public class WriteAccessToAnimal extends WriteAccessToSimulationObject {
 		if (checkCaller(caller)) 
 			if	(checkAccessToPropertyGranted(caller, GrantedAccessToProperty.factsFromSentence)) {
 				animalState.addFactsFromSentence(sentence, source, this);
+				return WRITE_ACCESS_RETURNS_SUCCESS;
+			}
+			else
+				return WRITE_ACCESS_RETURNS_NO_GRANT_FOR_PROPERTY;
+		else
+			return WRITE_ACCESS_RETURNS_INVALID_CALLER;
+	}
+
+	// acquaintance (animal plan H3, 2026-12-22): from WriteAccessToHumanoid; written into StateAcquaintance, if the animal is social
+
+	public int addAcquaintance(Acquaintance acquaintance, HiddenSimulationObject caller) {
+		if (checkCaller(caller)) 
+			if	(checkAccessToPropertyGranted(caller, GrantedAccessToProperty.acquaintance)) {
+				animalState.addAcquaintance(acquaintance, this);
 				return WRITE_ACCESS_RETURNS_SUCCESS;
 			}
 			else

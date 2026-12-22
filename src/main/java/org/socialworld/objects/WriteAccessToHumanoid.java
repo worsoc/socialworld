@@ -23,7 +23,6 @@
 package org.socialworld.objects;
 
 
-import org.socialworld.knowledge.Acquaintance;
 import org.socialworld.knowledge.KnowledgeElement;
 import org.socialworld.objects.access.GrantedAccessToProperty;
 import org.socialworld.objects.access.HiddenHumanoid;
@@ -41,7 +40,7 @@ public class WriteAccessToHumanoid extends WriteAccessToAnimal {
 	}
 
 	// the talk (setTalks, addSentence, addAnswer, addFactsFromSentence, setLastSaidSentence) is written via
-	// WriteAccessToAnimal into StateTalk since animal plan H2 (2026-12-22)
+	// WriteAccessToAnimal into StateTalk since animal plan H2, the acquaintance into StateAcquaintance since H3 (2026-12-22)
 
 	public HiddenHumanoid getMeHidden(GrantedAccessToProperty properties[]) {
 		return new HiddenHumanoid(this, properties);
@@ -65,17 +64,6 @@ public class WriteAccessToHumanoid extends WriteAccessToAnimal {
 			return WRITE_ACCESS_RETURNS_INVALID_CALLER;
 	}
 
-	public int addAcquaintance(Acquaintance acquaintance, HiddenSimulationObject caller) {
-		if (checkCaller(caller)) 
-			if	(checkAccessToPropertyGranted(caller, GrantedAccessToProperty.acquaintance)) {
-				humanoidState.addAcquaintance(acquaintance, this);
-				return WRITE_ACCESS_RETURNS_SUCCESS;
-			}
-			else
-				return WRITE_ACCESS_RETURNS_NO_GRANT_FOR_PROPERTY;
-		else
-			return WRITE_ACCESS_RETURNS_INVALID_CALLER;
-	}
 
 	
 

@@ -192,6 +192,10 @@ public abstract class Animal extends SimulationObject implements ISeer {
 		else if (stateClassName.equals(StateTalk.class.getName())) {
 			return new StateTalk(this);
 		}
+		// a being that knows others personally (ISocial, animal plan H3, 2026-12-22); attached by the social class
+		else if (stateClassName.equals(StateAcquaintance.class.getName())) {
+			return new StateAcquaintance(this);
+		}
 
 		return State.getObjectNothing();
 	}

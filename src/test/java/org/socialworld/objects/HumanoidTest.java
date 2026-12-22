@@ -24,6 +24,7 @@ import java.lang.reflect.Modifier;
 
 import org.junit.jupiter.api.Test;
 import org.socialworld.conversation.Talk_SentenceType;
+import org.socialworld.objects.concrete.animals.ISocial;
 import org.socialworld.objects.concrete.animals.ISpeaking;
 import org.socialworld.objects.concrete.animals.Mammal;
 import org.socialworld.objects.concrete.animals.Primate;
@@ -34,6 +35,8 @@ import org.socialworld.objects.concrete.animals.Primate;
  * every humanoid is of the object type humanoid (called human until H1).
  * Animal plan H2 (2026-12-22): every humanoid speaks (ISpeaking) and carries the add-on state StateTalk; the talks
  * left StateHumanoid.
+ * Animal plan H3 (2026-12-22): every humanoid is social (ISocial) and carries the add-on state StateAcquaintance; the
+ * acquaintances left StateHumanoid.
  */
 class HumanoidTest {
 
@@ -50,7 +53,8 @@ class HumanoidTest {
 	void talkAndAcquaintance_areThoseOfTheHumanoid_notOfTheHuman() throws Exception {
 		// since H2 the partner is any being that speaks
 		assertThat(Humanoid.class.getDeclaredMethod("getSentence", ISpeaking.class, Talk_SentenceType.class)).isNotNull();
-		assertThat(Humanoid.class.getDeclaredMethod("getAcquaintance", Humanoid.class)).isNotNull();
+		// since H3 the partner of an acquaintance is any social being
+		assertThat(Humanoid.class.getDeclaredMethod("getAcquaintance", ISocial.class)).isNotNull();
 		assertThat(Human.class.getDeclaredMethods()).noneMatch(m -> m.getName().equals("getSentence"));
 		assertThat(StateHumanoid.class.getSuperclass()).isEqualTo(StateAnimal.class);
 	}
@@ -65,7 +69,14 @@ class HumanoidTest {
 		assertThat(ISpeaking.class.isAssignableFrom(Humanoid.class)).isTrue();
 		assertThat(StateHumanoid.class.getDeclaredFields()).noneMatch(f -> f.getName().equals("talks") || f.getName().equals("lastSaidSentence"));
 		assertThat(StateHumanoid.class.getDeclaredMethods()).noneMatch(m -> m.getName().equals("findSentence") || m.getName().equals("addSentence"));
-		assertThat(StateHumanoid.class.getDeclaredMethods()).anyMatch(m -> m.getName().equals("getAcquaintance"));
+	}
+
+	@Test
+	void everyHumanoid_isSocial_andTheAcquaintancesAreNoLongerInStateHumanoid() {
+		assertThat(ISocial.class.isAssignableFrom(Humanoid.class)).isTrue();
+		assertThat(StateHumanoid.class.getDeclaredFields()).noneMatch(f -> f.getName().equals("acquaintance"));
+		assertThat(StateHumanoid.class.getDeclaredMethods()).noneMatch(m -> m.getName().equals("getAcquaintance") || m.getName().equals("addAcquaintance"));
+		assertThat(new Human().getInitState(StateAcquaintance.class.getName())).isInstanceOf(StateAcquaintance.class);
 	}
 
 	@Test

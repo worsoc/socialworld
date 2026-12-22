@@ -23,12 +23,12 @@
 package org.socialworld.objects.access;
 
 
-import org.socialworld.knowledge.Acquaintance;
 import org.socialworld.knowledge.KnowledgeElement;
 import org.socialworld.objects.WriteAccessToHumanoid;
 
 /**
- * The talk is written via HiddenAnimal into StateTalk since animal plan H2 (2026-12-22).
+ * The talk is written via HiddenAnimal into StateTalk since animal plan H2, the acquaintance into StateAcquaintance
+ * since H3 (2026-12-22).
  *
  * @author Mathias Sikos
  *
@@ -50,9 +50,6 @@ public class HiddenHumanoid extends HiddenAnimal {
 		return wa.addKnowledgeElement(knowledgeElement, this);
 	}
 
-	public int addAcquaintance(Acquaintance acquaintance) {
-		return wa.addAcquaintance(acquaintance, this);
-	}
 	
 	
 

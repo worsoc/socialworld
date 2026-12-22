@@ -23,23 +23,21 @@
 package org.socialworld.objects;
 
 
-import org.socialworld.knowledge.Acquaintance;
-import org.socialworld.knowledge.AcquaintancePool;
 import org.socialworld.objects.properties.IWeapon;
 import org.socialworld.tools.Generation;
 import org.socialworld.tools.StringTupel;
 
 /**
  * The main state of the humanoids (animal plan H1, 2026-12-22, renamed from StateHuman): the human-like beings
- * that speak (human, elf, dwarf ...), NOT the great apes. Holds the acquaintances; the talks are in the add-on
- * state StateTalk since animal plan H2 (2026-12-22), attached because Humanoid is ISpeaking.
+ * that speak (human, elf, dwarf ...), NOT the great apes. Its own content moved into add-on states: the talks into
+ * StateTalk (animal plan H2, Humanoid is ISpeaking), the acquaintances into StateAcquaintance (H3, Humanoid is
+ * ISocial), both 2026-12-22. It stays as the main state of the humanoids.
  *
  * @author Mathias Sikos
  *
  */
 public class StateHumanoid extends StateAnimal {
 
-	private AcquaintancePool acquaintance;
 	
 	
 	
@@ -75,29 +73,12 @@ public class StateHumanoid extends StateAnimal {
 	public StateHumanoid() {
 		super();
 		
-		acquaintance = new AcquaintancePool();
 		
 
 	}
 
 	
 	
-
-///////////////////////////////////////////////////////////////////////////////////////////
-/////////////////////////////    KNOWLEDGE  ///////////////////////////////////////////////
-///////////////////////////////////////////////////////////////////////////////////////////
-	
-
-
-	final void addAcquaintance(Acquaintance acquaintance, WriteAccessToHumanoid guard) {
-		if (checkGuard(guard)) {
-			this.acquaintance.addAcquaintance(acquaintance);
-		}
-	}
-
-	final public Acquaintance getAcquaintance(Humanoid partner) {
-		return new Acquaintance(this.acquaintance.getAcquaintance(partner));
-	}
 
 ///////////////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////    INVENTORY  ///////////////////////////////////////////////

@@ -21,7 +21,7 @@
 *
 */
 package org.socialworld.knowledge;
-import org.socialworld.objects.Humanoid;
+import org.socialworld.objects.concrete.animals.ISocial;
 
 public class AcquaintancePool {
 	final int MAXIMUM_ACQUAINTANCE_POOL_CAPACITY = 100;
@@ -53,11 +53,12 @@ public class AcquaintancePool {
 		
 	}
 
-	public Acquaintance getAcquaintance(Humanoid humanoid) {
+	/** @return the acquaintance with the partner, null if unknown (empty places are skipped, 2026-12-22: before an exception) */
+	public Acquaintance getAcquaintance(ISocial partner) {
 		int index;
 		
 		for (index = 0; index < MAXIMUM_ACQUAINTANCE_POOL_CAPACITY; index++ ) {
-			if (acquaintanceList[index].isAcquaintanceOfHumanoid(humanoid)) {
+			if (acquaintanceList[index] != null && acquaintanceList[index].isAcquaintanceOf(partner)) {
 				accessCount[index]++;
 				if (accessCount[index] > maxAccessCount) {
 					maxAccessCount = accessCount[index];
@@ -90,7 +91,8 @@ public class AcquaintancePool {
 		// find empty or invalid entry
 		for (int i = 0; i < MAXIMUM_ACQUAINTANCE_POOL_CAPACITY;i++) {
 			acquaintance = acquaintanceList[i];
-			if ((acquaintance == null) | (!acquaintance.isValid()) ) return i;
+			// || not |: an empty place must not be asked isValid() (2026-12-22: before, the first add threw)
+			if ((acquaintance == null) || (!acquaintance.isValid()) ) return i;
 		}
 		
 		

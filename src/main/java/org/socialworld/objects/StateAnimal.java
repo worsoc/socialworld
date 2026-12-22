@@ -51,7 +51,9 @@ import org.socialworld.knowledge.LastPerceivedObjects;
 import org.socialworld.knowledge.MaterialImages;
 import org.socialworld.objects.access.GrantedAccessToProperty;
 import org.socialworld.objects.access.HiddenAnimal;
+import org.socialworld.objects.concrete.animals.ISocial;
 import org.socialworld.objects.concrete.animals.ISpeaking;
+import org.socialworld.knowledge.Acquaintance;
 import org.socialworld.conversation.Talk;
 import org.socialworld.conversation.Talk_SentenceType;
 import org.socialworld.knowledge.IAnswer;
@@ -259,6 +261,27 @@ public class StateAnimal extends StateSimulationObject {
 	final String getLastSaidSentence() {
 		StateTalk stateTalk = getStateTalk();
 		return (stateTalk == null) ? null : stateTalk.getLastSaidSentence();
+	}
+
+///////////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////    ACQUAINTANCE (animal plan H3)  ///////////////////////////
+///////////////////////////////////////////////////////////////////////////////////////////
+
+	/** @return the add-on state of the acquaintances, null if the animal knows nobody personally (no ISocial) */
+	private StateAcquaintance getStateAcquaintance() {
+		State stateAddOn = getStateAddOn(PropertyName.stateAcquaintance);
+		return (stateAddOn instanceof StateAcquaintance) ? (StateAcquaintance) stateAddOn : null;
+	}
+
+	final void addAcquaintance(Acquaintance acquaintance, WriteAccessToAnimal guard) {
+		StateAcquaintance stateAcquaintance = getStateAcquaintance();
+		if (checkGuard(guard) && stateAcquaintance != null) stateAcquaintance.addAcquaintance(acquaintance);
+	}
+
+	/** @return a copy of the acquaintance with the partner; null if unknown or if the animal is not social (from StateHumanoid, H3) */
+	final public Acquaintance getAcquaintance(ISocial partner) {
+		StateAcquaintance stateAcquaintance = getStateAcquaintance();
+		return (stateAcquaintance == null) ? null : stateAcquaintance.getAcquaintance(partner);
 	}
 
 	/** the facts of a heard sentence go into the knowledge, which every animal has (from StateHumanoid, H2) */
