@@ -38,8 +38,9 @@ import org.socialworld.objects.Animal;
 public class StartAnimalsTest {
 
 	@Test
-	void fiveOfEachOfTheFourKinds() {
-		assertThat(StartCreation.START_ANIMALS).hasSize(4);
+	void fiveOfEachOfTheFiveKinds() {
+		// the chicken since animal plan E2.5 (2026-12-22)
+		assertThat(StartCreation.START_ANIMALS).hasSize(5);
 		assertThat(StartCreation.ANIMALS_PER_KIND).isEqualTo(5);
 	}
 
@@ -70,12 +71,12 @@ public class StartAnimalsTest {
 	}
 
 	// animal plan E5 (2026-12-21): each kind has its food in the mouth; the dogs and the stork eat theirs, the ostrich
-	// does not eat sausage, so a run shows the diets
+	// does not eat sausage, so a run shows the diets; the chicken (E2.5) eats its bread
 	@Test
 	void everyKind_hasStartFood_thatShowsItsDiet() throws Exception {
 		assertThat(StartCreation.START_FOOD).hasSameSizeAs(StartCreation.START_ANIMALS);
 		DietCatalog diets = DietCatalog.fromFile();
-		boolean[] eaten = { true, true, true, false };
+		boolean[] eaten = { true, true, true, false, true };
 		for (int kind = 0; kind < StartCreation.START_ANIMALS.length; kind++) {
 			Object food = Class.forName(StartCreation.START_FOOD[kind]).getDeclaredConstructor().newInstance();
 			assertThat(food).isInstanceOf(IEatable.class);

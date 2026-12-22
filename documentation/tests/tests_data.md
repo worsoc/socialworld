@@ -450,7 +450,7 @@ The typical mass of the item classes and of the humans by body build (mass conce
 | Test | Checks |
 |---|---|
 | `theCatalog_isReadWithoutProblems` | mass.csv has no line with a mistake |
-| `everyConcreteItemClass_andEveryBodyBuild_hasItsMass_andTheCatalogNoOther` | exactly the concrete item classes (`ConcreteItemClasses`), one `Human.<build>` per `BodyBuild` and the four start animals; the same keys as `CompositionCatalog` |
+| `everyConcreteItemClass_andEveryBodyBuild_hasItsMass_andTheCatalogNoOther` | exactly the concrete item classes (`ConcreteItemClasses`), one `Human.<build>` per `BodyBuild` and the five start animals (chicken since E2.5); the same keys as `CompositionCatalog` |
 | `theOldMasses_areTakenOver` | hammer 800 g, axe 1800, knife 150, stone 500, shield 4000 as in the old code; apple and banana 150 (before 20 and 15 g, too light for a whole piece) |
 | `massAndSpread_areRead` | comments and empty lines are skipped, blanks around the fields too; `Hammer; 800 ;10` gives 800 g and 10 %; spread 0 is allowed; an unknown class gives `null` |
 | `linesWithAMistake_areLeftOut_andNamed` | unknown class, missing field, no whole number, mass 0, spread 51, a class twice, unknown body build `Human.giant`: 7 problems, only `Oar` and `Human.wiry` stay |
@@ -503,7 +503,7 @@ What the button "Material-Sets aus Katalog" of the PropertySetCreationTool write
 | `everySet_addsUpTo100_withLfdNrFrom1_andKnownMaterials` | lfd_nr counts from 1 per set, every material is known, every set adds up to 100 |
 | `everyClass_isCoupledToFiveSetsOfItsOwn` | every class of the catalog has 5 sets, no set belongs to two variants, variants 0 .. 4 |
 | `theFirstClassOfTheFile_isTheBeret_withItsFirstVariantInSet100` | the order of the file: Beret variant 0 is set 100, wool first |
-| `theHumans_comeAfterAllItems_theAnimalsAfterTheHumans` | the 25 sets of the humans come after all item sets, starting with `Human.gaunt`, and the 20 sets of the four start animals after them, starting with `Husky` (animal plan B1, 2026-12-21), so the earlier sets keep their IDs |
+| `theHumans_comeAfterAllItems_theAnimalsAfterTheHumans` | the 25 sets of the humans come after all item sets, starting with `Human.gaunt`, and the 25 sets of the five start animals (chicken since E2.5) after them, starting with `Husky` (animal plan B1, 2026-12-21), so the earlier sets keep their IDs |
 | `everyNameOfThePlan_isAcceptedBySwkindMaterialset` | `TableKindMaterialSet.isValidClassName` accepts every name of the plan, also `Human.<build>` with its dot (until 2026-11-25 the humans were left out without a word); a name with a quote and `null` are refused |
 
 - **Not checked:** the writing itself (it needs the database, and tests do not write into it).

@@ -37,7 +37,7 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Core | `StartCatalogsTest` | 4 | the catalog tables a start needs (creating all nine swcat_, loading swcat_appearance, swcat_interpretation, swcat_eventsenses, swcat_diet, swcat_predation) and the refusal line for an empty or unreadable one | – |
 | Core | `RunningSavingTest` | 4 | saving the running world: the objects are collected and saved while the threads stand at the gate, then they go on; a thread that does not stop means nothing is saved; a failing step and an exception are reported, and the threads go on | – |
 | Core | `SocialWorldThreadPauseTest` | 4 | the gate of the pause: `pauseAll` stops every loop at its gate, `resumeAll` lets them go on; a thread that does not come to the gate lets the pause fail and the others go on; a stopped thread is not waited for; a thread of the simulation cannot pause all | – |
-| Core | `StartAnimalsTest` | 4 | the animals of a new world: five of each of four kinds, every kind an animal class with its lines in composition, mass, surface and palette; its start food shows its diet | – |
+| Core | `StartAnimalsTest` | 4 | the animals of a new world: five of each of five kinds (chicken since E2.5), every kind an animal class with its lines in composition, mass, surface and palette; its start food shows its diet | – |
 | Core | `ObjectMasterIdRangeTest` | 11 | every type keeps to its band of 10000 IDs; beyond it the simulation stops; the perception jumps from band to band; the highest given ID counts only types with objects | – |
 | Actions | `InventoryMouthTest` | 1 | the inventory gives the item in the mouth as property (eating, drinking) | – |
 | Actions | `InventoryPlacesTest` | 13 | the places of the inventory: empty places give NoSimulationObject, what fits where (IWearable, mouth, ICarryable with its size), dress and overgarment places, old setters; `holds` | no database (the test with sides) |
@@ -509,10 +509,10 @@ Animal plan B3 (2026-12-21): `StartCreation` creates the animals of a new world 
 
 | Test | Checks |
 |---|---|
-| `fiveOfEachOfTheFourKinds` | four kinds, five of each |
+| `fiveOfEachOfTheFiveKinds` | five kinds (since animal plan E2.5, 2026-12-22 the chicken), five of each |
 | `everyKind_isAnAnimalClass` | every class name is a subclass of `Animal` |
 | `everyKind_hasItsLinesInTheFourCatalogs` | composition.csv, mass.csv, surface.csv and palette.csv read without problems and have a line for every kind |
-| `everyKind_hasStartFood_thatShowsItsDiet` | animal plan E5 (2026-12-21): `START_FOOD` has one eatable class per kind; by diet.csv the husky eats sausage, the chihuahua ham, the stork dried fish, the ostrich does not eat sausage |
+| `everyKind_hasStartFood_thatShowsItsDiet` | animal plan E5 (2026-12-21): `START_FOOD` has one eatable class per kind; by diet.csv the husky eats sausage, the chihuahua ham, the stork dried fish, the ostrich does not eat sausage, the chicken eats bread (E2.5) |
 
 - **Not checked:** the creation itself (it needs the database and the start of the simulation).
 - **Needs:** no database.

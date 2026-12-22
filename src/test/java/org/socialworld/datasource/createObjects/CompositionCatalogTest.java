@@ -74,7 +74,8 @@ class CompositionCatalogTest {
 		assertThat(catalog.get("Husky").get(0).parts.stream().map(part -> part.material)).contains(Material.fur);
 	}
 
-	static final List<String> START_ANIMALS = Arrays.asList("Husky", "Chihuahua", "Stork", "Ostrich");
+	// Chicken since animal plan E2.5 (2026-12-22)
+	static final List<String> START_ANIMALS = Arrays.asList("Husky", "Chihuahua", "Stork", "Ostrich", "Chicken");
 
 	// body build concept B2 (2026-11-25): the humans are in the catalog as Human.<build>
 	@Test

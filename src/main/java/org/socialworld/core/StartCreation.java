@@ -87,7 +87,9 @@ final class StartCreation {
 		"org.socialworld.objects.concrete.animals.mammals.Husky",
 		"org.socialworld.objects.concrete.animals.mammals.Chihuahua",
 		"org.socialworld.objects.concrete.animals.birds.aequorlithornithes.Stork",
-		"org.socialworld.objects.concrete.animals.birds.palaeognathae.Ostrich"
+		"org.socialworld.objects.concrete.animals.birds.palaeognathae.Ostrich",
+		// animal plan E2.5 (2026-12-22): the prey of the dogs
+		"org.socialworld.objects.concrete.animals.birds.galloanserae.Chicken"
 	};
 	static final int ANIMALS_PER_KIND = 5;
 
@@ -100,7 +102,9 @@ final class StartCreation {
 		"org.socialworld.objects.concrete.eatable.meat.Sausage",
 		"org.socialworld.objects.concrete.eatable.meat.Ham",
 		"org.socialworld.objects.concrete.eatable.fish.DriedFish",
-		"org.socialworld.objects.concrete.eatable.meat.Sausage"
+		"org.socialworld.objects.concrete.eatable.meat.Sausage",
+		// the chicken eats bread (seeds)
+		"org.socialworld.objects.concrete.eatable.bakery.Bread"
 	};
 
 	private final ObjectMaster objectMaster;
