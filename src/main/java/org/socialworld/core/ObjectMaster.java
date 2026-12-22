@@ -548,6 +548,16 @@ public class ObjectMaster {
 	}
 
 	/**
+	 * The method returns the list of animals; the humanoids are not in it, they are in getHumanoids
+	 * (read by the animal window of the dashboard, animal plan B4b)
+	 * 
+	 * @return
+	 */
+	public ListenedMap<Animal> getAnimals() {
+		return this.animals;
+	}
+
+	/**
 	 * The method returns the list of gods
 	 * 
 	 * @return

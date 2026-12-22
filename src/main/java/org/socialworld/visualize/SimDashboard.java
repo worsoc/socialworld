@@ -51,6 +51,7 @@ import org.socialworld.calculation.Value;
 import org.socialworld.calculation.geometry.Vector;
 import org.socialworld.core.EventType;
 import org.socialworld.core.Simulation;
+import org.socialworld.objects.Animal;
 import org.socialworld.objects.Humanoid;
 import org.socialworld.propertyChange.ListenedMap;
 import org.socialworld.tools.dct.AttributeCharacter;
@@ -72,9 +73,12 @@ public class SimDashboard implements ISimVisualization, IObjectReceiver {
 	private static AccessTokenVisualize token = AccessTokenVisualize.getValid();
 
 	private final VisualModel model = new VisualModel();
+	// the animals, by object ID (animal plan B4b)
+	private final AnimalModel animalModel = new AnimalModel();
 
 	// only touched by the thread of the action master, the only one that reports actions
 	private final AbstractAction[] lastActions = new AbstractAction[VisualModel.OBJECT_COUNT];
+	private final Map<Integer, AbstractAction> lastAnimalActions = new HashMap<>();
 
 	// only touched on the event dispatch thread
 	private final ActionGridPanel grid = new ActionGridPanel();
@@ -108,7 +112,10 @@ public class SimDashboard implements ISimVisualization, IObjectReceiver {
 
 	@Override
 	public void startAction(int objID, AbstractAction action) {
-		if (!VisualModel.isShown(objID)) return;
+		if (!VisualModel.isShown(objID)) {
+			startAnimalAction(objID, action);
+			return;
+		}
 
 		lastActions[objID - 1] = action;
 		model.startAction(objID, action, action.getType(), action.getMode(), action.getIntensity(),
@@ -117,14 +124,39 @@ public class SimDashboard implements ISimVisualization, IObjectReceiver {
 
 	@Override
 	public void stopAction(int objID, boolean aborted) {
-		if (!VisualModel.isShown(objID) || lastActions[objID - 1] == null) return;
+		if (!VisualModel.isShown(objID)) {
+			stopAnimalAction(objID, aborted);
+			return;
+		}
+		if (lastActions[objID - 1] == null) return;
 
 		model.stopAction(objID, lastActions[objID - 1].isDone(), ActualTime.inMilliseconds());
 	}
 
+	private void startAnimalAction(int objID, AbstractAction action) {
+		if (!animalModel.isAnimal(objID)) return;
+
+		lastAnimalActions.put(objID, action);
+		animalModel.startAction(objID, action, action.getType(), action.getMode(), action.getIntensity(),
+				action.getDuration(), action.getRemainedDuration(), action.getPriority(), ActualTime.inMilliseconds());
+	}
+
+	private void stopAnimalAction(int objID, boolean aborted) {
+		AbstractAction action = lastAnimalActions.get(objID);
+		if (action == null) return;
+
+		animalModel.stopAction(objID, action.isDone(), aborted, ActualTime.inMilliseconds());
+	}
+
 	@Override
 	public void setAttributes(int objID, AttributeArray attributes, boolean withChange) {
-		model.setAttributes(objID, attributes, withChange, ActualTime.inMilliseconds());
+		long nowMillis = ActualTime.inMilliseconds();
+		if (VisualModel.isShown(objID)) {
+			model.setAttributes(objID, attributes, withChange, nowMillis);
+		}
+		else {
+			animalModel.setAttributes(objID, attributes, withChange, nowMillis);
+		}
 	}
 
 	@Override
@@ -137,6 +169,18 @@ public class SimDashboard implements ISimVisualization, IObjectReceiver {
 				model.setInitialAttributes(objID, ObjectRequester.getInstance().requestAttributeArray(token, property, this));
 			}
 		}
+
+		ListenedMap<Animal> animals = Simulation.getInstance().getObjectMaster().getAnimals();
+		animals.forEach((objID, animal) -> {
+			animalModel.addAnimal(objID, kindOf(animal));
+			Value property = animal.getProperty(token, PropertyName.simobj_attributeArray);
+			animalModel.setInitialAttributes(objID, ObjectRequester.getInstance().requestAttributeArray(token, property, this));
+		});
+	}
+
+	/** The label of the row of an animal in the animal window: the simple class name (animal plan B4, Q5). */
+	static String kindOf(Object animal) {
+		return animal.getClass().getSimpleName();
 	}
 
 	@Override

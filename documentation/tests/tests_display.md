@@ -2,13 +2,14 @@
 
 Part of the [test overview](TESTS.md): the dashboard and the Action Creation Tool: what shows or nudges the running simulation.
 
-**19 test classes, 225 tests.**
+**20 test classes, 235 tests.**
 
 ## Overview
 
 | Area | Test class | Tests | Checks | Skipped when |
 |---|---|--:|---|---|
 | Display | `VisualModelTest` | 21 | the model between the simulation threads and the display, remaining duration counted down between two reports | – |
+| Display | `AnimalModelTest` | 10 | the model of the animal window (animal plan B4b): only registered animals, aborts per mode and in the last minute, rows per kind, the kind is the simple class name | – |
 | Display | `ActionGridTest` | 25 | action families (also by mode), short names, fading, field under the mouse, own colour for fly | – |
 | Display | `AttributeMatrixTest` | 23 | colour scale, sorting, the two blocks of 50, change mark | – |
 | Display | `ObjectDetailTest` | 25 | detail column, type of the human, direction of the running move, last actions, history of one human, selection by click | – |
@@ -46,6 +47,19 @@ The display of the running simulation (`SimDashboard`). The panels are built but
 | Start values | do not count as a report and do not overwrite a reported value |
 | Remaining duration | counted down from the time of the last report, never below 0 and not raised by a time before the report; each report of the action handler starts again from its value (a sleep reports only every 300 s, EID concept 7.1) |
 | Threads | a snapshot does not change afterwards; reports from several threads all arrive |
+
+### `AnimalModelTest`
+
+`src/test/java/org/socialworld/visualize/AnimalModelTest.java`
+
+The model of the animal window (animal plan B4b, 2026-12-22), by object ID instead of the field 1..100.
+
+| Group | Checks |
+|---|---|
+| Animals | reports for IDs that are no registered animal are ignored (a human, an item, an unregistered animal); an action keeps its values like for a human; `countActing` |
+| Aborts | an aborted action is counted per mode and marked, it is done and not interrupted; a finished or interrupted action is no abort, a new action clears the mark; the last minute forgets older aborts, the count per animal stays |
+| Kinds | the rows come in the order of the smallest object ID of their kind, the animals of a row by object ID; an unknown kind has no animals; `SimDashboard.kindOf` is the simple class name (Q5) |
+| Attributes and copy | the last change is kept, start values do not overwrite a report; a snapshot does not change afterwards |
 
 ### `ActionGridTest`
 
