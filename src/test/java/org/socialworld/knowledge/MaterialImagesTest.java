@@ -38,12 +38,12 @@ import org.socialworld.calculation.Type;
 import org.socialworld.calculation.ValueProperty;
 import org.socialworld.core.IAccessToken;
 import org.socialworld.objects.Human;
-import org.socialworld.objects.StateHuman;
+import org.socialworld.objects.StateHumanoid;
 import org.socialworld.objects.WriteAccessToAnimal;
-import org.socialworld.objects.WriteAccessToHuman;
+import org.socialworld.objects.WriteAccessToHumanoid;
 import org.socialworld.objects.WriteAccessToSimulationObject;
 import org.socialworld.objects.access.GrantedAccessToProperty;
-import org.socialworld.objects.access.HiddenHuman;
+import org.socialworld.objects.access.HiddenHumanoid;
 
 /**
  * The images of the materials (concept appearance and features 7b.1, 7b.7, build plan M11 N5): counting, the cap,
@@ -162,9 +162,9 @@ class MaterialImagesTest {
 	void aHuman_learnsOnlyWithTheGrant_andItsStateGivesACopyOfTheImages() {
 		DatabaseAssumptions.assumeDatabaseIsAvailable();	// a state reads its CacheTableState... from the database
 		Human human = new Human();
-		WriteAccessToHuman access = new WriteAccessToHuman(human, new StateHuman());
-		HiddenHuman withoutGrant = access.getMeHidden(new GrantedAccessToProperty[] {GrantedAccessToProperty.inventory});
-		HiddenHuman withGrant = access.getMeHidden(new GrantedAccessToProperty[] {GrantedAccessToProperty.materialImages});
+		WriteAccessToHumanoid access = new WriteAccessToHumanoid(human, new StateHumanoid());
+		HiddenHumanoid withoutGrant = access.getMeHidden(new GrantedAccessToProperty[] {GrantedAccessToProperty.inventory});
+		HiddenHumanoid withGrant = access.getMeHidden(new GrantedAccessToProperty[] {GrantedAccessToProperty.materialImages});
 
 		assertThat(withoutGrant.learnMaterial(Material.straw, features(Colour.palegoldenrod, Gloss.matte), 1, 20))
 				.isEqualTo(WriteAccessToSimulationObject.WRITE_ACCESS_RETURNS_NO_GRANT_FOR_PROPERTY);
@@ -178,6 +178,6 @@ class MaterialImagesTest {
 		Object images = value.getObject(KNOWLEDGE, Type.simObjProp);
 		assertThat(images).isInstanceOf(MaterialImages.class);
 		assertThat(((MaterialImages) images).encounters(Material.straw)).isEqualTo(1.0);
-		assertThat(WriteAccessToAnimal.class).isAssignableFrom(WriteAccessToHuman.class);
+		assertThat(WriteAccessToAnimal.class).isAssignableFrom(WriteAccessToHumanoid.class);
 	}
 }

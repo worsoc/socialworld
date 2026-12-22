@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2015  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -20,11 +21,11 @@ package org.socialworld.datasource.createObjects;
 import org.socialworld.GlobalSwitches;
 import org.socialworld.attributes.ActualTime;
 import org.socialworld.core.IncompleteSimulationObject;
-import org.socialworld.objects.Human;
-import org.socialworld.objects.StateHuman;
-import org.socialworld.objects.WriteAccessToHuman;
+import org.socialworld.objects.Humanoid;
+import org.socialworld.objects.StateHumanoid;
+import org.socialworld.objects.WriteAccessToHumanoid;
 import org.socialworld.objects.access.GrantedAccessToProperty;
-import org.socialworld.objects.access.HiddenHuman;
+import org.socialworld.objects.access.HiddenHumanoid;
 
 /**
  * @author Mathias Sikos
@@ -52,31 +53,31 @@ public class CreateHuman extends CreateAnimal {
 
 	@Override
 	public IncompleteSimulationObject getObject(int objectID,  String fullClassName) {
-		WriteAccessToHuman wa;
+		WriteAccessToHumanoid wa;
 		GrantedAccessToProperty propertiesToInit[];
-		HiddenHuman hiddenHuman = null;
+		HiddenHumanoid hiddenHumanoid = null;
 		if (GlobalSwitches.OUTPUT_CREATE_OBJECT_HUMANS) System.out.println("Start CreateHuman.getObject() " +  ActualTime.asTime().toString());
 
 		Object createdObject = createObjectForName(fullClassName);
 		if (createdObject == null) return new IncompleteSimulationObject();
 		
-		Human createdHuman = (Human) createdObject;
-		createdHuman.setObjectID(objectID);
-		StateHuman state = new StateHuman();
-		wa = new WriteAccessToHuman(createdHuman, state);
+		Humanoid createdHumanoid = (Humanoid) createdObject;
+		createdHumanoid.setObjectID(objectID);
+		StateHumanoid state = new StateHumanoid();
+		wa = new WriteAccessToHumanoid(createdHumanoid, state);
 		
 		propertiesToInit = new GrantedAccessToProperty[1];
 		propertiesToInit[0] = GrantedAccessToProperty.all;
-		hiddenHuman = wa.getMeHidden(propertiesToInit);
+		hiddenHumanoid = wa.getMeHidden(propertiesToInit);
 		
 		if (GlobalSwitches.OUTPUT_CREATE_OBJECT_HUMANS) System.out.println("vor initState CreateHuman.getObject() " +  ActualTime.asTime().toString());
-		int characterNumber = initState(hiddenHuman);
+		int characterNumber = initState(hiddenHumanoid);
 		if (GlobalSwitches.OUTPUT_CREATE_OBJECT_HUMANS) System.out.println("nach initState CreateHuman.getObject() " +  ActualTime.asTime().toString());
-		initObject(hiddenHuman);	
+		initObject(hiddenHumanoid);	
 
 		if (GlobalSwitches.OUTPUT_CREATE_OBJECT_HUMANS) System.out.println("Ende CreateHuman.getObject() " +  ActualTime.asTime().toString());
 
-		return new IncompleteSimulationObject(createdHuman, hiddenHuman, characterNumber);
+		return new IncompleteSimulationObject(createdHumanoid, hiddenHumanoid, characterNumber);
 	}
 
 

@@ -52,7 +52,7 @@ class WorldSavingTest {
 	/** A human with a knife in the right hand and a left shoe on the ground, as the objects would write them. */
 	static WorldSaveData aSmallWorld() {
 		WorldSaveData toTarget = new WorldSaveData();
-		toTarget.object(7, SimulationObject_Type.human, HUMAN);
+		toTarget.object(7, SimulationObject_Type.humanoid, HUMAN);
 		toTarget.position(1000.4f, 2000.6f, 0f);
 		toTarget.massAndVolume(65000f, 63000f);
 		toTarget.state2ActionType(12);
@@ -182,7 +182,7 @@ class WorldSavingTest {
 		assertThat(entries).containsEntry(4, HUMAN).containsEntry(5, KNIFE).containsEntry(6, SHOE).hasSize(3);
 		TableObject.WorldRow human = store.objects.get(0);
 		assertThat(human.id).isEqualTo(7);
-		assertThat(human.type).isEqualTo(SimulationObject_Type.human.getIndex());
+		assertThat(human.type).isEqualTo(SimulationObject_Type.humanoid.getIndex());
 		assertThat(human.classID).isEqualTo(4);
 		assertThat(human.mass).isEqualTo(65000f);
 		assertThat(human.volume).isEqualTo(63000f);
@@ -252,9 +252,9 @@ class WorldSavingTest {
 	@Test
 	void aMatrixFromTheTestData_isCounted_andHasNoFuncID() {
 		WorldSaveData toTarget = new WorldSaveData();
-		toTarget.object(8, SimulationObject_Type.human, HUMAN);
+		toTarget.object(8, SimulationObject_Type.humanoid, HUMAN);
 		toTarget.attributeMatrix(0);
-		toTarget.object(9, SimulationObject_Type.human, HUMAN);
+		toTarget.object(9, SimulationObject_Type.humanoid, HUMAN);
 		InMemoryWorldStore store = new InMemoryWorldStore(1);
 
 		WorldSaving.Result result = WorldSaving.write(toTarget, new WorldSaving.Result(), store, classesWithTheHuman(), 0L, NOW, null);

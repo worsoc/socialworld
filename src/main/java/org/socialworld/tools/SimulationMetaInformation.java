@@ -49,6 +49,7 @@ import org.socialworld.knowledge.KnowledgeFact_Criterion;
 import org.socialworld.objects.Animal;
 import org.socialworld.objects.God;
 import org.socialworld.objects.Human;
+import org.socialworld.objects.Humanoid;
 import org.socialworld.objects.Item;
 import org.socialworld.objects.Magic;
 import org.socialworld.objects.SimulationObject;
@@ -97,6 +98,7 @@ public class SimulationMetaInformation {
 		put(GroupingPraefix.GROUPING_NUMBER_ALL_MAGICS, "Magic", Magic::getPropertiesMetaInfos, Magic::getResultingKFCs);
 		put(SognMammal.GROUPING_NUMBER_ALL_MAMMALS, "Mammal", Mammal::getPropertiesMetaInfos, Mammal::getResultingKFCs);
 		put(SognMammal.GROUPING_NUMBER_ALL_PRIMATES, "Primate", Primate::getPropertiesMetaInfos, Primate::getResultingKFCs);
+		put(SognMammal.GROUPING_NUMBER_ALL_HUMANOIDS, "Humanoid", Humanoid::getPropertiesMetaInfos, Humanoid::getResultingKFCs);
 		put(SognMammal.GROUPING_NUMBER_ALL_HUMANS, "Human", Human::getPropertiesMetaInfos, Human::getResultingKFCs);
 		put(SognMammal.GROUPING_NUMBER_ALL_DOGS, "Dog", Dog::getPropertiesMetaInfos, Dog::getResultingKFCs);
 		put(SognFood.GROUPING_NUMBER_ALL_FOODS, "Food", Food::getPropertiesMetaInfos, Food::getResultingKFCs);

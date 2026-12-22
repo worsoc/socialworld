@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2014  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -20,7 +21,7 @@
 *
 */
 package org.socialworld.knowledge;
-import org.socialworld.objects.Human;
+import org.socialworld.objects.Humanoid;
 
 public class AcquaintancePool {
 	final int MAXIMUM_ACQUAINTANCE_POOL_CAPACITY = 100;
@@ -52,11 +53,11 @@ public class AcquaintancePool {
 		
 	}
 
-	public Acquaintance getAcquaintance(Human human) {
+	public Acquaintance getAcquaintance(Humanoid humanoid) {
 		int index;
 		
 		for (index = 0; index < MAXIMUM_ACQUAINTANCE_POOL_CAPACITY; index++ ) {
-			if (acquaintanceList[index].isAcquaintanceOfHuman(human)) {
+			if (acquaintanceList[index].isAcquaintanceOfHumanoid(humanoid)) {
 				accessCount[index]++;
 				if (accessCount[index] > maxAccessCount) {
 					maxAccessCount = accessCount[index];

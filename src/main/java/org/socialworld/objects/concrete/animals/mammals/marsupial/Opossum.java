@@ -22,7 +22,7 @@ import org.socialworld.objects.concrete.animals.Mammal;
 import org.socialworld.objects.enums.EnumMammal;
 
 /**
- * The species 1/3/1 of the mammals ("opossum").
+ * The species 12/3/1 of the mammals ("opossum").
  *
  * Generated from animal_hierarchy.json by AnimalHierarchyGenerator (DCT, button "Tier-Hierarchie erzeugen").
  * Do not edit: change the data and generate again.

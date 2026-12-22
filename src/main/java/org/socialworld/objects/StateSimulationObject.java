@@ -49,7 +49,7 @@ import org.socialworld.tools.StringTupel;
 /**
  * The abstract class StateSimulationObject holds the state of a simulation object,
  * i.e. everything about it that changes while the simulation runs.
- * Subclasses (StateAnimal, StateHuman, StateItem, ...) add their own data.
+ * Subclasses (StateAnimal, StateHumanoid, StateItem, ...) add their own data.
  *
  * The base state contains
  *  - the position and the move, active and passive velocity,

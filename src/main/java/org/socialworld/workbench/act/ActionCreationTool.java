@@ -55,7 +55,7 @@ import org.socialworld.attributes.Position;
 import org.socialworld.attributes.PropertyName;
 import org.socialworld.core.Simulation;
 import org.socialworld.map.ground.WorldGround;
-import org.socialworld.objects.Human;
+import org.socialworld.objects.Humanoid;
 import org.socialworld.objects.Item;
 import org.socialworld.objects.SimulationObject;
 import org.socialworld.propertyChange.ListenedMap;
@@ -258,13 +258,13 @@ public final class ActionCreationTool {
 
 	private Map<Integer, Point> readPositions() {
 		Map<Integer, Point> result = new HashMap<Integer, Point>();
-		ListenedMap<Human> humans = Simulation.getInstance().getObjectMaster().getHumans();
+		ListenedMap<Humanoid> humanoids = Simulation.getInstance().getObjectMaster().getHumanoids();
 
 		for (int id = 1; id <= HUMAN_COUNT; id++) {
-			Human human = humans.get(id);
-			if (human == null) continue;
+			Humanoid humanoid = humanoids.get(id);
+			if (humanoid == null) continue;
 
-			Position position = human.getPosition(token);
+			Position position = humanoid.getPosition(token);
 			if (position.checkIsObjectNothing()) continue;
 
 			result.put(id, new Point(position.getX(token), position.getY(token)));
@@ -275,13 +275,13 @@ public final class ActionCreationTool {
 	/** the mode of the running action of every human that acts now, for the colours of the map */
 	private Map<Integer, ActionMode> readRunning() {
 		Map<Integer, ActionMode> result = new HashMap<Integer, ActionMode>();
-		ListenedMap<Human> humans = Simulation.getInstance().getObjectMaster().getHumans();
+		ListenedMap<Humanoid> humanoids = Simulation.getInstance().getObjectMaster().getHumanoids();
 
 		for (Integer id : positions.keySet()) {
-			Human human = humans.get(id);
-			if (human == null) continue;
+			Humanoid humanoid = humanoids.get(id);
+			if (humanoid == null) continue;
 
-			ActionMode mode = human.getRunningActionMode(token);
+			ActionMode mode = humanoid.getRunningActionMode(token);
 			if (mode != null && mode != ActionMode.ignore) result.put(id, mode);
 		}
 		return result;
@@ -380,16 +380,16 @@ public final class ActionCreationTool {
 	}
 
 	private void relocate(int id, Point target) {
-		Human human = Simulation.getInstance().getObjectMaster().getHumans().get(id);
-		if (human == null) return;
+		Humanoid humanoid = Simulation.getInstance().getObjectMaster().getHumanoids().get(id);
+		if (humanoid == null) return;
 
 		int z;
 		try {
-			Position old = human.getPosition(token);
+			Position old = humanoid.getPosition(token);
 			// on the ground at the new place (ground concept H2c), z unchanged without ground
 			int dz = ActionTerrain.zOffsetToGround(Simulation.getInstance().getGround(), target, old.getZ(token));
 			z = old.getZ(token) + dz;
-			human.relocate(token, old.getCopy(PropertyName.simobj_position,
+			humanoid.relocate(token, old.getCopy(PropertyName.simobj_position,
 					target.x - old.getX(token), target.y - old.getY(token), dz));
 		}
 		catch (RuntimeException exception) {
@@ -407,7 +407,7 @@ public final class ActionCreationTool {
 	private void showItems() {
 		int causerId = (Integer) spinnerCauser.getValue();
 		try {
-			Human causer = Simulation.getInstance().getObjectMaster().getHumans().get(causerId);
+			Humanoid causer = Simulation.getInstance().getObjectMaster().getHumanoids().get(causerId);
 			if (causer == null) {
 				writeLog("Mensch " + causerId + " gibt es nicht");
 				return;

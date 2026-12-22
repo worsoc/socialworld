@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2014  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -25,11 +26,11 @@ import org.socialworld.knowledge.AnswerRelationUnaer;
 import org.socialworld.knowledge.AnswerRelationBinaer;
 import org.socialworld.knowledge.AnswerRelationTrinaer;
 import org.socialworld.knowledge.IAnswer;
-import org.socialworld.objects.Human;
+import org.socialworld.objects.Humanoid;
 import java.util.ArrayList;
 
 public class Talk {
-	private Human partner;
+	private Humanoid partner;
 	private SentenceMaker sentenceMaker;
 	private ArrayList<String> myPlannedSentences;
 	private ArrayList<String> myPlannedAnswers;
@@ -37,7 +38,7 @@ public class Talk {
 	private ArrayList<String> partnersSentences;
 	private ArrayList<String> partnersQuestions;
 	
-	public Talk(Human partner) {
+	public Talk(Humanoid partner) {
 		this.partner = partner;
 		myPlannedSentences = new ArrayList<String>();
 		myPlannedAnswers = new ArrayList<String>();
@@ -153,7 +154,7 @@ public class Talk {
 			return null;
 	}
 
-	public Human getPartner() {
+	public Humanoid getPartner() {
 		return partner;
 	}
 }

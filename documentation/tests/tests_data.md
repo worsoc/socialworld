@@ -326,7 +326,7 @@ The check before loading (save concept, step 7b, 2026-11-30): `WorldCheck` colle
 | `aWorldThatFitsTogether_isLoadable_withoutProblemsOrNotes` | no problem, no note, the one line of the report |
 | `theProblemsOfReading_andAMarkThatCountsOtherwise_stopTheLoading` | the problems of `WorldReading` come first, then a wrong count, an item without side |
 | `anEntryOfSwClassThatDoesNotLoad_stopsTheLoading` | the report of `ClassRegistry` with the hint to the DCT button |
-| `aClassThatDoesNotFitTheType_anAnimalWithoutAttributes_andAnItemWithAnInventory_areProblems` | a knife saved as human, a human without attributes, an item with an inventory |
+| `aClassThatDoesNotFitTheType_anAnimalWithoutAttributes_andAnItemWithAnInventory_areProblems` | a knife saved as humanoid (since H1, 2026-12-22: "is no Humanoid, but the type is humanoid"; the type was called human before), a humanoid without attributes, an item with an inventory |
 | `inventoryAndItemPlaces_mustTellTheSame_D13` | on the place of one human but carried by another, on two places, carried by a human but on none of its places |
 | `unknownIDs_aHolderThatIsNoContainer_andACircle_areProblems` | an item or holder not saved, inside a bread, two items inside each other (only those in the circle report it) |
 | `aHumanWithoutMatrixFromThePool_isANote_notAProblem` | matrix func_id 0: a note, the world stays loadable |
@@ -984,16 +984,16 @@ Animal plan C5 (2026-12-21): `AnimalHierarchyGenerator` (DCT, button "Tier-Hiera
 | `theData_haveNoProblems` | `AnimalHierarchy.check()` finds nothing in the real data (mammals, birds, fish) |
 | `praefixAndHigherValue_matchGroupingPraefix` | praefix and higher value of each family, the planned ones too (G2: insects 544/26, invertebrates 576/27, mythical creatures 640/28), are those of `GroupingPraefix` and translate into each other both ways |
 | `theFilesInTheTree_areGenerated` | the 616 files in `src/main/java` (Sogn, enum and two mappings of all 8 families, `AnimalLevelWords`, and since G4 the 583 classes not marked `@ModifiedByDeveloper`) are exactly what the generator makes of the data; a change by hand or a forgotten generation fails, with the first different line |
-| `theClassesWrittenByHand_areModifiedByDeveloper_theGeneratedOnesNot` | 2026-12-21: the 24 classes of the data written by hand, `Mammal` and `Bird` carry `@ModifiedByDeveloper` (`SimulationObject.isModifiedByDeveloper` true), so the class generator leaves them alone; the generated ones (`Carp`, `Fish`), `Apple` and `null` give false |
-| `everyClass_extendsTheClassAboveIt_andOnlySpeciesAreConcrete` | G4 (2026-12-21): every family class extends `Animal`; every other class (but `Human`) extends the order with a class above it, else the group with a class, else its family; groups and orders are abstract, species concrete |
-| `everyClassOfTheData_exists` | the 601 classes of the data (24 until G4) and the 8 family classes exist and are simulation objects |
+| `theClassesWrittenByHand_areModifiedByDeveloper_theGeneratedOnesNot` | 2026-12-21: the 25 classes of the data written by hand (since H1 with `Humanoid`), `Mammal` and `Bird` carry `@ModifiedByDeveloper` (`SimulationObject.isModifiedByDeveloper` true), so the class generator leaves them alone; the generated ones (`Carp`, `Fish`), `Apple` and `null` give false |
+| `everyClass_extendsTheClassAboveIt_andOnlySpeciesAreConcrete` | G4 (2026-12-21): every family class extends `Animal`; every other class (since H1 also `Human`, below `Humanoid`) extends the order with a class above it, else the group with a class, else its family; groups and orders are abstract, species concrete |
+| `everyClassOfTheData_exists` | the 602 classes of the data (24 until G4, 601 until H1 added `Humanoid`) and the 8 family classes exist and are simulation objects |
 | `theNumbers_areComputed` | lower value of the chihuahua, "all dogs", "all primates", "all mammals"; the binary form |
 | `theCheck_findsWrongData` | the check finds a level without the level above, a species without a class, a level twice, a level without class with neither word nor technical, a word in the wrong style, a field out of range |
-| `theWholeHierarchy_isInTheData` | animal plan G1 (2026-12-21): `checkAll()` finds nothing; the 8 families in their order; 70 groups, 229 orders, 542 species as in animal_hierarchy.md; no German letter in the json (the German names stay in the md) |
+| `theWholeHierarchy_isInTheData` | animal plan G1 (2026-12-21): `checkAll()` finds nothing; the 8 families in their order; 71 groups (70 until H1 made the humanoids a mammal group of their own), 229 orders, 542 species; no German letter in the json (the German names stay in the md) |
 | `nothingIsPlanned_sinceG3` | G3 (2026-12-21): every family and every level of the data is in the code (numbers and words; the classes are still `plannedClass`) |
 | `aPlannedPart_isLeftOut` | with test data: a planned family and a planned level are left out of what the generator sees, `getAll…` still gives them |
-| `aPlannedClass_doesNotExistYet` | since G4 only the 10 classes of the hominids (order and 9 species) are planned, and none of them exists yet |
-| `theHominids_waitForPhaseH` | the planned classes of the hominids (order and species but the human) are marked for phase H, no other |
+| `aPlannedClass_doesNotExistYet` | since H1 only the 9 species of the humanoids besides the human are planned (the group 1 has its class `Humanoid`), and none of them exists yet |
+| `theHumanoids_waitForPhaseH` | the planned classes of the humanoids (the species of order 1/1 but the human, mammal group 1 since H1) are marked for phase H, no other |
 | `theCheckOfAll_findsWrongData` | `checkAll()` finds a missing level above, a species without a class, a level in the code in a planned family, a class name twice, a planned level without lexemName, a name twice, a level without a word |
 
 - **Note:** before the first generation a temporary probe compared all 145 values (constants, enum values with class names, mapping entries, level words) before and after: no difference. The probe is not kept.

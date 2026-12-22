@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2014  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -30,29 +31,29 @@ import org.socialworld.knowledge.IAnswer;
 import org.socialworld.knowledge.KnowledgeElement;
 import org.socialworld.knowledge.KnowledgeSource;
 import org.socialworld.objects.access.GrantedAccessToProperty;
-import org.socialworld.objects.access.HiddenHuman;
+import org.socialworld.objects.access.HiddenHumanoid;
 import org.socialworld.objects.access.HiddenSimulationObject;
 
-public class WriteAccessToHuman extends WriteAccessToAnimal {
+public class WriteAccessToHumanoid extends WriteAccessToAnimal {
 
-	private  Human human;
-	private  StateHuman	humanState;
+	private  Humanoid humanoid;
+	private  StateHumanoid	humanoidState;
 	
-	public WriteAccessToHuman(Human human, StateHuman state) {
-		super(human, state);
-		this.human = human;
-		this.humanState = state;
+	public WriteAccessToHumanoid(Humanoid humanoid, StateHumanoid state) {
+		super(humanoid, state);
+		this.humanoid = humanoid;
+		this.humanoidState = state;
 	}
 
-	public HiddenHuman getMeHidden(GrantedAccessToProperty properties[]) {
-		return new HiddenHuman(this, properties);
+	public HiddenHumanoid getMeHidden(GrantedAccessToProperty properties[]) {
+		return new HiddenHumanoid(this, properties);
 	}
 
 
 	public int setTalks(ArrayList<Talk> talks, HiddenSimulationObject caller) {
 		if (checkCaller(caller)) 
 			if	(checkAccessToPropertyGranted(caller, GrantedAccessToProperty.talks)) {
-				humanState.setTalks(talks, this);
+				humanoidState.setTalks(talks, this);
 				return WRITE_ACCESS_RETURNS_SUCCESS;
 			}
 			else
@@ -61,10 +62,10 @@ public class WriteAccessToHuman extends WriteAccessToAnimal {
 			return WRITE_ACCESS_RETURNS_INVALID_CALLER;
 	}
 
-	public int addSentence(Human partner, Talk_SentenceType type,  String sentence, HiddenSimulationObject caller) {
+	public int addSentence(Humanoid partner, Talk_SentenceType type,  String sentence, HiddenSimulationObject caller) {
 		if (checkCaller(caller)) 
 			if	(checkAccessToPropertyGranted(caller, GrantedAccessToProperty.sentence)) {
-				humanState.addSentence(partner, type, sentence, this);
+				humanoidState.addSentence(partner, type, sentence, this);
 				return WRITE_ACCESS_RETURNS_SUCCESS;
 			}
 			else
@@ -73,10 +74,10 @@ public class WriteAccessToHuman extends WriteAccessToAnimal {
 			return WRITE_ACCESS_RETURNS_INVALID_CALLER;
 	}
 	
-	public int addAnswer(IAnswer answer,  Human partner, HiddenSimulationObject caller) {
+	public int addAnswer(IAnswer answer,  Humanoid partner, HiddenSimulationObject caller) {
 		if (checkCaller(caller)) 
 			if	(checkAccessToPropertyGranted(caller, GrantedAccessToProperty.answer)) {
-				humanState.addAnswer(answer, partner, this);
+				humanoidState.addAnswer(answer, partner, this);
 				return WRITE_ACCESS_RETURNS_SUCCESS;
 			}
 			else
@@ -88,7 +89,7 @@ public class WriteAccessToHuman extends WriteAccessToAnimal {
 	public int addFactsFromSentence(String sentence, KnowledgeSource source, HiddenSimulationObject caller) {
 		if (checkCaller(caller)) 
 			if	(checkAccessToPropertyGranted(caller, GrantedAccessToProperty.factsFromSentence)) {
-				humanState.addFactsFromSentence(sentence, source, this);
+				humanoidState.addFactsFromSentence(sentence, source, this);
 				return WRITE_ACCESS_RETURNS_SUCCESS;
 			}
 			else
@@ -101,7 +102,7 @@ public class WriteAccessToHuman extends WriteAccessToAnimal {
 	public int addKnowledgeElement(KnowledgeElement knowledgeElement, HiddenSimulationObject caller) {
 		if (checkCaller(caller)) 
 			if	(checkAccessToPropertyGranted(caller, GrantedAccessToProperty.knowledge)) {
-				humanState.addKnowledgeElement(knowledgeElement, this);
+				humanoidState.addKnowledgeElement(knowledgeElement, this);
 				return WRITE_ACCESS_RETURNS_SUCCESS;
 			}
 			else
@@ -113,7 +114,7 @@ public class WriteAccessToHuman extends WriteAccessToAnimal {
 	public int addAcquaintance(Acquaintance acquaintance, HiddenSimulationObject caller) {
 		if (checkCaller(caller)) 
 			if	(checkAccessToPropertyGranted(caller, GrantedAccessToProperty.acquaintance)) {
-				humanState.addAcquaintance(acquaintance, this);
+				humanoidState.addAcquaintance(acquaintance, this);
 				return WRITE_ACCESS_RETURNS_SUCCESS;
 			}
 			else
@@ -125,7 +126,7 @@ public class WriteAccessToHuman extends WriteAccessToAnimal {
 	public int setLastSaidSentence(String sentence, HiddenSimulationObject caller) {
 		if (checkCaller(caller)) 
 			if	(checkAccessToPropertyGranted(caller, GrantedAccessToProperty.lastSaidSentence)) {
-				humanState.setLastSaidSentence(sentence, this);
+				humanoidState.setLastSaidSentence(sentence, this);
 				return WRITE_ACCESS_RETURNS_SUCCESS;
 			}
 			else

@@ -49,7 +49,7 @@ public class RefreshMaster extends SocialWorldThread {
 	
 	private RefreshMaster(ObjectMaster objectMaster) {
 		myObjectMaster = objectMaster;
-		simObjType = SimulationObject_Type.human;
+		simObjType = SimulationObject_Type.humanoid;
 	}
 	
 	/*

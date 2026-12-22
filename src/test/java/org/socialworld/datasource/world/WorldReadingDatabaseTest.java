@@ -46,7 +46,7 @@ class WorldReadingDatabaseTest {
 			assertThat(o.getClassName()).as("class of %d", o.getID()).isNotNull();
 			assertThat(o.getMass()).as("mass of %d", o.getID()).isPositive();
 			for (ISaveData.TypesKind kind : ISaveData.TypesKind.values()) assertThat(o.getTypes(kind)).isNotNull();
-			if (o.getType() == SimulationObject_Type.human) {
+			if (o.getType() == SimulationObject_Type.humanoid) {
 				assertThat(o.getAttributes()).as("attributes of %d", o.getID()).isNotNull();
 				assertThat(o.getInventory()).as("inventory of %d", o.getID()).isNotEmpty();
 			}

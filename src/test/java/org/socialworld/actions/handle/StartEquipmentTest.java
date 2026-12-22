@@ -66,7 +66,7 @@ class StartEquipmentTest {
 
 	@Test
 	void clothes_goToTheirPlace_theRightShoeToTheRightFoot() {
-		Inventory inventory = new Inventory(SimulationObject_Type.human);
+		Inventory inventory = new Inventory(SimulationObject_Type.humanoid);
 		assertThat(placeAndPut(inventory, new Hat(), false)).isEqualTo(InventoryPlace.head);
 		Shoe right = ItemSides.withSide(new Shoe(), EnumSide.right);
 		assertThat(placeAndPut(inventory, right, false)).isEqualTo(InventoryPlace.rightFootShoe);
@@ -75,7 +75,7 @@ class StartEquipmentTest {
 
 	@Test
 	void chooseWornPlace_aPrototypeWithoutState_goesByTheGivenSide() {
-		Inventory inventory = new Inventory(SimulationObject_Type.human);
+		Inventory inventory = new Inventory(SimulationObject_Type.humanoid);
 		assertThat(StartEquipment.chooseWornPlace(inventory, new Shoe(), EnumSide.right)).isEqualTo(InventoryPlace.rightFootShoe);
 		assertThat(StartEquipment.chooseWornPlace(inventory, new Sock(), EnumSide.left)).isEqualTo(InventoryPlace.leftFootSock);
 		assertThat(StartEquipment.chooseWornPlace(inventory, new Glove(), EnumSide.left)).isEqualTo(InventoryPlace.leftHandGlove);
@@ -87,33 +87,33 @@ class StartEquipmentTest {
 
 	@Test
 	void moreClothesFirst_thenTheKitPieceForTheSamePlace_findsNoWornPlace() {
-		Inventory merchant = new Inventory(SimulationObject_Type.human);
+		Inventory merchant = new Inventory(SimulationObject_Type.humanoid);
 		// the merchant's Cloak[fur] first (since 2026-11-25 a Cloak of fur, no FurCloak class any more)
 		assertThat(placeAndPut(merchant, new Cloak(), false)).isEqualTo(InventoryPlace.overgarmentCloak);
 		assertThat(StartEquipment.chooseWornPlace(merchant, new Cloak(), EnumSide.none)).isEqualTo(InventoryPlace.noWhere);
 		// with choosePlace it would go into a hand
 		assertThat(StartEquipment.choosePlace(merchant, new Cloak(), false)).isEqualTo(InventoryPlace.rightHand);
-		Inventory beekeeper = new Inventory(SimulationObject_Type.human);
+		Inventory beekeeper = new Inventory(SimulationObject_Type.humanoid);
 		assertThat(placeAndPut(beekeeper, new Hood(), false)).isEqualTo(InventoryPlace.head);
 		assertThat(StartEquipment.chooseWornPlace(beekeeper, new Hat(), EnumSide.none)).isEqualTo(InventoryPlace.noWhere);
 	}
 
 	@Test
 	void theFirstFood_goesIntoTheMouth_theNextToTheBelt() {
-		Inventory inventory = new Inventory(SimulationObject_Type.human);
+		Inventory inventory = new Inventory(SimulationObject_Type.humanoid);
 		assertThat(placeAndPut(inventory, new Bread(), true)).isEqualTo(InventoryPlace.mouth);
 		assertThat(placeAndPut(inventory, new Cheese(), true)).isEqualTo(InventoryPlace.belt1);
 	}
 
 	@Test
 	void smallToTheBelt_mediumToTheHands_largeToHandsAndBack() {
-		Inventory smith = new Inventory(SimulationObject_Type.human);
+		Inventory smith = new Inventory(SimulationObject_Type.humanoid);
 		assertThat(placeAndPut(smith, new Hammer(), true)).isEqualTo(InventoryPlace.rightHand);
 		assertThat(placeAndPut(smith, new Tongs(), true)).isEqualTo(InventoryPlace.leftHand);
 		assertThat(placeAndPut(smith, new Knife(), true)).isEqualTo(InventoryPlace.belt1);
 		assertThat(StartEquipment.choosePlace(smith, new Hammer(), true)).isEqualTo(InventoryPlace.noWhere);
 
-		Inventory knight = new Inventory(SimulationObject_Type.human);
+		Inventory knight = new Inventory(SimulationObject_Type.humanoid);
 		assertThat(placeAndPut(knight, new LongSword(), true)).isEqualTo(InventoryPlace.rightHand);
 		assertThat(placeAndPut(knight, new Shield(), true)).isEqualTo(InventoryPlace.leftHand);
 		assertThat(placeAndPut(knight, new LongSword(), true)).isEqualTo(InventoryPlace.back);
@@ -121,7 +121,7 @@ class StartEquipmentTest {
 
 	@Test
 	void jewelleryAndBag_toTheirPlace_purseAndCoinsToTheBelt() {
-		Inventory merchant = new Inventory(SimulationObject_Type.human);
+		Inventory merchant = new Inventory(SimulationObject_Type.humanoid);
 		assertThat(placeAndPut(merchant, new Ring(), true)).isEqualTo(InventoryPlace.finger);
 		assertThat(placeAndPut(merchant, new Satchel(), true)).isEqualTo(InventoryPlace.bag);
 		assertThat(placeAndPut(merchant, new Purse(), true)).isEqualTo(InventoryPlace.belt1);
@@ -130,7 +130,7 @@ class StartEquipmentTest {
 
 	@Test
 	void decide_liquidIntoItsContainer_coinsIntoThePurse_foodNotIntoThePurse() {
-		Inventory inventory = new Inventory(SimulationObject_Type.human);
+		Inventory inventory = new Inventory(SimulationObject_Type.humanoid);
 		List<SimulationObject> containers = new ArrayList<>();
 		Map<SimulationObject, List<SimulationObject>> contents = new HashMap<>();
 		inventory.put(InventoryPlace.mouth, new Bread());	// the mouth is taken
@@ -149,7 +149,7 @@ class StartEquipmentTest {
 
 	@Test
 	void decide_withoutContainers_asBefore() {
-		Inventory noble = new Inventory(SimulationObject_Type.human);
+		Inventory noble = new Inventory(SimulationObject_Type.humanoid);
 		List<SimulationObject> containers = new ArrayList<>();
 		Map<SimulationObject, List<SimulationObject>> contents = new HashMap<>();
 		StartEquipment.Decision cake = StartEquipment.decide(noble, containers, contents, new Cake());

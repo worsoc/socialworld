@@ -18,38 +18,27 @@
  */
 package org.socialworld.objects;
 
-
 import java.util.List;
 
-import org.socialworld.attributes.PropertyName;
-import org.socialworld.collections.ValueArrayList;
-import org.socialworld.knowledge.Acquaintance;
-import org.socialworld.knowledge.IAnswer;
-import org.socialworld.objects.concrete.*;
-import org.socialworld.objects.concrete.animals.Primate;
+import org.socialworld.objects.concrete.animals.ISwimming;
 import org.socialworld.objects.enums.EnumMammal;
 import org.socialworld.tools.StringTupel;
-import org.socialworld.conversation.Talk_SentenceType;
-import org.socialworld.core.IAccessToken;
-import org.socialworld.core.IEventParam;
-import org.socialworld.objects.concrete.animals.ISwimming;
 
 /**
  * A human is described in most details. It is the most important simulation
  * object. The simulation of a human is the main target of the game. A human has
  * an attribute array that describes his inner state. There are values for
  * courage, spirituality and morals for example. There is a detailed
- * differentiation of action handling an event influence. A human is the only
- * simulation object that has an inventory. So it can carry items and use them.
+ * differentiation of action handling an event influence. Talk, acquaintance and
+ * the colours of skin and hair it shares with the other humanoids (class Humanoid,
+ * animal plan H1, 2026-12-22).
  * 
  * @author Mathias Sikos (MatWorsoc)
  * 
  */
 @ModifiedByDeveloper
- public class Human extends Primate implements ISwimming {
-	
-	 private StateHuman state;
-	
+public class Human extends Humanoid implements ISwimming {
+
 ///////////////////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////meta information    ////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////////////////
@@ -58,38 +47,12 @@ import org.socialworld.objects.concrete.animals.ISwimming;
 		} ;
 	
 	public static List<StringTupel> getPropertiesMetaInfos() {
-		List<StringTupel> listOfPropertyMetaInfo = Primate.getPropertiesMetaInfos();
+		List<StringTupel> listOfPropertyMetaInfo = Humanoid.getPropertiesMetaInfos();
 		for (int indexAdd = 0; indexAdd < propertiesMetaInfos.length; indexAdd++) {
 			listOfPropertyMetaInfo.add(propertiesMetaInfos[indexAdd]);
 		}
 		return listOfPropertyMetaInfo;
 	}
-
-	private static PropertyName[] usedStateAppearanceColourPropertyNames = new PropertyName[] {
-			PropertyName.stateAppearance_colourHead,
-			PropertyName.stateAppearance_colourBreast,
-			PropertyName.stateAppearance_colourBack,
-			PropertyName.stateAppearance_colourTail,
-			PropertyName.stateAppearance_colourLegs,
-			PropertyName.stateAppearance_colourArms,
-			PropertyName.stateAppearance_colourSkin,
-			PropertyName.stateAppearance_colourHair,
-			PropertyName.stateAppearance_colourBeard,
-			PropertyName.stateAppearance_colourEye
-	};
-
-	private static byte[] stateAppearanceMainColourCalculationColourSetsShares = new byte[] {
-			10,
-			15,
-			20,
-			0,
-			35,
-			20,
-			0,
-			0,
-			0,
-			0
-	};
 
 ///////////////////////////////////////////////////////////////////////////////////////////
 /////////////////////////    creating instance for simulation    //////////////////////////
@@ -101,86 +64,4 @@ import org.socialworld.objects.concrete.animals.ISwimming;
 		setLevelObjectSearch(8 /* base 9: 0.6 meters */ , 5 /* base 25: 1.3 meters */);
 		 
 	}
-
-	protected SimulationObject_Type getSimObjectType() {
-		return SimulationObject_Type.human;
-	}
-
-
-///////////////////////////////////////////////////////////////////////////////////////////
-/////////////////////////////    STATE       //////////////////////////////////////////////
-///////////////////////////////////////////////////////////////////////////////////////////
-	
-	protected void assignState(StateSimulationObject state) {
-		super.assignState(state);
-		if (checkIsMyState(state) ) this.state = (StateHuman) state;
-	}
-
-	
-
-	public PropertyName[] getUsedStateAppearanceColourPropertyNames() {
-		return usedStateAppearanceColourPropertyNames;
-	}
-
-	public byte[] getStateAppearanceMainColourCalculationColourSetsShares() {
-		return stateAppearanceMainColourCalculationColourSetsShares;
-	}
-
-///////////////////////////////////////////////////////////////////////////////////////////
-/////////////////////////////    TALK       ///////////////////////////////////////////////
-///////////////////////////////////////////////////////////////////////////////////////////
-		
-	final public String getSentence(Human partner, Talk_SentenceType type) {
-		return this.state.findSentence( partner,  type);
-	}
-	
-	final public String getLastSaidSentence() {
-		return this.state.getLastSaidSentence();
-	}
-
-	final public List<IAnswer> getAnswersForQuestion(String question) {
-		// no copy
-		// because a new answer is created in method KnowledgePool.getAnswerForQuestion()
-		return this.state.getAnswersForQuestion(question);
-	}
-	
-///////////////////////////////////////////////////////////////////////////////////////////
-/////////////////////////////    KNOWLEDGE  ///////////////////////////////////////////////
-///////////////////////////////////////////////////////////////////////////////////////////
-	
-	final public Acquaintance getAcquaintance(Human partner) {
-		return this.state.getAcquaintance(partner);
-	}
-
-///////////////////////////////////////////////////////////////////////////////////////////
-/////////////////////////////    INVENTORY  ///////////////////////////////////////////////
-///////////////////////////////////////////////////////////////////////////////////////////
-	
-	// TODO interface for more complex access to inventory
-/*	final public IWeapon getLeftHandWeapon() {
-		// no copy because it is a simulation object and that isn't allowed to be duplicated
-		return this.state.getLeftHandWeapon();
-	}
-	
-	final public IWeapon getRightHandWeapon() {
-		// no copy because it is a simulation object and that isn't allowed to be duplicated
-		return this.state.getRightHandWeapon();
-	}
-*/
-///////////////////////////////////////////////////////////////////////////////////////////
-/////////////////////////////    PROPERTY LIST  ///////////////////////////////////////////////
-///////////////////////////////////////////////////////////////////////////////////////////
-
-	public void requestPropertyList(IAccessToken token, IEventParam paramObject) {
-		
-		super.requestPropertyList(token, paramObject);
-		
-		ValueArrayList propertiesAsValueList = new ValueArrayList();
-		paramObject.answerPropertiesRequest(propertiesAsValueList);
-		
-	}
-
-
-		
-	
 }

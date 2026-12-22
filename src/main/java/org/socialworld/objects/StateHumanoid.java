@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2015  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -34,16 +35,19 @@ import org.socialworld.knowledge.AcquaintancePool;
 import org.socialworld.knowledge.IAnswer;
 import org.socialworld.knowledge.KnowledgeSource;
 import org.socialworld.objects.access.GrantedAccessToProperty;
-import org.socialworld.objects.access.HiddenHuman;
+import org.socialworld.objects.access.HiddenHumanoid;
 import org.socialworld.objects.properties.IWeapon;
 import org.socialworld.tools.Generation;
 import org.socialworld.tools.StringTupel;
 
 /**
+ * The main state of the humanoids (animal plan H1, 2026-12-22, renamed from StateHuman): the human-like beings
+ * that speak (human, elf, dwarf ...), NOT the great apes. Holds talks and acquaintances.
+ *
  * @author Mathias Sikos
  *
  */
-public class StateHuman extends StateAnimal {
+public class StateHumanoid extends StateAnimal {
 
 	private AcquaintancePool acquaintance;
 	
@@ -57,18 +61,18 @@ public class StateHuman extends StateAnimal {
 	////////////////////////////////	meta information    ///////////////////////////////////
 	///////////////////////////////////////////////////////////////////////////////////////////
 	
-	private static StateHuman singletonDummyForGenerationTools;
+	private static StateHumanoid singletonDummyForGenerationTools;
 	private static StringTupel[] propertiesMetaInfos = new StringTupel[]{
 		} ;
 	
-	public static StateHuman getInstance(Generation calledFromGeneration) {
+	public static StateHumanoid getInstance(Generation calledFromGeneration) {
 		if (singletonDummyForGenerationTools == null) {
-			singletonDummyForGenerationTools = new StateHuman(calledFromGeneration);
+			singletonDummyForGenerationTools = new StateHumanoid(calledFromGeneration);
 		}
 		return singletonDummyForGenerationTools;
 	}
 	
-	protected StateHuman(Generation calledFromGeneration) {
+	protected StateHumanoid(Generation calledFromGeneration) {
 		super(calledFromGeneration);
 		listOfPropertyMetaInfo = super.getPropertiesMetaInfos();
 		for (int indexAdd = 0; indexAdd < propertiesMetaInfos.length; indexAdd++) {
@@ -82,7 +86,7 @@ public class StateHuman extends StateAnimal {
 ///////////////////////////////////////////////////////////////////////////////////////////
 	
 	
-	public StateHuman() {
+	public StateHumanoid() {
 		super();
 		
 		talks = new ArrayList<Talk>();
@@ -100,7 +104,7 @@ public class StateHuman extends StateAnimal {
 		
 		super.calculateEventInfluence(event);
 		
-		Scheduler.getInstance().calculateTalkChangedByEvent(event, ((StateHuman)getMeReadableOnly()), ((HiddenHuman)getMeWritableButHidden(grantAccessToPropertyTalk) ));
+		Scheduler.getInstance().calculateTalkChangedByEvent(event, ((StateHumanoid)getMeReadableOnly()), ((HiddenHumanoid)getMeWritableButHidden(grantAccessToPropertyTalk) ));
 		
 		
 	}
@@ -109,20 +113,20 @@ public class StateHuman extends StateAnimal {
 /////////////////////////////    KNOWLEDGE  ///////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////////////////
 	
-	final void addFactsFromSentence(String sentence, KnowledgeSource source, WriteAccessToHuman guard) {
+	final void addFactsFromSentence(String sentence, KnowledgeSource source, WriteAccessToHumanoid guard) {
 		if (checkGuard(guard)) {
 			this.knowledge.addFactsFromSentence(sentence, source);
 		}
 	}
 
 
-	final void addAcquaintance(Acquaintance acquaintance, WriteAccessToHuman guard) {
+	final void addAcquaintance(Acquaintance acquaintance, WriteAccessToHumanoid guard) {
 		if (checkGuard(guard)) {
 			this.acquaintance.addAcquaintance(acquaintance);
 		}
 	}
 
-	final public Acquaintance getAcquaintance(Human partner) {
+	final public Acquaintance getAcquaintance(Humanoid partner) {
 		return new Acquaintance(this.acquaintance.getAcquaintance(partner));
 	}
 
@@ -130,27 +134,27 @@ public class StateHuman extends StateAnimal {
 /////////////////////////////    TALK       ///////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////////////////
 
-	final void setTalks(ArrayList<Talk> talks, WriteAccessToHuman guard) {
+	final void setTalks(ArrayList<Talk> talks, WriteAccessToHumanoid guard) {
 		if (checkGuard(guard)) {
 			this.talks = talks;
 		}
 	}
 
-	final void addSentence(Human partner, Talk_SentenceType type,  String sentence, WriteAccessToHuman guard) {
+	final void addSentence(Humanoid partner, Talk_SentenceType type,  String sentence, WriteAccessToHumanoid guard) {
 		if (checkGuard(guard)) {
 			Talk talk = findTalk(partner);
 			talk.addSentence(sentence, type);
 		}
 	}
 
-	final void addAnswer(IAnswer answer,  Human partner, WriteAccessToHuman guard) {
+	final void addAnswer(IAnswer answer,  Humanoid partner, WriteAccessToHumanoid guard) {
 		if (checkGuard(guard)) {
 			Talk talk = findTalk(partner);
 			talk.addAnswer(answer);
 		}
 	}
 	
-	final void setLastSaidSentence(String sentence, WriteAccessToHuman guard) {
+	final void setLastSaidSentence(String sentence, WriteAccessToHumanoid guard) {
 		if (checkGuard(guard)) {
 			lastSaidSentence = sentence;
 		}
@@ -166,7 +170,7 @@ public class StateHuman extends StateAnimal {
 		return this.knowledge.getAnswersForQuestion(question);
 	}
 
-	final String findSentence(Human partner, Talk_SentenceType type) {
+	final String findSentence(Humanoid partner, Talk_SentenceType type) {
 		ListIterator<Talk> iterator ;
 		Talk talk;
 		String sentence = null;
@@ -189,7 +193,7 @@ public class StateHuman extends StateAnimal {
 
 	}
 
-	private Talk findTalk(Human partner) {
+	private Talk findTalk(Humanoid partner) {
 		ListIterator<Talk> iterator ;
 		Talk talk;
 		

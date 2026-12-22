@@ -49,10 +49,10 @@ import org.slf4j.LoggerFactory;
 /**
  * The class ObjectMaster manages all simulation objects: it loads and creates them and finds them by ID.
  *
- * Every type of simulation object (animal, human, god, item, magic) has its own band of IDs
+ * Every type of simulation object (animal, humanoid, god, item, magic) has its own band of IDs
  * of RANGE_SIZE IDs; an ID beyond its band stops the simulation, because it would mix up the types.
  * The objects are kept in one list indexed by ID, and in a list per type
- * (getHumans(), getItems(), ... as ListenedMaps).
+ * (getHumanoids(), getItems(), ... as ListenedMaps).
  *
  * The ObjectMaster also drives the turns of the objects:
  *  - perceiveNextObject() lets the next object be perceived (called by the PercipienceMaster),
@@ -87,7 +87,7 @@ public class ObjectMaster {
 	private IncompleteObjects incompleteObjects;
 	
 	private final ListenedMap<God> gods;
-	private final ListenedMap<Human> humans;
+	private final ListenedMap<Humanoid> humanoids;
 	private final ListenedMap<Item> items;
 	private final ListenedMap<Magic> magics;
 	private final ListenedMap<Animal> animals;
@@ -107,7 +107,7 @@ public class ObjectMaster {
 		this.simulationObjects = new SimulationObjectArray(SIMULATION_OBJECTS_START_CAPACITY);
 		
 		this.gods = new ListenedMap<God>();
-		this.humans = new ListenedMap<Human>();
+		this.humanoids = new ListenedMap<Humanoid>();
 		this.animals = new ListenedMap<Animal>();
 		this.magics = new ListenedMap<Magic>();
 		this.items = new ListenedMap<Item>();
@@ -116,14 +116,14 @@ public class ObjectMaster {
 		
 		
 		loaders = new LoadSimulationObjects[8];
-		loaders[SimulationObject_Type.human.getIndex()] = LoadHuman.getExlusiveInstance();
+		loaders[SimulationObject_Type.humanoid.getIndex()] = LoadHuman.getExlusiveInstance();
 		loaders[SimulationObject_Type.animal.getIndex()] = LoadAnimal.getExlusiveInstance();
 		loaders[SimulationObject_Type.god.getIndex()] = LoadGod.getExlusiveInstance();
 		loaders[SimulationObject_Type.item.getIndex()] = LoadItem.getExlusiveInstance();
 		loaders[SimulationObject_Type.magic.getIndex()] = LoadMagic.getExlusiveInstance();
 
 		creators = new CreateSimulationObjects[8];
-		creators[SimulationObject_Type.human.getIndex()] = CreateHuman.getExlusiveInstance();
+		creators[SimulationObject_Type.humanoid.getIndex()] = CreateHuman.getExlusiveInstance();
 		creators[SimulationObject_Type.animal.getIndex()] = CreateAnimal.getExlusiveInstance();
 		creators[SimulationObject_Type.god.getIndex()] = CreateGod.getExlusiveInstance();
 		creators[SimulationObject_Type.item.getIndex()] = CreateItem.getExlusiveInstance();
@@ -367,7 +367,7 @@ public class ObjectMaster {
 	                 
         switch (simObjType) {
             case god:   result = this.gods.get(currentID); break;
-            case human: result = this.humans.get(currentID); break;
+            case humanoid: result = this.humanoids.get(currentID); break;
             case animal:result = this.animals.get(currentID); break;
             case magic: result = this.magics.get(currentID); break;
             case item:  result = this.items.get(currentID); break;
@@ -422,7 +422,7 @@ public class ObjectMaster {
 		if (this.simulationObjects.get(objectID) != object) return;
 		switch (SimulationObject_Type.getSimulationObjectType(objectID / RANGE_SIZE + 1)) {
 		case animal:	this.animals.remove(objectID); break;
-		case human:		this.humans.remove(objectID); break;
+		case humanoid:		this.humanoids.remove(objectID); break;
 		case god:		this.gods.remove(objectID); break;
 		case item:		this.items.remove(objectID); break;
 		case magic:		this.magics.remove(objectID); break;
@@ -439,8 +439,8 @@ public class ObjectMaster {
 		case animal:
 			this.animals.put(objectID, (Animal)object);
 			break;
-		case human:
-			this.humans.put(objectID, (Human)object);
+		case humanoid:
+			this.humanoids.put(objectID, (Humanoid)object);
 			break;
 		case god:
 			this.gods.put(objectID, (God)object);
@@ -539,7 +539,7 @@ public class ObjectMaster {
 	List<SimulationObject> getAllSimulationObjects() {
 		List<SimulationObject> all = new ArrayList<SimulationObject>();
 		this.animals.forEach((id, object) -> all.add(object));
-		this.humans.forEach((id, object) -> all.add(object));
+		this.humanoids.forEach((id, object) -> all.add(object));
 		this.gods.forEach((id, object) -> all.add(object));
 		this.items.forEach((id, object) -> all.add(object));
 		this.magics.forEach((id, object) -> all.add(object));
@@ -557,12 +557,13 @@ public class ObjectMaster {
 	}
 
 	/**
-	 * The method returns the list of humans
+	 * The method returns the list of humanoids (humans and the other human-like peoples, animal plan H1; NOT the
+	 * great apes, they are animals)
 	 * 
 	 * @return
 	 */
-	public ListenedMap<Human> getHumans() {
-		return this.humans;
+	public ListenedMap<Humanoid> getHumanoids() {
+		return this.humanoids;
 	}
 
 	/**

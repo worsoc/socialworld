@@ -85,14 +85,17 @@ class BelongsToGroupTest {
 		expect(human, GROUPING_NUMBER_ALL_MAMMALS, true, "all mammals");
 		expect(husky, GROUPING_NUMBER_ALL_MAMMALS, true, "all mammals");
 		expect(new Apple(), GROUPING_NUMBER_ALL_MAMMALS, false, "all mammals");
-		expect(human, GROUPING_NUMBER_ALL_PRIMATES, true, "all primates");
+		// animal plan H1 (2026-12-22): the humanoids are a group of their own, the human is no primate
+		expect(human, GROUPING_NUMBER_ALL_PRIMATES, false, "all primates");
+		expect(human, GROUPING_NUMBER_ALL_HUMANOIDS, true, "all humanoids");
+		expect(husky, GROUPING_NUMBER_ALL_HUMANOIDS, false, "all humanoids");
 		expect(husky, GROUPING_NUMBER_ALL_PRIMATES, false, "all primates");
 		expect(human, GROUPING_NUMBER_ALL_HUMANS, true, "all humans");
 		expect(husky, GROUPING_NUMBER_ALL_HUMANS, false, "all humans");
-		// animal plan C6 (2026-12-21): all humans are the species, the hominids the order around it
-		expect(human, GROUPING_NUMBER_ALL_HOMINIDS, true, "all hominids");
-		expect(husky, GROUPING_NUMBER_ALL_HOMINIDS, false, "all hominids");
-		assertThat(GROUPING_NUMBER_ALL_HUMANS).isNotEqualTo(GROUPING_NUMBER_ALL_HOMINIDS);
+		// animal plan C6 (2026-12-21): all humans are the species, the peoples the order around it (since H1)
+		expect(human, GROUPING_NUMBER_ALL_PEOPLES, true, "all peoples");
+		expect(husky, GROUPING_NUMBER_ALL_PEOPLES, false, "all peoples");
+		assertThat(GROUPING_NUMBER_ALL_HUMANS).isNotEqualTo(GROUPING_NUMBER_ALL_PEOPLES);
 		expect(husky, GROUPING_NUMBER_ALL_DOGS, true, "all dogs");
 		expect(human, GROUPING_NUMBER_ALL_DOGS, false, "all dogs");
 		// until 2026-12 true: Human and Dog answered every question below the class with true

@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -33,8 +34,8 @@ class ObjectMasterIdRangeTest {
 
 	@Test
 	void bands_areTenThousandWide_andFollowTheTypeIndex() {
-		assertThat(ObjectMaster.rangeStart(SimulationObject_Type.human)).isZero();
-		assertThat(ObjectMaster.rangeEnd(SimulationObject_Type.human)).isEqualTo(9999);
+		assertThat(ObjectMaster.rangeStart(SimulationObject_Type.humanoid)).isZero();
+		assertThat(ObjectMaster.rangeEnd(SimulationObject_Type.humanoid)).isEqualTo(9999);
 		assertThat(ObjectMaster.rangeStart(SimulationObject_Type.item)).isEqualTo(30000);
 		assertThat(ObjectMaster.rangeEnd(SimulationObject_Type.item)).isEqualTo(39999);
 		assertThat(ObjectMaster.rangeStart(SimulationObject_Type.magic)).isEqualTo(40000);
@@ -44,7 +45,7 @@ class ObjectMasterIdRangeTest {
 
 	@Test
 	void idsInsideTheBand_areAccepted() {
-		assertThatCode(() -> ObjectMaster.checkIdInRange(SimulationObject_Type.human, 1)).doesNotThrowAnyException();
+		assertThatCode(() -> ObjectMaster.checkIdInRange(SimulationObject_Type.humanoid, 1)).doesNotThrowAnyException();
 		assertThatCode(() -> ObjectMaster.checkIdInRange(SimulationObject_Type.item, 30001)).doesNotThrowAnyException();
 		assertThatCode(() -> ObjectMaster.checkIdInRange(SimulationObject_Type.item, 39999)).doesNotThrowAnyException();
 	}
@@ -62,7 +63,7 @@ class ObjectMasterIdRangeTest {
 	@Test
 	void theStartOfTheBand_isNeverGivenOut() {
 		// the first object of a type gets startID + 1; startID itself (e.g. 0 for humans) is outside
-		assertThatThrownBy(() -> ObjectMaster.checkIdInRange(SimulationObject_Type.human, 0))
+		assertThatThrownBy(() -> ObjectMaster.checkIdInRange(SimulationObject_Type.humanoid, 0))
 				.isInstanceOf(IllegalStateException.class);
 		assertThatThrownBy(() -> ObjectMaster.checkIdInRange(SimulationObject_Type.magic, 50000))
 				.isInstanceOf(IllegalStateException.class)

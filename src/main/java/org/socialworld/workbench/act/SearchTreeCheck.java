@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -26,7 +27,7 @@ import org.socialworld.attributes.Position;
 import org.socialworld.core.EventToCandidates;
 import org.socialworld.core.EventType;
 import org.socialworld.core.Simulation;
-import org.socialworld.objects.Human;
+import org.socialworld.objects.Humanoid;
 import org.socialworld.objects.SimulationObject;
 import org.socialworld.propertyChange.ListenedMap;
 
@@ -59,33 +60,33 @@ final class SearchTreeCheck {
 	static Result checkHumans(int humanCount) {
 		AccessTokenAct token = AccessTokenAct.getValid();
 		Simulation simulation = Simulation.getInstance();
-		ListenedMap<Human> humans = simulation.getObjectMaster().getHumans();
+		ListenedMap<Humanoid> humanoids = simulation.getObjectMaster().getHumanoids();
 
 		int checked = 0;
 		int withoutPosition = 0;
 		List<Integer> notFound = new ArrayList<Integer>();
 
 		for (int id = 1; id <= humanCount; id++) {
-			Human human = humans.get(id);
-			if (human == null) continue;
+			Humanoid humanoid = humanoids.get(id);
+			if (humanoid == null) continue;
 
-			Position position = human.getPosition(token);
+			Position position = humanoid.getPosition(token);
 			if (position.checkIsObjectNothing()) {
 				withoutPosition++;
 				continue;
 			}
 
-			EventToCandidates probe = new EventToCandidates(PROBE.getIndex(), 0, human, ActualTime.asTime(), position, null);
+			EventToCandidates probe = new EventToCandidates(PROBE.getIndex(), 0, humanoid, ActualTime.asTime(), position, null);
 			LinkedList<LinkedList<SimulationObject>> found = simulation.getObjectSearch().getObjects(probe);
 
 			checked++;
-			if (!containsHuman(found, human)) notFound.add(id);
+			if (!containsHumanoid(found, humanoid)) notFound.add(id);
 		}
 		return new Result(checked, withoutPosition, notFound);
 	}
 
-	/** The search returns humans, gods, animals and others in this order. */
-	private static boolean containsHuman(LinkedList<LinkedList<SimulationObject>> found, Human human) {
-		return !found.isEmpty() && found.get(0).contains(human);
+	/** The search returns humanoids (humans ...), gods, animals and others in this order. */
+	private static boolean containsHumanoid(LinkedList<LinkedList<SimulationObject>> found, Humanoid humanoid) {
+		return !found.isEmpty() && found.get(0).contains(humanoid);
 	}
 }

@@ -22,7 +22,7 @@ import org.socialworld.objects.concrete.animals.Mammal;
 import org.socialworld.objects.enums.EnumMammal;
 
 /**
- * The species 1/1/2 of the mammals ("wallaby").
+ * The species 12/1/2 of the mammals ("wallaby").
  *
  * Generated from animal_hierarchy.json by AnimalHierarchyGenerator (DCT, button "Tier-Hierarchie erzeugen").
  * Do not edit: change the data and generate again.

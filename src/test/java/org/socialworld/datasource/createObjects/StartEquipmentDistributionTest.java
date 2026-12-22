@@ -63,7 +63,7 @@ class StartEquipmentDistributionTest {
 		List<String> droppedNames = new ArrayList<>();
 		for (int no = 1; no <= 100; no++) {
 			Entry entry = catalog.get(no);
-			Inventory inventory = new Inventory(SimulationObject_Type.human);
+			Inventory inventory = new Inventory(SimulationObject_Type.humanoid);
 			for (Piece piece : entry.clothes) {
 				SimulationObject prototype = create(piece.className);
 				InventoryPlace place = StartEquipment.chooseWornPlace(inventory, prototype, sideOf(piece.side));

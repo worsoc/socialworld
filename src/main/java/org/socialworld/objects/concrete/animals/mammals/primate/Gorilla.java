@@ -22,7 +22,7 @@ import org.socialworld.objects.concrete.animals.Primate;
 import org.socialworld.objects.enums.EnumMammal;
 
 /**
- * The species 2/2/3 of the mammals ("gorilla").
+ * The species 2/1/3 of the mammals ("gorilla").
  *
  * Generated from animal_hierarchy.json by AnimalHierarchyGenerator (DCT, button "Tier-Hierarchie erzeugen").
  * Do not edit: change the data and generate again.

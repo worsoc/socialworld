@@ -59,7 +59,7 @@ import org.socialworld.objects.NoSimulationObject;
 import org.socialworld.objects.SimulationObject;
 import org.socialworld.objects.SimulationObject_Type;
 import org.socialworld.objects.access.HiddenAnimal;
-import org.socialworld.objects.access.HiddenHuman;
+import org.socialworld.objects.access.HiddenHumanoid;
 import org.socialworld.objects.access.HiddenItem;
 import org.socialworld.objects.access.HiddenSimulationObject;
 import org.socialworld.objects.concrete.StateAppearance;
@@ -188,22 +188,22 @@ final class StartCreation {
 	void createObjects() {
 		IncompleteSimulationObject incompleteObject;
 
-		HiddenHuman myHiddenHuman;
+		HiddenHumanoid myHiddenHuman;
 		Human myHuman;
 
 		HiddenItem myHiddenItem;
 		Item myItem;
 
-		List<HiddenHuman> hiddenHumans= new ArrayList<HiddenHuman>();
+		List<HiddenHumanoid> hiddenHumans= new ArrayList<HiddenHumanoid>();
 		List<Human> humans= new ArrayList<Human>();
 		List<Integer> characterNumbers = new ArrayList<Integer>();	// from the creation, for the start equipment
 
 		System.out.println("Start Erstellen Objekte "+ ActualTime.asTime().toString());
 
 		for (int i = 0; i < 100; i++ ) {
-			incompleteObject = createSimulationObject(SimulationObject_Type.human, "org.socialworld.objects.Human");
+			incompleteObject = createSimulationObject(SimulationObject_Type.humanoid, "org.socialworld.objects.Human");
 
-			myHiddenHuman = (HiddenHuman) incompleteObject.getHiddenObject();
+			myHiddenHuman = (HiddenHumanoid) incompleteObject.getHiddenObject();
 			myHuman = (Human) incompleteObject.getObject();
 
 			hiddenHumans.add(myHiddenHuman);
@@ -222,7 +222,7 @@ final class StartCreation {
 		int[] counts = new int[4];	// placed, put down at the feet, liquids left for V5, breads (D7)
 		List<List<Item>> ownThings = new ArrayList<List<Item>>();	// per human, for the images of the materials (N6)
 		for (int i = 0; i < humans.size(); i++ ) {
-			Inventory inventory = new Inventory(SimulationObject_Type.human);
+			Inventory inventory = new Inventory(SimulationObject_Type.humanoid);
 			hiddenHumans.get(i).setInventory(inventory);
 			List<Item> owned = new ArrayList<Item>();
 			equip(humans.get(i), hiddenHumans.get(i), inventory, catalog.get(characterNumbers.get(i)), counts, owned);
@@ -281,7 +281,7 @@ final class StartCreation {
 	 * the token core, protection concept S2, E7); the inventory itself is only read here, for the decisions.
 	 * The right piece of a pair takes the set of the left one, which the catalog gives right before it.
 	 */
-	private void equip(Human human, HiddenHuman hiddenHuman, Inventory inventory, StartEquipmentCatalog.Entry entry, int[] counts,
+	private void equip(Human human, HiddenHumanoid hiddenHuman, Inventory inventory, StartEquipmentCatalog.Entry entry, int[] counts,
 			List<Item> owned) {
 		InventoryCalculator rail = InventoryCalculator.getInstance();
 		Position at = human.getPosition(tokenCore);
@@ -445,7 +445,7 @@ final class StartCreation {
 	private MaterialSet deriveComposition(IncompleteSimulationObject incompleteObject, SimulationObject_Type type,
 			String fullClassName, Material material, int partnerSetID) {
 		int objectID = incompleteObject.getObject().getObjectID();
-		boolean isHuman = (type == SimulationObject_Type.human);
+		boolean isHuman = (type == SimulationObject_Type.humanoid);
 		String template = CompositionAssignment.templateName(CompositionAssignment.simpleName(fullClassName), isHuman,
 				isHuman ? BodyBuildCatalog.getInstance().get(incompleteObject.getCharacterNumber()) : null);
 		int[] variants = TableKindMaterialSet.getInstance().getMaterialSetIDs(template);
@@ -475,7 +475,7 @@ final class StartCreation {
 	private void deriveSurface(IncompleteSimulationObject incompleteObject, SimulationObject_Type type,
 			String fullClassName, int compositionSetID, int partnerCompositionSetID) {
 		int objectID = incompleteObject.getObject().getObjectID();
-		boolean isHuman = (type == SimulationObject_Type.human);
+		boolean isHuman = (type == SimulationObject_Type.humanoid);
 		Material mainMaterial = (compositionSetID == CompositionAssignment.NO_SET) ? Material.nothing : mainMaterialOf(compositionSetID);
 		int partner = (partnerCompositionSetID == CompositionAssignment.NO_SET) ? CompositionAssignment.NO_SET : lastSurfaceSetID;
 		SurfaceAssignment.Choice choice = SurfaceAssignment.choose(CompositionAssignment.simpleName(fullClassName), isHuman,
@@ -534,7 +534,7 @@ final class StartCreation {
 	private void deriveMass(IncompleteSimulationObject incompleteObject, SimulationObject_Type type,
 			String fullClassName, MaterialSet set) {
 		int objectID = incompleteObject.getObject().getObjectID();
-		boolean isHuman = (type == SimulationObject_Type.human);
+		boolean isHuman = (type == SimulationObject_Type.humanoid);
 		String key = CompositionAssignment.templateName(CompositionAssignment.simpleName(fullClassName), isHuman,
 				isHuman ? BodyBuildCatalog.getInstance().get(incompleteObject.getCharacterNumber()) : null);
 		MassCatalog.Entry entry = MassCatalog.getInstance().get(key);
@@ -600,7 +600,7 @@ final class StartCreation {
 	 * The main material and the appearance are set when the things are created, so the images can be learned before
 	 * the world is saved; WorldSaving writes them into swknldg_materialimage with the humans (N7).
 	 */
-	private void learnMaterialImages(List<Human> humans, List<HiddenHuman> hiddenHumans, List<Integer> characterNumbers,
+	private void learnMaterialImages(List<Human> humans, List<HiddenHumanoid> hiddenHumans, List<Integer> characterNumbers,
 			List<List<Item>> ownThings) {
 		long start = System.currentTimeMillis();
 		InterpretationCatalog parameters = InterpretationCatalog.getInstance();
@@ -613,7 +613,7 @@ final class StartCreation {
 
 		int[] encounters = new int[3];	// own things, everyone, trade
 		for (int i = 0; i < humans.size(); i++) {
-			HiddenHuman hidden = hiddenHumans.get(i);
+			HiddenHumanoid hidden = hiddenHumans.get(i);
 			for (Item thing : ownThings.get(i)) {
 				Material material = MaterialEncounter.mainMaterialOf(thing, tokenCore);
 				if (material == Material.nothing) continue;

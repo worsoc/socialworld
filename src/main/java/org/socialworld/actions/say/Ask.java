@@ -27,7 +27,7 @@ import org.socialworld.attributes.PropertyName;
 import org.socialworld.calculation.Value;
 import org.socialworld.collections.ValueArrayList;
 import org.socialworld.core.EventTypeGeneral;
-import org.socialworld.objects.Human;
+import org.socialworld.objects.Humanoid;
 import org.socialworld.objects.SimulationObject;
 
 /**
@@ -116,14 +116,14 @@ public class Ask extends ActionPerformer {
 		if (!isEvaluated()) {
 			
 	 		ActionSay originalAction;
-			Human actor;
-			Human partner;
+			Humanoid actor;
+			Humanoid partner;
 			ActionMode mode;
 			
 			String question;
 			
 			originalAction = (ActionSay) getOriginalActionObject();
-			actor = (Human) originalAction.getActor();
+			actor = (Humanoid) originalAction.getActor();
 			mode = originalAction.getMode();
 			
 			switch (mode) {

@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2014  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -22,7 +23,7 @@ import org.socialworld.attributes.Position;
 import org.socialworld.calculation.Type;
 import org.socialworld.objects.SimulationObject;
 import org.socialworld.objects.God;
-import org.socialworld.objects.Human;
+import org.socialworld.objects.Humanoid;
 import org.socialworld.objects.Animal;
 import org.socialworld.core.Event;
 import org.socialworld.core.EventDistanceCategory;
@@ -141,7 +142,8 @@ public class ObjectByPositionSearch {
 		LinkedList<LinkedList<SimulationObject>> result = new LinkedList<LinkedList<SimulationObject>>();
 
 		LinkedList<SimulationObject> gods = new LinkedList<SimulationObject>();
-		LinkedList<SimulationObject> humans = new LinkedList<SimulationObject>();
+		// the human-like beings (human, elf ...), not the great apes (animal plan H1)
+		LinkedList<SimulationObject> humanoids = new LinkedList<SimulationObject>();
 		LinkedList<SimulationObject> animals = new LinkedList<SimulationObject>();
 		LinkedList<SimulationObject> others = new LinkedList<SimulationObject>();
 
@@ -162,8 +164,8 @@ public class ObjectByPositionSearch {
 			}
 			
 			for (SimulationObject object : objects) {
-				if (object instanceof Human) {
-					if (humans.contains(object) == false) humans.add(object);
+				if (object instanceof Humanoid) {
+					if (humanoids.contains(object) == false) humanoids.add(object);
 				}
 				else if (object instanceof God) {
 					if (gods.contains(object) == false) gods.add(object);
@@ -177,7 +179,7 @@ public class ObjectByPositionSearch {
 			}
 		}
 		
-		result.add(humans);
+		result.add(humanoids);
 		result.add(gods);
 		result.add(animals);
 		result.add(others);

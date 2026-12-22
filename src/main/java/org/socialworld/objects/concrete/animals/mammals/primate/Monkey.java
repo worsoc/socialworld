@@ -22,7 +22,7 @@ import org.socialworld.objects.concrete.animals.Primate;
 import org.socialworld.objects.enums.EnumMammal;
 
 /**
- * The species 2/2/1 of the mammals ("monkey").
+ * The species 2/1/1 of the mammals ("monkey").
  *
  * Generated from animal_hierarchy.json by AnimalHierarchyGenerator (DCT, button "Tier-Hierarchie erzeugen").
  * Do not edit: change the data and generate again.

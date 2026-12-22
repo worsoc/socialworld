@@ -22,7 +22,7 @@ import org.socialworld.objects.concrete.animals.Primate;
 import org.socialworld.objects.enums.EnumMammal;
 
 /**
- * The species 2/2/6 of the mammals ("macaque").
+ * The species 2/1/6 of the mammals ("macaque").
  *
  * Generated from animal_hierarchy.json by AnimalHierarchyGenerator (DCT, button "Tier-Hierarchie erzeugen").
  * Do not edit: change the data and generate again.

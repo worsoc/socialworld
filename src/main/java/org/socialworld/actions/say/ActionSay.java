@@ -37,7 +37,7 @@ import org.socialworld.core.EventToCauser;
 import org.socialworld.core.EventToTarget;
 import org.socialworld.core.EventType;
 import org.socialworld.core.IEventParam;
-import org.socialworld.objects.Human;
+import org.socialworld.objects.Humanoid;
 import org.socialworld.objects.SimulationObject;
 
 /**
@@ -127,12 +127,13 @@ public class ActionSay extends AbstractAction {
 		Event event = null;
 		EventType eventType;
 		
-		// only humans speak (animal plan B2, 2026-12-21); a talk needs a human as partner too: else abort
+		// only humanoids speak (animal plan B2, 2026-12-21; since H1 every humanoid, not only the human); a talk needs a
+		// humanoid as partner too: else abort
 		if (!canSpeak(actor)) {
 			abort();
 			return;
 		}
-		final Human partner = (target instanceof Human) ? (Human) target : null;
+		final Humanoid partner = (target instanceof Humanoid) ? (Humanoid) target : null;
 		
 		switch (type) {
 			case talk:
@@ -147,9 +148,9 @@ public class ActionSay extends AbstractAction {
 					case answerScream:
 					case answerWhisper:
 					
-						sentence = ((Human) actor).getSentence(partner, Talk_SentenceType.partnersQuestion);
+						sentence = ((Humanoid) actor).getSentence(partner, Talk_SentenceType.partnersQuestion);
 						if (sentence == null) {
-							sentence = ((Human) actor).getSentence(partner, Talk_SentenceType.myPlannedAnswer);
+							sentence = ((Humanoid) actor).getSentence(partner, Talk_SentenceType.myPlannedAnswer);
 							if (sentence == null) {
 								return;
 							}
@@ -170,7 +171,7 @@ public class ActionSay extends AbstractAction {
 					case askScream:
 					case askWhisper:
 					
-						sentence = ((Human) actor).getSentence(partner, Talk_SentenceType.myPlannedQuestion);
+						sentence = ((Humanoid) actor).getSentence(partner, Talk_SentenceType.myPlannedQuestion);
 						if (sentence == null) return;
 						
 						sentenceType = SentenceType.question;
@@ -238,9 +239,9 @@ public class ActionSay extends AbstractAction {
 
 
 
-	/** Whether the object can speak: only humans (animal plan B2); later every ISpeaking (animal plan, phase H). */
+	/** Whether the object can speak: only humanoids (animal plan B2, H1); later every ISpeaking (animal plan H2). */
 	static boolean canSpeak(Object actor) {
-		return actor instanceof Human;
+		return actor instanceof Humanoid;
 	}
 
 	private EventType getEventType(ActionType type, ActionMode mode) {

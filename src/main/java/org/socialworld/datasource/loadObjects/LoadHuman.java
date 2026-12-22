@@ -19,11 +19,11 @@
 package org.socialworld.datasource.loadObjects;
 
 import org.socialworld.core.IncompleteSimulationObject;
-import org.socialworld.objects.Human;
-import org.socialworld.objects.StateHuman;
-import org.socialworld.objects.WriteAccessToHuman;
+import org.socialworld.objects.Humanoid;
+import org.socialworld.objects.StateHumanoid;
+import org.socialworld.objects.WriteAccessToHumanoid;
 import org.socialworld.objects.access.GrantedAccessToProperty;
-import org.socialworld.objects.access.HiddenHuman;
+import org.socialworld.objects.access.HiddenHumanoid;
 
 /**
  * Builds a loaded human (save concept, step 7c, 2026-11-30): object, empty state, hidden write access.
@@ -55,12 +55,12 @@ public class LoadHuman extends LoadAnimal {
 	@Override
 	public IncompleteSimulationObject getObject(int objectID, String fullClassName) {
 		Object createdObject = createObjectForName(fullClassName);
-		if (!(createdObject instanceof Human)) return new IncompleteSimulationObject();
+		if (!(createdObject instanceof Humanoid)) return new IncompleteSimulationObject();
 
-		Human createdHuman = (Human) createdObject;
-		createdHuman.setObjectID(objectID);
-		WriteAccessToHuman wa = new WriteAccessToHuman(createdHuman, new StateHuman());
-		HiddenHuman hiddenHuman = wa.getMeHidden(new GrantedAccessToProperty[] {GrantedAccessToProperty.all});
-		return new IncompleteSimulationObject(createdHuman, hiddenHuman);
+		Humanoid createdHumanoid = (Humanoid) createdObject;
+		createdHumanoid.setObjectID(objectID);
+		WriteAccessToHumanoid wa = new WriteAccessToHumanoid(createdHumanoid, new StateHumanoid());
+		HiddenHumanoid hiddenHumanoid = wa.getMeHidden(new GrantedAccessToProperty[] {GrantedAccessToProperty.all});
+		return new IncompleteSimulationObject(createdHumanoid, hiddenHumanoid);
 	}
 }

@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): the running simulation core: start, attributes, core, actions, objects.
 
-**68 test classes, 325 tests.**
+**69 test classes, 328 tests.**
 
 ## Overview
 
@@ -54,6 +54,7 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Objects | `BelongsToGroupTest` | 6 | membership of objects in the sets of grouping numbers (`IsElem`) on every level, from the numbers alone | – |
 | Objects | `SimObjRegistryTest` | 4 | the register of the classes: family, enum value, lexeme parts and word of a class name from one search | – |
 | Objects | `AnimalAddOnStatesTest` | 2 | every animal and the human get the same six add-on states from `Animal` | no database (the test that creates the states) |
+| Objects | `HumanoidTest` | 3 | H1: `Humanoid` stands between `Mammal` and `Human`, not below `Primate`, abstract and marked; talk and acquaintance are the humanoid's; a human is of the type humanoid | – |
 | Objects | `ClothesCatalogTest` | 5 | the 30 concrete clothes: created without database, one place each, lexeme value, side from the state, abilities | no database (the tests with states) |
 | Objects | `ToolsAndWeaponsCatalogTest` | 5 | the 29 tools and 7 weapons: created without database, lexeme value in its level, weapon properties, abilities | – |
 | Objects | `FoodAndDrinksCatalogTest` | 5 | the 16 kinds of food and 2 drinks: created without database, eatable or drinkable, lexeme value, food values, perishable, abilities | – |
@@ -785,7 +786,7 @@ Membership of an object in the set of a grouping number (property `IsElem`), sin
 | Test | Checks |
 |---|---|
 | `theLevelsAboveTheClass_kindAndUnionsOfKinds` | all objects, animals, items, animals and items, plants and items, gods |
-| `theClassAndBelow_mammals` | human and husky in mammals, primates, humans, hominids, dogs; neither in cats or bats; since C6 (2026-12-21) all humans is the species and differs from all hominids |
+| `theClassAndBelow_mammals` | human and husky in mammals, humanoids, peoples, humans, primates, dogs; neither in cats or bats; since C6 (2026-12-21) all humans is the species and differs from the order around it; since H1 (2026-12-22) the human is a humanoid (mammal group 1), no primate |
 | `theClassAndBelow_items` | foods, fruits, liquids, clothes and headwear (`ALL_CAPS`) with members and non-members |
 | `anOrderAndASpeciesWithoutConstant_areCheckedLikeAnyOtherNumber` | all berries and the single species apple, built with `makeLowerValue` |
 | `severalClassBits_areAUnion` | one number for food and liquids together |
@@ -821,6 +822,18 @@ Animal plan B0 (2026-12-21): `Animal.getInitState` gives every animal and the hu
 | `anUnknownState_isTheStateNothing` | a class name that is no add-on state gives `State.getObjectNothing()` |
 
 - **Needs:** the database for the first test (every state reads its `CacheTableState…`); without it the test is skipped.
+
+### `HumanoidTest`
+
+`src/test/java/org/socialworld/objects/HumanoidTest.java`
+
+Animal plan H1 (2026-12-22): the abstract class `Humanoid` (first called `Hominid`, renamed the same day) stands between `Mammal` and `Human` and holds what was the human's alone (talk, acquaintance, the colours of skin, hair, beard and eyes); its main state is `StateHumanoid` (renamed from `StateHuman`). The humanoids are the human-like beings that speak, not the apes: a mammal group of their own (group 1), not below `Primate`. Every humanoid is of the object type humanoid (the value `human` renamed, index 1 unchanged).
+
+| Test | Checks |
+|---|---|
+| `humanoid_standsBetweenMammalAndHuman_notBelowPrimate_andIsAbstract` | `Humanoid` extends `Mammal`, `Human` extends `Humanoid` and is no `Primate`; `Humanoid` is abstract and marked `@ModifiedByDeveloper` |
+| `talkAndAcquaintance_areThoseOfTheHumanoid_notOfTheHuman` | `getSentence` and `getAcquaintance` (partner `Humanoid`) are declared in `Humanoid`, not in `Human`; `StateHumanoid` extends `StateAnimal` |
+| `aHuman_isOfTheTypeHumanoid` | a new human is of the type `SimulationObject_Type.humanoid` (called `human` until H1, index 1 unchanged) |
 
 ### `ClothesCatalogTest`
 

@@ -35,12 +35,12 @@ import org.socialworld.attributes.properties.MaterialSet;
 import org.socialworld.calculation.Type;
 import org.socialworld.knowledge.MaterialImages;
 import org.socialworld.objects.Human;
-import org.socialworld.objects.StateHuman;
+import org.socialworld.objects.StateHumanoid;
 import org.socialworld.objects.StateItem;
-import org.socialworld.objects.WriteAccessToHuman;
+import org.socialworld.objects.WriteAccessToHumanoid;
 import org.socialworld.objects.WriteAccessToItem;
 import org.socialworld.objects.access.GrantedAccessToProperty;
-import org.socialworld.objects.access.HiddenHuman;
+import org.socialworld.objects.access.HiddenHumanoid;
 import org.socialworld.objects.access.HiddenSimulationObject;
 import org.socialworld.objects.concrete.StateComposition;
 
@@ -165,8 +165,8 @@ class InventoryCalculatorTest {
 		DatabaseAssumptions.assumeDatabaseIsAvailable();	// a state reads its CacheTableState... from the database
 		// build plan M11 N10: the hidden holder of the rail has the grants inventory and materialImages
 		Human human = new Human();
-		WriteAccessToHuman access = new WriteAccessToHuman(human, new StateHuman());
-		HiddenHuman rail = access.getMeHidden(new GrantedAccessToProperty[] {GrantedAccessToProperty.inventory,
+		WriteAccessToHumanoid access = new WriteAccessToHumanoid(human, new StateHumanoid());
+		HiddenHumanoid rail = access.getMeHidden(new GrantedAccessToProperty[] {GrantedAccessToProperty.inventory,
 				GrantedAccessToProperty.materialImages});
 
 		assertThat(InventoryCalculator.learnFrom(rail, aSteelKnife(), 20)).isTrue();
@@ -179,9 +179,9 @@ class InventoryCalculatorTest {
 	void withoutGrant_withoutCap_orWithoutComposition_nothingIsLearned() {
 		DatabaseAssumptions.assumeDatabaseIsAvailable();	// a state reads its CacheTableState... from the database
 		Human human = new Human();
-		WriteAccessToHuman access = new WriteAccessToHuman(human, new StateHuman());
-		HiddenHuman onlyInventory = access.getMeHidden(new GrantedAccessToProperty[] {GrantedAccessToProperty.inventory});
-		HiddenHuman rail = access.getMeHidden(new GrantedAccessToProperty[] {GrantedAccessToProperty.inventory,
+		WriteAccessToHumanoid access = new WriteAccessToHumanoid(human, new StateHumanoid());
+		HiddenHumanoid onlyInventory = access.getMeHidden(new GrantedAccessToProperty[] {GrantedAccessToProperty.inventory});
+		HiddenHumanoid rail = access.getMeHidden(new GrantedAccessToProperty[] {GrantedAccessToProperty.inventory,
 				GrantedAccessToProperty.materialImages});
 		Knife withoutComposition = new Knife();
 		new WriteAccessToItem(withoutComposition, new StateItem());

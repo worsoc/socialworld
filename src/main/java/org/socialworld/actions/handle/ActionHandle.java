@@ -34,7 +34,7 @@ import org.socialworld.core.EventToCauser;
 import org.socialworld.core.EventToTarget;
 import org.socialworld.core.EventType;
 import org.socialworld.core.IEventParam;
-import org.socialworld.objects.Human;
+import org.socialworld.objects.Humanoid;
 import org.socialworld.objects.NoSimulationObject;
 import org.socialworld.objects.SimulationObject;
 
@@ -127,38 +127,38 @@ public class ActionHandle extends AbstractAction {
 		
 		ValueProperty vp;
 
-		// items in the hands are a matter of humans (animal plan B2, 2026-12-21): for any other actor abort
-		if (needsHands(mode) && !(actor instanceof Human)) {
+		// items in the hands are a matter of humanoids (animal plan B2, 2026-12-21; H1): for any other actor abort
+		if (needsHands(mode) && !(actor instanceof Humanoid)) {
 			abort();
 			return;
 		}
 
    		switch (mode) {
 		case useItemLeftHand:
-			vp =  ((Human) actor).getStateProperty(token, PropertyName.stateInventory, PropertyName.inventory_leftHand, PropertyName.inventory_leftHand.toString());
+			vp =  ((Humanoid) actor).getStateProperty(token, PropertyName.stateInventory, PropertyName.inventory_leftHand, PropertyName.inventory_leftHand.toString());
 			this.item1 = getObjectRequester().requestSimulationObject(token, vp, this);
 // vormals:			item1 = ((Human) actor).getLeftHandItem();
 			if (!this.item1.isSimulationObject()) return;
 			break;
 		case useItemRightHand:
-			vp =  ((Human) actor).getStateProperty(token, PropertyName.stateInventory, PropertyName.inventory_rightHand, PropertyName.inventory_rightHand.toString());
+			vp =  ((Humanoid) actor).getStateProperty(token, PropertyName.stateInventory, PropertyName.inventory_rightHand, PropertyName.inventory_rightHand.toString());
 			this.item1 = getObjectRequester().requestSimulationObject(token, vp, this);
 //vormals:			item1 = ((Human) actor).getRightHandItem();
 			if (!this.item1.isSimulationObject()) return;
 			break;
 		case useTwoItems:
-			vp =  ((Human) actor).getStateProperty(token, PropertyName.stateInventory, PropertyName.inventory_rightHand, PropertyName.inventory_rightHand.toString());
+			vp =  ((Humanoid) actor).getStateProperty(token, PropertyName.stateInventory, PropertyName.inventory_rightHand, PropertyName.inventory_rightHand.toString());
 			this.item1 = getObjectRequester().requestSimulationObject(token, vp, this);
-			vp =  ((Human) actor).getStateProperty(token, PropertyName.stateInventory, PropertyName.inventory_leftHand, PropertyName.inventory_leftHand.toString());
+			vp =  ((Humanoid) actor).getStateProperty(token, PropertyName.stateInventory, PropertyName.inventory_leftHand, PropertyName.inventory_leftHand.toString());
 			this.item2 = getObjectRequester().requestSimulationObject(token, vp, this);
 //	vormals:		item1 = ((Human) actor).getRightHandItem();
 //	vormals:		item2 = ((Human) actor).getLeftHandItem();
 			if (!this.item1.isSimulationObject() | !this.item2.isSimulationObject()) return;
 			break;
 		case combineItems_AddLeftToRight:
-			vp =  ((Human) actor).getStateProperty(token, PropertyName.stateInventory, PropertyName.inventory_rightHand, PropertyName.inventory_rightHand.toString());
+			vp =  ((Humanoid) actor).getStateProperty(token, PropertyName.stateInventory, PropertyName.inventory_rightHand, PropertyName.inventory_rightHand.toString());
 			this.item1 = getObjectRequester().requestSimulationObject(token, vp, this);
-			vp =  ((Human) actor).getStateProperty(token, PropertyName.stateInventory, PropertyName.inventory_leftHand, PropertyName.inventory_leftHand.toString());
+			vp =  ((Humanoid) actor).getStateProperty(token, PropertyName.stateInventory, PropertyName.inventory_leftHand, PropertyName.inventory_leftHand.toString());
 			this.item2 = getObjectRequester().requestSimulationObject(token, vp, this);
 //			item1 = ((Human) actor).getRightHandItem();
 //			item2 = ((Human) actor).getLeftHandItem();
@@ -166,9 +166,9 @@ public class ActionHandle extends AbstractAction {
 			break;
 		case combineItems_AddRightToLeft:
 			// F2 (2026-11-23): item1 is the left hand (it was item2, which the next line overwrote, so item1 stayed nothing)
-			vp =  ((Human) actor).getStateProperty(token, PropertyName.stateInventory, PropertyName.inventory_leftHand, PropertyName.inventory_leftHand.toString());
+			vp =  ((Humanoid) actor).getStateProperty(token, PropertyName.stateInventory, PropertyName.inventory_leftHand, PropertyName.inventory_leftHand.toString());
 			this.item1 = getObjectRequester().requestSimulationObject(token, vp, this);
-			vp =  ((Human) actor).getStateProperty(token, PropertyName.stateInventory, PropertyName.inventory_rightHand, PropertyName.inventory_rightHand.toString());
+			vp =  ((Humanoid) actor).getStateProperty(token, PropertyName.stateInventory, PropertyName.inventory_rightHand, PropertyName.inventory_rightHand.toString());
 			this.item2 = getObjectRequester().requestSimulationObject(token, vp, this);
 //	vormals:		item1 = ((Human) actor).getLeftHandItem();
 //	vormals:		item2 = ((Human) actor).getRightHandItem();
@@ -211,7 +211,7 @@ public class ActionHandle extends AbstractAction {
 		
 	}
 
-	/** Whether the mode works with the items in the hands (animal plan B2): then the actor must be a human. */
+	/** Whether the mode works with the items in the hands (animal plan B2): then the actor must be a humanoid. */
 	static boolean needsHands(ActionMode mode) {
 		switch (mode) {
 		case useItemLeftHand:

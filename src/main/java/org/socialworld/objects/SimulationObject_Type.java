@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2014  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -25,7 +26,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 public enum SimulationObject_Type {
-	noObject(0), human(1), animal(2), god(3), item(4), magic(5);
+	// humanoid (called human until animal plan H1, 2026-12-22; index 1 unchanged): the human-like beings that speak
+	// (human, elf, dwarf ...), NOT the great apes, which are animals
+	noObject(0), humanoid(1), animal(2), god(3), item(4), magic(5);
 
 	private static final Map<Integer, SimulationObject_Type> INDEX_CACHE = new HashMap<>();
 	private static final Map<String, SimulationObject_Type> NAME_CACHE = new HashMap<>();
@@ -54,11 +57,11 @@ public enum SimulationObject_Type {
 	
 	public int next() {
 		switch (this) {
-			case human:  return 2; // to animal
+			case humanoid:  return 2; // to animal
 			case animal: return 3; // to god
 			case god:    return 4; // to item
 			case item:   return 5; // to magic
-			case magic:  return 1; // to human
+			case magic:  return 1; // to humanoid
 			default:     return 0;
 		}
 	}
@@ -86,7 +89,7 @@ public enum SimulationObject_Type {
 		switch(this){
 		case god: return 40;
 		case magic: return 35;
-		case human: return 30;
+		case humanoid: return 30;
 		case animal: return 25;
 		case item: return 20;
 		default: return 5;

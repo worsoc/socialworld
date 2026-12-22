@@ -41,7 +41,7 @@ import org.socialworld.objects.WriteAccessToSimulationObject;
  * A hidden object can be closed (closeAccess()); after that it is no longer valid.
  * While an object is still being created, the hidden object is valid only for that incomplete object.
  *
- * Subclasses (HiddenAnimal, HiddenHuman, HiddenItem, ...) add the setters for their state.
+ * Subclasses (HiddenAnimal, HiddenHumanoid, HiddenItem, ...) add the setters for their state.
  * The constructor without arguments creates an invalid dummy.
  *
  * @author Mathias Sikos

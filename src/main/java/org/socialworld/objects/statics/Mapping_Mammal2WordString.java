@@ -50,13 +50,9 @@ public class Mapping_Mammal2WordString {
 	}
 
 	private Mapping_Mammal2WordString() {
-		mapping.put(EnumMammal.RedKangaroo, "redKangaroo");
-		mapping.put(EnumMammal.Wallaby, "wallaby");
-		mapping.put(EnumMammal.Koala, "koala");
-		mapping.put(EnumMammal.Opossum, "opossum");
-		mapping.put(EnumMammal.Wombat, "wombat");
-		mapping.put(EnumMammal.Primate, "primate");
+		mapping.put(EnumMammal.Humanoid, "humanoid");
 		mapping.put(EnumMammal.Human, "human");
+		mapping.put(EnumMammal.Primate, "primate");
 		mapping.put(EnumMammal.Monkey, "monkey");
 		mapping.put(EnumMammal.Chimpanzee, "chimpanzee");
 		mapping.put(EnumMammal.Gorilla, "gorilla");
@@ -165,5 +161,10 @@ public class Mapping_Mammal2WordString {
 		mapping.put(EnumMammal.GreySeal, "greySeal");
 		mapping.put(EnumMammal.SeaLion, "seaLion");
 		mapping.put(EnumMammal.Walrus, "walrus");
+		mapping.put(EnumMammal.RedKangaroo, "redKangaroo");
+		mapping.put(EnumMammal.Wallaby, "wallaby");
+		mapping.put(EnumMammal.Koala, "koala");
+		mapping.put(EnumMammal.Opossum, "opossum");
+		mapping.put(EnumMammal.Wombat, "wombat");
 	}
 }

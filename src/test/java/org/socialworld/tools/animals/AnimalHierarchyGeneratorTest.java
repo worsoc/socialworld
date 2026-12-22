@@ -96,8 +96,8 @@ class AnimalHierarchyGeneratorTest {
 				count++;
 			}
 		}
-		// 24 until animal plan G4 (2026-12-21)
-		assertThat(count).isEqualTo(601);
+		// 24 until animal plan G4 (2026-12-21), 601 until H1 (2026-12-22: the order Humanoid)
+		assertThat(count).isEqualTo(602);
 		for (Family family : hierarchy.getFamilies())
 			assertThat(SimulationObject.class.isAssignableFrom(Class.forName(family.getClassName()))).as(family.getClassName()).isTrue();
 	}
@@ -111,7 +111,7 @@ class AnimalHierarchyGeneratorTest {
 		for (Family family : hierarchy.getFamilies()) {
 			assertThat(Class.forName(family.getClassName()).getSuperclass()).isEqualTo(org.socialworld.objects.Animal.class);
 			for (Level level : family.getLevels()) {
-				if (!level.hasClass() || level.getClassName().equals("org.socialworld.objects.Human")) continue;
+				if (!level.hasClass()) continue;
 				Class<?> c = Class.forName(level.getClassName());
 				assertThat(c.getSuperclass().getName()).as(level.getClassName())
 						.isEqualTo(AnimalHierarchyGenerator.parentClassName(family, level));
@@ -133,7 +133,8 @@ class AnimalHierarchyGeneratorTest {
 				if (SimulationObject.isModifiedByDeveloper(Class.forName(level.getClassName()))) marked++;
 			}
 		}
-		assertThat(marked).isEqualTo(24);
+		// 24 until H1 (2026-12-22), then Humanoid
+		assertThat(marked).isEqualTo(25);
 		assertThat(SimulationObject.isModifiedByDeveloper(org.socialworld.objects.concrete.animals.mammals.Husky.class)).isTrue();
 		assertThat(SimulationObject.isModifiedByDeveloper(Class.forName("org.socialworld.objects.concrete.animals.fish.coarsefish.Carp"))).isFalse();
 		assertThat(SimulationObject.isModifiedByDeveloper(Class.forName("org.socialworld.objects.concrete.animals.Fish"))).isFalse();
@@ -194,7 +195,8 @@ class AnimalHierarchyGeneratorTest {
 				else species++;
 			}
 		}
-		assertThat(groups).isEqualTo(70);
+		// 70 until H1 (2026-12-22): the humanoids are a mammal group of their own (order Hominid gone, order of the peoples new)
+		assertThat(groups).isEqualTo(71);
 		assertThat(orders).isEqualTo(229);
 		assertThat(species).isEqualTo(542);
 		// the German names stay in the concept; the data and the generated Java are English
@@ -223,7 +225,7 @@ class AnimalHierarchyGeneratorTest {
 		assertThat(planned.getFamilies().get(0).getAllLevels()).hasSize(2);
 	}
 
-	/** a planned class does not exist yet: since G4 only those of the hominids, which come with phase H */
+	/** a planned class does not exist yet: since G4 only those of the humanoids, which come with phase H (H4) */
 	@Test
 	void aPlannedClass_doesNotExistYet() {
 		int planned = 0;
@@ -235,17 +237,17 @@ class AnimalHierarchyGeneratorTest {
 						.as(level.getPlannedClass()).isNull();
 			}
 		}
-		// more than 500 until G4 (2026-12-21); the order Hominid and its 9 species besides the human
-		assertThat(planned).isEqualTo(10);
+		// more than 500 until G4 (2026-12-21), 10 until H1 (2026-12-22); the 9 species of the humanoids besides the human
+		assertThat(planned).isEqualTo(9);
 	}
 
-	/** the hominids get their classes with phase H */
+	/** the humanoids get their classes with phase H */
 	@Test
-	void theHominids_waitForPhaseH() {
+	void theHumanoids_waitForPhaseH() {
 		Family mammals = family("Mammal");
 		for (Level level : mammals.getAllLevels()) {
-			boolean hominid = level.getGroup() == 2 && level.getOrder() == 1 && level.getSpecies() != 1;
-			if (level.getPlannedClass() != null) assertThat(level.getClassWith()).as(level.getPath()).isEqualTo(hominid ? "H" : null);
+			boolean humanoid = level.getGroup() == 1 && level.getOrder() == 1 && level.getSpecies() != 1; // since H1 group 1
+			if (level.getPlannedClass() != null) assertThat(level.getClassWith()).as(level.getPath()).isEqualTo(humanoid ? "H" : null);
 		}
 	}
 

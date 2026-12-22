@@ -27,13 +27,9 @@ package org.socialworld.objects.enums;
 public enum EnumMammal {
 
 	ignore("ignore"),
-	RedKangaroo("org.socialworld.objects.concrete.animals.mammals.marsupial.RedKangaroo"),
-	Wallaby("org.socialworld.objects.concrete.animals.mammals.marsupial.Wallaby"),
-	Koala("org.socialworld.objects.concrete.animals.mammals.marsupial.Koala"),
-	Opossum("org.socialworld.objects.concrete.animals.mammals.marsupial.Opossum"),
-	Wombat("org.socialworld.objects.concrete.animals.mammals.marsupial.Wombat"),
-	Primate("org.socialworld.objects.concrete.animals.Primate"),
+	Humanoid("org.socialworld.objects.Humanoid"),
 	Human("org.socialworld.objects.Human"),
+	Primate("org.socialworld.objects.concrete.animals.Primate"),
 	Monkey("org.socialworld.objects.concrete.animals.mammals.primate.Monkey"),
 	Chimpanzee("org.socialworld.objects.concrete.animals.mammals.primate.Chimpanzee"),
 	Gorilla("org.socialworld.objects.concrete.animals.mammals.primate.Gorilla"),
@@ -141,7 +137,12 @@ public enum EnumMammal {
 	HarbourSeal("org.socialworld.objects.concrete.animals.mammals.seal.HarbourSeal"),
 	GreySeal("org.socialworld.objects.concrete.animals.mammals.seal.GreySeal"),
 	SeaLion("org.socialworld.objects.concrete.animals.mammals.seal.SeaLion"),
-	Walrus("org.socialworld.objects.concrete.animals.mammals.seal.Walrus");
+	Walrus("org.socialworld.objects.concrete.animals.mammals.seal.Walrus"),
+	RedKangaroo("org.socialworld.objects.concrete.animals.mammals.marsupial.RedKangaroo"),
+	Wallaby("org.socialworld.objects.concrete.animals.mammals.marsupial.Wallaby"),
+	Koala("org.socialworld.objects.concrete.animals.mammals.marsupial.Koala"),
+	Opossum("org.socialworld.objects.concrete.animals.mammals.marsupial.Opossum"),
+	Wombat("org.socialworld.objects.concrete.animals.mammals.marsupial.Wombat");
 
 	private String className;
 

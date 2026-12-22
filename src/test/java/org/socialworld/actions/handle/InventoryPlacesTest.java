@@ -64,7 +64,7 @@ import org.socialworld.objects.properties.ICarryable;
 class InventoryPlacesTest {
 
 	private static Inventory inventory() {
-		return new Inventory(SimulationObject_Type.human);
+		return new Inventory(SimulationObject_Type.humanoid);
 	}
 
 	@Test
@@ -189,7 +189,7 @@ class InventoryPlacesTest {
 	@Test
 	void theOldSetters_keepWorking() {
 		// with the clothes of the item hierarchy (the test clothes are gone, 2026-11-24)
-		Inventory inventory = new Inventory(SimulationObject_Type.human);
+		Inventory inventory = new Inventory(SimulationObject_Type.humanoid);
 		inventory.setCap(new Hat());
 		inventory.setShirt(new Shirt());
 		inventory.setShoes(new Shoe(), new Shoe());
@@ -204,7 +204,7 @@ class InventoryPlacesTest {
 
 	@Test
 	void holds_saysWhetherTheObjectLiesOnAPlace() {
-		Inventory inventory = new Inventory(SimulationObject_Type.human);
+		Inventory inventory = new Inventory(SimulationObject_Type.humanoid);
 		Knife knife = new Knife();
 		assertThat(inventory.holds(knife)).isFalse();
 		assertThat(inventory.put(InventoryPlace.rightHand, knife)).isTrue();

@@ -51,7 +51,7 @@ import org.socialworld.calculation.Value;
 import org.socialworld.calculation.geometry.Vector;
 import org.socialworld.core.EventType;
 import org.socialworld.core.Simulation;
-import org.socialworld.objects.Human;
+import org.socialworld.objects.Humanoid;
 import org.socialworld.propertyChange.ListenedMap;
 import org.socialworld.tools.dct.AttributeCharacter;
 import org.socialworld.tools.dct.AttributeCharacterCatalog;
@@ -129,11 +129,11 @@ public class SimDashboard implements ISimVisualization, IObjectReceiver {
 
 	@Override
 	public void simulationStarted() {
-		ListenedMap<Human> humans = Simulation.getInstance().getObjectMaster().getHumans();
+		ListenedMap<Humanoid> humanoids = Simulation.getInstance().getObjectMaster().getHumanoids();
 		for (int objID = 1; objID <= VisualModel.OBJECT_COUNT; objID++) {
-			Human human = humans.get(objID);
-			if (human != null) {
-				Value property = human.getProperty(token, PropertyName.simobj_attributeArray);
+			Humanoid humanoid = humanoids.get(objID);
+			if (humanoid != null) {
+				Value property = humanoid.getProperty(token, PropertyName.simobj_attributeArray);
 				model.setInitialAttributes(objID, ObjectRequester.getInstance().requestAttributeArray(token, property, this));
 			}
 		}
@@ -398,10 +398,10 @@ public class SimDashboard implements ISimVisualization, IObjectReceiver {
 	private InventoryView readSelectedInventory() {
 		if (selectedObject == VisualModel.NO_OBJECT) return InventoryView.none();
 
-		Human human = Simulation.getInstance().getObjectMaster().getHumans().get(selectedObject);
-		if (human == null) return InventoryView.missing(selectedObject);
+		Humanoid humanoid = Simulation.getInstance().getObjectMaster().getHumanoids().get(selectedObject);
+		if (humanoid == null) return InventoryView.missing(selectedObject);
 
-		return InventoryView.read(selectedObject, human, token);
+		return InventoryView.read(selectedObject, humanoid, token);
 	}
 
 	private void selectByClick(int objID) {
@@ -433,10 +433,10 @@ public class SimDashboard implements ISimVisualization, IObjectReceiver {
 	private String readSelectedPosition() {
 		if (selectedObject == VisualModel.NO_OBJECT) return "";
 
-		Human human = Simulation.getInstance().getObjectMaster().getHumans().get(selectedObject);
-		if (human == null) return "Position unbekannt";
+		Humanoid humanoid = Simulation.getInstance().getObjectMaster().getHumanoids().get(selectedObject);
+		if (humanoid == null) return "Position unbekannt";
 
-		Position position = human.getPosition(token);
+		Position position = humanoid.getPosition(token);
 		if (position.checkIsObjectNothing()) return "Position unbekannt";
 
 		return ObjectDetailPanel.positionText(position.getX(token), position.getY(token), position.getZ(token));
@@ -465,16 +465,16 @@ public class SimDashboard implements ISimVisualization, IObjectReceiver {
 	 * The names of the types come from characters.csv.
 	 */
 	private void showTypes() {
-		Map<Integer, Integer> influenceTypeByHuman = new HashMap<>();
-		Simulation.getInstance().getObjectMaster().getHumans().forEach(
-				(objID, human) -> influenceTypeByHuman.put(objID, human.getInfluenceType(EventType.selfSleep.getIndex())));
+		Map<Integer, Integer> influenceTypeByHumanoid = new HashMap<>();
+		Simulation.getInstance().getObjectMaster().getHumanoids().forEach(
+				(objID, humanoid) -> influenceTypeByHumanoid.put(objID, humanoid.getInfluenceType(EventType.selfSleep.getIndex())));
 
 		Map<Integer, String> nameByType = new HashMap<>();
 		for (AttributeCharacter character : AttributeCharacterCatalog.load().getCharacters()) {
 			nameByType.put(character.getNumber(), character.getName());
 		}
 
-		new TypeOverviewWindow(new TypeOverview(influenceTypeByHuman, nameByType)).show();
+		new TypeOverviewWindow(new TypeOverview(influenceTypeByHumanoid, nameByType)).show();
 	}
 
 	/**
@@ -484,9 +484,9 @@ public class SimDashboard implements ISimVisualization, IObjectReceiver {
 	private String readSelectedType() {
 		if (selectedObject == VisualModel.NO_OBJECT) return "";
 
-		Human human = Simulation.getInstance().getObjectMaster().getHumans().get(selectedObject);
-		if (human == null) return "";
+		Humanoid humanoid = Simulation.getInstance().getObjectMaster().getHumanoids().get(selectedObject);
+		if (humanoid == null) return "";
 
-		return ObjectDetailPanel.typeText(human.getInfluenceType(EventType.selfSleep.getIndex()));
+		return ObjectDetailPanel.typeText(humanoid.getInfluenceType(EventType.selfSleep.getIndex()));
 	}
 }

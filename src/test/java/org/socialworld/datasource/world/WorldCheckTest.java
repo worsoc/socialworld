@@ -46,7 +46,7 @@ class WorldCheckTest {
 		}
 
 		LoadedWorld.LoadedObject human(int id) {
-			LoadedWorld.LoadedObject o = new LoadedWorld.LoadedObject(id, SimulationObject_Type.human, HUMAN);
+			LoadedWorld.LoadedObject o = new LoadedWorld.LoadedObject(id, SimulationObject_Type.humanoid, HUMAN);
 			o.attributes = new int[9];
 			o.matrixFuncID = 205;
 			world.add(o);
@@ -126,7 +126,7 @@ class WorldCheckTest {
 	void aClassThatDoesNotFitTheType_anAnimalWithoutAttributes_andAnItemWithAnInventory_areProblems() {
 		World w = new World(3);
 		w.human(7).attributes = null;
-		w.world.add(new LoadedWorld.LoadedObject(8, SimulationObject_Type.human, KNIFE));
+		w.world.add(new LoadedWorld.LoadedObject(8, SimulationObject_Type.humanoid, KNIFE));
 		w.world.get(8).attributes = new int[9];
 		w.world.get(8).matrixFuncID = 1;
 		LoadedWorld.LoadedObject sack = w.item(30002, SACK);
@@ -135,8 +135,8 @@ class WorldCheckTest {
 		WorldCheck.Result result = WorldCheck.check(w.world, classes());
 
 		assertThat(result.getProblems()).containsExactly(
-				"object 7: a human without attributes",
-				"object 8: the class " + KNIFE + " is no Human, but the type is human",
+				"object 7: a humanoid without attributes",
+				"object 8: the class " + KNIFE + " is no Humanoid, but the type is humanoid",
 				"object 30002: an item with an inventory",
 				"item 7 on leftHand of 30002: in sw_item_place it is held by nobody, not carried by 30002");
 	}

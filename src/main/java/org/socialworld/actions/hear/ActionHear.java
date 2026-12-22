@@ -30,7 +30,7 @@ import org.socialworld.conversation.Talk_SentenceType;
 import org.socialworld.core.EventToCauser;
 import org.socialworld.core.EventType;
 import org.socialworld.core.IEventParam;
-import org.socialworld.objects.Human;
+import org.socialworld.objects.Humanoid;
 import org.socialworld.objects.SimulationObject;
 
 /**
@@ -103,16 +103,16 @@ public class ActionHear extends AbstractAction {
 	
 	public  void perform() {
 		
-		Human partner;
+		Humanoid partner;
 		EventToCauser event;
 		EventType eventType;
 		
-		// only a human hears and understands sentences, and only those of a human (animal plan B2, 2026-12-21)
+		// only a humanoid hears and understands sentences, and only those of a humanoid (animal plan B2, 2026-12-21; H1)
 		if (!canHearSentences(actor, this.target)) {
 			abort();
 			return;
 		}
-		partner = (Human) this.target;
+		partner = (Humanoid) this.target;
 
 		switch (mode) {
 		case listenToStatement:
@@ -126,7 +126,7 @@ public class ActionHear extends AbstractAction {
 			
 		case understand:
 
-			sentence = ((Human) actor).getSentence(partner, Talk_SentenceType.partnersSentence);
+			sentence = ((Humanoid) actor).getSentence(partner, Talk_SentenceType.partnersSentence);
 			eventType = getEventType( mode, sentence);
 
 			break;
@@ -146,9 +146,9 @@ public class ActionHear extends AbstractAction {
 	
 	}
 
-	/** Whether the listener can hear the sentences of the speaker: both humans (animal plan B2). */
+	/** Whether the listener can hear the sentences of the speaker: both humanoids (animal plan B2, H1). */
 	static boolean canHearSentences(Object listener, Object speaker) {
-		return listener instanceof Human && speaker instanceof Human;
+		return listener instanceof Humanoid && speaker instanceof Humanoid;
 	}
 
 	private EventType getEventType(ActionMode mode, String sentence) {

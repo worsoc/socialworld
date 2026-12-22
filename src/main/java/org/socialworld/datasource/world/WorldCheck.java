@@ -29,7 +29,7 @@ import java.util.Set;
 import org.socialworld.actions.handle.InventoryPlace;
 import org.socialworld.objects.Animal;
 import org.socialworld.objects.God;
-import org.socialworld.objects.Human;
+import org.socialworld.objects.Humanoid;
 import org.socialworld.objects.Item;
 import org.socialworld.objects.Magic;
 import org.socialworld.objects.SimulationObject_Type;
@@ -121,7 +121,7 @@ public final class WorldCheck {
 	/** @return the class every object of the type must be (Human for a human, Item for an item ...), null for none */
 	static Class<?> baseClassOf(SimulationObject_Type type) {
 		switch (type) {
-		case human:		return Human.class;
+		case humanoid:		return Humanoid.class;
 		case animal:	return Animal.class;
 		case item:		return Item.class;
 		case god:		return God.class;
@@ -148,7 +148,7 @@ public final class WorldCheck {
 			result.problems.add("object " + o.getID() + ": the class " + o.getClassName() + " is no " + base.getSimpleName()
 					+ ", but the type is " + o.getType());
 
-		boolean isAnimal = o.getType() == SimulationObject_Type.human || o.getType() == SimulationObject_Type.animal;
+		boolean isAnimal = o.getType() == SimulationObject_Type.humanoid || o.getType() == SimulationObject_Type.animal;
 		if (isAnimal && o.getAttributes() == null)
 			result.problems.add("object " + o.getID() + ": " + withArticle(o.getType()) + " without attributes");
 		if (isAnimal && o.getMatrixFuncID() <= 0)
@@ -194,7 +194,7 @@ public final class WorldCheck {
 				result.problems.add("object " + item.getID() + ": its holder " + heldBy.holderID + " is not in the saved world");
 				continue;
 			}
-			if (heldBy.type == ConnectionType.carried && holder.getType() == SimulationObject_Type.human
+			if (heldBy.type == ConnectionType.carried && holder.getType() == SimulationObject_Type.humanoid
 					&& !Integer.valueOf(holder.getID()).equals(humanOfItem.get(item.getID())))
 				result.problems.add("object " + item.getID() + ": carried by " + holder.getID()
 						+ ", but on none of its places in sw_inventory");

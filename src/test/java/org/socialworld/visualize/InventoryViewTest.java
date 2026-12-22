@@ -34,12 +34,12 @@ import org.socialworld.datasource.mariaDB.DatabaseAssumptions;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatAppearance;
 import org.socialworld.objects.Human;
 import org.socialworld.objects.SimulationObject_Type;
-import org.socialworld.objects.StateHuman;
+import org.socialworld.objects.StateHumanoid;
 import org.socialworld.objects.StateItem;
-import org.socialworld.objects.WriteAccessToHuman;
+import org.socialworld.objects.WriteAccessToHumanoid;
 import org.socialworld.objects.WriteAccessToItem;
 import org.socialworld.objects.access.GrantedAccessToProperty;
-import org.socialworld.objects.access.HiddenHuman;
+import org.socialworld.objects.access.HiddenHumanoid;
 import org.socialworld.objects.access.HiddenSimulationObject;
 import org.socialworld.attributes.PropertyName;
 import org.socialworld.attributes.properties.Colour;
@@ -136,9 +136,9 @@ class InventoryViewTest {
 	void read_withTheTokenOfTheDisplay_seesThePlacesAndTheContents() {
 		DatabaseAssumptions.assumeDatabaseIsAvailable();	// a state reads its CacheTableState... from the database
 		Human human = new Human();
-		HiddenHuman hidden = new WriteAccessToHuman(human, new StateHuman())
+		HiddenHumanoid hidden = new WriteAccessToHumanoid(human, new StateHumanoid())
 				.getMeHidden(new GrantedAccessToProperty[] {GrantedAccessToProperty.inventory});
-		hidden.setInventory(new Inventory(SimulationObject_Type.human));
+		hidden.setInventory(new Inventory(SimulationObject_Type.humanoid));
 		Knife knife = withState(new Knife());
 		Purse purse = withState(new Purse());
 		Coins coins = withState(new Coins());
@@ -161,9 +161,9 @@ class InventoryViewTest {
 	void read_withAnotherToken_seesNothing() {
 		DatabaseAssumptions.assumeDatabaseIsAvailable();	// a state reads its CacheTableState... from the database
 		Human human = new Human();
-		HiddenHuman hidden = new WriteAccessToHuman(human, new StateHuman())
+		HiddenHumanoid hidden = new WriteAccessToHumanoid(human, new StateHumanoid())
 				.getMeHidden(new GrantedAccessToProperty[] {GrantedAccessToProperty.inventory});
-		hidden.setInventory(new Inventory(SimulationObject_Type.human));
+		hidden.setInventory(new Inventory(SimulationObject_Type.humanoid));
 		hidden.putToInventory(InventoryPlace.rightHand, withState(new Knife()));
 
 		IAccessToken position = new IAccessToken() {
@@ -199,9 +199,9 @@ class InventoryViewTest {
 	void read_givesThePropertiesOfTheItem_withTheTokenOfTheDisplay() {
 		DatabaseAssumptions.assumeDatabaseIsAvailable();	// a state reads its CacheTableState... from the database
 		Human human = new Human();
-		HiddenHuman hidden = new WriteAccessToHuman(human, new StateHuman())
+		HiddenHumanoid hidden = new WriteAccessToHumanoid(human, new StateHumanoid())
 				.getMeHidden(new GrantedAccessToProperty[] {GrantedAccessToProperty.inventory});
-		hidden.setInventory(new Inventory(SimulationObject_Type.human));
+		hidden.setInventory(new Inventory(SimulationObject_Type.humanoid));
 		assertThat(hidden.putToInventory(InventoryPlace.rightHand, withMaterials(new Knife(), Material.steel, 70, Material.wood, 30))).isTrue();
 
 		InventoryView view = InventoryView.read(5, human, AccessTokenVisualize.getValid());

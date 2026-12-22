@@ -88,7 +88,7 @@ public class WriteAccessToSimulationObject {
 
 		case "org.socialworld.objects.access.HiddenAnimal":
 			return true;
-		case "org.socialworld.objects.access.HiddenHuman":
+		case "org.socialworld.objects.access.HiddenHumanoid":
 			return true;
 		case "org.socialworld.objects.access.HiddenSimulationObject":
 			return true;

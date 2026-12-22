@@ -55,13 +55,9 @@ public class Mapping_Mammal2LexemIDLowerPart {
 	}
 
 	private Mapping_Mammal2LexemIDLowerPart() {
-		mapping.put(EnumMammal.RedKangaroo, SognMammal.LEXEMID_LOWERVALUE_RED_KANGAROO);
-		mapping.put(EnumMammal.Wallaby, SognMammal.LEXEMID_LOWERVALUE_WALLABY);
-		mapping.put(EnumMammal.Koala, SognMammal.LEXEMID_LOWERVALUE_KOALA);
-		mapping.put(EnumMammal.Opossum, SognMammal.LEXEMID_LOWERVALUE_OPOSSUM);
-		mapping.put(EnumMammal.Wombat, SognMammal.LEXEMID_LOWERVALUE_WOMBAT);
-		mapping.put(EnumMammal.Primate, SognMammal.LEXEMID_LOWERVALUE_PRIMATE);
+		mapping.put(EnumMammal.Humanoid, SognMammal.LEXEMID_LOWERVALUE_HUMANOID);
 		mapping.put(EnumMammal.Human, SognMammal.LEXEMID_LOWERVALUE_HUMAN);
+		mapping.put(EnumMammal.Primate, SognMammal.LEXEMID_LOWERVALUE_PRIMATE);
 		mapping.put(EnumMammal.Monkey, SognMammal.LEXEMID_LOWERVALUE_MONKEY);
 		mapping.put(EnumMammal.Chimpanzee, SognMammal.LEXEMID_LOWERVALUE_CHIMPANZEE);
 		mapping.put(EnumMammal.Gorilla, SognMammal.LEXEMID_LOWERVALUE_GORILLA);
@@ -170,5 +166,10 @@ public class Mapping_Mammal2LexemIDLowerPart {
 		mapping.put(EnumMammal.GreySeal, SognMammal.LEXEMID_LOWERVALUE_GREY_SEAL);
 		mapping.put(EnumMammal.SeaLion, SognMammal.LEXEMID_LOWERVALUE_SEA_LION);
 		mapping.put(EnumMammal.Walrus, SognMammal.LEXEMID_LOWERVALUE_WALRUS);
+		mapping.put(EnumMammal.RedKangaroo, SognMammal.LEXEMID_LOWERVALUE_RED_KANGAROO);
+		mapping.put(EnumMammal.Wallaby, SognMammal.LEXEMID_LOWERVALUE_WALLABY);
+		mapping.put(EnumMammal.Koala, SognMammal.LEXEMID_LOWERVALUE_KOALA);
+		mapping.put(EnumMammal.Opossum, SognMammal.LEXEMID_LOWERVALUE_OPOSSUM);
+		mapping.put(EnumMammal.Wombat, SognMammal.LEXEMID_LOWERVALUE_WOMBAT);
 	}
 }

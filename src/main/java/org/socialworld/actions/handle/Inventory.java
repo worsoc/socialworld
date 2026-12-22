@@ -151,7 +151,7 @@ public class Inventory extends SimProperty {
 		this.complete = true;
 		this.isHumanInventory = false;
 		
-		if (objectType  == SimulationObject_Type.human ) {
+		if (objectType  == SimulationObject_Type.humanoid ) {
 			this.isHumanInventory = true;
 			this.complete = false;
 		}

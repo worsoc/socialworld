@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2015  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -29,23 +30,23 @@ import org.socialworld.knowledge.Acquaintance;
 import org.socialworld.knowledge.IAnswer;
 import org.socialworld.knowledge.KnowledgeElement;
 import org.socialworld.knowledge.KnowledgeSource;
-import org.socialworld.objects.Human;
-import org.socialworld.objects.WriteAccessToHuman;
+import org.socialworld.objects.Humanoid;
+import org.socialworld.objects.WriteAccessToHumanoid;
 
 /**
  * @author Mathias Sikos
  *
  */
-public class HiddenHuman extends HiddenAnimal {
+public class HiddenHumanoid extends HiddenAnimal {
 
-	private WriteAccessToHuman wa;
+	private WriteAccessToHumanoid wa;
 
-	public HiddenHuman(WriteAccessToHuman wa, GrantedAccessToProperty properties[]) {
+	public HiddenHumanoid(WriteAccessToHumanoid wa, GrantedAccessToProperty properties[]) {
 		super(wa, properties);
 		this.wa = wa;
 	}
 
-	public int addSentence(Human partner, Talk_SentenceType type,  String sentence) {
+	public int addSentence(Humanoid partner, Talk_SentenceType type,  String sentence) {
 		return wa.addSentence(partner, type, sentence, this);
 	}
 
@@ -53,7 +54,7 @@ public class HiddenHuman extends HiddenAnimal {
 		return wa.addFactsFromSentence(sentence, source, this);
 	}
 	
-	public int addAnswer(IAnswer answer,  Human partner) {
+	public int addAnswer(IAnswer answer,  Humanoid partner) {
 		return wa.addAnswer(answer, partner, this);
 	}
 	

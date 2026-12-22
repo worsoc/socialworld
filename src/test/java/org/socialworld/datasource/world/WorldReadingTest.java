@@ -69,7 +69,7 @@ class WorldReadingTest {
 		assertThat(world.getObjects()).extracting(LoadedWorld.LoadedObject::getID).containsExactly(7, 30001, 30002);
 
 		LoadedWorld.LoadedObject human = world.get(7);
-		assertThat(human.getType()).isEqualTo(SimulationObject_Type.human);
+		assertThat(human.getType()).isEqualTo(SimulationObject_Type.humanoid);
 		assertThat(human.getClassName()).isEqualTo("org.socialworld.objects.Human");
 		assertThat(human.hasPosition()).isTrue();
 		assertThat(new int[] {human.getX(), human.getY(), human.getZ()}).containsExactly(1000, 2001, 0);	// whole mm
@@ -112,9 +112,9 @@ class WorldReadingTest {
 	@Test
 	void aClassIDWithoutClass_aMissingPosition_andAnUnknownType_areProblems() {
 		InMemoryWorldStore store = new InMemoryWorldStore(1);
-		store.objects.add(new TableObject.WorldRow(7, SimulationObject_Type.human.getIndex(), 4, 0, 0, 0f, 0f, 0, 0, null));
-		store.objects.add(new TableObject.WorldRow(8, SimulationObject_Type.human.getIndex(), 99, 0, 0, 0f, 0f, 0, 0, null));
-		store.objects.add(new TableObject.WorldRow(9, SimulationObject_Type.human.getIndex(), 4, 777, 0, 0f, 0f, 0, 0, null));
+		store.objects.add(new TableObject.WorldRow(7, SimulationObject_Type.humanoid.getIndex(), 4, 0, 0, 0f, 0f, 0, 0, null));
+		store.objects.add(new TableObject.WorldRow(8, SimulationObject_Type.humanoid.getIndex(), 99, 0, 0, 0f, 0f, 0, 0, null));
+		store.objects.add(new TableObject.WorldRow(9, SimulationObject_Type.humanoid.getIndex(), 4, 777, 0, 0f, 0f, 0, 0, null));
 		store.objects.add(new TableObject.WorldRow(10, 99, 4, 0, 0, 0f, 0f, 0, 0, null));
 
 		LoadedWorld world = WorldReading.read(store, WorldSavingTest.classesWithTheHuman(), MARK);
@@ -131,7 +131,7 @@ class WorldReadingTest {
 	@Test
 	void theImagesOfTheMaterials_comeBackAsEntries_andUnknownMaterialsCriteriaAndObjects_areProblems() {
 		InMemoryWorldStore store = new InMemoryWorldStore(1);
-		store.objects.add(new TableObject.WorldRow(7, SimulationObject_Type.human.getIndex(), 4, 0, 0, 0f, 0f, 0, 0, null));
+		store.objects.add(new TableObject.WorldRow(7, SimulationObject_Type.humanoid.getIndex(), 4, 0, 0, 0f, 0f, 0, 0, null));
 		store.materialImages.add(new TableKnldgMaterialImage.Row(7, Material.linen.getIndex(),
 				KnowledgeFact_Criterion.material.getIndex(), Material.linen.getIndex(), 2.5));
 		store.materialImages.add(new TableKnldgMaterialImage.Row(7, Material.linen.getIndex(),
@@ -155,7 +155,7 @@ class WorldReadingTest {
 	@Test
 	void rowsOfObjectsThatAreNotSaved_andUnknownKindsConnectionsAndSides_areProblems() {
 		InMemoryWorldStore store = new InMemoryWorldStore(1);
-		store.objects.add(new TableObject.WorldRow(7, SimulationObject_Type.human.getIndex(), 4, 0, 0, 0f, 0f, 0, 0, null));
+		store.objects.add(new TableObject.WorldRow(7, SimulationObject_Type.humanoid.getIndex(), 4, 0, 0, 0f, 0f, 0, 0, null));
 		store.objects.add(new TableObject.WorldRow(30001, SimulationObject_Type.item.getIndex(), 4, 0, 0, 0f, 0f, 0, 0, null));
 		store.attributes.put(8, new int[] {1});
 		Map<Integer, int[]> reaction = new LinkedHashMap<Integer, int[]>();

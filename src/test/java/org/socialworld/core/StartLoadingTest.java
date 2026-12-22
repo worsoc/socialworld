@@ -110,13 +110,13 @@ class StartLoadingTest {
 	private static List<SimulationObject> anEquippedHuman(ObjectMaster master, InMemoryClassStore classes,
 			InMemoryWorldStore saved) {
 		List<SimulationObject> originals = new ArrayList<SimulationObject>();
-		HiddenAnimal human = (HiddenAnimal) create(master, SimulationObject_Type.human, "org.socialworld.objects.Human", originals);
+		HiddenAnimal human = (HiddenAnimal) create(master, SimulationObject_Type.humanoid, "org.socialworld.objects.Human", originals);
 		human.setMass(65000f, 63000f);
 		human.setVelocityActive(new Direction(PropertyName.simobj_velocityActive, new Vector(0.6f, 0.8f, 0f), 1200f));
 		human.setVelocityPassive(new Direction(PropertyName.simobj_velocityPassive, new Vector(1f, 0f, 0f), 200f));
 		human.setDirectionChest(new Vector(0f, 1f, 0f));
 		human.setDirectionActiveMove(new Vector(0.6f, 0.8f, 0f));
-		human.setInventory(new Inventory(SimulationObject_Type.human));
+		human.setInventory(new Inventory(SimulationObject_Type.humanoid));
 		// the images of the materials (build plan M11 N7): linen three times, as the start gives a trade
 		Map<KnowledgeFact_Criterion, Integer> linen = new EnumMap<KnowledgeFact_Criterion, Integer>(KnowledgeFact_Criterion.class);
 		linen.put(KnowledgeFact_Criterion.colour, Colour.linen.getIndex());

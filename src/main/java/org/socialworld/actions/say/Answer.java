@@ -32,7 +32,7 @@ import org.socialworld.collections.ValueArrayList;
 import org.socialworld.conversation.SentenceType;
 import org.socialworld.core.EventTypeGeneral;
 import org.socialworld.knowledge.IAnswer;
-import org.socialworld.objects.Human;
+import org.socialworld.objects.Humanoid;
 import org.socialworld.objects.SimulationObject;
 
 /**
@@ -124,15 +124,15 @@ public class Answer extends ActionPerformer {
 		if (!isEvaluated()) {
 			
 	 		ActionSay originalAction;
-			Human actor;
-			Human partner;
+			Humanoid actor;
+			Humanoid partner;
 			ActionMode mode;
 			
 			SentenceType sentenceType;
 			String sentence;
 			
 			originalAction = (ActionSay) getOriginalActionObject();
-			actor = (Human) originalAction.getActor();
+			actor = (Humanoid) originalAction.getActor();
 			mode = originalAction.getMode();
 			
 			
@@ -151,7 +151,7 @@ public class Answer extends ActionPerformer {
 						//if (simObject instanceof Human) partner = (Human) simObject;
 					}
 					else {
-						partner = (Human) originalAction.getTarget();
+						partner = (Humanoid) originalAction.getTarget();
 						setParam( new Value(Type.simulationObject, Value.VALUE_BY_NAME_ACTION_TARGET, partner ));
 					}
 

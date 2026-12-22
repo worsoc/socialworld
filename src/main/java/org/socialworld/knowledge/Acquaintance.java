@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2014  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -21,37 +22,40 @@
 */
 package org.socialworld.knowledge;
 import org.socialworld.attributes.AttributeArray;
-import org.socialworld.objects.Human;
+import org.socialworld.objects.Humanoid;
 import org.socialworld.objects.NoSimulationObject;
 import org.socialworld.objects.SimulationObject;
 
+/**
+ * Whom a humanoid knows: another humanoid, i.e. a human-like being that speaks (human, elf, dwarf ...), NOT a great ape.
+ */
 public class Acquaintance {
-	private SimulationObject human = NoSimulationObject.getObjectNothing();
+	private SimulationObject humanoid = NoSimulationObject.getObjectNothing();
 	
 	AttributeArray attributes = AttributeArray.getObjectNothing();
 	
-	public Acquaintance(Human human){
-		this.human = human;
+	public Acquaintance(Humanoid humanoid){
+		this.humanoid = humanoid;
 		this.attributes = new AttributeArray(Acquaintance_Attribute.NUMBER_OF_ATTRIBUTES);
 	}
 
-	public Acquaintance(Human human, AttributeArray attributes){
-		this.human = human;
+	public Acquaintance(Humanoid humanoid, AttributeArray attributes){
+		this.humanoid = humanoid;
 		this.attributes = attributes;
 	}
 
 	// copy constructor
 	public Acquaintance (Acquaintance original) {
-		this.human = original.human;
+		this.humanoid = original.humanoid;
 		this.attributes = new AttributeArray(original.attributes);
 	}
 	
 	protected boolean isValid() {
-		return (human.isSimulationObject());
+		return (humanoid.isSimulationObject());
 	}
 	
-	public boolean isAcquaintanceOfHuman(Human human) {
-		return (human == this.human);
+	public boolean isAcquaintanceOfHumanoid(Humanoid humanoid) {
+		return (humanoid == this.humanoid);
 	}
 	
 	public boolean isAttributeValueGreaterThan(Acquaintance_Attribute attribute, int value) {
@@ -66,6 +70,6 @@ public class Acquaintance {
 
 	public boolean equals(Acquaintance b) {
 		// we don't check the attributes!
-		return this.human == b.human;
+		return this.humanoid == b.humanoid;
 	}
 }

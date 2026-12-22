@@ -94,7 +94,7 @@ public final class AnimalHierarchy {
 
 		/**
 		 * @return the name after GROUPING_NUMBER_ALL_, null if the level has no number "all ..."; for a species the
-		 *         number is that of the species itself (animal plan C6: all humans are the species, not the hominids)
+		 *         number is that of the species itself (animal plan C6: all humans are the species, not the humanoids)
 		 */
 		public String getAllName() {
 			return allName;
@@ -142,7 +142,7 @@ public final class AnimalHierarchy {
 			return perception;
 		}
 
-		/** @return the phase that builds the class ("H" for the hominids), null if the generator writes it */
+		/** @return the phase that builds the class ("H" for the humanoids), null if the generator writes it */
 		public String getClassWith() {
 			return classWith;
 		}

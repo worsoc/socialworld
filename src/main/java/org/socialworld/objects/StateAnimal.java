@@ -450,7 +450,7 @@ public class StateAnimal extends StateSimulationObject {
 	
 	final protected IWeapon _getLeftHandWeapon() {
 		// no copy because it is a simulation object and that isn't allowed to be duplicated
-		if (getObject().getSimObjectType() == SimulationObject_Type.human) {
+		if (getObject().getSimObjectType() == SimulationObject_Type.humanoid) {
 			return this.inventory.getLeftHandWeapon();
 		}
 		else {
@@ -460,7 +460,7 @@ public class StateAnimal extends StateSimulationObject {
 	
 	final protected IWeapon _getRightHandWeapon() {
 		// no copy because it is a simulation object and that isn't allowed to be duplicated
-		if (getObject().getSimObjectType() == SimulationObject_Type.human) {
+		if (getObject().getSimObjectType() == SimulationObject_Type.humanoid) {
 			return this.inventory.getRightHandWeapon();
 		}
 		else {

@@ -133,7 +133,7 @@ public class StateInventory extends State {
 	protected  ReturnCode init() {
 		// an empty inventory; StateAnimal.setInventory puts the real one in its place (2026-11-24, before: the test
 		// clothes, which are gone since the item hierarchy has real clothes)
-		this.inventory = new Inventory(SimulationObject_Type.human);
+		this.inventory = new Inventory(SimulationObject_Type.humanoid);
 		return ReturnCode.todo;
 		
 	}

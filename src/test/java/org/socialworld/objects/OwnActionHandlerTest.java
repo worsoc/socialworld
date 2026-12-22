@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -27,7 +28,7 @@ import org.socialworld.core.ActionHandler;
 import org.socialworld.core.IAccessToken;
 import org.socialworld.datasource.mariaDB.DatabaseAssumptions;
 import org.socialworld.objects.access.GrantedAccessToProperty;
-import org.socialworld.objects.access.HiddenHuman;
+import org.socialworld.objects.access.HiddenHumanoid;
 import org.socialworld.objects.concrete.eatable.bakery.Bread;
 
 /**
@@ -52,9 +53,9 @@ class OwnActionHandlerTest {
 	void eatUp_withoutTheOwnHandler_leavesTheBreadInTheMouth() {
 		DatabaseAssumptions.assumeDatabaseIsAvailable();	// a state reads its CacheTableState... from the database
 		Human human = new Human();
-		HiddenHuman hidden = new WriteAccessToHuman(human, new StateHuman())
+		HiddenHumanoid hidden = new WriteAccessToHumanoid(human, new StateHumanoid())
 				.getMeHidden(new GrantedAccessToProperty[] {GrantedAccessToProperty.inventory});
-		hidden.setInventory(new Inventory(SimulationObject_Type.human));
+		hidden.setInventory(new Inventory(SimulationObject_Type.humanoid));
 		Bread bread = new Bread();
 		new WriteAccessToItem(bread, new StateItem());
 		assertThat(hidden.putToInventory(InventoryPlace.mouth, bread)).isTrue();

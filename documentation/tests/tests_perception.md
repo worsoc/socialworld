@@ -48,11 +48,11 @@ Animal plan C1 (2026-12-21): `SimulationMetaInformation` finds the class whose p
 |---|---|
 | `aNumberWithItsOwnClass_givesIt` | humans → `Human`, primates → `Primate`, fruits → `Fruit`, all objects → `SimulationObject` |
 | `theOtherNumbers_goUpToTheNextLevelWithAClass` | cats → `Mammal`; group of the stork, fish → `Animal`; caps, liquids → `Item`; vegetables, meat → `Food`; plants → `SimulationObject` |
-| `oneLevelHigher_isTheLowestFieldThatIsNotAllYet` | humans (the species since C6) → hominids → primates → mammals → animals; caps → clothes → made by humans → items → all objects |
+| `oneLevelHigher_isTheLowestFieldThatIsNotAllYet` | humans (the species since C6) → peoples → humanoids (since H1 a mammal group of their own, before hominids → primates) → mammals → animals; caps → clothes → made by humans → items → all objects |
 | `aUnionOfKinds_givesOneClassPerKind_andOnlyTheCommonProperties` | animals or items → `Animal`, `Item`; plants or items → `SimulationObject`, `Item`; the properties are exactly those of both, `stateSeer` of the animal is not among them |
 | `theListsOfTheGroupingClasses_holdEveryConstantAll` | C3 (2026-12-21): the lists `ALL_GROUPING_NUMBERS` of the classes of `objects.grouping` hold every `GROUPING_NUMBER_ALL_…` constant, none twice |
 | `thePerception_offersOnlyTheMarkedNumbers` | G5 (2026-12-21): `perceivedGroupingNumbers()` holds 60 numbers (the 55 of before and the number of each new animal class), none twice, in the order of all numbers; among them all humans, all dogs, all fish, all insects, all mythical creatures |
-| `everyGroupingNumber_hasProperties_andCriteriaLikeItsClass` | each of the 327 constants (since G3 every group and order of the 8 animal classes; 55 before, 52 until C6 added all hominids, 53 until phase D added groups 9 and 10 of the birds and two orders) has properties; all humans gives the criteria of an animal |
+| `everyGroupingNumber_hasProperties_andCriteriaLikeItsClass` | each of the 328 constants (327 until H1 made the humanoids a group of their own; since G3 every group and order of the 8 animal classes; 55 before, 52 until C6 added all hominids, 53 until phase D added groups 9 and 10 of the birds and two orders) has properties; all humans gives the criteria of an animal |
 
 - **Needs:** no database.
 

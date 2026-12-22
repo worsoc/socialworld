@@ -34,7 +34,7 @@ import org.socialworld.core.IAccessToken;
 import org.socialworld.datasource.mariaDB.DatabaseAssumptions;
 import org.socialworld.datasource.pool.FunctionPool;
 import org.socialworld.objects.access.GrantedAccessToProperty;
-import org.socialworld.objects.access.HiddenHuman;
+import org.socialworld.objects.access.HiddenHumanoid;
 import org.socialworld.objects.access.HiddenItem;
 import org.socialworld.objects.concrete.clothes.Shoe;
 import org.socialworld.objects.concrete.containers.Sack;
@@ -82,8 +82,8 @@ class SaveDataTest {
 		DatabaseAssumptions.assumeDatabaseIsAvailable();	// a state reads its CacheTableState... from the database
 		Human human = new Human();
 		human.setObjectID(7);
-		HiddenHuman hidden = new WriteAccessToHuman(human, new StateHuman()).getMeHidden(ALL_FOR_THE_TEST);
-		hidden.setInventory(new Inventory(SimulationObject_Type.human));
+		HiddenHumanoid hidden = new WriteAccessToHumanoid(human, new StateHumanoid()).getMeHidden(ALL_FOR_THE_TEST);
+		hidden.setInventory(new Inventory(SimulationObject_Type.humanoid));
 		hidden.setPosition(new Position(PropertyName.simobj_position, new Vector(1000f, 2000.5f, 0f)));
 		hidden.setMass(65000f, 63000f);
 		hidden.setState2ActionType(12);
@@ -102,7 +102,7 @@ class SaveDataTest {
 		RecordingSaveData toTarget = new RecordingSaveData();
 		assertThat(human.save(PERSISTENCE, toTarget)).isTrue();
 
-		assertThat(toTarget.lines.get(0)).isEqualTo("object 7 human org.socialworld.objects.Human");
+		assertThat(toTarget.lines.get(0)).isEqualTo("object 7 humanoid org.socialworld.objects.Human");
 		assertThat(toTarget.lines).contains("position 1000.0 2000.5 0.0", "mass 65000.0 63000.0", "state2act 12",
 				"types influence", "direction velocityActive 0.6 0.8 0.0 1200.0", "inventory rightHand 30001", "matrix " + funcID);
 		assertThat(toTarget.lines).anyMatch(line -> line.startsWith("direction chest 0.0 1.0 0.0"));

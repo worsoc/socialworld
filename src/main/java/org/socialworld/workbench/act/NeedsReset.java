@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -20,7 +21,7 @@ package org.socialworld.workbench.act;
 import org.socialworld.actions.ActionMode;
 import org.socialworld.attributes.Attribute;
 import org.socialworld.core.Simulation;
-import org.socialworld.objects.Human;
+import org.socialworld.objects.Humanoid;
 import org.socialworld.propertyChange.ListenedMap;
 
 /**
@@ -74,22 +75,22 @@ public final class NeedsReset {
 	 */
 	public static Result endSleepingAndEating() {
 		AccessTokenAct token = AccessTokenAct.getValid();
-		ListenedMap<Human> humans = Simulation.getInstance().getObjectMaster().getHumans();
+		ListenedMap<Humanoid> humanoids = Simulation.getInstance().getObjectMaster().getHumanoids();
 
 		int woken = 0;
 		int fromTheTable = 0;
 
 		for (int id = 1; id <= MAX_HUMAN_ID; id++) {
-			Human human = humans.get(id);
-			if (human == null) continue;
+			Humanoid humanoid = humanoids.get(id);
+			if (humanoid == null) continue;
 
-			ActionMode mode = human.getRunningActionMode(token);
+			ActionMode mode = humanoid.getRunningActionMode(token);
 			if (!isEnded(mode)) continue;
 
 			// the action handler ends it at its next second, as with "Aktion beenden" in the ACT window
-			if (!human.stopActualAction(token)) continue;
-			human.setAttributeFromOutside(token, Attribute.tiredness, TIREDNESS);
-			human.setAttributeFromOutside(token, Attribute.hunger, HUNGER);
+			if (!humanoid.stopActualAction(token)) continue;
+			humanoid.setAttributeFromOutside(token, Attribute.tiredness, TIREDNESS);
+			humanoid.setAttributeFromOutside(token, Attribute.hunger, HUNGER);
 
 			if (mode == ActionMode.sleep) woken++;
 			else fromTheTable++;

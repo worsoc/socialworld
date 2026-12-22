@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -34,7 +35,7 @@ class InventoryMouthTest {
 
 	@Test
 	void theItemInTheMouth_isGivenBackAsProperty() {
-		Inventory inventory = new Inventory(SimulationObject_Type.human);
+		Inventory inventory = new Inventory(SimulationObject_Type.humanoid);
 		Apple apple = new Apple();
 		inventory.setMouth(apple);
 

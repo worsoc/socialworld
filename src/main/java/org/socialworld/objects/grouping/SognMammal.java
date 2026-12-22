@@ -36,7 +36,7 @@ public final class SognMammal {
 	}
 
 	public static final int GROUPING_NUMBER_ALL_MAMMALS           = 0b00000010_00000001_1111_1111_11111111;	// 33685503  family
-	public static final int GROUPING_NUMBER_ALL_MARSUPIALS        = 0b00000010_00000001_0001_1111_11111111;	// 33628159  group 1/0/0
+	public static final int GROUPING_NUMBER_ALL_HUMANOIDS         = 0b00000010_00000001_0001_1111_11111111;	// 33628159  group 1/0/0
 	public static final int GROUPING_NUMBER_ALL_PRIMATES          = 0b00000010_00000001_0010_1111_11111111;	// 33632255  group 2/0/0
 	public static final int GROUPING_NUMBER_ALL_RODENTS           = 0b00000010_00000001_0011_1111_11111111;	// 33636351  group 3/0/0
 	public static final int GROUPING_NUMBER_ALL_BATS              = 0b00000010_00000001_0100_1111_11111111;	// 33640447  group 4/0/0
@@ -47,12 +47,9 @@ public final class SognMammal {
 	public static final int GROUPING_NUMBER_ALL_HARE              = 0b00000010_00000001_1001_1111_11111111;	// 33660927  group 9/0/0
 	public static final int GROUPING_NUMBER_ALL_HEDGEHOG_GROUP    = 0b00000010_00000001_1010_1111_11111111;	// 33665023  group 10/0/0
 	public static final int GROUPING_NUMBER_ALL_SEAL              = 0b00000010_00000001_1011_1111_11111111;	// 33669119  group 11/0/0
-	public static final int GROUPING_NUMBER_ALL_KANGAROO          = 0b00000010_00000001_0001_0001_11111111;	// 33624575  order 1/1/0
-	public static final int GROUPING_NUMBER_ALL_KOALA_ORDER       = 0b00000010_00000001_0001_0010_11111111;	// 33624831  order 1/2/0
-	public static final int GROUPING_NUMBER_ALL_OPOSSUM_ORDER     = 0b00000010_00000001_0001_0011_11111111;	// 33625087  order 1/3/0
-	public static final int GROUPING_NUMBER_ALL_WOMBAT_ORDER      = 0b00000010_00000001_0001_0100_11111111;	// 33625343  order 1/4/0
-	public static final int GROUPING_NUMBER_ALL_HOMINIDS          = 0b00000010_00000001_0010_0001_11111111;	// 33628671  order 2/1/0
-	public static final int GROUPING_NUMBER_ALL_MONKEY_ORDER      = 0b00000010_00000001_0010_0010_11111111;	// 33628927  order 2/2/0
+	public static final int GROUPING_NUMBER_ALL_MARSUPIALS        = 0b00000010_00000001_1100_1111_11111111;	// 33673215  group 12/0/0
+	public static final int GROUPING_NUMBER_ALL_PEOPLES           = 0b00000010_00000001_0001_0001_11111111;	// 33624575  order 1/1/0
+	public static final int GROUPING_NUMBER_ALL_MONKEY_ORDER      = 0b00000010_00000001_0010_0001_11111111;	// 33628671  order 2/1/0
 	public static final int GROUPING_NUMBER_ALL_SQUIRREL          = 0b00000010_00000001_0011_0001_11111111;	// 33632767  order 3/1/0
 	public static final int GROUPING_NUMBER_ALL_RAT               = 0b00000010_00000001_0011_0010_11111111;	// 33633023  order 3/2/0
 	public static final int GROUPING_NUMBER_ALL_BEAVER_ORDER      = 0b00000010_00000001_0011_0011_11111111;	// 33633279  order 3/3/0
@@ -88,12 +85,16 @@ public final class SognMammal {
 	public static final int GROUPING_NUMBER_ALL_SEAL_ORDER        = 0b00000010_00000001_1011_0001_11111111;	// 33665535  order 11/1/0
 	public static final int GROUPING_NUMBER_ALL_SEA_LION_ORDER    = 0b00000010_00000001_1011_0010_11111111;	// 33665791  order 11/2/0
 	public static final int GROUPING_NUMBER_ALL_WALRUS_ORDER      = 0b00000010_00000001_1011_0011_11111111;	// 33666047  order 11/3/0
-	public static final int GROUPING_NUMBER_ALL_HUMANS            = 0b00000010_00000001_0010_0001_00000001;	// 33628417  species 2/1/1
+	public static final int GROUPING_NUMBER_ALL_KANGAROO          = 0b00000010_00000001_1100_0001_11111111;	// 33669631  order 12/1/0
+	public static final int GROUPING_NUMBER_ALL_KOALA_ORDER       = 0b00000010_00000001_1100_0010_11111111;	// 33669887  order 12/2/0
+	public static final int GROUPING_NUMBER_ALL_OPOSSUM_ORDER     = 0b00000010_00000001_1100_0011_11111111;	// 33670143  order 12/3/0
+	public static final int GROUPING_NUMBER_ALL_WOMBAT_ORDER      = 0b00000010_00000001_1100_0100_11111111;	// 33670399  order 12/4/0
+	public static final int GROUPING_NUMBER_ALL_HUMANS            = 0b00000010_00000001_0001_0001_00000001;	// 33624321  species 1/1/1
 
 	/** The grouping numbers "all ..." of this family, in the order above. */
 	public static final List<Integer> ALL_GROUPING_NUMBERS = Collections.unmodifiableList(Arrays.asList(
 			GROUPING_NUMBER_ALL_MAMMALS,
-			GROUPING_NUMBER_ALL_MARSUPIALS,
+			GROUPING_NUMBER_ALL_HUMANOIDS,
 			GROUPING_NUMBER_ALL_PRIMATES,
 			GROUPING_NUMBER_ALL_RODENTS,
 			GROUPING_NUMBER_ALL_BATS,
@@ -104,11 +105,8 @@ public final class SognMammal {
 			GROUPING_NUMBER_ALL_HARE,
 			GROUPING_NUMBER_ALL_HEDGEHOG_GROUP,
 			GROUPING_NUMBER_ALL_SEAL,
-			GROUPING_NUMBER_ALL_KANGAROO,
-			GROUPING_NUMBER_ALL_KOALA_ORDER,
-			GROUPING_NUMBER_ALL_OPOSSUM_ORDER,
-			GROUPING_NUMBER_ALL_WOMBAT_ORDER,
-			GROUPING_NUMBER_ALL_HOMINIDS,
+			GROUPING_NUMBER_ALL_MARSUPIALS,
+			GROUPING_NUMBER_ALL_PEOPLES,
 			GROUPING_NUMBER_ALL_MONKEY_ORDER,
 			GROUPING_NUMBER_ALL_SQUIRREL,
 			GROUPING_NUMBER_ALL_RAT,
@@ -145,12 +143,16 @@ public final class SognMammal {
 			GROUPING_NUMBER_ALL_SEAL_ORDER,
 			GROUPING_NUMBER_ALL_SEA_LION_ORDER,
 			GROUPING_NUMBER_ALL_WALRUS_ORDER,
+			GROUPING_NUMBER_ALL_KANGAROO,
+			GROUPING_NUMBER_ALL_KOALA_ORDER,
+			GROUPING_NUMBER_ALL_OPOSSUM_ORDER,
+			GROUPING_NUMBER_ALL_WOMBAT_ORDER,
 			GROUPING_NUMBER_ALL_HUMANS));
 
 	/** The grouping numbers "all ..." the perception (PCT) offers: the family and the levels marked for it. */
 	public static final List<Integer> PERCEIVED_GROUPING_NUMBERS = Collections.unmodifiableList(Arrays.asList(
 			GROUPING_NUMBER_ALL_MAMMALS,
-			GROUPING_NUMBER_ALL_MARSUPIALS,
+			GROUPING_NUMBER_ALL_HUMANOIDS,
 			GROUPING_NUMBER_ALL_PRIMATES,
 			GROUPING_NUMBER_ALL_RODENTS,
 			GROUPING_NUMBER_ALL_BATS,
@@ -158,43 +160,34 @@ public final class SognMammal {
 			GROUPING_NUMBER_ALL_WHALES,
 			GROUPING_NUMBER_ALL_UNGULATES,
 			GROUPING_NUMBER_ALL_ELSEMAMMALS,
-			GROUPING_NUMBER_ALL_HOMINIDS,
+			GROUPING_NUMBER_ALL_MARSUPIALS,
 			GROUPING_NUMBER_ALL_DOGS,
 			GROUPING_NUMBER_ALL_CATS,
 			GROUPING_NUMBER_ALL_HUMANS));
 
 	// group 1
-	public static final int LEXEMID_LOWERVALUE_MARSUPIALS    = 0b0001_0000_00000000;	// 4096  group 1/0/0, without a class
-	public static final int LEXEMID_LOWERVALUE_KANGAROO      = 0b0001_0001_00000000;	// 4352  order 1/1/0, without a class
-	public static final int LEXEMID_LOWERVALUE_RED_KANGAROO  = 0b0001_0001_00000001;	// 4353  species 1/1/1
-	public static final int LEXEMID_LOWERVALUE_WALLABY       = 0b0001_0001_00000010;	// 4354  species 1/1/2
-	public static final int LEXEMID_LOWERVALUE_KOALA_ORDER   = 0b0001_0010_00000000;	// 4608  order 1/2/0, without a class
-	public static final int LEXEMID_LOWERVALUE_KOALA         = 0b0001_0010_00000001;	// 4609  species 1/2/1
-	public static final int LEXEMID_LOWERVALUE_OPOSSUM_ORDER = 0b0001_0011_00000000;	// 4864  order 1/3/0, without a class
-	public static final int LEXEMID_LOWERVALUE_OPOSSUM       = 0b0001_0011_00000001;	// 4865  species 1/3/1
-	public static final int LEXEMID_LOWERVALUE_WOMBAT_ORDER  = 0b0001_0100_00000000;	// 5120  order 1/4/0, without a class
-	public static final int LEXEMID_LOWERVALUE_WOMBAT        = 0b0001_0100_00000001;	// 5121  species 1/4/1
+	public static final int LEXEMID_LOWERVALUE_HUMANOID = 0b0001_0000_00000000;	// 4096  group 1/0/0
+	public static final int LEXEMID_LOWERVALUE_PEOPLE   = 0b0001_0001_00000000;	// 4352  order 1/1/0, without a class
+	public static final int LEXEMID_LOWERVALUE_HUMAN    = 0b0001_0001_00000001;	// 4353  species 1/1/1
+	public static final int LEXEMID_LOWERVALUE_ELF      = 0b0001_0001_00000010;	// 4354  species 1/1/2, without a class
+	public static final int LEXEMID_LOWERVALUE_DWARF    = 0b0001_0001_00000011;	// 4355  species 1/1/3, without a class
+	public static final int LEXEMID_LOWERVALUE_GNOME    = 0b0001_0001_00000100;	// 4356  species 1/1/4, without a class
+	public static final int LEXEMID_LOWERVALUE_TROLL    = 0b0001_0001_00000101;	// 4357  species 1/1/5, without a class
+	public static final int LEXEMID_LOWERVALUE_OGRE     = 0b0001_0001_00000110;	// 4358  species 1/1/6, without a class
+	public static final int LEXEMID_LOWERVALUE_GIANT    = 0b0001_0001_00000111;	// 4359  species 1/1/7, without a class
+	public static final int LEXEMID_LOWERVALUE_KOBOLD   = 0b0001_0001_00001000;	// 4360  species 1/1/8, without a class
+	public static final int LEXEMID_LOWERVALUE_PIXIE    = 0b0001_0001_00001001;	// 4361  species 1/1/9, without a class
+	public static final int LEXEMID_LOWERVALUE_FAIRY    = 0b0001_0001_00001010;	// 4362  species 1/1/10, without a class
 
 	// group 2
 	public static final int LEXEMID_LOWERVALUE_PRIMATE      = 0b0010_0000_00000000;	// 8192  group 2/0/0
-	public static final int LEXEMID_LOWERVALUE_HOMINIDS     = 0b0010_0001_00000000;	// 8448  order 2/1/0, without a class
-	public static final int LEXEMID_LOWERVALUE_HUMAN        = 0b0010_0001_00000001;	// 8449  species 2/1/1
-	public static final int LEXEMID_LOWERVALUE_ELF          = 0b0010_0001_00000010;	// 8450  species 2/1/2, without a class
-	public static final int LEXEMID_LOWERVALUE_DWARF        = 0b0010_0001_00000011;	// 8451  species 2/1/3, without a class
-	public static final int LEXEMID_LOWERVALUE_GNOME        = 0b0010_0001_00000100;	// 8452  species 2/1/4, without a class
-	public static final int LEXEMID_LOWERVALUE_TROLL        = 0b0010_0001_00000101;	// 8453  species 2/1/5, without a class
-	public static final int LEXEMID_LOWERVALUE_OGRE         = 0b0010_0001_00000110;	// 8454  species 2/1/6, without a class
-	public static final int LEXEMID_LOWERVALUE_GIANT        = 0b0010_0001_00000111;	// 8455  species 2/1/7, without a class
-	public static final int LEXEMID_LOWERVALUE_KOBOLD       = 0b0010_0001_00001000;	// 8456  species 2/1/8, without a class
-	public static final int LEXEMID_LOWERVALUE_PIXIE        = 0b0010_0001_00001001;	// 8457  species 2/1/9, without a class
-	public static final int LEXEMID_LOWERVALUE_FAIRY        = 0b0010_0001_00001010;	// 8458  species 2/1/10, without a class
-	public static final int LEXEMID_LOWERVALUE_MONKEY_ORDER = 0b0010_0010_00000000;	// 8704  order 2/2/0, without a class
-	public static final int LEXEMID_LOWERVALUE_MONKEY       = 0b0010_0010_00000001;	// 8705  species 2/2/1
-	public static final int LEXEMID_LOWERVALUE_CHIMPANZEE   = 0b0010_0010_00000010;	// 8706  species 2/2/2
-	public static final int LEXEMID_LOWERVALUE_GORILLA      = 0b0010_0010_00000011;	// 8707  species 2/2/3
-	public static final int LEXEMID_LOWERVALUE_ORANGUTAN    = 0b0010_0010_00000100;	// 8708  species 2/2/4
-	public static final int LEXEMID_LOWERVALUE_BABOON       = 0b0010_0010_00000101;	// 8709  species 2/2/5
-	public static final int LEXEMID_LOWERVALUE_MACAQUE      = 0b0010_0010_00000110;	// 8710  species 2/2/6
+	public static final int LEXEMID_LOWERVALUE_MONKEY_ORDER = 0b0010_0001_00000000;	// 8448  order 2/1/0, without a class
+	public static final int LEXEMID_LOWERVALUE_MONKEY       = 0b0010_0001_00000001;	// 8449  species 2/1/1
+	public static final int LEXEMID_LOWERVALUE_CHIMPANZEE   = 0b0010_0001_00000010;	// 8450  species 2/1/2
+	public static final int LEXEMID_LOWERVALUE_GORILLA      = 0b0010_0001_00000011;	// 8451  species 2/1/3
+	public static final int LEXEMID_LOWERVALUE_ORANGUTAN    = 0b0010_0001_00000100;	// 8452  species 2/1/4
+	public static final int LEXEMID_LOWERVALUE_BABOON       = 0b0010_0001_00000101;	// 8453  species 2/1/5
+	public static final int LEXEMID_LOWERVALUE_MACAQUE      = 0b0010_0001_00000110;	// 8454  species 2/1/6
 
 	// group 3
 	public static final int LEXEMID_LOWERVALUE_RODENTS         = 0b0011_0000_00000000;	// 12288  group 3/0/0, without a class
@@ -357,4 +350,16 @@ public final class SognMammal {
 	public static final int LEXEMID_LOWERVALUE_SEA_LION       = 0b1011_0010_00000001;	// 45569  species 11/2/1
 	public static final int LEXEMID_LOWERVALUE_WALRUS_ORDER   = 0b1011_0011_00000000;	// 45824  order 11/3/0, without a class
 	public static final int LEXEMID_LOWERVALUE_WALRUS         = 0b1011_0011_00000001;	// 45825  species 11/3/1
+
+	// group 12
+	public static final int LEXEMID_LOWERVALUE_MARSUPIALS    = 0b1100_0000_00000000;	// 49152  group 12/0/0, without a class
+	public static final int LEXEMID_LOWERVALUE_KANGAROO      = 0b1100_0001_00000000;	// 49408  order 12/1/0, without a class
+	public static final int LEXEMID_LOWERVALUE_RED_KANGAROO  = 0b1100_0001_00000001;	// 49409  species 12/1/1
+	public static final int LEXEMID_LOWERVALUE_WALLABY       = 0b1100_0001_00000010;	// 49410  species 12/1/2
+	public static final int LEXEMID_LOWERVALUE_KOALA_ORDER   = 0b1100_0010_00000000;	// 49664  order 12/2/0, without a class
+	public static final int LEXEMID_LOWERVALUE_KOALA         = 0b1100_0010_00000001;	// 49665  species 12/2/1
+	public static final int LEXEMID_LOWERVALUE_OPOSSUM_ORDER = 0b1100_0011_00000000;	// 49920  order 12/3/0, without a class
+	public static final int LEXEMID_LOWERVALUE_OPOSSUM       = 0b1100_0011_00000001;	// 49921  species 12/3/1
+	public static final int LEXEMID_LOWERVALUE_WOMBAT_ORDER  = 0b1100_0100_00000000;	// 50176  order 12/4/0, without a class
+	public static final int LEXEMID_LOWERVALUE_WOMBAT        = 0b1100_0100_00000001;	// 50177  species 12/4/1
 }

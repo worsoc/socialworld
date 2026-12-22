@@ -42,13 +42,8 @@ final class AnimalLevelWords {
 
 	/** higher value, lower value and word of each level with a word */
 	static final Object[][] LEVELS = {
-			{ GroupingPraefix.LEXEMID_HIGHERVALUE_MAMMAL, SognMammal.LEXEMID_LOWERVALUE_MARSUPIALS, "marsupial" },	// group 1/0/0
-			{ GroupingPraefix.LEXEMID_HIGHERVALUE_MAMMAL, SognMammal.LEXEMID_LOWERVALUE_KANGAROO, "kangaroo" },	// order 1/1/0
-			{ GroupingPraefix.LEXEMID_HIGHERVALUE_MAMMAL, SognMammal.LEXEMID_LOWERVALUE_KOALA_ORDER, "koala" },	// order 1/2/0
-			{ GroupingPraefix.LEXEMID_HIGHERVALUE_MAMMAL, SognMammal.LEXEMID_LOWERVALUE_OPOSSUM_ORDER, "opossum" },	// order 1/3/0
-			{ GroupingPraefix.LEXEMID_HIGHERVALUE_MAMMAL, SognMammal.LEXEMID_LOWERVALUE_WOMBAT_ORDER, "wombat" },	// order 1/4/0
-			{ GroupingPraefix.LEXEMID_HIGHERVALUE_MAMMAL, SognMammal.LEXEMID_LOWERVALUE_HOMINIDS, "hominid" },	// order 2/1/0
-			{ GroupingPraefix.LEXEMID_HIGHERVALUE_MAMMAL, SognMammal.LEXEMID_LOWERVALUE_MONKEY_ORDER, "monkey" },	// order 2/2/0
+			{ GroupingPraefix.LEXEMID_HIGHERVALUE_MAMMAL, SognMammal.LEXEMID_LOWERVALUE_PEOPLE, "people" },	// order 1/1/0
+			{ GroupingPraefix.LEXEMID_HIGHERVALUE_MAMMAL, SognMammal.LEXEMID_LOWERVALUE_MONKEY_ORDER, "monkey" },	// order 2/1/0
 			{ GroupingPraefix.LEXEMID_HIGHERVALUE_MAMMAL, SognMammal.LEXEMID_LOWERVALUE_RODENTS, "rodent" },	// group 3/0/0
 			{ GroupingPraefix.LEXEMID_HIGHERVALUE_MAMMAL, SognMammal.LEXEMID_LOWERVALUE_SQUIRREL, "squirrel" },	// order 3/1/0
 			{ GroupingPraefix.LEXEMID_HIGHERVALUE_MAMMAL, SognMammal.LEXEMID_LOWERVALUE_RAT, "rat" },	// order 3/2/0
@@ -91,6 +86,11 @@ final class AnimalLevelWords {
 			{ GroupingPraefix.LEXEMID_HIGHERVALUE_MAMMAL, SognMammal.LEXEMID_LOWERVALUE_SEAL_ORDER, "seal" },	// order 11/1/0
 			{ GroupingPraefix.LEXEMID_HIGHERVALUE_MAMMAL, SognMammal.LEXEMID_LOWERVALUE_SEA_LION_ORDER, "seaLion" },	// order 11/2/0
 			{ GroupingPraefix.LEXEMID_HIGHERVALUE_MAMMAL, SognMammal.LEXEMID_LOWERVALUE_WALRUS_ORDER, "walrus" },	// order 11/3/0
+			{ GroupingPraefix.LEXEMID_HIGHERVALUE_MAMMAL, SognMammal.LEXEMID_LOWERVALUE_MARSUPIALS, "marsupial" },	// group 12/0/0
+			{ GroupingPraefix.LEXEMID_HIGHERVALUE_MAMMAL, SognMammal.LEXEMID_LOWERVALUE_KANGAROO, "kangaroo" },	// order 12/1/0
+			{ GroupingPraefix.LEXEMID_HIGHERVALUE_MAMMAL, SognMammal.LEXEMID_LOWERVALUE_KOALA_ORDER, "koala" },	// order 12/2/0
+			{ GroupingPraefix.LEXEMID_HIGHERVALUE_MAMMAL, SognMammal.LEXEMID_LOWERVALUE_OPOSSUM_ORDER, "opossum" },	// order 12/3/0
+			{ GroupingPraefix.LEXEMID_HIGHERVALUE_MAMMAL, SognMammal.LEXEMID_LOWERVALUE_WOMBAT_ORDER, "wombat" },	// order 12/4/0
 			{ GroupingPraefix.LEXEMID_HIGHERVALUE_BIRD, SognBird.LEXEMID_LOWERVALUE_STRUTHIONIFORMES, "ostrich" },	// order 1/1/0
 			{ GroupingPraefix.LEXEMID_HIGHERVALUE_BIRD, SognBird.LEXEMID_LOWERVALUE_KIWI_ORDER, "kiwi" },	// order 1/2/0
 			{ GroupingPraefix.LEXEMID_HIGHERVALUE_BIRD, SognBird.LEXEMID_LOWERVALUE_EMU_ORDER, "emu" },	// order 1/3/0

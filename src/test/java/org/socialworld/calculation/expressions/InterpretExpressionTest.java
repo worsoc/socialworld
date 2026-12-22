@@ -48,12 +48,12 @@ import org.socialworld.knowledge.KnowledgeFact_Criterion;
 import org.socialworld.knowledge.KnowledgeProperty;
 import org.socialworld.knowledge.MaterialInterpretation;
 import org.socialworld.objects.Human;
-import org.socialworld.objects.StateHuman;
+import org.socialworld.objects.StateHumanoid;
 import org.socialworld.objects.StateItem;
-import org.socialworld.objects.WriteAccessToHuman;
+import org.socialworld.objects.WriteAccessToHumanoid;
 import org.socialworld.objects.WriteAccessToItem;
 import org.socialworld.objects.access.GrantedAccessToProperty;
-import org.socialworld.objects.access.HiddenHuman;
+import org.socialworld.objects.access.HiddenHumanoid;
 import org.socialworld.objects.concrete.tools.Knife;
 
 import com.google.gson.Gson;
@@ -100,7 +100,7 @@ class InterpretExpressionTest {
 	private static Human aHuman(boolean withImages) {
 		DatabaseAssumptions.assumeDatabaseIsAvailable();	// a state reads its CacheTableState... from the database
 		Human human = new Human();
-		HiddenHuman hidden = new WriteAccessToHuman(human, new StateHuman())
+		HiddenHumanoid hidden = new WriteAccessToHumanoid(human, new StateHumanoid())
 				.getMeHidden(new GrantedAccessToProperty[] {GrantedAccessToProperty.materialImages});
 		if (withImages) {
 			hidden.learnMaterial(Material.straw, seen(Colour.palegoldenrod), 1, 20);

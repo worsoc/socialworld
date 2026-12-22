@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -29,7 +30,7 @@ import org.socialworld.calculation.Type;
 import org.socialworld.calculation.Value;
 import org.socialworld.collections.ValueArrayList;
 import org.socialworld.core.Simulation;
-import org.socialworld.objects.Human;
+import org.socialworld.objects.Humanoid;
 
 /**
  * Gives a human an action into the normal pipeline of the simulation: the action is
@@ -61,7 +62,7 @@ public final class ActionSender {
 		ActionRequest.Problem problem = request.check();
 		if (problem != ActionRequest.Problem.NONE) return problem;
 
-		Human causer = Simulation.getInstance().getObjectMaster().getHumans().get(request.getCauserObjectId());
+		Humanoid causer = Simulation.getInstance().getObjectMaster().getHumanoids().get(request.getCauserObjectId());
 		if (causer == null) return ActionRequest.Problem.UNKNOWN_CAUSER;
 
 		AccessTokenAct token = AccessTokenAct.getValid();
@@ -85,7 +86,7 @@ public final class ActionSender {
 	public static ActionRequest.Problem stop(int causerObjectId) {
 		if (causerObjectId <= 0) return ActionRequest.Problem.INVALID_CAUSER;
 
-		Human causer = Simulation.getInstance().getObjectMaster().getHumans().get(causerObjectId);
+		Humanoid causer = Simulation.getInstance().getObjectMaster().getHumanoids().get(causerObjectId);
 		if (causer == null) return ActionRequest.Problem.UNKNOWN_CAUSER;
 
 		if (!causer.stopActualAction(AccessTokenAct.getValid())) return ActionRequest.Problem.NOTHING_RUNNING;

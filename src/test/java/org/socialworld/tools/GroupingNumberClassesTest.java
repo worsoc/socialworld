@@ -71,7 +71,7 @@ class GroupingNumberClassesTest {
 	}
 
 	/** the constants "all ..." since animal plan G3 (2026-12-21): top level, all groups and orders of the animals, the items */
-	static final int ALL_SINCE_G3 = 327;
+	static final int ALL_SINCE_G3 = 328; // 327 until H1 (2026-12-22): the humanoids became a mammal group of their own
 
 	// animal plan G5 (2026-12-21): the perception offers the 55 numbers of before and the number of each new animal
 	// class, in the order of all numbers
@@ -95,6 +95,7 @@ class GroupingNumberClassesTest {
 	void aNumberWithItsOwnClass_givesIt() {
 		assertThat(SimulationMetaInformation.classesForGroupingNumber(SognMammal.GROUPING_NUMBER_ALL_HUMANS)).containsExactly("Human");
 		assertThat(SimulationMetaInformation.classesForGroupingNumber(SognMammal.GROUPING_NUMBER_ALL_PRIMATES)).containsExactly("Primate");
+		assertThat(SimulationMetaInformation.classesForGroupingNumber(SognMammal.GROUPING_NUMBER_ALL_HUMANOIDS)).containsExactly("Humanoid");
 		assertThat(SimulationMetaInformation.classesForGroupingNumber(SognFood.GROUPING_NUMBER_ALL_FRUITS)).containsExactly("Fruit");
 		assertThat(SimulationMetaInformation.classesForGroupingNumber(GroupingPraefix.GROUPING_NUMBER_ALL_OBJECTS)).containsExactly("SimulationObject");
 	}
@@ -118,11 +119,14 @@ class GroupingNumberClassesTest {
 
 	@Test
 	void oneLevelHigher_isTheLowestFieldThatIsNotAllYet() {
-		// animal plan C6 (2026-12-21): all humans are the species, one level higher are the hominids
+		// animal plan C6 (2026-12-21): all humans are the species, one level higher the peoples, then the humanoids
+		// (since H1, 2026-12-22, a group of the mammals of their own, not among the primates)
 		assertThat(SimulationMetaInformation.nextHigherGroupingNumber(SognMammal.GROUPING_NUMBER_ALL_HUMANS))
-				.isEqualTo(SognMammal.GROUPING_NUMBER_ALL_HOMINIDS);
-		assertThat(SimulationMetaInformation.nextHigherGroupingNumber(SognMammal.GROUPING_NUMBER_ALL_HOMINIDS))
-				.isEqualTo(SognMammal.GROUPING_NUMBER_ALL_PRIMATES);
+				.isEqualTo(SognMammal.GROUPING_NUMBER_ALL_PEOPLES);
+		assertThat(SimulationMetaInformation.nextHigherGroupingNumber(SognMammal.GROUPING_NUMBER_ALL_PEOPLES))
+				.isEqualTo(SognMammal.GROUPING_NUMBER_ALL_HUMANOIDS);
+		assertThat(SimulationMetaInformation.nextHigherGroupingNumber(SognMammal.GROUPING_NUMBER_ALL_HUMANOIDS))
+				.isEqualTo(SognMammal.GROUPING_NUMBER_ALL_MAMMALS);
 		assertThat(SimulationMetaInformation.nextHigherGroupingNumber(SognMammal.GROUPING_NUMBER_ALL_PRIMATES))
 				.isEqualTo(SognMammal.GROUPING_NUMBER_ALL_MAMMALS);
 		assertThat(SimulationMetaInformation.nextHigherGroupingNumber(SognMammal.GROUPING_NUMBER_ALL_MAMMALS))

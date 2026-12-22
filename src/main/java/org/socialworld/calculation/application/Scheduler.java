@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2019  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -19,10 +20,10 @@ package org.socialworld.calculation.application;
 
 import org.socialworld.core.Event;
 import org.socialworld.objects.StateAnimal;
-import org.socialworld.objects.StateHuman;
+import org.socialworld.objects.StateHumanoid;
 import org.socialworld.objects.StateSimulationObject;
 import org.socialworld.objects.access.HiddenAnimal;
-import org.socialworld.objects.access.HiddenHuman;
+import org.socialworld.objects.access.HiddenHumanoid;
 import org.socialworld.objects.access.HiddenSimulationObject;
 
 public class Scheduler{
@@ -127,9 +128,9 @@ public class Scheduler{
 		InventoryCalculator.getInstance().calculateInventoryChangedByEvent(event, stateAnimal, hiddenWriteAccess);
 	}
 
-	public void calculateTalkChangedByEvent(final Event event, final StateHuman stateHuman, final HiddenHuman hiddenWriteAccess) {
+	public void calculateTalkChangedByEvent(final Event event, final StateHumanoid stateHumanoid, final HiddenHumanoid hiddenWriteAccess) {
 		
-		threadTalkCalculator.calculateTalkInfluencedByEvent(event,  stateHuman,  hiddenWriteAccess);
+		threadTalkCalculator.calculateTalkInfluencedByEvent(event,  stateHumanoid,  hiddenWriteAccess);
 		
 	}
 
