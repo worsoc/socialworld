@@ -69,6 +69,24 @@ class CatalogCheckTest {
 	}
 
 	@Test
+	void theFilesOfTheProject_withDietAndPredation_mayBeWritten() {
+		assertThat(CatalogCheck.problems(AppearanceCatalog.fromFile(), MassCatalog.fromFile(), BodyBuildCatalog.fromFile(),
+				StartEquipmentCatalog.fromFile(), CompositionCatalog.fromFile(), InterpretationCatalog.fromFile(),
+				EventSensesCatalog.fromFile(), MaterialKnowledgeCatalog.fromFile(), DietCatalog.fromFile(),
+				PredationCatalog.fromFile())).isEmpty();
+	}
+
+	@Test
+	void aHunterThatDoesNotEatItsPrey_isNamed() {
+		List<String> problems = CatalogCheck.problems(AppearanceCatalog.fromFile(), MassCatalog.fromFile(),
+				BodyBuildCatalog.fromFile(), StartEquipmentCatalog.fromFile(), CompositionCatalog.fromFile(),
+				InterpretationCatalog.fromFile(), EventSensesCatalog.fromFile(), MaterialKnowledgeCatalog.fromFile(),
+				DietCatalog.fromFile(), PredationCatalog.parse(java.util.Arrays.asList("Ostrich;Chicken;10", "Mammal;Chicken;5")));
+		assertThat(problems).containsExactly("predation.csv: line 2 (Mammal;Chicken;5): hunter Mammal is a whole animal class",
+				"predation.csv: Ostrich;Chicken: the diet of Ostrich has none of [meat]");
+	}
+
+	@Test
 	void theProblemsOfAFile_areNamedWithTheFile() {
 		List<String> problems = CatalogCheck.problems(AppearanceCatalog.parse(Collections.emptyList()), MassCatalog.fromFile(),
 				BodyBuildCatalog.fromFile(), StartEquipmentCatalog.fromFile(), CompositionCatalog.fromFile());

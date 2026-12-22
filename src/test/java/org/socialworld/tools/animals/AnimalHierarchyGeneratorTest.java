@@ -81,8 +81,8 @@ class AnimalHierarchyGeneratorTest {
 		}
 		// per family Sogn, enum and two mappings (since G3/G4 all 8 families), AnimalLevelWords, and since G4 the classes
 		// that are not marked @ModifiedByDeveloper: 6 families, 586 groups, orders and species (577 until H4, 2026-12-22:
-		// the nine peoples)
-		assertThat(files).hasSize(8 * 4 + 1 + 6 + 586);
+		// the nine peoples), 585 since E2.2 (2026-12-22: Chicken is prey, changed by hand)
+		assertThat(files).hasSize(8 * 4 + 1 + 6 + 585);
 		assertThat(differ).as("press \"Tier-Hierarchie erzeugen\" in the DCT").isEmpty();
 	}
 
@@ -135,8 +135,8 @@ class AnimalHierarchyGeneratorTest {
 				if (SimulationObject.isModifiedByDeveloper(Class.forName(level.getClassName()))) marked++;
 			}
 		}
-		// 24 until H1 (2026-12-22), then Humanoid
-		assertThat(marked).isEqualTo(25);
+		// 24 until H1 (2026-12-22), then Humanoid, 26 since E2.2 (2026-12-22): Chicken
+		assertThat(marked).isEqualTo(26);
 		assertThat(SimulationObject.isModifiedByDeveloper(org.socialworld.objects.concrete.animals.mammals.Husky.class)).isTrue();
 		assertThat(SimulationObject.isModifiedByDeveloper(Class.forName("org.socialworld.objects.concrete.animals.fish.coarsefish.Carp"))).isFalse();
 		assertThat(SimulationObject.isModifiedByDeveloper(Class.forName("org.socialworld.objects.concrete.animals.Fish"))).isFalse();

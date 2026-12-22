@@ -26,6 +26,7 @@ import java.util.function.ToIntFunction;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatAppearance;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatBodyBuild;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatDiet;
+import org.socialworld.datasource.tablesSimulation.catalogs.TableCatPredation;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatEventSenses;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatInterpretation;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatMass;
@@ -44,10 +45,12 @@ final class StartCatalogs {
 	static final List<String> FOR_CREATION = Collections.unmodifiableList(Arrays.asList(TableCatAppearance.TABLE_NAME,
 			TableCatMass.TABLE_NAME, TableCatBodyBuild.TABLE_NAME, TableCatStartEquipment.TABLE_NAME,
 			TableCatInterpretation.TABLE_NAME, TableCatEventSenses.TABLE_NAME, TableCatMaterialKnowledge.TABLE_NAME,
-			TableCatDiet.TABLE_NAME));
-	// swcat_diet (animal plan E2, 2026-12-21) is read while the world runs: needed by both
+			TableCatDiet.TABLE_NAME, TableCatPredation.TABLE_NAME));
+	// swcat_diet (animal plan E2, 2026-12-21) and swcat_predation (E2.2, 2026-12-22) are read while the world runs:
+	// needed by both
 	static final List<String> FOR_LOADING = Collections.unmodifiableList(Arrays.asList(TableCatAppearance.TABLE_NAME,
-			TableCatInterpretation.TABLE_NAME, TableCatEventSenses.TABLE_NAME, TableCatDiet.TABLE_NAME));
+			TableCatInterpretation.TABLE_NAME, TableCatEventSenses.TABLE_NAME, TableCatDiet.TABLE_NAME,
+			TableCatPredation.TABLE_NAME));
 
 	private StartCatalogs() {
 	}
@@ -85,6 +88,7 @@ final class StartCatalogs {
 			if (table.equals(TableCatEventSenses.TABLE_NAME)) return new TableCatEventSenses().count();
 			if (table.equals(TableCatMaterialKnowledge.TABLE_NAME)) return new TableCatMaterialKnowledge().count();
 			if (table.equals(TableCatDiet.TABLE_NAME)) return new TableCatDiet().count();
+			if (table.equals(TableCatPredation.TABLE_NAME)) return new TableCatPredation().count();
 		} catch (RuntimeException e) {
 			// the table is missing or the database is not reachable
 		}

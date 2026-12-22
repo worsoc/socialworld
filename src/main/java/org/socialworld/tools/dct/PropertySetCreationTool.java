@@ -50,6 +50,7 @@ import org.socialworld.datasource.createObjects.BodyBuildCatalog;
 import org.socialworld.datasource.createObjects.CatalogCheck;
 import org.socialworld.datasource.createObjects.CompositionCatalog;
 import org.socialworld.datasource.createObjects.DietCatalog;
+import org.socialworld.datasource.createObjects.PredationCatalog;
 import org.socialworld.datasource.createObjects.EventSensesCatalog;
 import org.socialworld.datasource.createObjects.InterpretationCatalog;
 import org.socialworld.datasource.createObjects.MassCatalog;
@@ -64,6 +65,7 @@ import org.socialworld.datasource.createObjects.SurfaceSets;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatAppearance;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatBodyBuild;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatDiet;
+import org.socialworld.datasource.tablesSimulation.catalogs.TableCatPredation;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatEventSenses;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatInterpretation;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatMass;
@@ -113,7 +115,7 @@ public class PropertySetCreationTool {
 			"(Tierklassen, Gruppen, Ordnungen, Arten); Klassen mit @ModifiedByDeveloper bleiben unberührt.",
 			"Schreibt nur Dateien, deren Text sich ändert, nach src/main/java (vom Arbeitsverzeichnis aus); schreibt nichts in die DB.",
 			"Hat die Datei ein Problem, wird nichts geschrieben. Danach neu kompilieren und die Wörter neu erzeugen.");
-	JButton buttonCatalogsIntoDatabase = button("Kataloge in DB", "Liest appearance.csv, mass.csv, characters.csv (Körperbau), equipment.csv, interpretation.csv, event_senses.csv,", "material_knowledge.csv und diet.csv und schreibt ihr Abbild in swcat_appearance, swcat_mass, swcat_bodybuild, swcat_startequipment,", "swcat_interpretation, swcat_eventsenses, swcat_materialknowledge und swcat_diet; die Simulation liest nur diese Tabellen.", "Alles oder nichts: Hat eine Datei ein Problem, fehlt zu einem Körperbau Human.<build> in mass.csv oder composition.csv", "oder nennt material_knowledge.csv einen Charakter, den es nicht gibt, wird nichts geschrieben. Leert vorher die acht Tabellen.");
+	JButton buttonCatalogsIntoDatabase = button("Kataloge in DB", "Liest appearance.csv, mass.csv, characters.csv (Körperbau), equipment.csv, interpretation.csv, event_senses.csv,", "material_knowledge.csv, diet.csv und predation.csv und schreibt ihr Abbild in swcat_appearance, swcat_mass, swcat_bodybuild, swcat_startequipment,", "swcat_interpretation, swcat_eventsenses, swcat_materialknowledge, swcat_diet und swcat_predation; die Simulation liest nur diese Tabellen.", "Alles oder nichts: Hat eine Datei ein Problem, fehlt zu einem Körperbau Human.<build> in mass.csv oder composition.csv", "oder nennt material_knowledge.csv einen Charakter, den es nicht gibt, wird nichts geschrieben. Leert vorher die neun Tabellen.");
 	JButton buttonSurfaceSetsFromCatalog = button("Oberflächen aus Katalog", "Liest surface.csv und schreibt 5 Varianten pro Schlüssel (Human, Klasse, Klasse/Material):", "die Sets ab 1000 in swset_material und die Zuordnung Schlüssel + Variante → Set in swkind_surfaceset.", "Löscht vorher die Sets 1000 .. 1999 und alle Zuordnungen von swkind_surfaceset.", "Ein Gegenstand ohne Zeile bekommt beim Start die Oberfläche seiner Zusammensetzung.");
 
 	private String[] comboBoxSetsEntrys = {
@@ -582,8 +584,9 @@ public class PropertySetCreationTool {
 		EventSensesCatalog eventSenses = EventSensesCatalog.fromFile();
 		MaterialKnowledgeCatalog materialKnowledge = MaterialKnowledgeCatalog.fromFile();
 		DietCatalog diet = DietCatalog.fromFile();
+		PredationCatalog predation = PredationCatalog.fromFile();
 		java.util.List<String> problems = CatalogCheck.problems(appearance, mass, bodyBuild, equipment, composition,
-				interpretation, eventSenses, materialKnowledge, diet);
+				interpretation, eventSenses, materialKnowledge, diet, predation);
 		if (!problems.isEmpty()) {
 			for (String problem : problems) System.out.println("Kataloge: " + problem);
 			System.out.println("Kataloge: nothing written, " + problems.size() + " problems");
@@ -598,6 +601,7 @@ public class PropertySetCreationTool {
 		TableCatEventSenses tableEventSenses = new TableCatEventSenses();
 		TableCatMaterialKnowledge tableMaterialKnowledge = new TableCatMaterialKnowledge();
 		TableCatDiet tableDiet = new TableCatDiet();
+		TableCatPredation tablePredation = new TableCatPredation();
 		tableAppearance.clear();
 		tableMass.clear();
 		tableBodyBuild.clear();
@@ -606,6 +610,7 @@ public class PropertySetCreationTool {
 		tableEventSenses.clear();
 		tableMaterialKnowledge.clear();
 		tableDiet.clear();
+		tablePredation.clear();
 		String written = reportCatalog(TableCatAppearance.TABLE_NAME, tableAppearance.write(appearance.toRows()), tableAppearance.count())
 				+ ", " + reportCatalog(TableCatMass.TABLE_NAME, tableMass.write(mass.toRows()), tableMass.count())
 				+ ", " + reportCatalog(TableCatBodyBuild.TABLE_NAME, tableBodyBuild.write(bodyBuild.toRows()), tableBodyBuild.count())
@@ -613,7 +618,8 @@ public class PropertySetCreationTool {
 				+ ", " + reportCatalog(TableCatInterpretation.TABLE_NAME, tableInterpretation.write(interpretation.toRows()), tableInterpretation.count())
 				+ ", " + reportCatalog(TableCatEventSenses.TABLE_NAME, tableEventSenses.write(eventSenses.toRows()), tableEventSenses.count())
 				+ ", " + reportCatalog(TableCatMaterialKnowledge.TABLE_NAME, tableMaterialKnowledge.write(materialKnowledge.toRows()), tableMaterialKnowledge.count())
-				+ ", " + reportCatalog(TableCatDiet.TABLE_NAME, tableDiet.write(diet.toRows()), tableDiet.count());
+				+ ", " + reportCatalog(TableCatDiet.TABLE_NAME, tableDiet.write(diet.toRows()), tableDiet.count())
+				+ ", " + reportCatalog(TableCatPredation.TABLE_NAME, tablePredation.write(predation.toRows()), tablePredation.count());
 		System.out.println("Kataloge: " + written + " (" + secondsSince(start) + " s)");
 	}
 

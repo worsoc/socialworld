@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): pools and tables, and the Data Creation Tool that fills them.
 
-**57 test classes, 357 tests.**
+**58 test classes, 365 tests.**
 
 ## Overview
 
@@ -16,6 +16,7 @@ Part of the [test overview](TESTS.md): pools and tables, and the Data Creation T
 | Data | `MassAssignmentTest` | 5 | the mass and volume of a new instance: the same per objectID in every run, within the spread and evenly spread, at least 1 g, volume from shares and densities, shares read from the set | – |
 | Data | `AppearanceCatalogTest` | 4 | appearance.csv: exactly one line for every material but nothing, values of the file read, nothing for a feature that does not apply, mistakes named | – |
 | Data | `SurfaceCatalogTest` | 5 | surface.csv: read without problems, Human with skin and hair, beer and wine are water, every item key has a composition, the three kinds of keys, mistakes named | – |
+| Data | `PredationCatalogTest` | 6 | predation.csv, who hunts whom (E2.2): the project file without problems and its kinds marked `IPredator`/`IPrey`, nearest hunter class then nearest prey class, mistakes named, the hunter eats its prey, rows of swcat_predation | – |
 | Data | `DietCatalogTest` | 6 | diet.csv and the kinds of food: every being with `IFeeding` has a diet, every food a kind, `IFeeding.eats` follows the diet, mistakes named, the rows of swcat_diet give the same diets | – |
 | Data | `MassCatalogTest` | 5 | mass.csv: every concrete item class, every body build and every start animal has its mass, the same keys as composition.csv, the masses of the old code taken over, mass and spread read, mistakes named | – |
 | Data | `CompositionVariantsTest` | 5 | five variants per class: add up to 100, within the spread, alternatives take turns, the same catalog gives the same sets | – |
@@ -26,7 +27,7 @@ Part of the [test overview](TESTS.md): pools and tables, and the Data Creation T
 | Data | `ColourSetTablesTest` | 4 | swkind_colourset row with NULL for natural, valid keys; reading; TableMaterialSet.readRows of a range, fresh and ordered; TableColourSet holds IDs up to 3999, an empty place gives nothing | reading and TableColourSet |
 | Data | `PaletteCatalogTest` | 7 | palette.csv: the project's file without problems, phenotypes of the same length, own colours of beer and wine, alternatives (colour set with shares or natural), keys by class, material and surface, surface names from PropertyName, mistakes named | – |
 | Data | `CatalogFileReadersTest` | 2 | the simulation reads no catalog file: `<Catalog>.fromFile(` and the resource paths of the catalog files occur in the main sources only in tools.dct and the catalogs (since M11 N3 also the three of the interpretation and `CatalogLines`) | – |
-| Data | `CatalogCheckTest` | 5 | the check before "Kataloge in DB": the project's files may be written, also with the three catalogs of the interpretation; a body build without Human.<build> in mass.csv or composition.csv is named; a character of material_knowledge.csv not in characters.csv is named; problems of a file carry its name | – |
+| Data | `CatalogCheckTest` | 7 | the check before "Kataloge in DB": the project's files may be written, also with the three catalogs of the interpretation and with diet and predation; a hunter that does not eat its prey is named; a body build without Human.<build> in mass.csv or composition.csv is named; a character of material_knowledge.csv not in characters.csv is named; problems of a file carry its name | – |
 | Data | `InterpretationCatalogTest` | 3 | interpretation.csv: the start values of F1 and tradeEncounters 10; a comma, an unknown name, a value out of range and a missing name are named; file → rows → catalog the same (M11 N3) | – |
 | Data | `EventSensesCatalogTest` | 5 | event_senses.csv: the senses of the concept (percipientExistsDistance5000 sight, percipientExistsDistance100 sight/hearing/smell, touch, hearing, eat); an event without a line has no sense; the senses of an event give its features (N4); unknown event, unknown sense and twice are named; file → rows → catalog the same (M11 N3) | – |
 | Data | `MaterialKnowledgeCatalogTest` | 4 | material_knowledge.csv: everyone and the village smith; a character without a line knows nothing more; unknown material, twice and a bad key are named; file → rows → catalog the same (M11 N3) | – |
@@ -422,6 +423,24 @@ Animal plan E1 to E4 (2026-12-21): every eatable thing has a `FoodKind` (`IEatab
 - **Needs:** no database.
 - **Not checked:** the abort of `eat` and `eatUp` with a real diet in a run.
 
+### `PredationCatalogTest`
+
+`src/test/java/org/socialworld/datasource/createObjects/PredationCatalogTest.java`
+
+Animal plan E2.2 (2026-12-22): `PredationCatalog` reads predation.csv (`<hunter>;<prey>;<share>`, simple class names of species or groups, share 1 .. 100). One line serves both sides: `IPredator.preyShareOf` and `IPrey.fearShareOf` ask `shareOf(hunter class, prey class)`. The line of the nearest hunter class counts (its own before those above), among its lines that of the nearest prey class. The simulation reads swcat_predation (`Kataloge in DB`).
+
+| Test | Checks |
+|---|---|
+| `theFile_hasNoProblems_andTheDogHuntsTheChicken` | no problems, no diet problems, Dog → Chicken 60; every hunter of the file is `IPredator`, every prey `IPrey` |
+| `aLine_holdsForTheClassesBelow_andOnlyInItsDirection` | `Dog;Galloanserae`: husky → chicken 40, chicken → husky 0, husky → stork 0, null 0 |
+| `theNearestHunterClassCounts_andAmongItsLinesTheNearestPrey` | Husky has its own line, so the Dog lines do not count for it; Dog → Chicken takes its own line before Galloanserae |
+| `wholeAnimalClasses_humanoids_unknownNames_andBadShares_areNamed` | `Mammal` (a whole animal class), `Elf` (humanoid), unknown class, hunts itself, share 0, share not a number, two fields, a pair twice: 8 problems, one line stays |
+| `aHunter_mustEatItsPrey` | ostrich → chicken (no meat) and dog → locust (no insects, no worms) named; stork → eel and husky → eel (fish) fine; a hunter without diet named |
+| `theRows_goThereAndBack` | rows give the same shares back; no rows give "swcat_predation is empty"; a share of 101 is named |
+
+- **Needs:** no database.
+- **Not checked:** the catalog from the database (`getInstance`); that is the run after "Kataloge in DB".
+
 ### `MassCatalogTest`
 
 `src/test/java/org/socialworld/datasource/createObjects/MassCatalogTest.java`
@@ -609,6 +628,8 @@ The check before the DCT button "Kataloge in DB" writes the four `swcat_` tables
 | `aBodyBuildWithoutItsHumanLine_inMassOrComposition_isNamed` | mass without Human.gaunt and an empty composition: gaunt named for both, average for composition only |
 | `theFilesOfTheProject_withTheCatalogsOfTheInterpretation_mayBeWritten` | the eight files of the project give no problem (the check with interpretation.csv, event_senses.csv, material_knowledge.csv, M11 N3) |
 | `aCharacterOfTheMaterialKnowledge_thatIsNotInCharacters_isNamed` | material_knowledge.csv with character 999: "material_knowledge.csv: no character 999 in characters.csv", nothing else |
+| `theFilesOfTheProject_withDietAndPredation_mayBeWritten` | all ten catalogs of the project give no problem (E2.2, 2026-12-22) |
+| `aHunterThatDoesNotEatItsPrey_isNamed` | predation with `Ostrich;Chicken` and `Mammal;Chicken`: exactly the two problems, each with "predation.csv: " |
 | `theProblemsOfAFile_areNamedWithTheFile` | an empty appearance: every problem starts with "appearance.csv: " |
 
 - **Not checked:** the button itself (Swing, writes the DB); that is the run after C4.
@@ -680,7 +701,7 @@ The image of the catalogs in the DB (catalogs in the DB, K3, K7, build plan C3, 
 
 `src/test/java/org/socialworld/datasource/tablesSimulation/catalogs/TableCatTest.java`
 
-The tables of the catalogs (catalogs in the DB, K2, build plan C2, 2026-12-09): `TableCatAppearance`, `TableCatMass`, `TableCatBodyBuild`, `TableCatStartEquipment` for `swcat_appearance`, `swcat_mass`, `swcat_bodybuild`, `swcat_startequipment`. Each has a `Row`, `write` (in blocks through `insertRows`), `readAll`, `count`; only the DCT writes them.
+The tables of the catalogs (catalogs in the DB, K2, build plan C2, 2026-12-09): `TableCatAppearance`, `TableCatMass`, `TableCatBodyBuild`, `TableCatStartEquipment` for `swcat_appearance`, `swcat_mass`, `swcat_bodybuild`, `swcat_startequipment`, since E2.2 (2026-12-22) also `TableCatPredation` for `swcat_predation`. Each has a `Row`, `write` (in blocks through `insertRows`), `readAll`, `count`; only the DCT writes them.
 
 | Test | Checks |
 |---|---|
@@ -984,8 +1005,8 @@ Animal plan C5 (2026-12-21): `AnimalHierarchyGenerator` (DCT, button "Tier-Hiera
 |---|---|
 | `theData_haveNoProblems` | `AnimalHierarchy.check()` finds nothing in the real data (mammals, birds, fish) |
 | `praefixAndHigherValue_matchGroupingPraefix` | praefix and higher value of each family, the planned ones too (G2: insects 544/26, invertebrates 576/27, mythical creatures 640/28), are those of `GroupingPraefix` and translate into each other both ways |
-| `theFilesInTheTree_areGenerated` | the 616 files in `src/main/java` (Sogn, enum and two mappings of all 8 families, `AnimalLevelWords`, and since G4 the 583 classes not marked `@ModifiedByDeveloper`) are exactly what the generator makes of the data; a change by hand or a forgotten generation fails, with the first different line |
-| `theClassesWrittenByHand_areModifiedByDeveloper_theGeneratedOnesNot` | 2026-12-21: the 25 classes of the data written by hand (since H1 with `Humanoid`), `Mammal` and `Bird` carry `@ModifiedByDeveloper` (`SimulationObject.isModifiedByDeveloper` true), so the class generator leaves them alone; the generated ones (`Carp`, `Fish`), `Apple` and `null` give false |
+| `theFilesInTheTree_areGenerated` | the 624 files in `src/main/java` (Sogn, enum and two mappings of all 8 families, `AnimalLevelWords`, the 6 family classes and since G4 the 585 classes not marked `@ModifiedByDeveloper`) are exactly what the generator makes of the data; a change by hand or a forgotten generation fails, with the first different line |
+| `theClassesWrittenByHand_areModifiedByDeveloper_theGeneratedOnesNot` | 2026-12-21: the 26 classes of the data written by hand (since H1 with `Humanoid`, since E2.2 with `Chicken`), `Mammal` and `Bird` carry `@ModifiedByDeveloper` (`SimulationObject.isModifiedByDeveloper` true), so the class generator leaves them alone; the generated ones (`Carp`, `Fish`), `Apple` and `null` give false |
 | `everyClass_extendsTheClassAboveIt_andOnlySpeciesAreConcrete` | G4 (2026-12-21): every family class extends `Animal`; every other class (since H1 also `Human`, below `Humanoid`) extends the order with a class above it, else the group with a class, else its family; groups and orders are abstract, species concrete |
 | `everyClassOfTheData_exists` | the 611 classes of the data (24 until G4, 601 until H1 added `Humanoid`, 602 until H4 added the nine peoples) and the 8 family classes exist and are simulation objects |
 | `theNumbers_areComputed` | lower value of the chihuahua, "all dogs", "all primates", "all mammals"; the binary form |

@@ -1,0 +1,11 @@
+# Who hunts whom (animal plan E2.2, 2026-12-22); read by PredationCatalog, written to swcat_predation by
+# "Kataloge in DB" in the DCT. The simulation reads only the table. One table for both sides: the hunter's wish to
+# hunt and the prey's fear come from the same line, so they cannot drift apart.
+# <hunter>;<prey>;<share>   hunter, prey = simple name of an animal class (species or group, e.g. Dog, Galloanserae);
+#                           a line holds for all classes below; for a pair the line of the nearest hunter class counts,
+#                           among those the one of the nearest prey class
+# share = 1 .. 100: how much the hunter wants that prey, and how much the prey fears that hunter
+# Not allowed: one of the eight animal classes (Mammal, Bird ... would also take the humans, who are mammals since
+# phase H) and the humanoids, on either side. The hunter must eat its prey: meat (fish for fish, insects or worms for
+# insects and invertebrates) in its line of diet.csv.
+Dog;Chicken;60

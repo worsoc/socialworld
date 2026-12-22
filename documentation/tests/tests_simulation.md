@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): the running simulation core: start, attributes, core, actions, objects.
 
-**73 test classes, 347 tests.**
+**74 test classes, 349 tests.**
 
 ## Overview
 
@@ -34,7 +34,7 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Core | `ObjectMasterRemoveTest` | 3 | only a valid token of the cluster inventory may take objects out of the simulation | – |
 | Core | `StartLoadingTest` | 4 | loading builds and links the saved objects anew: created and equipped, saved into memory, read, built, linked and saved again give the same rows, the images of the materials too; a class that is not of the type is not built; a saved offset other than the place's and a held object on no place are problems | no database |
 | Core | `SimulationStartTimeTest` | 5 | the run starts at second 0 only when the world is ready; at any other second never; the ready line (time, duration, next full minute) | – |
-| Core | `StartCatalogsTest` | 4 | the catalog tables a start needs (creating all eight swcat_, loading swcat_appearance, swcat_interpretation, swcat_eventsenses, swcat_diet) and the refusal line for an empty or unreadable one | – |
+| Core | `StartCatalogsTest` | 4 | the catalog tables a start needs (creating all nine swcat_, loading swcat_appearance, swcat_interpretation, swcat_eventsenses, swcat_diet, swcat_predation) and the refusal line for an empty or unreadable one | – |
 | Core | `RunningSavingTest` | 4 | saving the running world: the objects are collected and saved while the threads stand at the gate, then they go on; a thread that does not stop means nothing is saved; a failing step and an exception are reported, and the threads go on | – |
 | Core | `SocialWorldThreadPauseTest` | 4 | the gate of the pause: `pauseAll` stops every loop at its gate, `resumeAll` lets them go on; a thread that does not come to the gate lets the pause fail and the others go on; a stopped thread is not waited for; a thread of the simulation cannot pause all | – |
 | Core | `StartAnimalsTest` | 4 | the animals of a new world: five of each of four kinds, every kind an animal class with its lines in composition, mass, surface and palette; its start food shows its diet | – |
@@ -55,6 +55,7 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Objects | `GroupingNumberLayoutTest` | 8 | the layout of the grouping numbers: group, order and species counted in 4 + 4 + 8 bits, reserved values, "all ..." numbers, lexemes and words of the levels without a class, enums found by class name | – |
 | Objects | `BelongsToGroupTest` | 6 | membership of objects in the sets of grouping numbers (`IsElem`) on every level, from the numbers alone | – |
 | Objects | `SimObjRegistryTest` | 4 | the register of the classes: family, enum value, lexeme parts and word of a class name from one search | – |
+| Objects | `PredatorPreyTest` | 2 | hunter and prey (E2.2): Dog and Husky `IPredator`, Chicken `IPrey`, Stork neither; a non-prey is not wanted, a non-hunter not feared | – |
 | Objects | `AnimalAddOnStatesTest` | 2 | every animal and the human get the same six add-on states from `Animal` | no database (the test that creates the states) |
 | Objects | `HumanoidTest` | 6 | H1: `Humanoid` stands between `Mammal` and `Human`, not below `Primate`, abstract and marked; talk and acquaintance are the humanoid's; a human is of the type humanoid; H2: every humanoid speaks and attaches `StateTalk`; H3: every humanoid is social and attaches `StateAcquaintance` | – |
 | Objects | `StateAcquaintanceTest` | 3 | H3: the add-on state of the acquaintances: own property name, found for its partner as a copy, an unknown partner gives null | – |
@@ -541,7 +542,7 @@ The simulation reads no catalog file (catalogs in the DB, K6, build plan C5, 202
 
 | Test | Checks |
 |---|---|
-| `creatingNeedsAllEight_loadingOnlyThoseValidAlways` | the two lists in their order; `swcat_diet` (animal plan E2, 2026-12-21) in both, the diets are read while the world runs |
+| `creatingNeedsAllNine_loadingOnlyThoseValidAlways` | the two lists in their order; `swcat_diet` (animal plan E2, 2026-12-21) and `swcat_predation` (E2.2, 2026-12-22) in both, they are read while the world runs |
 | `allFilled_refusesNothing` | no refusal when every table has rows |
 | `anEmptyNeededTable_refusesTheStart_withItsName` | empty swcat_mass: "Start refused: swcat_mass is empty. Press \"Kataloge in DB\" in the DCT." when creating, nothing when loading (it needs neither the mass nor the material knowledge) |
 | `aTableThatCannotBeRead_refusesTheStart_also` | a count below 0: "… cannot be read …" |
@@ -844,6 +845,20 @@ Animal plan C4 (2026-12-21): `SimObjRegistry` finds the family and the enum valu
 | `theAnswer_isKept` | the second question for the same name gives the same entry |
 
 - **Note:** before the change a temporary probe compared all 188 class names (with empty, `null` and unknown ones) against the old chains from the last commit: no difference. The probe is not kept.
+
+### `PredatorPreyTest`
+
+`src/test/java/org/socialworld/objects/PredatorPreyTest.java`
+
+Animal plan E2.2 (2026-12-22): `IPredator` and `IPrey` only say that a kind takes part in hunting; whom it hunts and how much stands in predation.csv (`PredationCatalogTest`). `preyShareOf` gives 0 for anything that is no `IPrey`, `fearShareOf` 0 for anything that is no `IPredator`, without asking the catalog.
+
+| Test | Checks |
+|---|---|
+| `theDogHunts_theChickenIsHunted_theStorkNeither` | Husky and Dog `IPredator`, Chicken `IPrey`, Stork neither |
+| `onlyAPreyIsWanted_andOnlyAPredatorFeared_withoutLookingIntoTheCatalog` | husky → stork and null 0; chicken fears stork and a string 0 |
+
+- **Needs:** no database.
+- **Not checked:** the shares from swcat_predation; that is the run.
 
 ### `AnimalAddOnStatesTest`
 

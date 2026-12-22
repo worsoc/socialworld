@@ -18,17 +18,19 @@
  */
 package org.socialworld.objects.concrete.animals.birds.galloanserae;
 
+import org.socialworld.objects.ModifiedByDeveloper;
+import org.socialworld.objects.concrete.animals.IPrey;
 import org.socialworld.objects.concrete.animals.birds.Galloanserae;
 import org.socialworld.objects.enums.EnumBird;
 
 /**
  * The species 3/1/1 of the birds ("chicken").
  *
- * Generated from animal_hierarchy.json by AnimalHierarchyGenerator (DCT, button "Tier-Hierarchie erzeugen").
- * Do not edit: change the data and generate again.
- * To give the class code of its own, mark it @ModifiedByDeveloper: the generator leaves it alone then.
+ * Generated from animal_hierarchy.json by AnimalHierarchyGenerator (DCT, button "Tier-Hierarchie erzeugen"),
+ * since animal plan E2.2 (2026-12-22) changed by hand: it is prey (IPrey, see predation.csv).
  */
-public class Chicken extends Galloanserae {
+@ModifiedByDeveloper
+public class Chicken extends Galloanserae implements IPrey {
 
 	public Chicken() {
 		super();
