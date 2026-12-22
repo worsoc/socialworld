@@ -101,6 +101,8 @@ public class SimDashboard implements ISimVisualization, IObjectReceiver {
 	// set from outside (SocialWorld), like needsReset; null: no button (save concept V2c, 2026-11-30)
 	private Supplier<Answer> worldSaving;
 	private int selectedObject = VisualModel.NO_OBJECT;
+	// the human or animal selected last, the inventory window follows it (animal plan B4e)
+	private final FigureSelection inventoryFigure = new FigureSelection();
 	private boolean pictureMode;
 	private int pictureTick;
 	private final PerSecondRate newActionsRate = new PerSecondRate();
@@ -231,6 +233,7 @@ public class SimDashboard implements ISimVisualization, IObjectReceiver {
 		frame.setContentPane(createContent());
 		frame.setVisible(true);
 		animalWindow = new AnimalWindow(frame);
+		animalWindow.setSelectionListener(this::selectAnimal);
 		animalWindow.show();
 
 		refresh();
@@ -259,8 +262,8 @@ public class SimDashboard implements ISimVisualization, IObjectReceiver {
 		automaticButton.addActionListener(event -> switchAutomatic());
 		typesButton.setToolTipText("Zeigt in einem eigenen Fenster, welcher Mensch welchen Typ hat, oder die Anzahl pro Typ.");
 		typesButton.addActionListener(event -> showTypes());
-		inventoryButton.setToolTipText("Zeigt in einem eigenen Fenster das Inventar des ausgew\u00E4hlten Menschen."
-				+ " Das Fenster folgt der Auswahl.");
+		inventoryButton.setToolTipText("Zeigt in einem eigenen Fenster das Inventar der zuletzt gew\u00E4hlten Figur,"
+				+ " Mensch oder Tier. Das Fenster folgt der Auswahl.");
 		inventoryButton.addActionListener(event -> showInventory());
 
 		needsButton.setToolTipText("Beendet bei allen Schlafenden und Essenden die Aktion und setzt tiredness und hunger auf 20."
@@ -443,14 +446,25 @@ public class SimDashboard implements ISimVisualization, IObjectReceiver {
 		inventoryWindow.show(readSelectedInventory());
 	}
 
-	/** The inventory of the selected human, read with the token of the display (cluster visualize). */
+	/**
+	 * The inventory of the human or animal selected last, read with the token of the display (cluster visualize).
+	 */
 	private InventoryView readSelectedInventory() {
-		if (selectedObject == VisualModel.NO_OBJECT) return InventoryView.none();
+		int objID = inventoryFigure.getObjectID();
+		if (objID == VisualModel.NO_OBJECT) return InventoryView.none();
 
-		Humanoid humanoid = Simulation.getInstance().getObjectMaster().getHumanoids().get(selectedObject);
-		if (humanoid == null) return InventoryView.missing(selectedObject);
+		Animal animal = inventoryFigure.isAnimal()
+				? Simulation.getInstance().getObjectMaster().getAnimals().get(objID)
+				: Simulation.getInstance().getObjectMaster().getHumanoids().get(objID);
+		if (animal == null) return InventoryView.missing(objID, inventoryFigure.figure());
 
-		return InventoryView.read(selectedObject, humanoid, token);
+		return InventoryView.read(objID, animal, token);
+	}
+
+	/** A click in the animal window (animal plan B4e): the inventory window follows the animal. */
+	private void selectAnimal(int objID) {
+		inventoryFigure.selectAnimal(objID);
+		refresh();
 	}
 
 	private void selectByClick(int objID) {
@@ -475,6 +489,7 @@ public class SimDashboard implements ISimVisualization, IObjectReceiver {
 
 	private void show(int objID) {
 		selectedObject = objID;
+		inventoryFigure.selectHuman(objID);
 		grid.setSelectedObject(objID);
 		matrix.setSelectedObject(objID);
 	}

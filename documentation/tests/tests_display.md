@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): the dashboard and the Action Creation Tool: what shows or nudges the running simulation.
 
-**22 test classes, 247 tests.**
+**23 test classes, 250 tests.**
 
 ## Overview
 
@@ -19,7 +19,8 @@ Part of the [test overview](TESTS.md): the dashboard and the Action Creation Too
 | Display | `AutomaticSelectionTest` | 13 | the detail column follows the largest change | – |
 | Display | `PictureSequenceTest` | 9 | figures and timing of the picture sequence in the action grid | – |
 | Display | `TypeOverviewTest` | 5 | overview of the types: which human has which type, number of humans per type | – |
-| Display | `InventoryViewTest` | 13 | the data of the inventory window: slot texts, counts, contents of containers, dress, reading with the token of the display, the properties of an item in the tooltip (with mass and volume, surface and features); the colours per surface, the brightness among the features, the German names of the surfaces (B3.8) | no database (the 5 tests with states) |
+| Display | `InventoryViewTest` | 14 | the data of the inventory window (of a human or, since B4e, an animal): slot texts, counts, contents of containers, dress, reading with the token of the display, the properties of an item in the tooltip (with mass and volume, surface and features); the colours per surface, the brightness among the features, the German names of the surfaces (B3.8) | no database (the 5 tests with states) |
+| Display | `FigureSelectionTest` | 2 | the figure the inventory window follows (B4e): the last selected human or animal | – |
 | Display | `InventorySlotLayoutTest` | 3 | the slots of the inventory window: one per place inside the panel, no overlap, own labels, figure looks at the viewer | – |
 | ACT | `ActionRequestTest` | 9 | values and checks of an action request, duration included | – |
 | ACT | `ActionSenderTest` | 6 | properties of the action given into the pipeline, invalid requests are not given, no stop for an invalid causer | – |
@@ -180,6 +181,17 @@ The extra window behind the button "Typen" of the dashboard (since 2026-11-18): 
 | `withoutHumans_bothListsAreEmpty` | without humans both lists are empty, the empty table has no number column |
 | `tables_keepNumbersAsNumbers_soThatSortingIsNumeric` | column heads; numbers stay `Integer` (sorting by a column puts 2 before 10), names stay `String`; nothing can be edited |
 
+### `FigureSelectionTest`
+
+`src/test/java/org/socialworld/visualize/FigureSelectionTest.java`
+
+The figure the inventory window follows (animal plan B4e, Q3, 2026-12-22): a click or the automatic selection in the main window selects a human, a click in the animal window an animal; the last one wins, the selections of the two windows stay.
+
+| Test | Checks |
+|---|---|
+| `atTheStart_noFigureIsSelected` | no object, not an animal |
+| `theLastSelection_wins_humanOrAnimal` | human 37, then animal 10017, then human 5: always the last one, with "Mensch" or "Tier" |
+
 ### `InventoryViewTest`
 
 `src/test/java/org/socialworld/visualize/InventoryViewTest.java`
@@ -188,7 +200,8 @@ The data of the inventory window behind the button "Inventar" of the dashboard (
 
 | Test | Checks |
 |---|---|
-| `withoutHuman_aMessage_andNothingOccupied` | no human selected and a human that does not exist give their message, nothing is occupied |
+| `withoutFigure_aMessage_andNothingOccupied` | no figure selected ("keine Figur ausgewählt") and a human or an animal that does not exist ("Mensch 7 gibt es nicht", "Tier 10017 gibt es nicht", title "Inventar Tier 10017") give their message, nothing is occupied |
+| `aHumanoidIsAHuman_everyOtherAnimalAnAnimal` | animal plan B4e (2026-12-22): a `Human` is shown as "Mensch", a `Husky` as "Tier"; skin, hair and eyes are read only for a humanoid |
 | `aContainer_showsTheNumberOfItsContents_atTheFirstLevel` | a purse with coins and a sack (with bread) says "(2)"; counts, summary "2 von 23 Plätzen belegt, 3 Items in Behältern", title, the list of contents |
 | `aDress_coversUpperBodyAndLegs_whenTheyAreEmpty` | with a dress the empty upper body and legs count as covered, the head does not |
 | `read_withTheTokenOfTheDisplay_seesThePlacesAndTheContents` | a human with state: knife in the right hand, purse with coins at the belt, bread in the mouth; read with the visualize token sees the three places and the coins |

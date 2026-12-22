@@ -31,7 +31,9 @@ import javax.swing.JTextArea;
 /**
  * The inventory of the selected human in a window of its own (2026-11-24): the stick figure with its slots, a line
  * with the counts and the contents of the containers. There is one window at most; it is not modal and may lose
- * the focus, so that humans can be switched in the dashboard. The dashboard hands in the view at every refresh
+ * the focus, so that humans can be switched in the dashboard. Since animal plan B4e (2026-12-22) it shows the
+ * figure selected last, a human in the main window or an animal in the animal window; an animal gets the same
+ * stick figure. The dashboard hands in the view at every refresh
  * while the window is open, so the window follows the selection and the changes.
  */
 final class InventoryWindow {

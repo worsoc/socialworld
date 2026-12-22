@@ -38,13 +38,15 @@ import org.socialworld.calculation.Type;
 import org.socialworld.calculation.ValueProperty;
 import org.socialworld.core.IAccessToken;
 import org.socialworld.objects.Animal;
+import org.socialworld.objects.Humanoid;
 import org.socialworld.objects.SimulationObject;
 import org.socialworld.objects.properties.IBurnable;
 import org.socialworld.objects.properties.IProtective;
 import org.socialworld.objects.properties.IValuable;
 
 /**
- * What the inventory window shows of one human (2026-11-24): per place the item as text and, for a container, what
+ * What the inventory window shows of one figure, a human or, since animal plan B4e (2026-12-22), an animal
+ * (2026-11-24): per place the item as text and, for a container, what
  * lies inside (nested containers indented). Only data, without Swing; it is read with the token of the display
  * (cluster visualize), which may read the places and the contents of containers.
  */
@@ -93,49 +95,70 @@ final class InventoryView {
 
 	private static final Slot EMPTY_SLOT = new Slot(null, null);
 
-	private final int humanID;
+	static final String FIGURE_HUMAN = "Mensch";
+	static final String FIGURE_ANIMAL = "Tier";
+
+	private final int objectID;
+	// Mensch or Tier, for the title and the messages
+	private final String figure;
 	private final String message;
 	private final Map<InventoryPlace, Slot> slots;
 	// skin, hair and eyes of the human (appearance build plan B3.8, F6, 2026-12-14), null if not read
 	private final String humanLine;
 
-	private InventoryView(int humanID, String message, Map<InventoryPlace, Slot> slots) {
-		this(humanID, message, slots, null);
+	private InventoryView(int objectID, String figure, String message, Map<InventoryPlace, Slot> slots) {
+		this(objectID, figure, message, slots, null);
 	}
 
-	private InventoryView(int humanID, String message, Map<InventoryPlace, Slot> slots, String humanLine) {
-		this.humanID = humanID;
+	private InventoryView(int objectID, String figure, String message, Map<InventoryPlace, Slot> slots, String humanLine) {
+		this.objectID = objectID;
+		this.figure = figure;
 		this.message = message;
 		this.slots = slots;
 		this.humanLine = humanLine;
 	}
 
 	static InventoryView none() {
-		return new InventoryView(VisualModel.NO_OBJECT, "kein Mensch ausgew\u00E4hlt", new EnumMap<InventoryPlace, Slot>(InventoryPlace.class));
+		return new InventoryView(VisualModel.NO_OBJECT, null, "keine Figur ausgew\u00E4hlt", new EnumMap<InventoryPlace, Slot>(InventoryPlace.class));
 	}
 
-	static InventoryView missing(int humanID) {
-		return new InventoryView(humanID, "Mensch " + humanID + " gibt es nicht", new EnumMap<InventoryPlace, Slot>(InventoryPlace.class));
+	/**
+	 * @param figure
+	 *            FIGURE_HUMAN or FIGURE_ANIMAL
+	 */
+	static InventoryView missing(int objectID, String figure) {
+		return new InventoryView(objectID, figure, figure + " " + objectID + " gibt es nicht", new EnumMap<InventoryPlace, Slot>(InventoryPlace.class));
 	}
 
-	static InventoryView of(int humanID, Map<InventoryPlace, Slot> slots) {
+	/** The view of a human with the given slots. */
+	static InventoryView of(int objectID, Map<InventoryPlace, Slot> slots) {
 		Map<InventoryPlace, Slot> copy = new EnumMap<InventoryPlace, Slot>(InventoryPlace.class);
 		copy.putAll(slots);
-		return new InventoryView(humanID, null, copy);
+		return new InventoryView(objectID, FIGURE_HUMAN, null, copy);
 	}
 
-	/** Reads every place of the human and the contents of the containers on them. */
-	static InventoryView read(int humanID, Animal human, IAccessToken token) {
+	/** Mensch for a humanoid, Tier for every other animal. */
+	static String figureOf(Animal animal) {
+		return (animal instanceof Humanoid) ? FIGURE_HUMAN : FIGURE_ANIMAL;
+	}
+
+	/**
+	 * Reads every place of the human or animal and the contents of the containers on them. Skin, hair and eyes
+	 * are read only for a humanoid.
+	 */
+	static InventoryView read(int objectID, Animal animal, IAccessToken token) {
 		Map<InventoryPlace, Slot> slots = new EnumMap<InventoryPlace, Slot>(InventoryPlace.class);
 		for (InventoryPlace place : InventoryPlace.values()) {
 			if (place == InventoryPlace.noWhere) continue;
-			SimulationObject object = human.getInventoryItem(token, place);
+			SimulationObject object = animal.getInventoryItem(token, place);
 			if (!object.isSimulationObject()) continue;
 			List<String> contents = new ArrayList<String>();
 			addContents(object, token, "", 1, contents);
 			slots.put(place, new Slot(describe(object), properties(object, token), contents));
 		}
-		return new InventoryView(humanID, null, slots, humanLine(human, token));
+		String figure = figureOf(animal);
+		String humanLine = FIGURE_HUMAN.equals(figure) ? humanLine(animal, token) : null;
+		return new InventoryView(objectID, figure, null, slots, humanLine);
 	}
 
 	// the colours of a human shown in the window (F6), with a German name
@@ -386,11 +409,11 @@ final class InventoryView {
 		return object.isSimulationObject() ? object.getObjectID() + " " + object.getClass().getSimpleName() : EMPTY;
 	}
 
-	int getHumanID() {
-		return humanID;
+	int getObjectID() {
+		return objectID;
 	}
 
-	/** Not null if there is nothing to show (no human selected, the human does not exist). */
+	/** Not null if there is nothing to show (no figure selected, the figure does not exist). */
 	String getMessage() {
 		return message;
 	}
@@ -422,7 +445,7 @@ final class InventoryView {
 	}
 
 	String title() {
-		return (humanID == VisualModel.NO_OBJECT) ? "Inventar" : "Inventar Mensch " + humanID;
+		return (objectID == VisualModel.NO_OBJECT) ? "Inventar" : "Inventar " + figure + " " + objectID;
 	}
 
 	/** The line with skin, hair, eyes and brightness of the human (F6), a blank if there is none. */

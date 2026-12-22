@@ -33,6 +33,7 @@ import org.socialworld.datasource.createObjects.MassAssignment;
 import org.socialworld.datasource.mariaDB.DatabaseAssumptions;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatAppearance;
 import org.socialworld.objects.Human;
+import org.socialworld.objects.concrete.animals.mammals.Husky;
 import org.socialworld.objects.SimulationObject_Type;
 import org.socialworld.objects.StateHumanoid;
 import org.socialworld.objects.StateItem;
@@ -97,11 +98,20 @@ class InventoryViewTest {
 	}
 
 	@Test
-	void withoutHuman_aMessage_andNothingOccupied() {
-		assertThat(InventoryView.none().getMessage()).isEqualTo("kein Mensch ausgew\u00E4hlt");
+	void withoutFigure_aMessage_andNothingOccupied() {
+		assertThat(InventoryView.none().getMessage()).isEqualTo("keine Figur ausgew\u00E4hlt");
 		assertThat(InventoryView.none().title()).isEqualTo("Inventar");
-		assertThat(InventoryView.missing(7).summary()).isEqualTo("Mensch 7 gibt es nicht");
-		assertThat(InventoryView.missing(7).countOccupied()).isZero();
+		assertThat(InventoryView.missing(7, InventoryView.FIGURE_HUMAN).summary()).isEqualTo("Mensch 7 gibt es nicht");
+		assertThat(InventoryView.missing(7, InventoryView.FIGURE_HUMAN).countOccupied()).isZero();
+		assertThat(InventoryView.missing(10017, InventoryView.FIGURE_ANIMAL).summary()).isEqualTo("Tier 10017 gibt es nicht");
+		assertThat(InventoryView.missing(10017, InventoryView.FIGURE_ANIMAL).title()).isEqualTo("Inventar Tier 10017");
+	}
+
+	@Test
+	void aHumanoidIsAHuman_everyOtherAnimalAnAnimal() {
+		// animal plan B4e: the inventory window shows animals too
+		assertThat(InventoryView.figureOf(new Human())).isEqualTo("Mensch");
+		assertThat(InventoryView.figureOf(new Husky())).isEqualTo("Tier");
 	}
 
 	@Test
