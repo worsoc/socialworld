@@ -21,10 +21,6 @@ package org.socialworld.calculation.application;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
-import org.socialworld.calculation.Type;
-import org.socialworld.calculation.Value;
-import org.socialworld.collections.ValueArrayList;
-import org.socialworld.core.EventType;
 import org.socialworld.objects.SimulationObject;
 import org.socialworld.objects.concrete.animals.birds.aequorlithornithes.Stork;
 import org.socialworld.objects.concrete.animals.birds.galloanserae.Chicken;
@@ -38,16 +34,6 @@ import org.socialworld.objects.concrete.eatable.fruits.Apple;
  * has the line of predation.csv, and the rest without.
  */
 public class PredationViewTest {
-
-	@Test
-	void onlyTheSightEvents_ofTheFamilyF6() {
-		assertThat(PredationView.SIGHT_EVENTS).hasSize(8);
-		assertThat(PredationView.isSightEvent(EventType.percipientExistsDistance1000)).isTrue();
-		assertThat(PredationView.isSightEvent(EventType.percipientMoveRun)).isTrue();
-		assertThat(PredationView.isSightEvent(EventType.percipientExistsDistance100000)).isFalse();
-		assertThat(PredationView.isSightEvent(EventType.percipientEat)).isFalse();
-		assertThat(PredationView.isSightEvent(EventType.candidatesSayScream)).isFalse();
-	}
 
 	@Test
 	void neitherHunterNorPrey_meansNothing() {
@@ -75,14 +61,5 @@ public class PredationViewTest {
 		// Dog;Chicken;60 when the catalog has it, 0 and 0 otherwise: both sides always alike
 		assertThat(dogSeesChicken.preyValue).isEqualTo(chickenSeesDog.threat).isIn(0, 6000);
 		assertThat(dogSeesChicken.preyValue % PredationView.SCALE).isZero();
-	}
-
-	@Test
-	void theListSight_holdsThreatAndPreyValue_asIntegers() {
-		Value sight = PredationView.of(new Chicken(), new Husky()).asValue();
-		assertThat(sight.getName()).isEqualTo("sight");
-		ValueArrayList list = (ValueArrayList) sight.getObject(Type.valueList);
-		assertThat(list.getValue("threat").getType()).isEqualTo(Type.integer);
-		assertThat(list.getValue("preyValue").getObject(Type.integer)).isEqualTo(0);
 	}
 }

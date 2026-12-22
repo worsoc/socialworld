@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): expressions, functions, knowledge, positions and vectors.
 
-**24 test classes, 178 tests.**
+**25 test classes, 180 tests.**
 
 ## Overview
 
@@ -14,7 +14,8 @@ Part of the [test overview](TESTS.md): expressions, functions, knowledge, positi
 | Calculation | `ConstantTest` | 1 | steepness of the sigmoid | – |
 | Calculation | `BranchingProbabilityTest` | 3 | a single comparison is decided by the sigmoid | – |
 | Calculation | `ValueListConditionTest` | 5 | a condition on a named list: `1 sight.threat >= 3000` from the list sight, without a point from the event parameters (E2.3); on sight soft like an attribute, on the event parameters hard | – |
-| Calculation | `PredationViewTest` | 4 | threat and preyValue of a being in sight (E2.3): the 8 sight events, nothing without hunter or prey, both sides from the same line, the list sight | – |
+| Calculation | `PredationViewTest` | 2 | threat and preyValue of a being in sight (E2.3): nothing without hunter or prey, both sides from the same line | – |
+| Calculation | `SightInterestTest` | 4 | why a being may react to one it sees (E2.4b): the sight events of the family, today the interest predation, the filter, the list sight | – |
 | Calculation | `MXPlusNTest` | 1 | many MX+N expressions are all valid and share the func_id of the same function | – |
 | Calculation | `ChangeAttributeConditionTest` | 4 | condition term of an event influence rule: several comparisons are strict, one stays soft | – |
 | Calculation | `SequenceTest` | 2 | every expression of a sequence runs exactly once and in order, for 1 to 15 expressions | – |
@@ -129,16 +130,29 @@ Animal plan E2.3 (2026-12-22): `Branching.parseEventPropsCondition` reads `<list
 
 `src/test/java/org/socialworld/calculation/application/PredationViewTest.java`
 
-Animal plan E2.3 (2026-12-22): `PredationView.of(seer, seen)` is the one place for threat (`IPrey.fearShareOf` × 100) and preyValue (`IPredator.preyShareOf` × 100). `ActionCreator.createReaction` lets a sight event into the queue only if one of them is above 0; `createAnimalReaction` adds the list `sight` to the arguments.
+Animal plan E2.3 (2026-12-22): `PredationView.of(seer, seen)` is the one place for threat (`IPrey.fearShareOf` × 100) and preyValue (`IPredator.preyShareOf` × 100). Since E2.4b it is the interest `predation` of `SightInterest`.
 
 | Test | Checks |
 |---|---|
-| `onlyTheSightEvents_ofTheFamilyF6` | 8 events: exists 5000 and 1000, the six moves; not exists 100000, eat, scream |
 | `neitherHunterNorPrey_meansNothing` | husky/stork, stork/husky, husky/ostrich, an apple, oneself, null: nothing matters |
 | `theHuntersWish_andThePreysFear_comeFromTheSameLine` | husky → chicken preyValue = chicken → husky threat, 0 or 6000; no threat for the hunter, no preyValue for the prey |
-| `theListSight_holdsThreatAndPreyValue_asIntegers` | the value `sight` with integers threat and preyValue |
 
 - **Needs:** no database; with swcat_predation filled the shares are 6000, otherwise 0.
+
+### `SightInterestTest`
+
+`src/test/java/org/socialworld/calculation/application/SightInterestTest.java`
+
+Animal plan E2.4b (2026-12-22): the events of the family `creatureInSight` get into the reaction queue only if an interest of the seer holds for the one seen (`SightInterest.anyHolds`, in `ActionCreator.createReaction`); `createAnimalReaction` adds the list `sight` with the values of all interests (`sightOf`). Today one interest, `predation`; a new one is one more constant.
+
+| Test | Checks |
+|---|---|
+| `theSightEvents_areThoseOfTheFamily` | `SIGHT_EVENTS` = the event types of `creatureInSight`; not exists 100000, not eat |
+| `todayThereIsOneInterest_predation` | the interests are exactly `predation` |
+| `withoutAnInterest_theSeerDoesNotReact_neverToItselfOrToNothing` | husky/stork, an apple, oneself, null: no; husky/chicken as `PredationView.matters` |
+| `theListSight_holdsTheValuesOfAllInterests_asIntegers` | `sight` with two integers threat and preyValue, 0 for chicken/stork |
+
+- **Needs:** no database.
 - **Not checked:** the filter and the list in `ActionCreator` itself (needs the running simulation); that is the run E2.5.
 
 ### `MXPlusNTest`

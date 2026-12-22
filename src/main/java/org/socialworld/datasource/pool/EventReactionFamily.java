@@ -36,8 +36,8 @@ public enum EventReactionFamily {
 	whisperHeard(EventType.candidatesSayWhisper),
 	lookedAt(EventType.targetExamineByLook),
 	touched(EventType.targetTouchByHand),
-	// a being in sight (animal plan E2.4, 2026-12-22): seen from far or near, or seen moving; only a hunter or a prey
-	// of the reactor gets through (ActionCreator, PredationView)
+	// a being in sight (animal plan E2.4, 2026-12-22): seen from far or near, or seen moving; only what holds an
+	// interest of the reactor gets through (E2.4b: today hunter or prey; ActionCreator, SightInterest)
 	creatureInSight(EventType.percipientExistsDistance5000, EventType.percipientExistsDistance1000,
 			EventType.percipientMoveWalk, EventType.percipientMoveRun, EventType.percipientMoveSneak,
 			EventType.percipientMoveJump, EventType.percipientMoveSwim, EventType.percipientMoveFly);

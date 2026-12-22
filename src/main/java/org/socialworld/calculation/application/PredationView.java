@@ -18,15 +18,7 @@
  */
 package org.socialworld.calculation.application;
 
-import java.util.Collections;
-import java.util.EnumSet;
-import java.util.Set;
 
-import org.socialworld.calculation.Type;
-import org.socialworld.calculation.Value;
-import org.socialworld.collections.ValueArrayList;
-import org.socialworld.core.EventType;
-import org.socialworld.datasource.pool.EventReactionFamily;
 import org.socialworld.objects.Animal;
 import org.socialworld.objects.SimulationObject;
 import org.socialworld.objects.concrete.animals.IPredator;
@@ -41,24 +33,16 @@ import org.socialworld.objects.concrete.animals.IPrey;
  * <li>preyValue = how much the seer wants to hunt the one seen (IPredator.preyShareOf) × 100</li>
  * </ul>
  * Both on the scale of the attributes (0 .. 10000, decision N2). They do not belong to the event: every percipient
- * shares one event, but each sees something else in its causer. The reaction gets them as the value list sight.
+ * shares one event, but each sees something else in its causer. The reaction gets them in the value list sight, as
+ * the first interest of SightInterest (E2.4b).
  */
 final class PredationView {
 
-	/** the name of the value list in the arguments of a reaction; a condition reads it as {@code sight.threat} */
-	static final String SIGHT = Value.VALUE_BY_NAME_SIGHT;
 	static final String THREAT = "threat";
 	static final String PREY_VALUE = "preyValue";
 
 	/** share 1 .. 100 onto the scale of the attributes */
 	static final int SCALE = 100;
-
-	/**
-	 * The events of "a being in sight" (family creatureInSight, E2.4): seen from far or near, or seen moving. Only for these
-	 * the reactors get the list sight, and only if the one seen is hunter or prey for them.
-	 */
-	static final Set<EventType> SIGHT_EVENTS = Collections
-			.unmodifiableSet(EnumSet.copyOf(EventReactionFamily.creatureInSight.getEventTypes()));
 
 	final int threat;
 	final int preyValue;
@@ -80,20 +64,8 @@ final class PredationView {
 		return new PredationView(threat, preyValue);
 	}
 
-	static boolean isSightEvent(EventType type) {
-		return SIGHT_EVENTS.contains(type);
-	}
-
 	/** @return whether the one seen matters to the seer: it threatens it or is its prey */
 	boolean matters() {
 		return threat > 0 || preyValue > 0;
-	}
-
-	/** @return the value list sight with threat and preyValue (integers) */
-	Value asValue() {
-		ValueArrayList list = new ValueArrayList();
-		list.add(new Value(Type.integer, THREAT, threat));
-		list.add(new Value(Type.integer, PREY_VALUE, preyValue));
-		return new Value(Type.valueList, SIGHT, list);
 	}
 }
