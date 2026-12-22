@@ -22,7 +22,7 @@ import org.socialworld.objects.concrete.animals.MythicalCreature;
 import org.socialworld.objects.enums.EnumMythicalCreature;
 
 /**
- * The group 7/0/0 of the mythical creatures ("giant").
+ * The group 7/0/0 of the mythical creatures ("giantBeast").
  *
  * Generated from animal_hierarchy.json by AnimalHierarchyGenerator (DCT, button "Tier-Hierarchie erzeugen").
  * Do not edit: change the data and generate again.

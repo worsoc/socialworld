@@ -80,8 +80,9 @@ class AnimalHierarchyGeneratorTest {
 			if (!inTree.equals(file.getValue())) differ.add(file.getKey() + ": " + firstDifference(inTree, file.getValue()));
 		}
 		// per family Sogn, enum and two mappings (since G3/G4 all 8 families), AnimalLevelWords, and since G4 the classes
-		// that are not marked @ModifiedByDeveloper: 6 families, 577 groups, orders and species
-		assertThat(files).hasSize(8 * 4 + 1 + 6 + 577);
+		// that are not marked @ModifiedByDeveloper: 6 families, 586 groups, orders and species (577 until H4, 2026-12-22:
+		// the nine peoples)
+		assertThat(files).hasSize(8 * 4 + 1 + 6 + 586);
 		assertThat(differ).as("press \"Tier-Hierarchie erzeugen\" in the DCT").isEmpty();
 	}
 
@@ -96,8 +97,9 @@ class AnimalHierarchyGeneratorTest {
 				count++;
 			}
 		}
-		// 24 until animal plan G4 (2026-12-21), 601 until H1 (2026-12-22: the order Humanoid)
-		assertThat(count).isEqualTo(602);
+		// 24 until animal plan G4 (2026-12-21), 601 until H1 (2026-12-22: the order Humanoid), 602 until H4 (2026-12-22:
+		// the nine peoples)
+		assertThat(count).isEqualTo(611);
 		for (Family family : hierarchy.getFamilies())
 			assertThat(SimulationObject.class.isAssignableFrom(Class.forName(family.getClassName()))).as(family.getClassName()).isTrue();
 	}
@@ -225,7 +227,7 @@ class AnimalHierarchyGeneratorTest {
 		assertThat(planned.getFamilies().get(0).getAllLevels()).hasSize(2);
 	}
 
-	/** a planned class does not exist yet: since G4 only those of the humanoids, which come with phase H (H4) */
+	/** a planned class does not exist yet; since H4 (2026-12-22) no class is planned any more */
 	@Test
 	void aPlannedClass_doesNotExistYet() {
 		int planned = 0;
@@ -237,18 +239,29 @@ class AnimalHierarchyGeneratorTest {
 						.as(level.getPlannedClass()).isNull();
 			}
 		}
-		// more than 500 until G4 (2026-12-21), 10 until H1 (2026-12-22); the 9 species of the humanoids besides the human
-		assertThat(planned).isEqualTo(9);
+		// more than 500 until G4 (2026-12-21), 10 until H1, 9 until H4 (2026-12-22: the nine peoples got their classes)
+		assertThat(planned).isEqualTo(0);
 	}
 
-	/** the humanoids get their classes with phase H */
+	/**
+	 * the nine peoples besides the human (animal plan H4, 2026-12-22): generated classes in mammals.humanoid, directly
+	 * below Humanoid (the order of the peoples has no class), not marked; no level waits for a phase any more
+	 */
 	@Test
-	void theHumanoids_waitForPhaseH() {
+	void theNinePeoples_areGeneratedHumanoids() throws Exception {
 		Family mammals = family("Mammal");
+		int peoples = 0;
 		for (Level level : mammals.getAllLevels()) {
-			boolean humanoid = level.getGroup() == 1 && level.getOrder() == 1 && level.getSpecies() != 1; // since H1 group 1
-			if (level.getPlannedClass() != null) assertThat(level.getClassWith()).as(level.getPath()).isEqualTo(humanoid ? "H" : null);
+			assertThat(level.getClassWith()).as(level.getPath()).isNull();
+			if (level.getGroup() != 1 || level.getOrder() != 1 || level.getSpecies() < 2) continue;
+			peoples++;
+			Class<?> people = Class.forName(level.getClassName());
+			assertThat(people.getPackage().getName()).isEqualTo("org.socialworld.objects.concrete.animals.mammals.humanoid");
+			assertThat(people.getSuperclass()).isEqualTo(org.socialworld.objects.Humanoid.class);
+			assertThat(SimulationObject.isModifiedByDeveloper(people)).as(level.getPath()).isFalse();
+			assertThat(AnimalHierarchyGenerator.parentClassName(mammals, level)).isEqualTo("org.socialworld.objects.Humanoid");
 		}
+		assertThat(peoples).isEqualTo(9);
 	}
 
 	/** checkAll finds wrong data in the planned part */

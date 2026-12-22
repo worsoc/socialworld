@@ -52,6 +52,15 @@ public class Mapping_Mammal2WordString {
 	private Mapping_Mammal2WordString() {
 		mapping.put(EnumMammal.Humanoid, "humanoid");
 		mapping.put(EnumMammal.Human, "human");
+		mapping.put(EnumMammal.Elf, "elf");
+		mapping.put(EnumMammal.Dwarf, "dwarf");
+		mapping.put(EnumMammal.Gnome, "gnome");
+		mapping.put(EnumMammal.Troll, "troll");
+		mapping.put(EnumMammal.Ogre, "ogre");
+		mapping.put(EnumMammal.Giant, "giant");
+		mapping.put(EnumMammal.Kobold, "kobold");
+		mapping.put(EnumMammal.Pixie, "pixie");
+		mapping.put(EnumMammal.Fairy, "fairy");
 		mapping.put(EnumMammal.Primate, "primate");
 		mapping.put(EnumMammal.Monkey, "monkey");
 		mapping.put(EnumMammal.Chimpanzee, "chimpanzee");

@@ -169,15 +169,15 @@ public final class SognMammal {
 	public static final int LEXEMID_LOWERVALUE_HUMANOID = 0b0001_0000_00000000;	// 4096  group 1/0/0
 	public static final int LEXEMID_LOWERVALUE_PEOPLE   = 0b0001_0001_00000000;	// 4352  order 1/1/0, without a class
 	public static final int LEXEMID_LOWERVALUE_HUMAN    = 0b0001_0001_00000001;	// 4353  species 1/1/1
-	public static final int LEXEMID_LOWERVALUE_ELF      = 0b0001_0001_00000010;	// 4354  species 1/1/2, without a class
-	public static final int LEXEMID_LOWERVALUE_DWARF    = 0b0001_0001_00000011;	// 4355  species 1/1/3, without a class
-	public static final int LEXEMID_LOWERVALUE_GNOME    = 0b0001_0001_00000100;	// 4356  species 1/1/4, without a class
-	public static final int LEXEMID_LOWERVALUE_TROLL    = 0b0001_0001_00000101;	// 4357  species 1/1/5, without a class
-	public static final int LEXEMID_LOWERVALUE_OGRE     = 0b0001_0001_00000110;	// 4358  species 1/1/6, without a class
-	public static final int LEXEMID_LOWERVALUE_GIANT    = 0b0001_0001_00000111;	// 4359  species 1/1/7, without a class
-	public static final int LEXEMID_LOWERVALUE_KOBOLD   = 0b0001_0001_00001000;	// 4360  species 1/1/8, without a class
-	public static final int LEXEMID_LOWERVALUE_PIXIE    = 0b0001_0001_00001001;	// 4361  species 1/1/9, without a class
-	public static final int LEXEMID_LOWERVALUE_FAIRY    = 0b0001_0001_00001010;	// 4362  species 1/1/10, without a class
+	public static final int LEXEMID_LOWERVALUE_ELF      = 0b0001_0001_00000010;	// 4354  species 1/1/2
+	public static final int LEXEMID_LOWERVALUE_DWARF    = 0b0001_0001_00000011;	// 4355  species 1/1/3
+	public static final int LEXEMID_LOWERVALUE_GNOME    = 0b0001_0001_00000100;	// 4356  species 1/1/4
+	public static final int LEXEMID_LOWERVALUE_TROLL    = 0b0001_0001_00000101;	// 4357  species 1/1/5
+	public static final int LEXEMID_LOWERVALUE_OGRE     = 0b0001_0001_00000110;	// 4358  species 1/1/6
+	public static final int LEXEMID_LOWERVALUE_GIANT    = 0b0001_0001_00000111;	// 4359  species 1/1/7
+	public static final int LEXEMID_LOWERVALUE_KOBOLD   = 0b0001_0001_00001000;	// 4360  species 1/1/8
+	public static final int LEXEMID_LOWERVALUE_PIXIE    = 0b0001_0001_00001001;	// 4361  species 1/1/9
+	public static final int LEXEMID_LOWERVALUE_FAIRY    = 0b0001_0001_00001010;	// 4362  species 1/1/10
 
 	// group 2
 	public static final int LEXEMID_LOWERVALUE_PRIMATE      = 0b0010_0000_00000000;	// 8192  group 2/0/0

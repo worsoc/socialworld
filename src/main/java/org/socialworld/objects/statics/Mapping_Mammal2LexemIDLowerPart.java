@@ -57,6 +57,15 @@ public class Mapping_Mammal2LexemIDLowerPart {
 	private Mapping_Mammal2LexemIDLowerPart() {
 		mapping.put(EnumMammal.Humanoid, SognMammal.LEXEMID_LOWERVALUE_HUMANOID);
 		mapping.put(EnumMammal.Human, SognMammal.LEXEMID_LOWERVALUE_HUMAN);
+		mapping.put(EnumMammal.Elf, SognMammal.LEXEMID_LOWERVALUE_ELF);
+		mapping.put(EnumMammal.Dwarf, SognMammal.LEXEMID_LOWERVALUE_DWARF);
+		mapping.put(EnumMammal.Gnome, SognMammal.LEXEMID_LOWERVALUE_GNOME);
+		mapping.put(EnumMammal.Troll, SognMammal.LEXEMID_LOWERVALUE_TROLL);
+		mapping.put(EnumMammal.Ogre, SognMammal.LEXEMID_LOWERVALUE_OGRE);
+		mapping.put(EnumMammal.Giant, SognMammal.LEXEMID_LOWERVALUE_GIANT);
+		mapping.put(EnumMammal.Kobold, SognMammal.LEXEMID_LOWERVALUE_KOBOLD);
+		mapping.put(EnumMammal.Pixie, SognMammal.LEXEMID_LOWERVALUE_PIXIE);
+		mapping.put(EnumMammal.Fairy, SognMammal.LEXEMID_LOWERVALUE_FAIRY);
 		mapping.put(EnumMammal.Primate, SognMammal.LEXEMID_LOWERVALUE_PRIMATE);
 		mapping.put(EnumMammal.Monkey, SognMammal.LEXEMID_LOWERVALUE_MONKEY);
 		mapping.put(EnumMammal.Chimpanzee, SognMammal.LEXEMID_LOWERVALUE_CHIMPANZEE);

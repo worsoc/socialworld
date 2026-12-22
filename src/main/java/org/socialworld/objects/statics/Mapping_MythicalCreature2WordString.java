@@ -82,7 +82,7 @@ public class Mapping_MythicalCreature2WordString {
 		mapping.put(EnumMythicalCreature.Cockatrice, "cockatrice");
 		mapping.put(EnumMythicalCreature.Hydra, "hydra");
 		mapping.put(EnumMythicalCreature.Amphisbaena, "amphisbaena");
-		mapping.put(EnumMythicalCreature.GiantBeast, "giant");
+		mapping.put(EnumMythicalCreature.GiantBeast, "giantBeast");
 		mapping.put(EnumMythicalCreature.GiantSpider, "giantSpider");
 		mapping.put(EnumMythicalCreature.GiantWolf, "giantWolf");
 		mapping.put(EnumMythicalCreature.GiantBoar, "giantBoar");
