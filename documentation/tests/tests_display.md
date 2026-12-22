@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): the dashboard and the Action Creation Tool: what shows or nudges the running simulation.
 
-**20 test classes, 235 tests.**
+**21 test classes, 238 tests.**
 
 ## Overview
 
@@ -11,6 +11,7 @@ Part of the [test overview](TESTS.md): the dashboard and the Action Creation Too
 | Display | `VisualModelTest` | 21 | the model between the simulation threads and the display, remaining duration counted down between two reports | – |
 | Display | `AnimalModelTest` | 10 | the model of the animal window (animal plan B4b): only registered animals, aborts per mode and in the last minute, rows per kind, the kind is the simple class name | – |
 | Display | `ActionGridTest` | 25 | action families (also by mode), short names, fading, field under the mouse, own colour for fly | – |
+| Display | `ActionFieldPainterTest` | 3 | the painter of one field, shared by the human grid and the animal window (B4c): the human grid field is painted by it, red border when interrupted, selection border | – |
 | Display | `AttributeMatrixTest` | 23 | colour scale, sorting, the two blocks of 50, change mark | – |
 | Display | `ObjectDetailTest` | 25 | detail column, type of the human, direction of the running move, last actions, history of one human, selection by click | – |
 | Display | `PopulationHistoryTest` | 11 | history of all humans: families, mean, percentiles | – |
@@ -47,6 +48,17 @@ The display of the running simulation (`SimDashboard`). The panels are built but
 | Start values | do not count as a report and do not overwrite a reported value |
 | Remaining duration | counted down from the time of the last report, never below 0 and not raised by a time before the report; each report of the action handler starts again from its value (a sleep reports only every 300 s, EID concept 7.1) |
 | Threads | a snapshot does not change afterwards; reports from several threads all arrive |
+
+### `ActionFieldPainterTest`
+
+`src/test/java/org/socialworld/visualize/ActionFieldPainterTest.java`
+
+The painting of a field was taken out of `ActionGridPanel` into `ActionFieldPainter` (animal plan B4c, 2026-12-22), so that the animal window paints its fields the same way. That the human grid looked the same before and after was checked once pixel by pixel with a probe that was deleted afterwards (0 differing pixels).
+
+| Group | Checks |
+|---|---|
+| Same as before | the field of object 1 in the painted grid equals the field the painter paints alone, pixel by pixel |
+| Marks | an interrupted field has the red border, a finished one the family colour there; a selected field has the black and white border, an idle one the idle gray |
 
 ### `AnimalModelTest`
 

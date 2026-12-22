@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -17,10 +18,7 @@
  */
 package org.socialworld.visualize;
 
-import java.awt.BasicStroke;
 import java.awt.Color;
-import java.awt.Font;
-import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
@@ -34,6 +32,7 @@ import javax.swing.JPanel;
  * One field per object, arranged by object ID.
  * Colour: family of the action. Text: ID, intensity and short name of the mode.
  * Bar at the bottom: remaining duration. An ended action fades out, so that short ones can be seen.
+ * A field is painted by ActionFieldPainter, which the animal window uses too (animal plan B4c).
  */
 class ActionGridPanel extends JPanel {
 
@@ -44,11 +43,6 @@ class ActionGridPanel extends JPanel {
 	static final Color COLOR_IDLE = SimColorConstants.COLOR_GAINSBORO;
 
 	private static final int GAP = 2;
-	private static final int BAR_HEIGHT = 6;
-	private static final int INTERRUPTED_BORDER = 3;
-	private static final int SELECTION_BORDER = 3;
-	private static final Font FONT_SMALL = new Font(Font.SANS_SERIF, Font.PLAIN, 11);
-	private static final Font FONT_MODE = new Font(Font.SANS_SERIF, Font.BOLD, 14);
 
 	private VisualModel.Snapshot snapshot;
 	private long nowMillis;
@@ -120,53 +114,9 @@ class ActionGridPanel extends JPanel {
 				g.fillRect(x, y, width, height);
 			}
 			else {
-				paintField(g, objID, snapshot.get(objID), x, y, width, height);
+				ActionFieldPainter.paint(g, Integer.toString(objID), snapshot.get(objID), objID == selectedObject, nowMillis,
+						x, y, width, height);
 			}
-		}
-	}
-
-	private void paintField(Graphics2D g, int objID, VisualModel.ObjectState state, int x, int y, int width, int height) {
-		Color fill = fillColor(state, nowMillis);
-		Color text = readableTextOn(fill);
-
-		g.setColor(fill);
-		g.fillRect(x, y, width, height);
-
-		g.setColor(text);
-		g.setFont(FONT_SMALL);
-		FontMetrics small = g.getFontMetrics();
-		g.drawString(Integer.toString(objID), x + 4, y + small.getAscent() + 2);
-
-		if (isVisible(state, nowMillis)) {
-			String intensity = Integer.toString((int) state.intensity);
-			g.drawString(intensity, x + width - small.stringWidth(intensity) - 4, y + small.getAscent() + 2);
-
-			g.setFont(FONT_MODE);
-			FontMetrics mode = g.getFontMetrics();
-			String name = ActionFamily.shortName(state.actionMode);
-			g.drawString(name, x + (width - mode.stringWidth(name)) / 2, y + (height + mode.getAscent()) / 2);
-		}
-
-		if (state.acting) {
-			int barWidth = (int) (remainingShare(state, nowMillis) * width);
-			g.setColor(text);
-			g.fillRect(x, y + height - BAR_HEIGHT, barWidth, BAR_HEIGHT);
-		}
-
-		if (state.endedEarly && isVisible(state, nowMillis)) {
-			int inset = objID == selectedObject ? SELECTION_BORDER : 0;
-			g.setColor(SimColorConstants.COLOR_RED);
-			g.setStroke(new BasicStroke(INTERRUPTED_BORDER));
-			g.drawRect(x + 1 + inset, y + 1 + inset, width - INTERRUPTED_BORDER - 2 * inset, height - INTERRUPTED_BORDER - 2 * inset);
-		}
-
-		if (objID == selectedObject) {
-			g.setColor(Color.BLACK);
-			g.setStroke(new BasicStroke(2));
-			g.drawRect(x + 1, y + 1, width - 2, height - 2);
-			g.setColor(Color.WHITE);
-			g.setStroke(new BasicStroke(1));
-			g.drawRect(x + 2, y + 2, width - 5, height - 5);
 		}
 	}
 
