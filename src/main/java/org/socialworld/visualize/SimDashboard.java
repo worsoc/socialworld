@@ -92,6 +92,8 @@ public class SimDashboard implements ISimVisualization, IObjectReceiver {
 	private final JButton typesButton = new JButton("Typen");
 	private final JButton inventoryButton = new JButton("Inventar");
 	private final InventoryWindow inventoryWindow = new InventoryWindow();
+	// a window of the main window, opened with it (animal plan B4d)
+	private AnimalWindow animalWindow;
 	private final JButton needsButton = new JButton("Wecken & S\u00E4ttigen");
 	// set from outside (SocialWorld), so that the display does not depend on the workbench; null: no button
 	private Supplier<String> needsReset;
@@ -228,6 +230,8 @@ public class SimDashboard implements ISimVisualization, IObjectReceiver {
 		frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		frame.setContentPane(createContent());
 		frame.setVisible(true);
+		animalWindow = new AnimalWindow(frame);
+		animalWindow.show();
 
 		refresh();
 		new Timer(REFRESH_MILLIS, event -> refresh()).start();
@@ -431,6 +435,7 @@ public class SimDashboard implements ISimVisualization, IObjectReceiver {
 		detail.setState(snapshot, history, nowMillis, selectedObject, readSelectedPosition(), readSelectedMove(snapshot), readSelectedType(),
 				pictureMode ? "Bildfolge l\u00E4uft, Klicks sind abgeschaltet" : automatic.describe(nowMillis));
 		if (inventoryWindow.isOpen()) inventoryWindow.show(readSelectedInventory());
+		if (animalWindow != null) animalWindow.refresh(animalModel.snapshot(nowMillis), nowMillis);
 	}
 
 	private void showInventory() {

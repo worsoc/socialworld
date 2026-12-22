@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): the dashboard and the Action Creation Tool: what shows or nudges the running simulation.
 
-**21 test classes, 238 tests.**
+**22 test classes, 247 tests.**
 
 ## Overview
 
@@ -10,6 +10,7 @@ Part of the [test overview](TESTS.md): the dashboard and the Action Creation Too
 |---|---|--:|---|---|
 | Display | `VisualModelTest` | 21 | the model between the simulation threads and the display, remaining duration counted down between two reports | – |
 | Display | `AnimalModelTest` | 10 | the model of the animal window (animal plan B4b): only registered animals, aborts per mode and in the last minute, rows per kind, the kind is the simple class name | – |
+| Display | `AnimalWindowTest` | 9 | the animal window (B4d) without a screen: size of the grid, animal under the mouse, abort mark (when, where, colour), tooltip, detail lines, header, place beside the main window | – |
 | Display | `ActionGridTest` | 25 | action families (also by mode), short names, fading, field under the mouse, own colour for fly | – |
 | Display | `ActionFieldPainterTest` | 3 | the painter of one field, shared by the human grid and the animal window (B4c): the human grid field is painted by it, red border when interrupted, selection border | – |
 | Display | `AttributeMatrixTest` | 23 | colour scale, sorting, the two blocks of 50, change mark | – |
@@ -72,6 +73,19 @@ The model of the animal window (animal plan B4b, 2026-12-22), by object ID inste
 | Aborts | an aborted action is counted per mode and marked, it is done and not interrupted; a finished or interrupted action is no abort, a new action clears the mark; the last minute forgets older aborts, the count per animal stays |
 | Kinds | the rows come in the order of the smallest object ID of their kind, the animals of a row by object ID; an unknown kind has no animals; `SimDashboard.kindOf` is the simple class name (Q5) |
 | Attributes and copy | the last change is kept, start values do not overwrite a report; a snapshot does not change afterwards |
+
+### `AnimalWindowTest`
+
+`src/test/java/org/socialworld/visualize/AnimalWindowTest.java`
+
+The animal window (animal plan B4d, 2026-12-22): a `JDialog` owned by the main window, with `AnimalGridPanel` and `AnimalDetailPanel`. The panels are built but never shown, the dialog itself is not built.
+
+| Group | Checks |
+|---|---|
+| Grid | as wide as the longest row and as high as the kinds need; the animal under the mouse, none on the label, a gap, an empty place or below the last row |
+| Abort mark | shown for an aborted ended action until the field has faded, not for a running one; painted in the lower right corner in the text colour of the field, a finished field has none |
+| Texts | the tooltip names the kind and says aborted or interrupted; the detail: title, no action yet, running with the rest, aborted / interrupted / finished with the time since; aborts per mode the most frequent first; the header counts animals, kinds, acting and the aborts of the last minute |
+| Place | right beside the main window; on a narrow screen at its right edge; not higher than the screen allows |
 
 ### `ActionGridTest`
 
