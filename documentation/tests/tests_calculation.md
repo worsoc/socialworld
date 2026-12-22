@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): expressions, functions, knowledge, positions and vectors.
 
-**22 test classes, 169 tests.**
+**24 test classes, 176 tests.**
 
 ## Overview
 
@@ -13,6 +13,8 @@ Part of the [test overview](TESTS.md): expressions, functions, knowledge, positi
 | Calculation | `FunctionByMatrixSimpleTest` | 9 | SIMPLE mode of the real `FunctionByMatrix` | – |
 | Calculation | `ConstantTest` | 1 | steepness of the sigmoid | – |
 | Calculation | `BranchingProbabilityTest` | 3 | a single comparison is decided by the sigmoid | – |
+| Calculation | `ValueListConditionTest` | 3 | a condition on a named list: `1 sight.threat >= 3000` from the list sight, without a point from the event parameters (E2.3) | – |
+| Calculation | `PredationViewTest` | 4 | threat and preyValue of a being in sight (E2.3): the 8 sight events, nothing without hunter or prey, both sides from the same line, the list sight | – |
 | Calculation | `MXPlusNTest` | 1 | many MX+N expressions are all valid and share the func_id of the same function | – |
 | Calculation | `ChangeAttributeConditionTest` | 4 | condition term of an event influence rule: several comparisons are strict, one stays soft | – |
 | Calculation | `SequenceTest` | 2 | every expression of a sequence runs exactly once and in order, for 1 to 15 expressions | – |
@@ -106,6 +108,36 @@ A single comparison of an attribute with a constant is decided with a probabilit
 | `greaterEqual_isLikelyWhenTheValueIsHigh` | THEN at 3000: 0.018, 4500: 0.269, 5500: 0.731, 7000: 0.982 |
 | `less_isLikelyWhenTheValueIsLow` | the same, mirrored |
 | `atTheThreshold_bothBranchesAreEquallyLikely` | 0.5 at the threshold |
+
+### `ValueListConditionTest`
+
+`src/test/java/org/socialworld/calculation/expressions/ValueListConditionTest.java`
+
+Animal plan E2.3 (2026-12-22): `Branching.parseEventPropsCondition` reads `<list>.<name>` from the named value list of the arguments, without a point from `event_params` as before. Such a comparison is no attribute comparison, so it is decided hard, not by the sigmoid.
+
+| Test | Checks |
+|---|---|
+| `withAPoint_theValueComesFromTheNamedList` | `1 sight.threat >= 3000` holds with threat 6000 in sight, not with 6000 only in the event parameters |
+| `withoutAPoint_theValueComesFromTheEventParameters_asBefore` | `1 threat >= 3000` reads the event parameters, not sight |
+| `twoListConditions_canBeJoined` | `… & 1 threat < 100`: both lists in one conjunction |
+
+- **Needs:** no database.
+
+### `PredationViewTest`
+
+`src/test/java/org/socialworld/calculation/application/PredationViewTest.java`
+
+Animal plan E2.3 (2026-12-22): `PredationView.of(seer, seen)` is the one place for threat (`IPrey.fearShareOf` × 100) and preyValue (`IPredator.preyShareOf` × 100). `ActionCreator.createReaction` lets a sight event into the queue only if one of them is above 0; `createAnimalReaction` adds the list `sight` to the arguments.
+
+| Test | Checks |
+|---|---|
+| `onlyTheSightEvents_ofTheFamilyF6` | 8 events: exists 5000 and 1000, the six moves; not exists 100000, eat, scream |
+| `neitherHunterNorPrey_meansNothing` | husky/stork, stork/husky, husky/ostrich, an apple, oneself, null: nothing matters |
+| `theHuntersWish_andThePreysFear_comeFromTheSameLine` | husky → chicken preyValue = chicken → husky threat, 0 or 6000; no threat for the hunter, no preyValue for the prey |
+| `theListSight_holdsThreatAndPreyValue_asIntegers` | the value `sight` with integers threat and preyValue |
+
+- **Needs:** no database; with swcat_predation filled the shares are 6000, otherwise 0.
+- **Not checked:** the filter and the list in `ActionCreator` itself (needs the running simulation); that is the run E2.5.
 
 ### `MXPlusNTest`
 

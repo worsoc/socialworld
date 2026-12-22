@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2019  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -230,15 +231,22 @@ public class Branching extends Expression {
 		// type as Type's index (look at the enum Type)
 		String type = conditionElements[0];
 		
-		// the value list element name (the name of one value in the value list)
+		// the value list element name (the name of one value in the value list); with a point the name of the
+		// list comes first (animal plan E2.3, 2026-12-22: "sight.threat"), without from the event's parameters
 		String propertyName = conditionElements[1];
+		String valueListName = Value.VALUE_BY_NAME_EVENT_PARAMS;
+		int point = propertyName.indexOf('.');
+		if (point > 0 && point < propertyName.length() - 1) {
+			valueListName = propertyName.substring(0, point);
+			propertyName = propertyName.substring(point + 1);
+		}
 		
 		String operator = conditionElements[2];
 		
 		// the value the event's property is compared to
 		String value = conditionElements[3];
 		
-		Expression propertyValue = new GetValueFromValueList(Value.VALUE_BY_NAME_EVENT_PARAMS, propertyName);
+		Expression propertyValue = new GetValueFromValueList(valueListName, propertyName);
 		
 		Expression constant = new Constant(new Value(value, Type.getName(Integer.parseInt(type)) ) );
 		

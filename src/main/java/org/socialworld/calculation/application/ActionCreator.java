@@ -190,6 +190,12 @@ public class ActionCreator extends SocialWorldThread {
 			EventPriority priority = type.getPriority();
 			int objectID = stateSimObj.getObjectID();
 
+			// a being in sight (animal plan E2.3, 2026-12-22): only a hunter or a prey of the reactor gets into the
+			// queue; every object is seen in turn, the others would only fill it
+			if (PredationView.isSightEvent(type) && !PredationView.of(stateSimObj.getObject(), event.getCauser()).matters()) {
+				return;
+			}
+
 			// Absolute Überholspur: CRITICAL-Events 
 			if (priority.isThrottleable()) {
                 
@@ -418,6 +424,12 @@ public class ActionCreator extends SocialWorldThread {
 	    }
 	    
 	    localArgs.add(new Value(Type.simulationObject, Value.VALUE_BY_NAME_SIMOBJECT, stateReactor.getObject()));
+	    
+	    // a being in sight (animal plan E2.3, 2026-12-22): what the reactor sees in the causer, as the list sight
+	    // (threat, preyValue); a condition reads it as "1 sight.threat >= 3000"
+	    if (PredationView.isSightEvent(event.getEventType())) {
+	    	localArgs.add(PredationView.of(stateReactor.getObject(), event.getCauser()).asValue());
+	    }
 	    
 	    // positions for the tag ActionDir (concept ERD X2): the reference of a reaction is the event position
 	    addPositionAsVector(localArgs, Value.VALUE_BY_NAME_ACTION_REFERENCE_POSITION,
