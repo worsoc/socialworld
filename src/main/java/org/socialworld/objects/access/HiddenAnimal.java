@@ -17,7 +17,13 @@
  * along with this program.  If not, see <https://gnu.org>.
  */
 package org.socialworld.objects.access;
+import java.util.ArrayList;
 import java.util.Map;
+import org.socialworld.conversation.Talk;
+import org.socialworld.conversation.Talk_SentenceType;
+import org.socialworld.knowledge.IAnswer;
+import org.socialworld.knowledge.KnowledgeSource;
+import org.socialworld.objects.concrete.animals.ISpeaking;
 import org.socialworld.attributes.properties.Material;
 import org.socialworld.knowledge.KnowledgeFact_Criterion;
 import org.socialworld.knowledge.MaterialImages;
@@ -48,6 +54,28 @@ public class HiddenAnimal extends HiddenSimulationObject {
 	
 	public int setAttributes(Value attributes) {
 		return wa.setAttributes(attributes, this);
+	}
+
+	// talk (animal plan H2, 2026-12-22): from HiddenHumanoid; written into StateTalk, if the animal speaks
+
+	public int addSentence(ISpeaking partner, Talk_SentenceType type,  String sentence) {
+		return wa.addSentence(partner, type, sentence, this);
+	}
+
+	public int addFactsFromSentence(String sentence, KnowledgeSource source) {
+		return wa.addFactsFromSentence(sentence, source, this);
+	}
+	
+	public int addAnswer(IAnswer answer,  ISpeaking partner) {
+		return wa.addAnswer(answer, partner, this);
+	}
+	
+	public int setTalks(ArrayList<Talk> talks) {
+		return wa.setTalks(talks, this);
+	}
+
+	public int setLastSaidSentence(String sentence) {
+		return wa.setLastSaidSentence(sentence, this);
 	}
 	
 	public int setInventory(Inventory inventory) {

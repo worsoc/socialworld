@@ -603,6 +603,20 @@ public abstract class StateSimulationObject extends ListenedBase implements IObj
 	}
 
 	
+	/**
+	 * The add-on state with the property name (animal plan H2, 2026-12-22), for the main states of this package that
+	 * pass writing on to an add-on after they have checked their guard (StateAnimal to StateTalk).
+	 *
+	 * @return the add-on, null if the object has none of that name
+	 */
+	final State getStateAddOn(PropertyName propState) {
+		if (stateAddOns == null) return null;
+		for (State stateAddOn : stateAddOns) {
+			if (stateAddOn != null && stateAddOn.getPropertyName() == propState) return stateAddOn;
+		}
+		return null;
+	}
+
 	private ValueProperty getStateAsProperty(IAccessToken token, PropertyName prop, String name) {
 		State stateAddOn;
 		ValueProperty result = ValueProperty.getInvalid();

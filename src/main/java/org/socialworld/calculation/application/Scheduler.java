@@ -20,10 +20,8 @@ package org.socialworld.calculation.application;
 
 import org.socialworld.core.Event;
 import org.socialworld.objects.StateAnimal;
-import org.socialworld.objects.StateHumanoid;
 import org.socialworld.objects.StateSimulationObject;
 import org.socialworld.objects.access.HiddenAnimal;
-import org.socialworld.objects.access.HiddenHumanoid;
 import org.socialworld.objects.access.HiddenSimulationObject;
 
 public class Scheduler{
@@ -128,9 +126,10 @@ public class Scheduler{
 		InventoryCalculator.getInstance().calculateInventoryChangedByEvent(event, stateAnimal, hiddenWriteAccess);
 	}
 
-	public void calculateTalkChangedByEvent(final Event event, final StateHumanoid stateHumanoid, final HiddenHumanoid hiddenWriteAccess) {
+	/** for every being that speaks (StateTalk attached, animal plan H2; before: only StateHumanoid) */
+	public void calculateTalkChangedByEvent(final Event event, final StateAnimal stateSpeaker, final HiddenAnimal hiddenWriteAccess) {
 		
-		threadTalkCalculator.calculateTalkInfluencedByEvent(event,  stateHumanoid,  hiddenWriteAccess);
+		threadTalkCalculator.calculateTalkInfluencedByEvent(event,  stateSpeaker,  hiddenWriteAccess);
 		
 	}
 

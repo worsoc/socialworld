@@ -26,11 +26,11 @@ import org.socialworld.knowledge.AnswerRelationUnaer;
 import org.socialworld.knowledge.AnswerRelationBinaer;
 import org.socialworld.knowledge.AnswerRelationTrinaer;
 import org.socialworld.knowledge.IAnswer;
-import org.socialworld.objects.Humanoid;
+import org.socialworld.objects.concrete.animals.ISpeaking;
 import java.util.ArrayList;
 
 public class Talk {
-	private Humanoid partner;
+	private ISpeaking partner;
 	private SentenceMaker sentenceMaker;
 	private ArrayList<String> myPlannedSentences;
 	private ArrayList<String> myPlannedAnswers;
@@ -38,7 +38,7 @@ public class Talk {
 	private ArrayList<String> partnersSentences;
 	private ArrayList<String> partnersQuestions;
 	
-	public Talk(Humanoid partner) {
+	public Talk(ISpeaking partner) {
 		this.partner = partner;
 		myPlannedSentences = new ArrayList<String>();
 		myPlannedAnswers = new ArrayList<String>();
@@ -85,17 +85,23 @@ public class Talk {
 	}
 	
 	public void addSentence(String sentence, Talk_SentenceType type) {
+		// each type into its own list only (2026-12-22: without break a sentence fell into all lists below)
 		switch (type) {
 		case myPlannedSentence:
 			myPlannedSentences.add(sentence);
+			break;
 		case myPlannedAnswer:
 			myPlannedAnswers.add(sentence);
+			break;
 		case myPlannedQuestion:
 			myPlannedQuestions.add(sentence);
+			break;
 		case partnersSentence:
 			partnersSentences.add(sentence);
+			break;
 		case partnersQuestion:
 			partnersQuestions.add(sentence);
+			break;
 		default:
 		}
 		
@@ -154,7 +160,7 @@ public class Talk {
 			return null;
 	}
 
-	public Humanoid getPartner() {
+	public ISpeaking getPartner() {
 		return partner;
 	}
 }

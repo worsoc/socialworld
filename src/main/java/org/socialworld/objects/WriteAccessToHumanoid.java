@@ -22,14 +22,9 @@
 */
 package org.socialworld.objects;
 
-import java.util.ArrayList;
 
-import org.socialworld.conversation.Talk;
-import org.socialworld.conversation.Talk_SentenceType;
 import org.socialworld.knowledge.Acquaintance;
-import org.socialworld.knowledge.IAnswer;
 import org.socialworld.knowledge.KnowledgeElement;
-import org.socialworld.knowledge.KnowledgeSource;
 import org.socialworld.objects.access.GrantedAccessToProperty;
 import org.socialworld.objects.access.HiddenHumanoid;
 import org.socialworld.objects.access.HiddenSimulationObject;
@@ -45,58 +40,17 @@ public class WriteAccessToHumanoid extends WriteAccessToAnimal {
 		this.humanoidState = state;
 	}
 
+	// the talk (setTalks, addSentence, addAnswer, addFactsFromSentence, setLastSaidSentence) is written via
+	// WriteAccessToAnimal into StateTalk since animal plan H2 (2026-12-22)
+
 	public HiddenHumanoid getMeHidden(GrantedAccessToProperty properties[]) {
 		return new HiddenHumanoid(this, properties);
 	}
 
 
-	public int setTalks(ArrayList<Talk> talks, HiddenSimulationObject caller) {
-		if (checkCaller(caller)) 
-			if	(checkAccessToPropertyGranted(caller, GrantedAccessToProperty.talks)) {
-				humanoidState.setTalks(talks, this);
-				return WRITE_ACCESS_RETURNS_SUCCESS;
-			}
-			else
-				return WRITE_ACCESS_RETURNS_NO_GRANT_FOR_PROPERTY;
-		else
-			return WRITE_ACCESS_RETURNS_INVALID_CALLER;
-	}
 
-	public int addSentence(Humanoid partner, Talk_SentenceType type,  String sentence, HiddenSimulationObject caller) {
-		if (checkCaller(caller)) 
-			if	(checkAccessToPropertyGranted(caller, GrantedAccessToProperty.sentence)) {
-				humanoidState.addSentence(partner, type, sentence, this);
-				return WRITE_ACCESS_RETURNS_SUCCESS;
-			}
-			else
-				return WRITE_ACCESS_RETURNS_NO_GRANT_FOR_PROPERTY;
-		else
-			return WRITE_ACCESS_RETURNS_INVALID_CALLER;
-	}
 	
-	public int addAnswer(IAnswer answer,  Humanoid partner, HiddenSimulationObject caller) {
-		if (checkCaller(caller)) 
-			if	(checkAccessToPropertyGranted(caller, GrantedAccessToProperty.answer)) {
-				humanoidState.addAnswer(answer, partner, this);
-				return WRITE_ACCESS_RETURNS_SUCCESS;
-			}
-			else
-				return WRITE_ACCESS_RETURNS_NO_GRANT_FOR_PROPERTY;
-		else
-			return WRITE_ACCESS_RETURNS_INVALID_CALLER;
-	}
 
-	public int addFactsFromSentence(String sentence, KnowledgeSource source, HiddenSimulationObject caller) {
-		if (checkCaller(caller)) 
-			if	(checkAccessToPropertyGranted(caller, GrantedAccessToProperty.factsFromSentence)) {
-				humanoidState.addFactsFromSentence(sentence, source, this);
-				return WRITE_ACCESS_RETURNS_SUCCESS;
-			}
-			else
-				return WRITE_ACCESS_RETURNS_NO_GRANT_FOR_PROPERTY;
-		else
-			return WRITE_ACCESS_RETURNS_INVALID_CALLER;
-	}
 	
 
 	public int addKnowledgeElement(KnowledgeElement knowledgeElement, HiddenSimulationObject caller) {
@@ -123,17 +77,6 @@ public class WriteAccessToHumanoid extends WriteAccessToAnimal {
 			return WRITE_ACCESS_RETURNS_INVALID_CALLER;
 	}
 
-	public int setLastSaidSentence(String sentence, HiddenSimulationObject caller) {
-		if (checkCaller(caller)) 
-			if	(checkAccessToPropertyGranted(caller, GrantedAccessToProperty.lastSaidSentence)) {
-				humanoidState.setLastSaidSentence(sentence, this);
-				return WRITE_ACCESS_RETURNS_SUCCESS;
-			}
-			else
-				return WRITE_ACCESS_RETURNS_NO_GRANT_FOR_PROPERTY;
-		else
-			return WRITE_ACCESS_RETURNS_INVALID_CALLER;
-	}
 	
 
 }

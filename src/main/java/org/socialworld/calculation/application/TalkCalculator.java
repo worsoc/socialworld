@@ -41,7 +41,9 @@ import org.socialworld.knowledge.KnowledgeSource_Type;
 import org.socialworld.objects.Humanoid;
 import org.socialworld.objects.SimulationObject;
 import org.socialworld.objects.StateHumanoid;
-import org.socialworld.objects.access.HiddenHumanoid;
+import org.socialworld.objects.StateAnimal;
+import org.socialworld.objects.access.HiddenAnimal;
+import org.socialworld.objects.concrete.animals.ISpeaking;
 
 /**
  * @author Mathias Sikos
@@ -114,14 +116,14 @@ public class TalkCalculator  extends SocialWorldThread {
 	
 	
 	
-	public final void calculateTalkInfluencedByEvent(Event event, StateHumanoid stateHumanoid, HiddenHumanoid hiddenWriteAccess) {
-		if (event != null && stateHumanoid != null && hiddenWriteAccess != null) {
+	public final void calculateTalkInfluencedByEvent(Event event, StateAnimal stateSpeaker, HiddenAnimal hiddenWriteAccess) {
+		if (event != null && stateSpeaker != null && hiddenWriteAccess != null) {
 			// Bitmasken-Recycling statt 'new'
 			int targetIdx = talkWriteIndex & (TALK_POOL_SIZE - 1);
 			CollectionElementSimObjInfluenced pooledTalk = this.talkPool[targetIdx];
 			
 			pooledTalk.setEvent(event);
-			pooledTalk.setState(stateHumanoid);
+			pooledTalk.setState(stateSpeaker);
 			pooledTalk.setHidden(hiddenWriteAccess);
 			
 			talkWriteIndex++;
@@ -138,10 +140,10 @@ public class TalkCalculator  extends SocialWorldThread {
 		if (influencedTalk != null) {
 
 			Event event = influencedTalk.getEvent();
-			StateHumanoid stateHumanoid  = (StateHumanoid) influencedTalk.getState();
-			HiddenHumanoid hiddenWriteAccess =  (HiddenHumanoid) influencedTalk.getHidden();
+			StateAnimal stateSpeaker  = (StateAnimal) influencedTalk.getState();
+			HiddenAnimal hiddenWriteAccess =  (HiddenAnimal) influencedTalk.getHidden();
 		
-			if (event == null || stateHumanoid == null || hiddenWriteAccess == null) {
+			if (event == null || stateSpeaker == null || hiddenWriteAccess == null) {
 				if (GlobalSwitches.OUTPUT_DEBUG_TALKCALCULATOR_VARIABLE_IS_NULL) {
 					System.out.println("TalkCalculator.calculateTalkInfluencedByEvent(): Inner elements are null (Already processed or skipped)");
 				}
@@ -155,17 +157,17 @@ public class TalkCalculator  extends SocialWorldThread {
 			case selfListenToStatement:
 			case selfListenToQuestion:
 			case selfListenToInstruction:
-				calculateListenTo(event, eventType, stateHumanoid, hiddenWriteAccess );
+				calculateListenTo(event, eventType, stateSpeaker, hiddenWriteAccess );
 				break;
 				
 			case selfUnderstand:
-				calculateUnderstand(event, eventType, stateHumanoid, hiddenWriteAccess);
+				calculateUnderstand(event, eventType, stateSpeaker, hiddenWriteAccess);
 				break;
 				
 			case selfAnswerNormal:
 			case selfAnswerScream:
 			case selfAnswerWhisper:
-				calculateAnswers(event, eventType, stateHumanoid, hiddenWriteAccess);
+				calculateAnswers(event, eventType, stateSpeaker, hiddenWriteAccess);
 				break;
 				
 				
@@ -180,13 +182,13 @@ public class TalkCalculator  extends SocialWorldThread {
 			
 	}
 	
-	private final static void calculateListenTo(Event event, EventType eventType, StateHumanoid stateHumanoid, HiddenHumanoid hiddenWriteAccess) {
+	private final static void calculateListenTo(Event event, EventType eventType, StateAnimal stateSpeaker, HiddenAnimal hiddenWriteAccess) {
 		
 		IEventParam params;
 		Value value;
 
 		String sentence;
-		Humanoid partner;
+		ISpeaking partner;
 		
 		if (event.hasOptionalParam()) {
 		
@@ -196,7 +198,7 @@ public class TalkCalculator  extends SocialWorldThread {
 			if (value.isValid()) {
 				SimulationObject simObject;
 				simObject = getInstance().getObjectRequester().requestSimulationObject(token, value, getInstance());
-				if (simObject instanceof Humanoid) partner = (Humanoid) simObject;
+				if (simObject instanceof ISpeaking) partner = (ISpeaking) simObject;
 				else return;
 			}
 			else
@@ -237,12 +239,12 @@ public class TalkCalculator  extends SocialWorldThread {
 		
 	}
 
-	private final static void calculateUnderstand(Event event, EventType eventType, StateHumanoid stateHumanoid, HiddenHumanoid hiddenWriteAccess) {
+	private final static void calculateUnderstand(Event event, EventType eventType, StateAnimal stateSpeaker, HiddenAnimal hiddenWriteAccess) {
 		IEventParam params;
 		Value value;
 
 		String sentence;
-		Humanoid partner;
+		ISpeaking partner;
 
 		KnowledgeSource source;
 
@@ -254,7 +256,7 @@ public class TalkCalculator  extends SocialWorldThread {
 			if (value.isValid()) {
 				SimulationObject simObject;
 				simObject = getInstance().getObjectRequester().requestSimulationObject(token, value, getInstance());
-				if (simObject instanceof Humanoid) partner = (Humanoid) simObject;
+				if (simObject instanceof ISpeaking) partner = (ISpeaking) simObject;
 				else return;
 			}
 			else
@@ -277,21 +279,21 @@ public class TalkCalculator  extends SocialWorldThread {
 			else
 				return;
 			
-			source = new KnowledgeSource(KnowledgeSource_Type.heardOf, partner);
+			source = new KnowledgeSource(KnowledgeSource_Type.heardOf, (SimulationObject) partner);
 			hiddenWriteAccess.addFactsFromSentence(sentence, source);
 		
 		}
 
 	}
 
-	private final static void calculateAnswers(Event event, EventType eventType, StateHumanoid stateHumanoid, HiddenHumanoid hiddenWriteAccess) {
+	private final static void calculateAnswers(Event event, EventType eventType, StateAnimal stateSpeaker, HiddenAnimal hiddenWriteAccess) {
 		IEventParam params;
 		Value value;
 
 		ValueArrayList answers;
 		
 		IAnswer answer;
-		Humanoid partner;
+		ISpeaking partner;
 
 		if (event.hasOptionalParam()) {
 
@@ -301,7 +303,7 @@ public class TalkCalculator  extends SocialWorldThread {
 			if (value.isValid()) {
 				SimulationObject simObject;
 				simObject = getInstance().getObjectRequester().requestSimulationObject(token, value, getInstance());
-				if (simObject instanceof Humanoid) partner = (Humanoid) simObject;
+				if (simObject instanceof ISpeaking) partner = (ISpeaking) simObject;
 				else return;
 			}
 			else
@@ -317,11 +319,15 @@ public class TalkCalculator  extends SocialWorldThread {
 			// But it is ignored for talk calculation.
 			
 			Acquaintance acquaintance;
-			acquaintance = stateHumanoid.getAcquaintance(partner);
+			// the acquaintance is kept by the humanoids only (until H3, StateAcquaintance / ISocial)
+			if (stateSpeaker instanceof StateHumanoid && partner instanceof Humanoid)
+				acquaintance = ((StateHumanoid) stateSpeaker).getAcquaintance((Humanoid) partner);
+			else
+				acquaintance = null;
 
 			for (int i = 0; i < answers.size(); i++) {
 				answer = getInstance().getObjectRequester().requestAnswer(token, answers.get(i), getInstance());
-				manipulateAnswer(answer, acquaintance, stateHumanoid,  partner);
+				manipulateAnswer(answer, acquaintance, stateSpeaker,  partner);
 				hiddenWriteAccess.addAnswer(answer,  partner); 
 			}
 
@@ -330,7 +336,7 @@ public class TalkCalculator  extends SocialWorldThread {
 	}
 	
 	
-	private static void manipulateAnswer(IAnswer answer, Acquaintance acquaintance, final StateHumanoid stateHumanoid,  final Humanoid partner) {
+	private static void manipulateAnswer(IAnswer answer, Acquaintance acquaintance, final StateAnimal stateSpeaker,  final ISpeaking partner) {
 		
 		
 		// TODO implement manipulateAnswer()

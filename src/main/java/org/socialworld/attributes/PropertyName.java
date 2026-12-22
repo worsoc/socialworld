@@ -186,6 +186,11 @@ public enum PropertyName {
 	stateFlying_widthWings(1109001),
 	stateFlying_numberWings(1109002),
 	stateFlying_directionFly(1109003),
+
+	// animal plan H2 (2026-12-22): the talks of a being that speaks (ISpeaking)
+	stateTalk(1110000),
+	stateTalk_talks(1110001),
+	stateTalk_lastSaidSentence(1110002),
 	
 	
 	event_position(2001001),

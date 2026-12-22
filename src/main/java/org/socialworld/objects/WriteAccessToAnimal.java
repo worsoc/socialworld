@@ -17,7 +17,13 @@
  * along with this program.  If not, see <https://gnu.org>.
  */
 package org.socialworld.objects;
+import java.util.ArrayList;
 import java.util.Map;
+import org.socialworld.conversation.Talk;
+import org.socialworld.conversation.Talk_SentenceType;
+import org.socialworld.knowledge.IAnswer;
+import org.socialworld.knowledge.KnowledgeSource;
+import org.socialworld.objects.concrete.animals.ISpeaking;
 import org.socialworld.attributes.properties.Material;
 import org.socialworld.knowledge.KnowledgeFact_Criterion;
 import org.socialworld.knowledge.MaterialImages;
@@ -50,6 +56,68 @@ public class WriteAccessToAnimal extends WriteAccessToSimulationObject {
 	
 	public HiddenAnimal getMeHidden(GrantedAccessToProperty properties[]) {
 		return new HiddenAnimal(this, properties);
+	}
+
+	// talk (animal plan H2, 2026-12-22): from WriteAccessToHumanoid; written into StateTalk, if the animal speaks
+
+	public int setTalks(ArrayList<Talk> talks, HiddenSimulationObject caller) {
+		if (checkCaller(caller)) 
+			if	(checkAccessToPropertyGranted(caller, GrantedAccessToProperty.talks)) {
+				animalState.setTalks(talks, this);
+				return WRITE_ACCESS_RETURNS_SUCCESS;
+			}
+			else
+				return WRITE_ACCESS_RETURNS_NO_GRANT_FOR_PROPERTY;
+		else
+			return WRITE_ACCESS_RETURNS_INVALID_CALLER;
+	}
+
+	public int addSentence(ISpeaking partner, Talk_SentenceType type,  String sentence, HiddenSimulationObject caller) {
+		if (checkCaller(caller)) 
+			if	(checkAccessToPropertyGranted(caller, GrantedAccessToProperty.sentence)) {
+				animalState.addSentence(partner, type, sentence, this);
+				return WRITE_ACCESS_RETURNS_SUCCESS;
+			}
+			else
+				return WRITE_ACCESS_RETURNS_NO_GRANT_FOR_PROPERTY;
+		else
+			return WRITE_ACCESS_RETURNS_INVALID_CALLER;
+	}
+	
+	public int addAnswer(IAnswer answer,  ISpeaking partner, HiddenSimulationObject caller) {
+		if (checkCaller(caller)) 
+			if	(checkAccessToPropertyGranted(caller, GrantedAccessToProperty.answer)) {
+				animalState.addAnswer(answer, partner, this);
+				return WRITE_ACCESS_RETURNS_SUCCESS;
+			}
+			else
+				return WRITE_ACCESS_RETURNS_NO_GRANT_FOR_PROPERTY;
+		else
+			return WRITE_ACCESS_RETURNS_INVALID_CALLER;
+	}
+
+	public int addFactsFromSentence(String sentence, KnowledgeSource source, HiddenSimulationObject caller) {
+		if (checkCaller(caller)) 
+			if	(checkAccessToPropertyGranted(caller, GrantedAccessToProperty.factsFromSentence)) {
+				animalState.addFactsFromSentence(sentence, source, this);
+				return WRITE_ACCESS_RETURNS_SUCCESS;
+			}
+			else
+				return WRITE_ACCESS_RETURNS_NO_GRANT_FOR_PROPERTY;
+		else
+			return WRITE_ACCESS_RETURNS_INVALID_CALLER;
+	}
+
+	public int setLastSaidSentence(String sentence, HiddenSimulationObject caller) {
+		if (checkCaller(caller)) 
+			if	(checkAccessToPropertyGranted(caller, GrantedAccessToProperty.lastSaidSentence)) {
+				animalState.setLastSaidSentence(sentence, this);
+				return WRITE_ACCESS_RETURNS_SUCCESS;
+			}
+			else
+				return WRITE_ACCESS_RETURNS_NO_GRANT_FOR_PROPERTY;
+		else
+			return WRITE_ACCESS_RETURNS_INVALID_CALLER;
 	}
 
 	

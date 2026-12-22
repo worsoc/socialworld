@@ -27,6 +27,7 @@ import org.socialworld.core.IAccessToken;
 import org.socialworld.core.IEventParam;
 import org.socialworld.knowledge.Acquaintance;
 import org.socialworld.knowledge.IAnswer;
+import org.socialworld.objects.concrete.animals.ISpeaking;
 import org.socialworld.objects.concrete.animals.Mammal;
 import org.socialworld.objects.enums.EnumMammal;
 import org.socialworld.tools.StringTupel;
@@ -44,7 +45,7 @@ import org.socialworld.tools.StringTupel;
  * @author Mathias Sikos
  */
 @ModifiedByDeveloper
-public abstract class Humanoid extends Mammal {
+public abstract class Humanoid extends Mammal implements ISpeaking {
 
 	private StateHumanoid state;
 
@@ -123,7 +124,15 @@ public abstract class Humanoid extends Mammal {
 /////////////////////////////    TALK       ///////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////////////////
 
-	final public String getSentence(Humanoid partner, Talk_SentenceType type) {
+	// ISpeaking (animal plan H2, 2026-12-22): the talks are in the add-on state StateTalk, read through StateAnimal
+
+	protected List<State> createAddOnStates() {
+		List<State> result = super.createAddOnStates();
+		result.add(getInitState(StateTalk.class.getName()));
+		return result;
+	}
+
+	final public String getSentence(ISpeaking partner, Talk_SentenceType type) {
 		return this.state.findSentence( partner,  type);
 	}
 

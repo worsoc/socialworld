@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): the running simulation core: start, attributes, core, actions, objects.
 
-**69 test classes, 328 tests.**
+**70 test classes, 336 tests.**
 
 ## Overview
 
@@ -54,7 +54,8 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Objects | `BelongsToGroupTest` | 6 | membership of objects in the sets of grouping numbers (`IsElem`) on every level, from the numbers alone | – |
 | Objects | `SimObjRegistryTest` | 4 | the register of the classes: family, enum value, lexeme parts and word of a class name from one search | – |
 | Objects | `AnimalAddOnStatesTest` | 2 | every animal and the human get the same six add-on states from `Animal` | no database (the test that creates the states) |
-| Objects | `HumanoidTest` | 3 | H1: `Humanoid` stands between `Mammal` and `Human`, not below `Primate`, abstract and marked; talk and acquaintance are the humanoid's; a human is of the type humanoid | – |
+| Objects | `HumanoidTest` | 5 | H1: `Humanoid` stands between `Mammal` and `Human`, not below `Primate`, abstract and marked; talk and acquaintance are the humanoid's; a human is of the type humanoid; H2: every humanoid speaks and attaches `StateTalk` | – |
+| Objects | `StateTalkTest` | 6 | H2: the add-on state of the talks: own property name, the sentence said last, a sentence goes into the talk with its partner, an unknown partner gets a talk of its own, null instead of exceptions, each sentence type into its own list | – |
 | Objects | `ClothesCatalogTest` | 5 | the 30 concrete clothes: created without database, one place each, lexeme value, side from the state, abilities | no database (the tests with states) |
 | Objects | `ToolsAndWeaponsCatalogTest` | 5 | the 29 tools and 7 weapons: created without database, lexeme value in its level, weapon properties, abilities | – |
 | Objects | `FoodAndDrinksCatalogTest` | 5 | the 16 kinds of food and 2 drinks: created without database, eatable or drinkable, lexeme value, food values, perishable, abilities | – |
@@ -827,13 +828,30 @@ Animal plan B0 (2026-12-21): `Animal.getInitState` gives every animal and the hu
 
 `src/test/java/org/socialworld/objects/HumanoidTest.java`
 
-Animal plan H1 (2026-12-22): the abstract class `Humanoid` (first called `Hominid`, renamed the same day) stands between `Mammal` and `Human` and holds what was the human's alone (talk, acquaintance, the colours of skin, hair, beard and eyes); its main state is `StateHumanoid` (renamed from `StateHuman`). The humanoids are the human-like beings that speak, not the apes: a mammal group of their own (group 1), not below `Primate`. Every humanoid is of the object type humanoid (the value `human` renamed, index 1 unchanged).
+Animal plan H1 (2026-12-22): the abstract class `Humanoid` (first called `Hominid`, renamed the same day) stands between `Mammal` and `Human` and holds what was the human's alone (talk, acquaintance, the colours of skin, hair, beard and eyes); its main state is `StateHumanoid` (renamed from `StateHuman`). The humanoids are the human-like beings that speak, not the apes: a mammal group of their own (group 1), not below `Primate`. Every humanoid is of the object type humanoid (the value `human` renamed, index 1 unchanged). Since H2 (2026-12-22) every humanoid is `ISpeaking` and attaches the add-on state `StateTalk`; the talks left `StateHumanoid`, which keeps the acquaintance until H3.
 
 | Test | Checks |
 |---|---|
 | `humanoid_standsBetweenMammalAndHuman_notBelowPrimate_andIsAbstract` | `Humanoid` extends `Mammal`, `Human` extends `Humanoid` and is no `Primate`; `Humanoid` is abstract and marked `@ModifiedByDeveloper` |
-| `talkAndAcquaintance_areThoseOfTheHumanoid_notOfTheHuman` | `getSentence` and `getAcquaintance` (partner `Humanoid`) are declared in `Humanoid`, not in `Human`; `StateHumanoid` extends `StateAnimal` |
+| `talkAndAcquaintance_areThoseOfTheHumanoid_notOfTheHuman` | `getSentence` (partner `ISpeaking` since H2) and `getAcquaintance` (partner `Humanoid`) are declared in `Humanoid`, not in `Human`; `StateHumanoid` extends `StateAnimal` |
 | `aHuman_isOfTheTypeHumanoid` | a new human is of the type `SimulationObject_Type.humanoid` (called `human` until H1, index 1 unchanged) |
+| `everyHumanoid_speaks_andTheTalksAreNoLongerInStateHumanoid` | `Humanoid` is `ISpeaking`; `StateHumanoid` has no `talks`, `lastSaidSentence`, `findSentence`, `addSentence` any longer, but still `getAcquaintance` |
+| `aHumanoid_attachesTheAddOnStateTalk` | `Humanoid` declares `createAddOnStates`; `getInitState` gives a `StateTalk` (not `createAddOnStates()` itself: the other add-ons read their tables, CI has no database) |
+
+### `StateTalkTest`
+
+`src/test/java/org/socialworld/objects/StateTalkTest.java`
+
+Animal plan H2 (2026-12-22): the talks of a being that speaks are in the add-on state `StateTalk` (no table, talks are not saved). Only `StateAnimal` writes into it, after its guard check; the tests in the same package call the package-private methods.
+
+| Test | Checks |
+|---|---|
+| `stateTalk_isAnAddOnState_withItsOwnPropertyName` | property name `stateTalk`, parent of `stateTalk_lastSaidSentence`; object nothing |
+| `lastSaidSentence_isKept_andGivenAsACopy` | the sentence said last is given back; as property it is a string |
+| `aSentenceOfThePartner_goesIntoTheTalkWithThatPartner` | with two talks, a question of partner B lands in B's talk and is found there |
+| `aSentenceOfAnUnknownPartner_startsATalkOfItsOwn` | a sentence of a partner without talk starts a new talk with him (before 2026-12-22 it went into the first talk, another partner's) |
+| `withoutTalks_orWithoutSentence_thereIsNull_noException` | nothing said yet, no talk, no sentence: null (before: exceptions from `new String(null)` and `talks.get(0)`); an answer without partner and talks goes nowhere |
+| `aSentenceOfThePartner_isNoQuestion_andAPlannedSentenceGoesIntoItsListOnly` | `Talk.addSentence` puts each type into its own list only (before 2026-12-22 the switch had no break) |
 
 ### `ClothesCatalogTest`
 

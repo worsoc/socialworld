@@ -18,6 +18,8 @@
  */
 package org.socialworld.objects;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import org.socialworld.attributes.properties.Material;
 import org.socialworld.knowledge.KnowledgeFact_Criterion;
@@ -49,6 +51,11 @@ import org.socialworld.knowledge.LastPerceivedObjects;
 import org.socialworld.knowledge.MaterialImages;
 import org.socialworld.objects.access.GrantedAccessToProperty;
 import org.socialworld.objects.access.HiddenAnimal;
+import org.socialworld.objects.concrete.animals.ISpeaking;
+import org.socialworld.conversation.Talk;
+import org.socialworld.conversation.Talk_SentenceType;
+import org.socialworld.knowledge.IAnswer;
+import org.socialworld.knowledge.KnowledgeSource;
 import org.socialworld.tools.Generation;
 import org.socialworld.tools.StringTupel;
 
@@ -78,6 +85,7 @@ public class StateAnimal extends StateSimulationObject {
 	private Inventory inventory = null;
 	private GrantedAccessToProperty grantAccessToPropertyAction[];
 	private GrantedAccessToProperty grantAccessToPropertyKnowledge[];
+	private GrantedAccessToProperty grantAccessToPropertyTalk[];
 	
 	private static AccessTokenStateSimulationObject token = AccessTokenStateSimulationObject.getValid();
 	
@@ -134,6 +142,10 @@ public class StateAnimal extends StateSimulationObject {
 	
 		grantAccessToPropertyKnowledge = new GrantedAccessToProperty[1];
 		grantAccessToPropertyKnowledge[0] = GrantedAccessToProperty.knowledge;
+
+		// animal plan H2 (2026-12-22): from StateHuman / StateHumanoid, the same grant as before
+		grantAccessToPropertyTalk = new GrantedAccessToProperty[1];
+		grantAccessToPropertyTalk[0] = GrantedAccessToProperty.talks;
 		
 		attributes = new AttributeArray(Attribute.NUMBER_OF_ATTRIBUTES);
 		
@@ -201,7 +213,66 @@ public class StateAnimal extends StateSimulationObject {
 		// taking and dropping change the own inventory (inventory concept V4)
 		if (event.getEventType().isSelfInventory())
 			Scheduler.getInstance().calculateInventoryChangedByEvent(event, (StateAnimal)getMeReadableOnly(), (HiddenAnimal)getMeWritableButHidden(grantAccessToPropertyInventory) );
+		// a being that speaks (animal plan H2, 2026-12-22; until then StateHuman / StateHumanoid did this)
+		if (getStateTalk() != null)
+			Scheduler.getInstance().calculateTalkChangedByEvent(event, (StateAnimal)getMeReadableOnly(), (HiddenAnimal)getMeWritableButHidden(grantAccessToPropertyTalk) );
 		
+	}
+
+///////////////////////////////////////////////////////////////////////////////////////////
+/////////////////////////////    TALK (animal plan H2)  ///////////////////////////////////
+///////////////////////////////////////////////////////////////////////////////////////////
+
+	/** @return the add-on state of the talks, null if the animal does not speak (no ISpeaking) */
+	private StateTalk getStateTalk() {
+		State stateAddOn = getStateAddOn(PropertyName.stateTalk);
+		return (stateAddOn instanceof StateTalk) ? (StateTalk) stateAddOn : null;
+	}
+
+	final void setTalks(ArrayList<Talk> talks, WriteAccessToAnimal guard) {
+		StateTalk stateTalk = getStateTalk();
+		if (checkGuard(guard) && stateTalk != null) stateTalk.setTalks(talks);
+	}
+
+	final void addSentence(ISpeaking partner, Talk_SentenceType type, String sentence, WriteAccessToAnimal guard) {
+		StateTalk stateTalk = getStateTalk();
+		if (checkGuard(guard) && stateTalk != null) stateTalk.addSentence(partner, type, sentence);
+	}
+
+	final void addAnswer(IAnswer answer, ISpeaking partner, WriteAccessToAnimal guard) {
+		StateTalk stateTalk = getStateTalk();
+		if (checkGuard(guard) && stateTalk != null) stateTalk.addAnswer(answer, partner);
+	}
+
+	final void setLastSaidSentence(String sentence, WriteAccessToAnimal guard) {
+		StateTalk stateTalk = getStateTalk();
+		if (checkGuard(guard) && stateTalk != null) stateTalk.setLastSaidSentence(sentence);
+	}
+
+	/** @return the next sentence of the type in the talk with the partner, null if the animal does not speak */
+	final String findSentence(ISpeaking partner, Talk_SentenceType type) {
+		StateTalk stateTalk = getStateTalk();
+		return (stateTalk == null) ? null : stateTalk.findSentence(partner, type);
+	}
+
+	/** @return the sentence said last, null if the animal does not speak */
+	final String getLastSaidSentence() {
+		StateTalk stateTalk = getStateTalk();
+		return (stateTalk == null) ? null : stateTalk.getLastSaidSentence();
+	}
+
+	/** the facts of a heard sentence go into the knowledge, which every animal has (from StateHumanoid, H2) */
+	final void addFactsFromSentence(String sentence, KnowledgeSource source, WriteAccessToAnimal guard) {
+		if (checkGuard(guard)) {
+			this.knowledge.addFactsFromSentence(sentence, source);
+		}
+	}
+
+	/** the answers of the own knowledge to a question (from StateHumanoid, H2) */
+	final public List<IAnswer> getAnswersForQuestion(String question) {
+		// no copy
+		// because a new answer is created in method KnowledgePool.getAnswerForQuestion()
+		return this.knowledge.getAnswersForQuestion(question);
 	}
 
 	

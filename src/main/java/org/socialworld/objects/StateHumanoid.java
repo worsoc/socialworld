@@ -22,27 +22,17 @@
 */
 package org.socialworld.objects;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.ListIterator;
 
-import org.socialworld.calculation.application.Scheduler;
-import org.socialworld.conversation.Talk;
-import org.socialworld.conversation.Talk_SentenceType;
-import org.socialworld.core.Event;
 import org.socialworld.knowledge.Acquaintance;
 import org.socialworld.knowledge.AcquaintancePool;
-import org.socialworld.knowledge.IAnswer;
-import org.socialworld.knowledge.KnowledgeSource;
-import org.socialworld.objects.access.GrantedAccessToProperty;
-import org.socialworld.objects.access.HiddenHumanoid;
 import org.socialworld.objects.properties.IWeapon;
 import org.socialworld.tools.Generation;
 import org.socialworld.tools.StringTupel;
 
 /**
  * The main state of the humanoids (animal plan H1, 2026-12-22, renamed from StateHuman): the human-like beings
- * that speak (human, elf, dwarf ...), NOT the great apes. Holds talks and acquaintances.
+ * that speak (human, elf, dwarf ...), NOT the great apes. Holds the acquaintances; the talks are in the add-on
+ * state StateTalk since animal plan H2 (2026-12-22), attached because Humanoid is ISpeaking.
  *
  * @author Mathias Sikos
  *
@@ -51,10 +41,6 @@ public class StateHumanoid extends StateAnimal {
 
 	private AcquaintancePool acquaintance;
 	
-	private ArrayList<Talk> talks;
-	private String lastSaidSentence;
-
-	private GrantedAccessToProperty grantAccessToPropertyTalk[];
 	
 	
 	///////////////////////////////////////////////////////////////////////////////////////////
@@ -89,35 +75,18 @@ public class StateHumanoid extends StateAnimal {
 	public StateHumanoid() {
 		super();
 		
-		talks = new ArrayList<Talk>();
 		acquaintance = new AcquaintancePool();
 		
-		grantAccessToPropertyTalk = new GrantedAccessToProperty[1];
-		grantAccessToPropertyTalk[0] = GrantedAccessToProperty.talks;
-		
 
 	}
 
 	
 	
-	void calculateEventInfluence(Event event) {
-		
-		super.calculateEventInfluence(event);
-		
-		Scheduler.getInstance().calculateTalkChangedByEvent(event, ((StateHumanoid)getMeReadableOnly()), ((HiddenHumanoid)getMeWritableButHidden(grantAccessToPropertyTalk) ));
-		
-		
-	}
 
 ///////////////////////////////////////////////////////////////////////////////////////////
 /////////////////////////////    KNOWLEDGE  ///////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////////////////
 	
-	final void addFactsFromSentence(String sentence, KnowledgeSource source, WriteAccessToHumanoid guard) {
-		if (checkGuard(guard)) {
-			this.knowledge.addFactsFromSentence(sentence, source);
-		}
-	}
 
 
 	final void addAcquaintance(Acquaintance acquaintance, WriteAccessToHumanoid guard) {
@@ -128,89 +97,6 @@ public class StateHumanoid extends StateAnimal {
 
 	final public Acquaintance getAcquaintance(Humanoid partner) {
 		return new Acquaintance(this.acquaintance.getAcquaintance(partner));
-	}
-
-///////////////////////////////////////////////////////////////////////////////////////////
-/////////////////////////////    TALK       ///////////////////////////////////////////////
-///////////////////////////////////////////////////////////////////////////////////////////
-
-	final void setTalks(ArrayList<Talk> talks, WriteAccessToHumanoid guard) {
-		if (checkGuard(guard)) {
-			this.talks = talks;
-		}
-	}
-
-	final void addSentence(Humanoid partner, Talk_SentenceType type,  String sentence, WriteAccessToHumanoid guard) {
-		if (checkGuard(guard)) {
-			Talk talk = findTalk(partner);
-			talk.addSentence(sentence, type);
-		}
-	}
-
-	final void addAnswer(IAnswer answer,  Humanoid partner, WriteAccessToHumanoid guard) {
-		if (checkGuard(guard)) {
-			Talk talk = findTalk(partner);
-			talk.addAnswer(answer);
-		}
-	}
-	
-	final void setLastSaidSentence(String sentence, WriteAccessToHumanoid guard) {
-		if (checkGuard(guard)) {
-			lastSaidSentence = sentence;
-		}
-	}
-	
-	final public String getLastSaidSentence() {
-		return new String(lastSaidSentence);
-	}
-	
-	final public List<IAnswer> getAnswersForQuestion(String question) {
-		// no copy
-		// because a new answer is created in method KnowledgePool.getAnswerForQuestion()
-		return this.knowledge.getAnswersForQuestion(question);
-	}
-
-	final String findSentence(Humanoid partner, Talk_SentenceType type) {
-		ListIterator<Talk> iterator ;
-		Talk talk;
-		String sentence = null;
-		
-		iterator = talks.listIterator();
-		
-		if (partner == null) 
-			
-			sentence = talks.get(0).getSentence(type);		
-		
-		else while (iterator.hasNext()) {
-			talk = iterator.next();
-			if (talk.getPartner() == partner) {
-				sentence = talk.getSentence(type);		
-				if (sentence == null) iterator.remove();
-				break;
-			}
-		}
-		return new String(sentence);
-
-	}
-
-	private Talk findTalk(Humanoid partner) {
-		ListIterator<Talk> iterator ;
-		Talk talk;
-		
-		iterator = talks.listIterator();
-		
-		
-		if (partner == null) {
-			
-				return talks.get(0);
-		}
-		else while (iterator.hasNext()) {
-			talk = iterator.next();
-			if (talk.getPartner() == partner) {
-				return talk;
-			}
-		}
-		return  talks.get(0);
 	}
 
 ///////////////////////////////////////////////////////////////////////////////////////////

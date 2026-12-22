@@ -30,7 +30,7 @@ import org.socialworld.conversation.Talk_SentenceType;
 import org.socialworld.core.EventToCauser;
 import org.socialworld.core.EventType;
 import org.socialworld.core.IEventParam;
-import org.socialworld.objects.Humanoid;
+import org.socialworld.objects.concrete.animals.ISpeaking;
 import org.socialworld.objects.SimulationObject;
 
 /**
@@ -103,16 +103,16 @@ public class ActionHear extends AbstractAction {
 	
 	public  void perform() {
 		
-		Humanoid partner;
+		ISpeaking partner;
 		EventToCauser event;
 		EventType eventType;
 		
-		// only a humanoid hears and understands sentences, and only those of a humanoid (animal plan B2, 2026-12-21; H1)
+		// only a being that speaks hears and understands sentences, and only those of another (animal plan B2, H1; ISpeaking since H2)
 		if (!canHearSentences(actor, this.target)) {
 			abort();
 			return;
 		}
-		partner = (Humanoid) this.target;
+		partner = (ISpeaking) this.target;
 
 		switch (mode) {
 		case listenToStatement:
@@ -126,7 +126,7 @@ public class ActionHear extends AbstractAction {
 			
 		case understand:
 
-			sentence = ((Humanoid) actor).getSentence(partner, Talk_SentenceType.partnersSentence);
+			sentence = ((ISpeaking) actor).getSentence(partner, Talk_SentenceType.partnersSentence);
 			eventType = getEventType( mode, sentence);
 
 			break;
@@ -135,6 +135,11 @@ public class ActionHear extends AbstractAction {
 			return;
 		}
 		
+		// nothing to hear (nothing said yet, no sentence of the partner): cannot be carried out (2026-12-22)
+		if (sentence == null) {
+			abort();
+			return;
+		}
 		if (eventType == EventType.nothing) return;
 		
   		this.hear = new Hear(this);
@@ -146,9 +151,9 @@ public class ActionHear extends AbstractAction {
 	
 	}
 
-	/** Whether the listener can hear the sentences of the speaker: both humanoids (animal plan B2, H1). */
+	/** Whether the listener can hear the sentences of the speaker: both speak (animal plan B2, H1; ISpeaking since H2). */
 	static boolean canHearSentences(Object listener, Object speaker) {
-		return listener instanceof Humanoid && speaker instanceof Humanoid;
+		return listener instanceof ISpeaking && speaker instanceof ISpeaking;
 	}
 
 	private EventType getEventType(ActionMode mode, String sentence) {

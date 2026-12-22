@@ -188,6 +188,10 @@ public abstract class Animal extends SimulationObject implements ISeer {
 		else if (stateClassName.equals(StateInventory.class.getName())) {
 			return new StateInventory(this);
 		}
+		// a being that speaks (ISpeaking, animal plan H2, 2026-12-22); attached by the speaking class
+		else if (stateClassName.equals(StateTalk.class.getName())) {
+			return new StateTalk(this);
+		}
 
 		return State.getObjectNothing();
 	}

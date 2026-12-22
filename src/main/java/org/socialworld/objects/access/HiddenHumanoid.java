@@ -22,18 +22,14 @@
 */
 package org.socialworld.objects.access;
 
-import java.util.ArrayList;
 
-import org.socialworld.conversation.Talk;
-import org.socialworld.conversation.Talk_SentenceType;
 import org.socialworld.knowledge.Acquaintance;
-import org.socialworld.knowledge.IAnswer;
 import org.socialworld.knowledge.KnowledgeElement;
-import org.socialworld.knowledge.KnowledgeSource;
-import org.socialworld.objects.Humanoid;
 import org.socialworld.objects.WriteAccessToHumanoid;
 
 /**
+ * The talk is written via HiddenAnimal into StateTalk since animal plan H2 (2026-12-22).
+ *
  * @author Mathias Sikos
  *
  */
@@ -46,21 +42,9 @@ public class HiddenHumanoid extends HiddenAnimal {
 		this.wa = wa;
 	}
 
-	public int addSentence(Humanoid partner, Talk_SentenceType type,  String sentence) {
-		return wa.addSentence(partner, type, sentence, this);
-	}
 
-	public int addFactsFromSentence(String sentence, KnowledgeSource source) {
-		return wa.addFactsFromSentence(sentence, source, this);
-	}
 	
-	public int addAnswer(IAnswer answer,  Humanoid partner) {
-		return wa.addAnswer(answer, partner, this);
-	}
 	
-	public int setTalks(ArrayList<Talk> talks) {
-		return wa.setTalks(talks, this);
-	}
 	
 	public int addKnowledgeElement(KnowledgeElement knowledgeElement) {
 		return wa.addKnowledgeElement(knowledgeElement, this);
@@ -70,9 +54,6 @@ public class HiddenHumanoid extends HiddenAnimal {
 		return wa.addAcquaintance(acquaintance, this);
 	}
 	
-	public int setLastSaidSentence(String sentence) {
-		return wa.setLastSaidSentence(sentence, this);
-	}
 	
 
 }

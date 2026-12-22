@@ -24,6 +24,7 @@ import java.lang.reflect.Modifier;
 
 import org.junit.jupiter.api.Test;
 import org.socialworld.conversation.Talk_SentenceType;
+import org.socialworld.objects.concrete.animals.ISpeaking;
 import org.socialworld.objects.concrete.animals.Mammal;
 import org.socialworld.objects.concrete.animals.Primate;
 
@@ -31,6 +32,8 @@ import org.socialworld.objects.concrete.animals.Primate;
  * Animal plan H1 (2026-12-22): Humanoid stands between Mammal and Human, not below Primate (the humanoids are not
  * apes), and holds what the human had alone;
  * every humanoid is of the object type humanoid (called human until H1).
+ * Animal plan H2 (2026-12-22): every humanoid speaks (ISpeaking) and carries the add-on state StateTalk; the talks
+ * left StateHumanoid.
  */
 class HumanoidTest {
 
@@ -45,7 +48,8 @@ class HumanoidTest {
 
 	@Test
 	void talkAndAcquaintance_areThoseOfTheHumanoid_notOfTheHuman() throws Exception {
-		assertThat(Humanoid.class.getDeclaredMethod("getSentence", Humanoid.class, Talk_SentenceType.class)).isNotNull();
+		// since H2 the partner is any being that speaks
+		assertThat(Humanoid.class.getDeclaredMethod("getSentence", ISpeaking.class, Talk_SentenceType.class)).isNotNull();
 		assertThat(Humanoid.class.getDeclaredMethod("getAcquaintance", Humanoid.class)).isNotNull();
 		assertThat(Human.class.getDeclaredMethods()).noneMatch(m -> m.getName().equals("getSentence"));
 		assertThat(StateHumanoid.class.getSuperclass()).isEqualTo(StateAnimal.class);
@@ -54,5 +58,20 @@ class HumanoidTest {
 	@Test
 	void aHuman_isOfTheTypeHumanoid() {
 		assertThat(new Human().getType()).isEqualTo(SimulationObject_Type.humanoid);
+	}
+
+	@Test
+	void everyHumanoid_speaks_andTheTalksAreNoLongerInStateHumanoid() {
+		assertThat(ISpeaking.class.isAssignableFrom(Humanoid.class)).isTrue();
+		assertThat(StateHumanoid.class.getDeclaredFields()).noneMatch(f -> f.getName().equals("talks") || f.getName().equals("lastSaidSentence"));
+		assertThat(StateHumanoid.class.getDeclaredMethods()).noneMatch(m -> m.getName().equals("findSentence") || m.getName().equals("addSentence"));
+		assertThat(StateHumanoid.class.getDeclaredMethods()).anyMatch(m -> m.getName().equals("getAcquaintance"));
+	}
+
+	@Test
+	void aHumanoid_attachesTheAddOnStateTalk() throws Exception {
+		// not createAddOnStates() itself: the other add-ons read their tables, and CI has no database
+		assertThat(Humanoid.class.getDeclaredMethod("createAddOnStates")).isNotNull();
+		assertThat(new Human().getInitState(StateTalk.class.getName())).isInstanceOf(StateTalk.class);
 	}
 }
