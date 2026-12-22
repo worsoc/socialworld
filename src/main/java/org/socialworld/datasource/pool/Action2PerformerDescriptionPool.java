@@ -525,7 +525,8 @@ public class Action2PerformerDescriptionPool extends DescriptionPool {
 	/**
 	 * The lines of a blow (punch or weapon): direction of the hit = the view of the hitter (event_direction),
 	 * the actor's intensity, the event intensity = intensity × power / scale (event_intensity),
-	 * for weapons the weapon, then the directions of chest and view.
+	 * for weapons the weapon, then the directions of chest and view, and the struck one (event_target, animal plan
+	 * E2.1a: the bystanders see who is struck).
 	 */
 	private static void addBlowLines(Lines lines, boolean withWeapon) {
 		int i = 0;
@@ -557,6 +558,10 @@ public class Action2PerformerDescriptionPool extends DescriptionPool {
 		// directionView
 		lines.add(0, i, "GET(GETVal(" + PropertyName.stateSeer_directionView.toString() + "))");
 		lines.add(0, i++, PropertyName.stateSeer_directionView.toString());
+
+		// target
+		lines.add(0, i, "GET(GETVal(" + Value.VALUE_BY_NAME_ACTION_TARGET + "))");
+		lines.add(0, i++, Value.VALUE_BY_NAME_EVENT_TARGET);
 	}
 
 }

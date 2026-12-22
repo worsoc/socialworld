@@ -79,6 +79,8 @@ public class Attack extends ActionPerformer {
 			result.add(Value.VALUE_BY_NAME_EVENT_INTENSITY);
 			result.add(PropertyName.simobj_directionChest.toString());
 			result.add(PropertyName.stateSeer_directionView.toString());
+			// the struck one (animal plan E2.1a)
+			result.add(Value.VALUE_BY_NAME_EVENT_TARGET);
 			break;
 		case weaponLeftStab:
 		case weaponRightStab:
@@ -93,6 +95,8 @@ public class Attack extends ActionPerformer {
 			result.add(Value.VALUE_BY_NAME_EVENT_WEAPON);
 			result.add(PropertyName.simobj_directionChest.toString());
 			result.add(PropertyName.stateSeer_directionView.toString());
+			// the struck one (animal plan E2.1a)
+			result.add(Value.VALUE_BY_NAME_EVENT_TARGET);
 			break;
 		}
 		return result;
@@ -153,6 +157,12 @@ public class Attack extends ActionPerformer {
     	}
 
       	property = properties.getValue(Value.VALUE_BY_NAME_ACTION_WEAPON);
+    	if (property.isValid()) {
+    		addProperty(property);
+    	}
+
+    	// the struck one, for event_target (animal plan E2.1a)
+      	property = properties.getValue(Value.VALUE_BY_NAME_ACTION_TARGET);
     	if (property.isValid()) {
     		addProperty(property);
     	}

@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): the running simulation core: start, attributes, core, actions, objects.
 
-**71 test classes, 340 tests.**
+**72 test classes, 344 tests.**
 
 ## Overview
 
@@ -42,6 +42,7 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Actions | `InventoryPlacesTest` | 13 | the places of the inventory: empty places give NoSimulationObject, what fits where (IWearable, mouth, ICarryable with its size), dress and overgarment places, old setters; `holds` | no database (the test with sides) |
 | Actions | `StartEquipmentTest` | 8 | where a piece of the start equipment goes: worn places (the side as parameter for a prototype), more clothes first, first food into the mouth, small to the belt, medium and large to hands and back, liquids, coins and food into their containers | no database (the tests with sides) |
 | Actions | `ContainerContentTest` | 4 | what fits into a container: one liquid in an empty container for liquids, space by carry size within the capacity, no things with a liquid | – |
+| Actions | `ActionAttackPercipientTest` | 4 | the bystanders see a blow (animal plan E2.1a): every punch and weapon mode has its percipient event, the event parameters name the struck one, no target gives the nothing object | – |
 | Actions | `WeaponInHandTest` | 2 | a blow with the weapon in the hand: a club blow takes the right hand, else the left; F1 (a real weapon is not nothing) | – |
 | Actions | `ActionModeTypeTest` | 6 | every action mode names its action type (the type of its decade, ignore to ignore), every type has a mode, the highest mode index is computed, an unknown type gives the enum ignore, a mode of another type gives no action | no database (the test with a mode of another type) |
 | Actions | `ActionMoveVelocityTest` | 8 | velocity of a move action: start velocity per mode and intensity, then from event to event (uniform, accelerated, braking) | – |
@@ -651,6 +652,22 @@ What fits into a container (inventory concept V5, 2026-11-23). The content lies 
 | `space_bySize_withinTheCapacity` | space 300, 2000, 15000, 0 for a liquid; the purse holds one handful of coins, not two; the basket holds a hammer and bread, not a pitchfork on top of three hammers |
 | `noContainer_notItself_notTwice` | a hammer holds nothing, the basket not itself, the same bread not twice |
 
+- **Needs:** no database.
+
+### `ActionAttackPercipientTest`
+
+`src/test/java/org/socialworld/actions/attack/ActionAttackPercipientTest.java`
+
+Since animal plan E2.1a (2026-12-22) `ActionAttack` sends an `EventToPercipient` like `ActionMove`, and the struck one goes into the event parameters as `event_target` (from `action_target` of the action, through the performer `Attack` and the blow lines of `Action2PerformerDescriptionPool`).
+
+| Test | Checks |
+|---|---|
+| `everyBlow_hasThePercipientEventOfItsMode` | every mode of the types punch and useWeapon has its `percipient…` event of the same name |
+| `otherModes_haveNoPercipientEventHere` | a move or a weapon mode under punch give `nothing` |
+| `theEventParameters_ofABlow_nameTheStruckOne` | the parameter names of a punch and of a club blow contain `event_target` |
+| `withoutATarget_theStruckOneIsTheNothingObject` | null gives the nothing object, a human stays itself |
+
+- **Not checked:** `ActionAttack.perform` with a real actor (it needs the running simulation); which bystanders get the event (`EventMaster`).
 - **Needs:** no database.
 
 ### `WeaponInHandTest`

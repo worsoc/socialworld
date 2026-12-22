@@ -2,13 +2,13 @@
 
 Part of the [test overview](TESTS.md): pools and tables, and the Data Creation Tool that fills them.
 
-**57 test classes, 356 tests.**
+**57 test classes, 357 tests.**
 
 ## Overview
 
 | Area | Test class | Tests | Checks | Skipped when |
 |---|---|--:|---|---|
-| Data | `Action2PerformerDescriptionPoolTest` | 7 | intensity × power, expression parser, the moves take the intensity of the action, move velocity without double acceleration, a description for every blow | – |
+| Data | `Action2PerformerDescriptionPoolTest` | 8 | intensity × power, expression parser, the moves take the intensity of the action, move velocity without double acceleration, a description for every blow, the struck one in every blow | – |
 | Data | `FunctionPoolTest` | 6 | building a matrix from flat arrays, table functions under func_id 0..10, func_ids for functions created at runtime, func_id 0 for a matrix not from swpool_matrix | – |
 | Data | `GaussPoolAAACMMappingTest` | 4 | mapping of the two drawn indices | – |
 | Data | `StartEquipmentCatalogTest` | 8 | equipment.csv: all 100 characters, kits as pieces with pairs, the material in brackets, more clothes first, barefoot, container and content apart, class names, totals | – |
@@ -81,7 +81,8 @@ Part of the [test overview](TESTS.md): pools and tables, and the Data Creation T
 | `commaInsideTheFirstOperand_isNotTheSeparator` | `SUB(MUL(6,7),2)` gives 40 |
 | `commaOnlyInTheSecondOperand_worksAsBefore` | `SUB(50,MUL(6,7))` gives 8 |
 | `everyMoveMode_givesTheEventTheIntensityOfTheAction` | walk, run, sneak, jump, swim and fly have 4 functions, the fourth gives `event_intensity` = the action intensity as it is (120 → 120, not multiplied by the power; numbers N4 2026-11-20, replaces the constant 100 of 2026-11-19; the position follows `move_velocity`) |
-| `everyBlow_hasADescription_withTheGeneralEventNames` | all 6 punches have 5 functions, all 7 weapon modes 6; the first gives `event_direction` (the view), the second the actor's intensity (P3, B1, 2026-11-20; before only punchRightFistStraight and weaponClub had one, with punch_/useWeapon_ names). The event intensity needs the power of a real actor and is not evaluated here |
+| `everyBlow_hasADescription_withTheGeneralEventNames` | all 6 punches have 6 functions, all 7 weapon modes 7 (5 and 6 until the target came in, animal plan E2.1a, 2026-12-22); the first gives `event_direction` (the view), the second the actor's intensity (P3, B1, 2026-11-20; before only punchRightFistStraight and weaponClub had one, with punch_/useWeapon_ names). The event intensity needs the power of a real actor and is not evaluated here |
+| `everyBlow_givesTheEventTheStruckOne_asTheLastFunction` | animal plan E2.1a (2026-12-22): the last function of a punch and of a weapon blow gives `event_target`, the object in `action_target`, so the bystanders see who is struck |
 | `moveVelocity_isTakenAsItIs_theAccelerationIsNotAddedTwice` | the event velocity is the `move_velocity` of the action (100), the acceleration (50) is not added again; the move action already integrated it (movement concept G2) |
 
 ### `FunctionPoolTest`

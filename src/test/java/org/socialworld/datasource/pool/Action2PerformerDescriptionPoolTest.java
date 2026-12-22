@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -29,6 +30,7 @@ import org.socialworld.calculation.Value;
 import org.socialworld.calculation.expressions.Calculate;
 import org.socialworld.calculation.geometry.Vector;
 import org.socialworld.collections.ValueArrayList;
+import org.socialworld.objects.Human;
 
 public class Action2PerformerDescriptionPoolTest {
 
@@ -100,13 +102,30 @@ public class Action2PerformerDescriptionPoolTest {
     properties.add(new Value(Type.floatingpoint, Value.VALUE_BY_NAME_ACTION_INTENSITY, 80f));
     properties.add(new Value(Type.vector, PropertyName.stateSeer_directionView.toString(), new Vector(1, 0, 0)));
 
-    for (ActionMode mode : punches) assertBlowDescription(mode, 5, properties);
-    for (ActionMode mode : weapons) assertBlowDescription(mode, 6, properties);
+    for (ActionMode mode : punches) assertBlowDescription(mode, 6, properties);
+    for (ActionMode mode : weapons) assertBlowDescription(mode, 7, properties);
+  }
+
+  @Test
+  void everyBlow_givesTheEventTheStruckOne_asTheLastFunction() {
+    // animal plan E2.1a (2026-12-22): the bystanders of a blow see who is struck
+    ActionMode[] blows = { ActionMode.punchLeftFistStraight, ActionMode.punchRightFistUpward, ActionMode.weaponLeftStab,
+        ActionMode.weaponClub };
+    Human struck = new Human();
+    ValueArrayList properties = new ValueArrayList();
+    properties.add(new Value(Type.simulationObject, Value.VALUE_BY_NAME_ACTION_TARGET, struck));
+
+    for (ActionMode mode : blows) {
+      Action2PerformerDescription description = Action2PerformerAssignment.getInstance().getAction2PerformerDescription(mode);
+      Value target = description.getFunction(description.countFunctions() - 1).calculate(properties);
+      assertThat(target.getName()).as(mode.name()).isEqualTo(Value.VALUE_BY_NAME_EVENT_TARGET);
+      assertThat(target.getObject(Type.simulationObject)).as(mode.name()).isSameAs(struck);
+    }
   }
 
   private static void assertBlowDescription(ActionMode mode, int functions, ValueArrayList properties) {
     Action2PerformerDescription description = Action2PerformerAssignment.getInstance().getAction2PerformerDescription(mode);
-    // direction, actor's intensity, event intensity, (weapon,) chest, view
+    // direction, actor's intensity, event intensity, (weapon,) chest, view, target
     assertThat(description.countFunctions()).as(mode.name()).isEqualTo(functions);
     assertThat(description.getFunction(0).calculate(properties).getName()).as(mode.name()).isEqualTo(Value.VALUE_BY_NAME_EVENT_DIRECTION);
     Value actorsIntensity = description.getFunction(1).calculate(properties);
