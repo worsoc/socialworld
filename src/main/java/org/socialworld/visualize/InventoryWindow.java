@@ -19,10 +19,12 @@
 package org.socialworld.visualize;
 
 import java.awt.BorderLayout;
+import java.awt.Dialog;
 import java.awt.Font;
+import java.awt.Window;
 
 import javax.swing.BorderFactory;
-import javax.swing.JFrame;
+import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -31,14 +33,16 @@ import javax.swing.JTextArea;
 /**
  * The inventory of the selected human in a window of its own (2026-11-24): the stick figure with its slots, a line
  * with the counts and the contents of the containers. There is one window at most; it is not modal and may lose
- * the focus, so that humans can be switched in the dashboard. Since animal plan B4e (2026-12-22) it shows the
- * figure selected last, a human in the main window or an animal in the animal window; an animal gets the same
- * stick figure. The dashboard hands in the view at every refresh
+ * the focus, so that humans can be switched in the dashboard. The dashboard hands in the view at every refresh
  * while the window is open, so the window follows the selection and the changes.
+ * Since animal plan B4e (2026-12-22) it shows the figure selected last, a human in the main window or an animal in
+ * the animal window; an animal gets the same stick figure. It is a window of the main window (owned, not modal, like
+ * the animal window), so it stays above the main window and closes with it; the dashboard brings it to the front at
+ * every click on a figure, so it does not end up behind the animal window either (user 2026-12-22).
  */
 final class InventoryWindow {
 
-	private JFrame frame;
+	private JDialog frame;
 	private final InventoryFigurePanel figure = new InventoryFigurePanel();
 	private final JLabel summary = new JLabel(" ");
 	private final JLabel appearance = new JLabel(" ");	// skin, hair, eyes (B3.8, 2026-12-14)
@@ -49,8 +53,13 @@ final class InventoryWindow {
 		return frame != null && frame.isDisplayable();
 	}
 
-	/** Opens the window, or brings it to the front if it is open already. */
-	void open() {
+	/**
+	 * Opens the window, or brings it to the front if it is open already.
+	 *
+	 * @param owner
+	 *            the main window of the dashboard
+	 */
+	void open(Window owner) {
 		if (isOpen()) {
 			frame.toFront();
 			return;
@@ -73,12 +82,19 @@ final class InventoryWindow {
 		content.add(figure, BorderLayout.CENTER);
 		content.add(bottom, BorderLayout.SOUTH);
 
-		frame = new JFrame("Inventar");
-		frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+		frame = new JDialog(owner, "Inventar", Dialog.ModalityType.MODELESS);
+		frame.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+		// coming to the front at a selection, it leaves the focus with the window that was clicked
+		frame.setAutoRequestFocus(false);
 		frame.setContentPane(content);
 		frame.pack();
 		frame.setLocation(1100, 40);
 		frame.setVisible(true);
+	}
+
+	/** Brings the open window to the front, above the animal window. */
+	void toFront() {
+		if (isOpen()) frame.toFront();
 	}
 
 	void show(InventoryView view) {
