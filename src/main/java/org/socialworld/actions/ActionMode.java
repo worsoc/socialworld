@@ -133,6 +133,11 @@ public enum ActionMode {
 	public ActionType getActionType() {
 		return type;
 	}
+
+	/** The general event type of the mode, the same in all four views (self, target, candidates, percipient). */
+	public EventTypeGeneral getEventTypeGeneral() {
+		return etg;
+	}
 	
 	public static ActionMode getName(int index) {
 		ActionMode mode = INDEX_CACHE.get(index);

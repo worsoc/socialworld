@@ -156,6 +156,9 @@ public class ActionBodilyFunction extends AbstractAction {
 				addEvent(event);
 			}
 		}
+
+		// seeing the action (animal plan E2.1b, 2026-12-22): the percipients in reach
+		addPercipientEvent(actor.getPosition(token), bodilyFunction);
 	}
 
 

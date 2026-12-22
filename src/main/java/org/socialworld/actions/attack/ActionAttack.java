@@ -32,7 +32,6 @@ import org.socialworld.collections.ValueArrayList;
 import org.socialworld.core.Event;
 import org.socialworld.core.EventToCandidates;
 import org.socialworld.core.EventToCauser;
-import org.socialworld.core.EventToPercipient;
 import org.socialworld.core.EventToTarget;
 import org.socialworld.core.EventType;
 import org.socialworld.core.IEventParam;
@@ -234,42 +233,14 @@ public class ActionAttack extends AbstractAction {
 
 		// seeing someone strike (animal plan E2.1a, 2026-12-22): the percipients in reach, like ActionMove;
 		// the event parameters name the target (event_target), so a bystander knows who is struck
-		eventType = getEventToPercipientType(type, mode);
-		if (eventType != EventType.nothing) {
-			event = new EventToPercipient(eventType.getIndex(),    actor /* as causer*/,  ActualTime.asTime(),
-					actor.getPosition(token),  attack /* as performer */);
-			addEvent(event);
-		}
+		addPercipientEvent(actor.getPosition(token), attack);
 		
 	}
 
 	/** The event for the bystanders of a blow (animal plan E2.1a): every punch and every weapon mode has one. */
 	static EventType getEventToPercipientType(ActionType type, ActionMode mode) {
-		switch (type) {
-		case useWeapon:
-			switch (mode) {
-			case weaponClub: return EventType.percipientWeaponClub;
-			case weaponLeftStab: return EventType.percipientWeaponLeftStab;
-			case weaponLeftStroke: return EventType.percipientWeaponLeftStroke;
-			case weaponLeftBackhand: return EventType.percipientWeaponLeftBackhand;
-			case weaponRightStab: return EventType.percipientWeaponRightStab;
-			case weaponRightStroke: return EventType.percipientWeaponRightStroke;
-			case weaponRightBackhand: return EventType.percipientWeaponRightBackhand;
-			default: return EventType.nothing;
-			}
-		case punch:
-			switch (mode) {
-			case punchLeftFistStraight: return EventType.percipientPunchLeftFistStraight;
-			case punchLeftFistSideways: return EventType.percipientPunchLeftFistSideways;
-			case punchLeftFistUpward: return EventType.percipientPunchLeftFistUpward;
-			case punchRightFistStraight: return EventType.percipientPunchRightFistStraight;
-			case punchRightFistSideways: return EventType.percipientPunchRightFistSideways;
-			case punchRightFistUpward: return EventType.percipientPunchRightFistUpward;
-			default: return EventType.nothing;
-			}
-		default:
-			return EventType.nothing;
-		}
+		if (mode.getActionType() != type || (type != ActionType.punch && type != ActionType.useWeapon)) return EventType.nothing;
+		return EventType.percipientOf(mode.getEventTypeGeneral());
 	}
 
 	

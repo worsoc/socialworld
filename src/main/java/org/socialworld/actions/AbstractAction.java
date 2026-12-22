@@ -20,6 +20,8 @@ package org.socialworld.actions;
 
 
 import org.socialworld.GlobalSwitches;
+import org.socialworld.attributes.ActualTime;
+import org.socialworld.attributes.Position;
 import org.socialworld.attributes.Time;
 import org.socialworld.calculation.IObjectReceiver;
 import org.socialworld.calculation.IObjectSender;
@@ -29,6 +31,8 @@ import org.socialworld.calculation.Type;
 import org.socialworld.calculation.Value;
 import org.socialworld.collections.ValueArrayList;
 import org.socialworld.core.Event;
+import org.socialworld.core.EventToPercipient;
+import org.socialworld.core.EventType;
 import org.socialworld.core.IAccessToken;
 import org.socialworld.core.IEventParam;
 import org.socialworld.core.Simulation;
@@ -291,6 +295,21 @@ public abstract class AbstractAction implements IObjectSender, IObjectReceiver {
 	
 	protected void addEvent(Event event) {
 		simulation.getEventMaster().addEvent(event);
+	}
+
+	/**
+	 * Lets the bystanders see the action (animal plan E2.1, 2026-12-22): the percipient event of the mode, if the
+	 * mode has one (EventType.percipientOf), like ActionMove does it since EID 7.2.
+	 *
+	 * @param position
+	 *            the position of the actor, read with the token of the action
+	 * @param performer
+	 *            the performer of the action, it gives the event parameters
+	 */
+	protected final void addPercipientEvent(Position position, ActionPerformer performer) {
+		EventType eventType = EventType.percipientOf(mode.getEventTypeGeneral());
+		if (eventType == EventType.nothing) return;
+		addEvent(new EventToPercipient(eventType.getIndex(), actor /* as causer */, ActualTime.asTime(), position, performer));
 	}
 	
 	/**

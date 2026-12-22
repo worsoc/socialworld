@@ -235,6 +235,9 @@ public class ActionSay extends AbstractAction {
 			addEvent(event);
 		}
 
+		// seeing a question or an answer (animal plan E2.1b, 2026-12-22); saying has no percipient view, it is heard
+		addPercipientEvent(actor.getPosition(token), say);
+
 	}
 
 

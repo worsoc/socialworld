@@ -273,6 +273,30 @@ public enum EventType {
 	 *            event type index
 	 * @return event type name
 	 */
+	/**
+	 * The event for the bystanders of an action of this general type (animal plan E2.1, 2026-12-22), from the map
+	 * of EventTypeGeneral; nothing if the general type has no percipient view (say, listen, technical events).
+	 */
+	public static EventType percipientOf(EventTypeGeneral general) {
+		if (general == null) return nothing;
+		EventType percipient = PercipientByGeneral.MAP.get(general);
+		return (percipient != null) ? percipient : nothing;
+	}
+
+	// built on first use, after both enums are initialized
+	private static final class PercipientByGeneral {
+		static final java.util.Map<EventTypeGeneral, EventType> MAP;
+		static {
+			java.util.Map<EventTypeGeneral, EventType> map = new java.util.EnumMap<>(EventTypeGeneral.class);
+			for (EventType type : EventType.values()) {
+				if (!type.isEventToPercipient() || type.index >= EXISTS_FIRST) continue;
+				EventTypeGeneral general = EventTypeGeneral.getGeneralEventType(type);
+				if (general != EventTypeGeneral.nothing) map.put(general, type);
+			}
+			MAP = java.util.Collections.unmodifiableMap(map);
+		}
+	}
+
 	public static EventType getEventType(int index) {
 	    EventType type = INDEX_CACHE.get(index);
 	    return type != null ? type : nothing;

@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2019  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -115,6 +116,9 @@ public class ActionEquip extends AbstractAction {
 	     			position,  equip /* as performer */);
 			addEvent(event);
 		}
+
+		// seeing the action (animal plan E2.1b, 2026-12-22): the percipients in reach
+		addPercipientEvent(position, equip);
 		
 	}
 

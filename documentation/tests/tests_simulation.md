@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): the running simulation core: start, attributes, core, actions, objects.
 
-**72 test classes, 344 tests.**
+**73 test classes, 347 tests.**
 
 ## Overview
 
@@ -25,6 +25,7 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Knowledge | `KnowledgePropertyTest` | 4 | the result of an interpretation (value list: concluded value, certainty) becomes an interpreted atom, an enum value stays perceived, an incomplete list gives no atom, the pool keeps the interpretations of two beings apart (M11 N2) | – |
 | Core | `TickRandomCacheTest` | 10 | random value per object and tick | – |
 | Core | `TickObjectCooldownTest` | 10 | own step of the matrix with an offset per object, cooldown of the effect on the attributes by criticality stage | – |
+| Core | `EventTypePercipientTest` | 3 | the event for the bystanders of an action (E2.1): `EventType.percipientOf` per general type, none for saying and listening, every percipient view of an action reached | – |
 | Core | `ActionHandlerTest` | 3 | a new action handler has no running action and nothing to stop | – |
 | Core | `ActionAbortTest` | 8 | an action aborted for a technical reason is done at once, not interrupted; an aborted meal eats up nothing, a finished one does; a done action with time left cannot be interrupted by the next one | no database |
 | Core | `EventTypeDistancesTest` | 3 | reach of seeing someone move, who can be moved by an event | – |
@@ -221,6 +222,21 @@ The criteria of the knowledge facts. Colour, material, nutrient and taste are 0 
 
 ## Core
 
+
+### `EventTypePercipientTest`
+
+`src/test/java/org/socialworld/core/EventTypePercipientTest.java`
+
+Since animal plan E2.1b (2026-12-22) every action lets the bystanders see it through `AbstractAction.addPercipientEvent`: the event type comes from `EventType.percipientOf(general type of the mode)`, built from the view map of `EventTypeGeneral`. Sent by attack, bodily functions, handle, equip, examine and talk (ask, answer); move keeps its own.
+
+| Test | Checks |
+|---|---|
+| `theModesSeenFromOutside_haveThePercipientEventOfTheirGeneralType` | eat, sleep, walk, look, hand, useItemLeftHand, weaponClub, askNormal, answerWhisper give their `percipient…` event |
+| `sayingAndListening_haveNoPercipientView` | sayNormal, sayScream (heard by the candidates), listenToStatement, ignore and null give nothing |
+| `everyPercipientViewOfAnAction_isReachedByAMode_theExistsBlockIsNot` | every `percipient…` event below 512 is reached by a mode, none of the exists block |
+
+- **Not checked:** the sending itself (`perform` needs the running simulation).
+- **Needs:** no database.
 
 ### `KnowledgeFactPoolTest`
 
@@ -658,7 +674,7 @@ What fits into a container (inventory concept V5, 2026-11-23). The content lies 
 
 `src/test/java/org/socialworld/actions/attack/ActionAttackPercipientTest.java`
 
-Since animal plan E2.1a (2026-12-22) `ActionAttack` sends an `EventToPercipient` like `ActionMove`, and the struck one goes into the event parameters as `event_target` (from `action_target` of the action, through the performer `Attack` and the blow lines of `Action2PerformerDescriptionPool`).
+Since animal plan E2.1a (2026-12-22) `ActionAttack` sends an `EventToPercipient` like `ActionMove` (since E2.1b through `AbstractAction.addPercipientEvent`, the type from `EventType.percipientOf`), and the struck one goes into the event parameters as `event_target` (from `action_target` of the action, through the performer `Attack` and the blow lines of `Action2PerformerDescriptionPool`).
 
 | Test | Checks |
 |---|---|

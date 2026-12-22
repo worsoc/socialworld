@@ -207,6 +207,9 @@ public class ActionHandle extends AbstractAction {
 							actor.getPosition(token),  handle /* as performer */);
 			addEvent(event);
 		}
+
+		// seeing the action (animal plan E2.1b, 2026-12-22): the percipients in reach
+		addPercipientEvent(actor.getPosition(token), handle);
 		
 		
 	}
