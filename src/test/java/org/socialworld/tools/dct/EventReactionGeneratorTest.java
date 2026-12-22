@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -51,18 +52,21 @@ public class EventReactionGeneratorTest {
   }
 
   @Test
-  void generate_writes540Rules_40PairsStayWithoutReaction() {
+  void generate_writes1404Rules_104PairsStayWithoutReaction() {
     InMemoryEventReactionStore store = new InMemoryEventReactionStore();
     store.insert(EventType.candidatesSayScream.getIndex(), 1, "old");
 
     EventReactionGenerator.Result result = GENERATOR.generate(store);
 
-    assertThat(EventReactionGenerator.countRules()).isEqualTo(540);
-    assertThat(result.getCountRules()).isEqualTo(540);
-    assertThat(result.getCountEmpty()).isEqualTo(40);
-    // per family: 6 styles × (8 × 1 + 8 × 2) + indifferent 8 × 1 + former 4 × 2 = 160
-    assertThat(result.getCountEntries()).isEqualTo(800);
-    assertThat(store.size()).isEqualTo(540);
+    // 5 families with one event type and creatureInSight with 8 (E2.4): 13 event types × (116 - 8 indifferent ones)
+    assertThat(EventReactionGenerator.countRules()).isEqualTo(1404);
+    assertThat(result.getCountRules()).isEqualTo(1404);
+    assertThat(result.getCountEmpty()).isEqualTo(104);
+    // per family F1..F5: 6 styles × (8 × 1 + 8 × 2) + indifferent 8 × 1 + former 4 × 2 = 160;
+    // per event type of creatureInSight: observer, toucher, brawler 3 × (8 × 2 + 8 × 3), fearful, turningAway, echo
+    // 3 × (8 × 1 + 8 × 2), indifferent 8 × 1, former 4 × 1 = 204
+    assertThat(result.getCountEntries()).isEqualTo(5 * 160 + 8 * 204);
+    assertThat(store.size()).isEqualTo(1404);
     assertThat(store.get(EventType.candidatesSayScream.getIndex(), 1)).isNotEqualTo("old").startsWith("{");
   }
 
@@ -194,6 +198,7 @@ public class EventReactionGeneratorTest {
   @Test
   void onlyMoves_haveADirection_andItIsAlwaysAwayFromTheEvent() {
     for (EventReactionFamily family : EventReactionFamily.values()) {
+      if (family == EventReactionFamily.creatureInSight) continue; // chasing runs towards (own test)
       for (int t = 0; t < EventReactionGenerator.COUNT_REACTION_TYPES; t++) {
         List<EventReactionDescriptionEntry> rule = entries(family, t);
         if (rule == null) continue; // pair without reaction
@@ -279,5 +284,95 @@ public class EventReactionGeneratorTest {
         assertThat(description.countFunctions()).isEqualTo(1);
       }
     }
+  }
+
+  // ---- a being in sight (animal plan E2.4, 2026-12-22) ----
+
+  private static List<EventReactionDescriptionEntry> sight(int type) {
+    return entries(EventReactionFamily.creatureInSight, type);
+  }
+
+  private static String mode(ActionMode mode) {
+    return "<Const>" + mode.getIndex() + "</Const>";
+  }
+
+  @Test
+  void creatureInSight_hasTheEightSightEvents_eachWithTheSameRules() {
+    assertThat(EventReactionFamily.creatureInSight.getEventTypes()).hasSize(8)
+        .contains(EventType.percipientExistsDistance1000, EventType.percipientMoveRun);
+    for (EventType eventType : EventReactionFamily.creatureInSight.getEventTypes()) {
+      JsonEventReactionDescription rule = GENERATOR.buildRule(EventReactionFamily.creatureInSight, eventType, 21);
+      assertThat(rule.eventType).isEqualTo(eventType.name());
+      assertThat(rule.entrys).hasSize(sight(21).size());
+    }
+  }
+
+  @Test
+  void toucherAndBrawler_fleeFromAHunter_andChaseAPrey() {
+    // toucher 16 + c0: flee at threat 2000 (soft), chase at preyValue 3000 with hunger 3000
+    List<EventReactionDescriptionEntry> rule = sight(16);
+    assertThat(rule).hasSize(2);
+    assertThat(rule.get(0).conditions).isEqualTo("1 sight.threat >= 2000");
+    assertThat(rule.get(0).actionMode).isEqualTo(mode(ActionMode.run));
+    assertThat(rule.get(0).direction).isEqualTo(EventReactionGenerator.awayFromEvent(16));
+    assertThat(rule.get(1).conditions).isEqualTo("1 sight.preyValue >= 3000 & hunger >= 3000");
+    assertThat(rule.get(1).actionMode).isEqualTo(mode(ActionMode.run));
+    assertThat(rule.get(1).direction).isEqualTo(EventReactionGenerator.towardsEvent(16));
+    assertThat(rule.get(1).target).isNull();
+    // brawler 96 + c2: courage decides the flight, hunger 7000 the chase
+    assertThat(sight(98).get(0).conditions).isEqualTo("1 sight.threat >= 3000 & courage < 5000");
+    assertThat(sight(98).get(1).conditions).isEqualTo("1 sight.preyValue >= 3000 & hunger >= 7000");
+  }
+
+  @Test
+  void theOtherStyles_reactOnlyToAHunter_theIndifferentFreezes() {
+    // fearful 32: flee; turningAway 48: walk away; echo 64: warning call; observer 0: look at hunter, then at prey
+    assertThat(sight(32)).extracting(entry -> entry.actionMode).containsExactly(mode(ActionMode.run));
+    assertThat(sight(48)).extracting(entry -> entry.actionMode).containsExactly(mode(ActionMode.walk));
+    assertThat(sight(48).get(0).direction).isEqualTo(EventReactionGenerator.awayFromEvent(48));
+    assertThat(sight(64)).extracting(entry -> entry.actionMode).containsExactly(mode(ActionMode.sayScream));
+    assertThat(sight(0)).extracting(entry -> entry.conditions).containsExactly("1 sight.threat >= 2000",
+        "1 sight.preyValue >= 3000");
+    assertThat(sight(0)).extracting(entry -> entry.target).containsExactly(CAUSER, CAUSER);
+    // indifferent 80: no rule at all
+    assertThat(sight(80)).isNull();
+  }
+
+  @Test
+  void theFallback_looksAtTheOneSeen_theLongVariantStretches_theFormerTypesOnlyLook() {
+    // fearful 36 = c0 + fallback: flee, else look
+    List<EventReactionDescriptionEntry> rule = sight(36);
+    assertThat(rule).hasSize(2);
+    assertThat(rule.get(1).actionMode).isEqualTo(mode(ActionMode.look));
+    assertThat(rule.get(1).conditions).isEqualTo(EventReactionGenerator.SEEN_CONDITION);
+    assertThat(sight(84)).extracting(entry -> entry.actionMode).containsExactly(mode(ActionMode.look));
+    // long: flee 2000 × 3
+    assertThat(sight(32).get(0).duration).isEqualTo("<Const>2000</Const>");
+    assertThat(sight(40).get(0).duration).isEqualTo("<Const>6000</Const>");
+    assertThat(sight(112)).extracting(entry -> entry.actionMode).containsExactly(mode(ActionMode.look));
+  }
+
+  @Test
+  void inSight_movesFleeAway_andChaseTowards() {
+    for (int t = 0; t < EventReactionGenerator.COUNT_REACTION_TYPES; t++) {
+      List<EventReactionDescriptionEntry> rule = sight(t);
+      if (rule == null) continue;
+      for (EventReactionDescriptionEntry entry : rule) {
+        boolean isMove = entry.actionType.equals("<Const>" + ActionType.move.getIndex() + "</Const>");
+        if (!isMove) {
+          assertThat(entry.direction).as("type %d", t).isNull();
+        }
+        else if (entry.conditions.contains("preyValue")) {
+          assertThat(entry.direction).as("type %d", t).isEqualTo(EventReactionGenerator.towardsEvent(t));
+        }
+        else {
+          assertThat(entry.direction).as("type %d", t).isEqualTo(EventReactionGenerator.awayFromEvent(t));
+        }
+      }
+    }
+    String formula = EventReactionGenerator.towardsEvent(0);
+    formula = formula.substring("<ActionDir>".length(), formula.length() - "</ActionDir>".length());
+    assertThat(formula).startsWith("5;");
+    assertThat(new org.socialworld.calculation.expressions.DirectionToReference(formula).isValid()).isTrue();
   }
 }

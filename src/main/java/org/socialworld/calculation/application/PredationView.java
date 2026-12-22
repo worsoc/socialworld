@@ -26,6 +26,7 @@ import org.socialworld.calculation.Type;
 import org.socialworld.calculation.Value;
 import org.socialworld.collections.ValueArrayList;
 import org.socialworld.core.EventType;
+import org.socialworld.datasource.pool.EventReactionFamily;
 import org.socialworld.objects.Animal;
 import org.socialworld.objects.SimulationObject;
 import org.socialworld.objects.concrete.animals.IPredator;
@@ -53,13 +54,11 @@ final class PredationView {
 	static final int SCALE = 100;
 
 	/**
-	 * The events of "a being in sight" (family F6 of the plan): seen from far or near, or seen moving. Only for these
+	 * The events of "a being in sight" (family creatureInSight, E2.4): seen from far or near, or seen moving. Only for these
 	 * the reactors get the list sight, and only if the one seen is hunter or prey for them.
 	 */
-	static final Set<EventType> SIGHT_EVENTS = Collections.unmodifiableSet(EnumSet.of(
-			EventType.percipientExistsDistance5000, EventType.percipientExistsDistance1000,
-			EventType.percipientMoveWalk, EventType.percipientMoveRun, EventType.percipientMoveSneak,
-			EventType.percipientMoveJump, EventType.percipientMoveSwim, EventType.percipientMoveFly));
+	static final Set<EventType> SIGHT_EVENTS = Collections
+			.unmodifiableSet(EnumSet.copyOf(EventReactionFamily.creatureInSight.getEventTypes()));
 
 	final int threat;
 	final int preyValue;

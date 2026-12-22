@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): expressions, functions, knowledge, positions and vectors.
 
-**24 test classes, 176 tests.**
+**24 test classes, 178 tests.**
 
 ## Overview
 
@@ -13,7 +13,7 @@ Part of the [test overview](TESTS.md): expressions, functions, knowledge, positi
 | Calculation | `FunctionByMatrixSimpleTest` | 9 | SIMPLE mode of the real `FunctionByMatrix` | – |
 | Calculation | `ConstantTest` | 1 | steepness of the sigmoid | – |
 | Calculation | `BranchingProbabilityTest` | 3 | a single comparison is decided by the sigmoid | – |
-| Calculation | `ValueListConditionTest` | 3 | a condition on a named list: `1 sight.threat >= 3000` from the list sight, without a point from the event parameters (E2.3) | – |
+| Calculation | `ValueListConditionTest` | 5 | a condition on a named list: `1 sight.threat >= 3000` from the list sight, without a point from the event parameters (E2.3); on sight soft like an attribute, on the event parameters hard | – |
 | Calculation | `PredationViewTest` | 4 | threat and preyValue of a being in sight (E2.3): the 8 sight events, nothing without hunter or prey, both sides from the same line, the list sight | – |
 | Calculation | `MXPlusNTest` | 1 | many MX+N expressions are all valid and share the func_id of the same function | – |
 | Calculation | `ChangeAttributeConditionTest` | 4 | condition term of an event influence rule: several comparisons are strict, one stays soft | – |
@@ -113,13 +113,15 @@ A single comparison of an attribute with a constant is decided with a probabilit
 
 `src/test/java/org/socialworld/calculation/expressions/ValueListConditionTest.java`
 
-Animal plan E2.3 (2026-12-22): `Branching.parseEventPropsCondition` reads `<list>.<name>` from the named value list of the arguments, without a point from `event_params` as before. Such a comparison is no attribute comparison, so it is decided hard, not by the sigmoid.
+Animal plan E2.3 (2026-12-22): `Branching.parseEventPropsCondition` reads `<list>.<name>` from the named value list of the arguments, without a point from `event_params` as before. A comparison on `sight` (threat, preyValue on the scale of the attributes) is decided softly by the sigmoid like one on an attribute (`Comparison.isSoftComparison`, user 2026-12-22); one on the event parameters stays hard.
 
 | Test | Checks |
 |---|---|
 | `withAPoint_theValueComesFromTheNamedList` | `1 sight.threat >= 3000` holds with threat 6000 in sight, not with 6000 only in the event parameters |
 | `withoutAPoint_theValueComesFromTheEventParameters_asBefore` | `1 threat >= 3000` reads the event parameters, not sight |
 | `twoListConditions_canBeJoined` | `… & 1 threat < 100`: both lists in one conjunction |
+| `aComparisonOnSight_isSoft_likeOneOnAnAttribute` | `threat >= 5000` on sight: THEN at 4500 0.269, at 5000 0.5, at 5500 0.731 (20,000 objects) |
+| `aComparisonOnTheEventParameters_staysHard` | the same on `event_params`: 0 at 4500, 1 at 5500 |
 
 - **Needs:** no database.
 

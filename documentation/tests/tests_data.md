@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): pools and tables, and the Data Creation Tool that fills them.
 
-**58 test classes, 365 tests.**
+**58 test classes, 370 tests.**
 
 ## Overview
 
@@ -60,7 +60,7 @@ Part of the [test overview](TESTS.md): pools and tables, and the Data Creation T
 | DCT | `EventInfluenceCatalogTest` | 6 | reading event_situations.csv and event_influences.csv | – |
 | DCT | `EventInfluenceGeneratorTest` | 11 | generated event influence rules: tiers (hunger and tiredness at the ideal), order, factor, one character per influence type, neutral rule, need of sleep and food per character | – |
 | DCT | `State2ActionGeneratorTest` | 12 | state-to-action rules per character: sleep and eat at the ideal, sleep for sleepHours, own rules from the most pronounced levels, fallback | – |
-| DCT | `EventReactionGeneratorTest` | 17 | reaction rules: 7 styles × 16 variants + 4 former types per family, 540 rules; moves go away from the event (`ActionDir`); test flight | – |
+| DCT | `EventReactionGeneratorTest` | 22 | reaction rules: 7 styles × 16 variants + 4 former types per event type, 1404 rules; moves go away from the event (`ActionDir`); test flight; a being in sight (E2.4): flee, chase, walk away, warning call, look | – |
 | DCT | `AttributeCharacterOverviewTest` | 11 | overview of arrays and matrices per character | partly: no database or empty table |
 | DCT | `AttributeMatrixCellTest` | 6 | text of a matrix cell | – |
 | DCT | `AttributeMatrixTargetsTest` | 8 | target values of a matrix | partly: no database or empty table |
@@ -149,7 +149,7 @@ A human or an animal gets the state-to-action type of the character of its attri
 
 `src/test/java/org/socialworld/datasource/pool/EventReactionFamilyTest.java`
 
-The reaction type does not follow the character: `CreateAnimal.initState` draws one type per event family (`EventReactionFamily`: scream, say, whisper heard, looked at, touched), uniformly from 0 to 115 (`erd_regeln_konzept.md` E4, since 2026-11-18). Without database.
+The reaction type does not follow the character: `CreateAnimal.initState` draws one type per event family (`EventReactionFamily`: scream, say, whisper heard, looked at, touched, since animal plan E2.4 2026-12-22 a being in sight with 8 event types), uniformly from 0 to 115 (`erd_regeln_konzept.md` E4, since 2026-11-18). Without database.
 
 | Test | Checks |
 |---|---|
@@ -928,11 +928,11 @@ The two sources of the generated event influence rules: `event_situations.csv` (
 
 `src/test/java/org/socialworld/tools/dct/EventReactionGeneratorTest.java`
 
-`EventReactionGenerator` writes the reaction rules (DCT button "ERD DB" → `swpool_erd`, `erd_regeln_konzept.md` section 4). Type t < 112: style t / 16 (observer, toucher, fearful, turning away, echo, indifferent, brawler), variant t mod 16 = c + 4 e + 8 k (condition, fallback, length). Types 112..115: look, else hand as before. Writes into `InMemoryEventReactionStore`.
+`EventReactionGenerator` writes the reaction rules (DCT button "ERD DB" → `swpool_erd`, `erd_regeln_konzept.md` section 4). Type t < 112: style t / 16 (observer, toucher, fearful, turning away, echo, indifferent, brawler), variant t mod 16 = c + 4 e + 8 k (condition, fallback, length). Types 112..115: look, else hand as before. Since animal plan E2.4 (2026-12-22) the family creatureInSight has rules of its own (`sightEntries`): first the hunter (`sight.threat`, thresholds `THREAT_CONDITIONS[c]`), then the prey (`sight.preyValue` with hunger or courage, `PREY_CONDITIONS[c]`), then with e = 1 a look at the one seen; former types only look. Writes into `InMemoryEventReactionStore`.
 
 | Test | Checks |
 |---|---|
-| `generate_writes540Rules_40PairsStayWithoutReaction` | 5 × 116 pairs, 540 rules with 800 entries, 40 without a reaction (indifferent without fallback); the old row is replaced |
+| `generate_writes1404Rules_104PairsStayWithoutReaction` | 13 event types × 116 pairs, 1404 rules with 5 × 160 + 8 × 204 entries, 104 without a reaction (indifferent without fallback); the old row is replaced |
 | `theTypeGivesStyleAndVariant` | 112 former types from, 116 types; 0 observer, 52 turning away, 111 brawler; 46 is c 2, e 1, k 1 |
 | `observer0_looksShortlyInAGoodMood_otherwiseNothing` | `mood >= 5000` → look at the causer, 5 s |
 | `observer5_looksInABadMood_touchesInAGoodOne` | `mood < 5000` look, else hand at the causer |
@@ -944,11 +944,17 @@ The two sources of the generated event influence rules: `event_situations.csv` (
 | `brawler_punchesShort_andTakesTheClubForOneBlowWhenLong` | 96 punch 2 s, 104 club (6 / 67) 1 s, not stretched |
 | `formerTypes_lookElseHand_withTheLoudnessOnlyForTheScream` | 112 with `say_loudness > 50` / `> 30`, hand now with the causer as target; 115 looked at without loudness |
 | `awayFromEvent_isTheTagActionDir_withTheTypeDirectionAsFallback` | `<ActionDir>-5;0;(0,0,0);(5.00,0.00,0)</ActionDir>` for type 0, the formula gives a valid `DirectionToReference` |
-| `onlyMoves_haveADirection_andItIsAlwaysAwayFromTheEvent` | in all rules of all families only move entries (fearful, turning away, also as fallback) have a direction, always `awayFromEvent` of their type |
+| `onlyMoves_haveADirection_andItIsAlwaysAwayFromTheEvent` | in all rules of all families but creatureInSight only move entries (fearful, turning away, also as fallback) have a direction, always `awayFromEvent` of their type |
 | `testFly_letsTheFearfulFlyAwayAndUp_everythingElseStays` | with the test switch (DCT "Test: fly") every sneak becomes fly with `flyAwayFromEvent`, same conditions and duration; all other entries stay as without the switch |
 | `flyAwayFromEvent_isSpatialWithAnUpwardOffset` | `<ActionDir>-5;1;(0,0,3);(5.00,0.00,0)</ActionDir>` for type 0, a valid `DirectionToReference` |
 | `direction_dependsOnTheType_withoutMinusZero` | the fallback direction: 0 `(5.00,0.00,0)`, 29 `(0.00,5.00,0)`, 87 `(0.00,-5.00,0)` |
-| `everyRule_namesItsPair_andBecomesOneChain` | all 540 read back as `EventReactionDescription`: event type and reaction type match, one function, no escaping, no `null`, no `'` |
+| `everyRule_namesItsPair_andBecomesOneChain` | all rules of the first event type of each family read back as `EventReactionDescription`: event type and reaction type match, one function, no escaping, no `null`, no `'` |
+
+| `creatureInSight_hasTheEightSightEvents_eachWithTheSameRules` | 8 event types (exists 5000/1000, six moves), each with its name and the same entries |
+| `toucherAndBrawler_fleeFromAHunter_andChaseAPrey` | 16: run away at `1 sight.threat >= 2000`, run towards at `1 sight.preyValue >= 3000 & hunger >= 3000`; 98: courage < 5000 and hunger >= 7000 |
+| `theOtherStyles_reactOnlyToAHunter_theIndifferentFreezes` | fearful run, turning away walk (away), echo sayScream, observer looks at hunter and prey (causer as target), indifferent 80 no rule |
+| `theFallback_looksAtTheOneSeen_theLongVariantStretches_theFormerTypesOnlyLook` | 36: flee, else look under `SEEN_CONDITION`; 84 look; flee 2 s, long 6 s; 112 look |
+| `inSight_movesFleeAway_andChaseTowards` | every move: chasing `towardsEvent`, every other `awayFromEvent`; `towardsEvent` starts with `5;` and is a valid `DirectionToReference` |
 
 - **Needs:** no database.
 - **Not checked:** the reactions in a run, ping-pong.

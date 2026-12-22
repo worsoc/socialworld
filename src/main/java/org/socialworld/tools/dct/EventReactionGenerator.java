@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -40,6 +41,10 @@ import org.socialworld.datasource.pool.GaussPoolReactionType;
  * Type 112..115: the former behaviour (look, else hand).
  *
  * The reaction type does not follow the character; it is drawn per family (EventReactionFamily).
+ *
+ * The family creatureInSight (animal plan E2.4, 2026-12-22) has rules of its own (sightEntries): what a style does
+ * when it sees a hunter (sight.threat) or a prey (sight.preyValue); c chooses the threshold, e adds a look at the one
+ * seen when nothing else is done, k stretches the duration.
  */
 public class EventReactionGenerator {
 
@@ -75,6 +80,21 @@ public class EventReactionGenerator {
 	static final String[] CONDITIONS = {"mood >= 5000", "mood < 5000", "courage >= 5000", "curiosity >= 5000"};
 	static final String[] OPPOSITE_CONDITIONS = {"mood < 5000", "mood >= 5000", "courage < 5000", "curiosity < 5000"};
 
+	/**
+	 * A being in sight (E2.4): the condition for a hunter per variant c. One comparison alone is soft (sigmoid,
+	 * k = 500); joined with & every part is hard, so c2 and c3 let courage or mood decide sharply.
+	 */
+	static final String[] THREAT_CONDITIONS = {"1 sight.threat >= 2000", "1 sight.threat >= 4000",
+			"1 sight.threat >= 3000 & courage < 5000", "1 sight.threat >= 3000 & mood < 5000"};
+	/** A being in sight (E2.4): the condition for a prey per variant c, with hunger (c0..c2) or courage (c3). */
+	static final String[] PREY_CONDITIONS = {"1 sight.preyValue >= 3000 & hunger >= 3000",
+			"1 sight.preyValue >= 3000 & hunger >= 5000", "1 sight.preyValue >= 3000 & hunger >= 7000",
+			"1 sight.preyValue >= 3000 & courage >= 5000"};
+	/** A being in sight (E2.4): the observer looks at a prey without hunger, soft. */
+	static final String PREY_LOOK_CONDITION = "1 sight.preyValue >= 3000";
+	/** A being in sight (E2.4): always true for what gets through the filter (hunter or prey, 100 and more). */
+	static final String SEEN_CONDITION = "1 sight.threat >= 100 | 1 sight.preyValue >= 100";
+
 	/** What was written. */
 	public static final class Result {
 		private final int countRules;
@@ -106,10 +126,11 @@ public class EventReactionGenerator {
 		}
 	}
 
-	/** @return the number of rules that generate() writes */
+	/** @return the number of rules that generate() writes: per event type of a family all types but 8 indifferent ones */
 	public static int countRules() {
-		int empty = EventReactionFamily.values().length * (COUNT_VARIANTS / 2);
-		return EventReactionFamily.values().length * COUNT_REACTION_TYPES - empty;
+		int eventTypes = 0;
+		for (EventReactionFamily family : EventReactionFamily.values()) eventTypes += family.getEventTypes().size();
+		return eventTypes * (COUNT_REACTION_TYPES - COUNT_VARIANTS / 2);
 	}
 
 	static Style styleOf(int reactionType) {
@@ -190,6 +211,8 @@ public class EventReactionGenerator {
 	}
 
 	static List<EventReactionDescriptionEntry> entries(EventReactionFamily family, int reactionType, boolean testFly) {
+		if (family == EventReactionFamily.creatureInSight) return sightEntries(reactionType);
+
 		List<EventReactionDescriptionEntry> entries = new ArrayList<EventReactionDescriptionEntry>();
 
 		if (reactionType >= FIRST_FORMER_TYPE) {
@@ -255,6 +278,74 @@ public class EventReactionGenerator {
 		}
 	}
 
+	/**
+	 * A being in sight (animal plan E2.4, 2026-12-22), one chain: first the hunter, then the prey, then (e = 1) a look
+	 * at the one seen. The former types only look.
+	 * <table>
+	 * <tr><th>style</th><th>hunter (threat)</th><th>prey (preyValue)</th></tr>
+	 * <tr><td>observer</td><td>look</td><td>look</td></tr>
+	 * <tr><td>toucher, brawler</td><td>flee (run away)</td><td>chase (run towards)</td></tr>
+	 * <tr><td>fearful</td><td>flee</td><td>–</td></tr>
+	 * <tr><td>turningAway</td><td>walk away</td><td>–</td></tr>
+	 * <tr><td>echo</td><td>warning call (scream)</td><td>–</td></tr>
+	 * <tr><td>indifferent</td><td>freeze (nothing)</td><td>–</td></tr>
+	 * </table>
+	 */
+	static List<EventReactionDescriptionEntry> sightEntries(int reactionType) {
+		List<EventReactionDescriptionEntry> entries = new ArrayList<EventReactionDescriptionEntry>();
+		if (reactionType >= FIRST_FORMER_TYPE) {
+			entries.add(look(SEEN_CONDITION, false));
+			return entries;
+		}
+		Style style = styleOf(reactionType);
+		int c = conditionOf(reactionType);
+		boolean longer = isLong(reactionType);
+
+		switch (style) {
+		case observer:
+			entries.add(look(THREAT_CONDITIONS[c], longer));
+			entries.add(look(PREY_LOOK_CONDITION, longer));
+			break;
+		case toucher:
+		case brawler:
+			entries.add(flee(THREAT_CONDITIONS[c], reactionType, longer));
+			entries.add(chase(PREY_CONDITIONS[c], reactionType, longer));
+			break;
+		case fearful:
+			entries.add(flee(THREAT_CONDITIONS[c], reactionType, longer));
+			break;
+		case turningAway:
+			entries.add(entry(THREAT_CONDITIONS[c], ActionType.move, ActionMode.walk, 70, "<MX+N>8;0.015;23</MX+N>", 5000,
+					longer, null, awayFromEvent(reactionType)));
+			break;
+		case echo:
+			entries.add(entry(THREAT_CONDITIONS[c], ActionType.say, ActionMode.sayScream, 75, "<MX+N>8;0.03;0</MX+N>", 1000,
+					longer, null, null));
+			break;
+		default:
+			// indifferent: freezes, no action of its own
+			break;
+		}
+		if (hasFallback(reactionType)) entries.add(look(SEEN_CONDITION, longer));
+		return entries;
+	}
+
+	private static EventReactionDescriptionEntry look(String condition, boolean longer) {
+		return entry(condition, ActionType.examine, ActionMode.look, 60, "<MX+N>8;0.015;0</MX+N>", 5000, longer, CAUSER, null);
+	}
+
+	/** Flee from a hunter: run away from the event (the place of the one seen). */
+	private static EventReactionDescriptionEntry flee(String condition, int reactionType, boolean longer) {
+		return entry(condition, ActionType.move, ActionMode.run, 80, "<MX+N>8;0.015;23</MX+N>", 2000, longer, null,
+				awayFromEvent(reactionType));
+	}
+
+	/** Chase a prey: run towards the event (the place of the one seen). */
+	private static EventReactionDescriptionEntry chase(String condition, int reactionType, boolean longer) {
+		return entry(condition, ActionType.move, ActionMode.run, 65, "<MX+N>8;0.015;23</MX+N>", 2000, longer, null,
+				towardsEvent(reactionType));
+	}
+
 	/** The echo answers in the manner of the family: scream to a scream, whisper to a whisper. */
 	static ActionMode echoMode(EventReactionFamily family) {
 		switch (family) {
@@ -283,6 +374,11 @@ public class EventReactionGenerator {
 	 */
 	static String awayFromEvent(int reactionType) {
 		return String.format(Locale.ROOT, "<ActionDir>%.0f;0;(0,0,0);%s</ActionDir>", -DIRECTION_LENGTH, direction(reactionType));
+	}
+
+	/** Towards the event, horizontally, length 5 (E2.4, chasing), with the fixed direction of the type as fallback. */
+	static String towardsEvent(int reactionType) {
+		return String.format(Locale.ROOT, "<ActionDir>%.0f;0;(0,0,0);%s</ActionDir>", DIRECTION_LENGTH, direction(reactionType));
 	}
 
 	/**

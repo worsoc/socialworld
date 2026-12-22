@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -34,7 +35,12 @@ public enum EventReactionFamily {
 	sayHeard(EventType.candidatesSayNormal),
 	whisperHeard(EventType.candidatesSayWhisper),
 	lookedAt(EventType.targetExamineByLook),
-	touched(EventType.targetTouchByHand);
+	touched(EventType.targetTouchByHand),
+	// a being in sight (animal plan E2.4, 2026-12-22): seen from far or near, or seen moving; only a hunter or a prey
+	// of the reactor gets through (ActionCreator, PredationView)
+	creatureInSight(EventType.percipientExistsDistance5000, EventType.percipientExistsDistance1000,
+			EventType.percipientMoveWalk, EventType.percipientMoveRun, EventType.percipientMoveSneak,
+			EventType.percipientMoveJump, EventType.percipientMoveSwim, EventType.percipientMoveFly);
 
 	private final List<EventType> eventTypes;
 
