@@ -231,7 +231,7 @@ public class ActionHandler  {
 			// then assign it to the last executed action member
 			// and remove it from the list
 			if (this.actualAction.isDone() || interrupt) {
-				SocialWorld.stopAction(object.getObjectID());
+				SocialWorld.stopAction(object.getObjectID(), this.actualAction.isAborted());
 				if (GlobalSwitches.OUTPUT_DEBUG_ACTION_ABORT && this.actualAction.isAborted()) {
 					System.out.println("ABORT " + object.getObjectID() + " " + this.actualAction.getMode() + " second " + actualSecond);
 				}

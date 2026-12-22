@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -33,7 +34,11 @@ public interface ISimVisualization {
 
 	void startAction(int objID, AbstractAction action);
 
-	void stopAction(int objID);
+	/**
+	 * The action of the object has ended: done, interrupted or aborted.
+	 * @param aborted true if the action could not be carried out (technical reason, abort concept)
+	 */
+	void stopAction(int objID, boolean aborted);
 
 	void setAttributes(int objID, AttributeArray attributes, boolean withChange);
 

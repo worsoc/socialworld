@@ -116,7 +116,7 @@ public class SimDashboard implements ISimVisualization, IObjectReceiver {
 	}
 
 	@Override
-	public void stopAction(int objID) {
+	public void stopAction(int objID, boolean aborted) {
 		if (!VisualModel.isShown(objID) || lastActions[objID - 1] == null) return;
 
 		model.stopAction(objID, lastActions[objID - 1].isDone(), ActualTime.inMilliseconds());

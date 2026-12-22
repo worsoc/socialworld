@@ -103,8 +103,8 @@ public class SocialWorld  {
 		visualizeSimulation.startAction(objID, action);
 	}
 
-	public static void stopAction(int objID) {
-		visualizeSimulation.stopAction(objID);
+	public static void stopAction(int objID, boolean aborted) {
+		visualizeSimulation.stopAction(objID, aborted);
 	}
 	
 	public static void showAttributeChanges(int objID, AttributeArray attributes) {
