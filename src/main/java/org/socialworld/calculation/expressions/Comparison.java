@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2019  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -24,13 +25,17 @@ package org.socialworld.calculation.expressions;
 import org.socialworld.calculation.Expression;
 import org.socialworld.calculation.Expression_ConditionOperator;
 import org.socialworld.calculation.Expression_Function;
+import org.socialworld.calculation.Value;
 
 public class Comparison extends Expression {
+
+	private final Expression leftValue;
 
 	public Comparison(Expression_ConditionOperator operator, Expression leftValue, Expression rightValue) {
 		
 		super();
 		
+		this.leftValue = leftValue;
 		setOperation(Expression_Function.comparison);
 		setOperator(operator);
 		setExpression1(leftValue);
@@ -46,6 +51,20 @@ public class Comparison extends Expression {
 		result = getOperation().name() + "(" + getOperatorToString() + ", " + getExpressionToString(1) + ", " + getExpressionToString(2) + ")" ;
 
 		return result;
+	}
+
+	/**
+	 * Whether the comparison is decided softly by the sigmoid: one of an attribute with a constant, and since animal
+	 * plan E2.3 (2026-12-22) one of a value of the list sight (threat, preyValue, on the scale of the attributes) with
+	 * a constant. The values of the event parameters stay hard.
+	 */
+	public static boolean isSoftComparison(Expression expr) {
+		if (isAttributeComparison(expr)) return true;
+		if (!(expr instanceof Comparison)) return false;
+		Comparison cmp = (Comparison) expr;
+		return cmp.leftValue instanceof GetValueFromValueList
+				&& ((GetValueFromValueList) cmp.leftValue).readsList(Value.VALUE_BY_NAME_SIGHT)
+				&& cmp.getExpression2Operation() == Expression_Function.value;
 	}
 
 	public static boolean isAttributeComparison(Expression expr) {

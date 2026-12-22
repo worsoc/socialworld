@@ -109,6 +109,9 @@ public class Value {
 
 	
 	public static final String VALUE_BY_NAME_EVENT = "event";
+	// what a reactor sees in the causer as hunter or prey (animal plan E2.3, 2026-12-22): the list sight with threat
+	// and preyValue; a condition on it is soft like one on an attribute
+	public static final String VALUE_BY_NAME_SIGHT = "sight";
 	public static final String VALUE_BY_NAME_EVENT_PARAMS = PRAEFIX_EVENT + "params";
 	public static final String VALUE_BY_NAME_EVENT_POSITION = PRAEFIX_EVENT + "position";
 	public static final String VALUE_BY_NAME_EVENT_CAUSER = PRAEFIX_EVENT + "causer";

@@ -20,15 +20,20 @@ package org.socialworld.calculation.expressions;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import static org.assertj.core.api.Assertions.within;
+
 import org.junit.jupiter.api.Test;
 import org.socialworld.calculation.Expression;
+import org.socialworld.calculation.Expression_ConditionOperator;
+import org.socialworld.core.TickRandomCache;
 import org.socialworld.calculation.Type;
 import org.socialworld.calculation.Value;
 import org.socialworld.collections.ValueArrayList;
 
 /**
  * A condition on a value of a named list (animal plan E2.3, 2026-12-22): "1 sight.threat >= 3000" reads threat from
- * the list sight, "1 name >= 3000" without a point from the event's parameters as before.
+ * the list sight, "1 name >= 3000" without a point from the event's parameters as before. A comparison on sight is
+ * soft like one on an attribute (sigmoid, k = 500); one on the event's parameters stays hard.
  */
 public class ValueListConditionTest {
 
@@ -65,5 +70,45 @@ public class ValueListConditionTest {
 	void twoListConditions_canBeJoined() {
 		assertThat(holds("1 sight.threat >= 3000 & 1 threat < 100", arguments(6000, 0))).isTrue();
 		assertThat(holds("1 sight.threat >= 3000 & 1 threat < 100", arguments(6000, 500))).isFalse();
+	}
+
+	private static final int OBJECTS = 20000;
+
+	/** @return the share of objects that take the THEN branch of "value >= 5000" */
+	private static double shareOfThen(String listName, int value) {
+		Expression comparison = new Comparison(Expression_ConditionOperator.greaterEqual,
+				new GetValueFromValueList(listName, "threat"), new Constant(new Value(Type.integer, 5000)));
+		Expression branching = Branching.createBranchingSmart(comparison, new Constant(new Value(Type.integer, 1)),
+				new Constant(new Value(Type.integer, 0)));
+		ValueArrayList list = new ValueArrayList();
+		list.add(new Value(Type.integer, "threat", value));
+		TickRandomCache.getInstance().setTick(5);
+		int countThen = 0;
+		for (int objectID = 1; objectID <= OBJECTS; objectID++) {
+			ValueArrayList arguments = new ValueArrayList();
+			arguments.add(new Value(Type.integer, Value.VALUE_BY_NAME_OBJECTID, objectID));
+			arguments.add(new Value(Type.valueList, listName, list));
+			if ((int) branching.evaluate(arguments).getObject(Type.integer) == 1) countThen++;
+		}
+		return (double) countThen / OBJECTS;
+	}
+
+	@Test
+	void aComparisonOnSight_isSoft_likeOneOnAnAttribute() {
+		assertThat(Comparison.isSoftComparison(new Comparison(Expression_ConditionOperator.greaterEqual,
+				new GetValueFromValueList(Value.VALUE_BY_NAME_SIGHT, "threat"), new Constant(new Value(Type.integer, 1)))))
+				.isTrue();
+		assertThat(shareOfThen(Value.VALUE_BY_NAME_SIGHT, 4500)).isCloseTo(0.269, within(0.02));
+		assertThat(shareOfThen(Value.VALUE_BY_NAME_SIGHT, 5000)).isCloseTo(0.5, within(0.02));
+		assertThat(shareOfThen(Value.VALUE_BY_NAME_SIGHT, 5500)).isCloseTo(0.731, within(0.02));
+	}
+
+	@Test
+	void aComparisonOnTheEventParameters_staysHard() {
+		assertThat(Comparison.isSoftComparison(new Comparison(Expression_ConditionOperator.greaterEqual,
+				new GetValueFromValueList(Value.VALUE_BY_NAME_EVENT_PARAMS, "threat"), new Constant(new Value(Type.integer, 1)))))
+				.isFalse();
+		assertThat(shareOfThen(Value.VALUE_BY_NAME_EVENT_PARAMS, 4500)).isZero();
+		assertThat(shareOfThen(Value.VALUE_BY_NAME_EVENT_PARAMS, 5500)).isEqualTo(1.0);
 	}
 }

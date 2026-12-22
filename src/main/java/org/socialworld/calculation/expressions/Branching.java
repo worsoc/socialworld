@@ -55,7 +55,7 @@ public class Branching extends Expression {
 	        Expression thenExpr,
 	        Expression elseExpr) {
 
-	    if (Comparison.isAttributeComparison(condition)) {
+	    if (Comparison.isSoftComparison(condition)) {
 	        return buildProbability(condition, thenExpr, elseExpr);
 	    }
 

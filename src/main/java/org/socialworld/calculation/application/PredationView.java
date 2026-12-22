@@ -45,7 +45,7 @@ import org.socialworld.objects.concrete.animals.IPrey;
 final class PredationView {
 
 	/** the name of the value list in the arguments of a reaction; a condition reads it as {@code sight.threat} */
-	static final String SIGHT = "sight";
+	static final String SIGHT = Value.VALUE_BY_NAME_SIGHT;
 	static final String THREAT = "threat";
 	static final String PREY_VALUE = "preyValue";
 
