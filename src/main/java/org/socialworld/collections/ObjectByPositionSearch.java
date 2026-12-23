@@ -470,7 +470,7 @@ public class ObjectByPositionSearch {
 				result = getStrings(offset25, sectorLetters);
 				break;
 			case "J":
-				String letters_J[] = {"N", "O", "I", "J", "B", "C"};
+				String letters_J[] = {"N", "O", "I", "J", "D", "E"};
 				sectorLetters = Arrays.asList(letters_J);
 				result = getStrings(offset25, sectorLetters);
 				break;
