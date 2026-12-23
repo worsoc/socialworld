@@ -183,6 +183,14 @@ public class ObjectMaster {
 		throw new IllegalStateException(message);
 	}
 
+	/**
+	 * @return whether the band of the type has an ID left for a new object (animal plan E3.3a, 2026-12-23): IDs are
+	 *         counted up and not given again, so creating in the run stops at the end of the band
+	 */
+	boolean hasFreeID(SimulationObject_Type type) {
+		return typeMaxIDs[type.getIndex()] + 1 <= rangeEnd(type);
+	}
+
 	public static ObjectMaster getInstance() {
 		if (instance == null) {
 			instance = new ObjectMaster();

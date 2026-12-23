@@ -29,25 +29,14 @@ import org.socialworld.actions.handle.InventoryPlace;
 import org.socialworld.actions.handle.StartEquipment;
 import org.socialworld.attributes.ActualTime;
 import org.socialworld.attributes.Position;
-import org.socialworld.attributes.PropertyName;
-import org.socialworld.attributes.properties.ColourSet;
 import org.socialworld.attributes.properties.Material;
-import org.socialworld.attributes.properties.MaterialSet;
 import org.socialworld.calculation.application.InventoryCalculator;
 import org.socialworld.collections.ObjectByPositionSearch;
-import org.socialworld.datasource.createObjects.BodyBuildCatalog;
 import org.socialworld.datasource.createObjects.ColourAssignment;
 import org.socialworld.datasource.createObjects.CompositionAssignment;
-import org.socialworld.datasource.createObjects.MassAssignment;
 import org.socialworld.datasource.createObjects.MassCatalog;
-import org.socialworld.datasource.createObjects.PaletteCatalog;
 import org.socialworld.datasource.createObjects.StartEquipmentCatalog;
 import org.socialworld.datasource.createObjects.SurfaceAssignment;
-import org.socialworld.datasource.tablesSimulation.propertySets.TableColourSet;
-import org.socialworld.datasource.tablesSimulation.propertySets.TableKindColourSet;
-import org.socialworld.datasource.tablesSimulation.propertySets.TableKindMaterialSet;
-import org.socialworld.datasource.tablesSimulation.propertySets.TableKindSurfaceSet;
-import org.socialworld.datasource.tablesSimulation.propertySets.TableMaterialSet;
 import org.socialworld.datasource.tablesSimulation.states.CacheTableStateAppearance;
 import org.socialworld.datasource.tablesSimulation.states.CacheTableStateComposition;
 import org.socialworld.datasource.tablesSimulation.states.TableStateAppearance;
@@ -62,8 +51,6 @@ import org.socialworld.objects.access.HiddenAnimal;
 import org.socialworld.objects.access.HiddenHumanoid;
 import org.socialworld.objects.access.HiddenItem;
 import org.socialworld.objects.access.HiddenSimulationObject;
-import org.socialworld.objects.concrete.StateAppearance;
-import org.socialworld.objects.concrete.StateComposition;
 import org.socialworld.objects.enums.EnumSide;
 import org.socialworld.objects.properties.IContainer;
 import org.socialworld.datasource.createObjects.AppearanceCatalog;
@@ -110,25 +97,8 @@ final class StartCreation {
 	private final ObjectMaster objectMaster;
 	private final ObjectByPositionSearch searchByPosition;
 
-	// body build concept B3 (2026-11-25): swstate_composition was empty at the start, so every new instance gets
-	// its set derived from swkind_materialset, and the rows (objectID, setID) are saved after the creation
-	private final List<int[]> compositionRows = new ArrayList<int[]>();
-	private int compositionsWithoutSet = 0;
-	private int compositionsWithoutMaterial = 0;	// a piece asked for a material that no variant has (step 2)
-	private int lastDerivedSetID = CompositionAssignment.NO_SET;	// for the right piece of a pair
-
-	// appearance build plan B2.7 (2026-12-09) and B3.6 (2026-12-14): the surface set and the colour sets of every new
-	// instance; the start emptied swstate_appearance (F3), the rows are written after the creation (saveAppearances)
-	private final List<TableStateAppearance.Row> appearanceRows = new ArrayList<TableStateAppearance.Row>();
-	private final int[] surfacesBySource = new int[SurfaceAssignment.Source.values().length];
-	private int lastSurfaceSetID = CompositionAssignment.NO_SET;	// for the right piece of a pair
-	private final int[] coloursBySource = new int[ColourAssignment.Source.values().length];	// counted per surface
-	private ColourAssignment.Choice lastColours = null;	// for the right piece of a pair
-
-	// mass concept step 4 (2026-11-28): mass and volume of every new instance, after its composition
-	private int massesSet = 0;
-	private int massesWithoutEntry = 0;
-	private int volumesZero = 0;
+	// the composition, surface, colours and mass of every new instance (animal plan E3.3a: ObjectDerivation)
+	private final ObjectDerivation derivation = new ObjectDerivation();
 
 	// save concept step 5 (2026-11-30): every object created, to save the start world
 	private final List<SimulationObject> createdObjects = new ArrayList<SimulationObject>();
@@ -273,8 +243,8 @@ final class StartCreation {
 		saveCompositions();
 		saveAppearances();
 		for (String problem : MassCatalog.getInstance().getProblems()) System.err.println("MassCatalog: " + problem);
-		System.out.println("Mass: " + massesSet + " instances with mass from mass.csv (" + volumesZero
-				+ " of them with volume 0, no composition), " + massesWithoutEntry + " without an entry");
+		System.out.println("Mass: " + derivation.massesSet() + " instances with mass from mass.csv (" + derivation.volumesZero()
+				+ " of them with volume 0, no composition), " + derivation.massesWithoutEntry() + " without an entry");
 	}
 
 	/**
@@ -301,7 +271,7 @@ final class StartCreation {
 				int partner = (piece.side == StartEquipmentCatalog.Side.right) ? leftSetID : CompositionAssignment.NO_SET;
 				Item item = createCarried(piece.className, piece.side, at, piece.material, partner);
 				if (item != null) owned.add(item);
-				leftSetID = (piece.side == StartEquipmentCatalog.Side.left) ? lastDerivedSetID : CompositionAssignment.NO_SET;
+				leftSetID = (piece.side == StartEquipmentCatalog.Side.left) ? derivation.lastDerivedSetID() : CompositionAssignment.NO_SET;
 				if (item != null && rail.startPutToInventory(tokenCore, hiddenHuman, place, item)) counts[0]++;
 			}
 			// containers and what they hold so far (inventory concept V5)
@@ -424,9 +394,7 @@ final class StartCreation {
 				incompleteObject = this.objectMaster.getIncompleteObject(incompleteObjectIndex, objectID);
 				createdObject = incompleteObject.getObject();
 				if (createdObject.isSimulationObject()) {
-					MaterialSet set = deriveComposition(incompleteObject, simulationObjectType, fullClassName, material, partnerSetID);
-					deriveSurface(incompleteObject, simulationObjectType, fullClassName, lastDerivedSetID, partnerSetID);
-					deriveMass(incompleteObject, simulationObjectType, fullClassName, set);
+					derivation.derive(incompleteObject, simulationObjectType, fullClassName, material, partnerSetID);
 					this.searchByPosition.addObject(createdObject);
 					this.createdObjects.add(createdObject);
 				}
@@ -434,130 +402,6 @@ final class StartCreation {
 		}
 
 		return incompleteObject;
-	}
-
-	/**
-	 * The composition of a new instance (body build concept B3, 2026-11-25): the set of its template in
-	 * swkind_materialset, variant objectID % number of variants; a human takes the template of the body build of
-	 * its character. The set goes into the state at once, the row is saved after the creation (saveCompositions).
-	 * A piece of the start equipment may ask for a material (equipment.csv Apron[leather], item class or composition
-	 * step 2): then only the variants with that main material count. The right piece of a pair takes the set of
-	 * the left one.
-	 *
-	 * @return the set given to the instance, null if it got none
-	 */
-	private MaterialSet deriveComposition(IncompleteSimulationObject incompleteObject, SimulationObject_Type type,
-			String fullClassName, Material material, int partnerSetID) {
-		int objectID = incompleteObject.getObject().getObjectID();
-		boolean isHuman = (type == SimulationObject_Type.humanoid);
-		String template = CompositionAssignment.templateName(CompositionAssignment.simpleName(fullClassName), isHuman,
-				isHuman ? BodyBuildCatalog.getInstance().get(incompleteObject.getCharacterNumber()) : null);
-		int[] variants = TableKindMaterialSet.getInstance().getMaterialSetIDs(template);
-		int setID = CompositionAssignment.setID(variants, objectID, material, StartCreation::mainMaterialOf, partnerSetID);
-		lastDerivedSetID = setID;
-		if (setID == CompositionAssignment.NO_SET) {
-			if (variants.length > 0) compositionsWithoutMaterial++;
-			else compositionsWithoutSet++;
-			return null;
-		}
-		MaterialSet set = TableMaterialSet.getInstance().getMaterialSet(setID);
-		incompleteObject.getHiddenObject().setSomething(StateComposition.class.getName(),
-				StateComposition.METHODNAME_SET_MATERIAL_SET, set);
-		compositionRows.add(new int[] {objectID, setID});
-		return set;
-	}
-
-	/**
-	 * The surface of a new instance (appearance and features concept A7a, A7c, build plan B2.7, 2026-12-09), chosen by
-	 * SurfaceAssignment from swkind_surfaceset: Human for a human, else class/main material of its composition, then
-	 * the class; without a line the set of its composition; without a composition none. The set goes into
-	 * StateAppearance at once (which derives the features); with its colours (deriveColours) it makes the row of
-	 * swstate_appearance, saved after the creation (saveAppearances).
-	 * The right piece of a pair takes the surface of the left one: a partner set is only given to the right piece,
-	 * and only right after its left piece was made (equip), so the last surface is the one of the left piece.
-	 */
-	private void deriveSurface(IncompleteSimulationObject incompleteObject, SimulationObject_Type type,
-			String fullClassName, int compositionSetID, int partnerCompositionSetID) {
-		int objectID = incompleteObject.getObject().getObjectID();
-		boolean isHuman = (type == SimulationObject_Type.humanoid);
-		Material mainMaterial = (compositionSetID == CompositionAssignment.NO_SET) ? Material.nothing : mainMaterialOf(compositionSetID);
-		int partner = (partnerCompositionSetID == CompositionAssignment.NO_SET) ? CompositionAssignment.NO_SET : lastSurfaceSetID;
-		SurfaceAssignment.Choice choice = SurfaceAssignment.choose(CompositionAssignment.simpleName(fullClassName), isHuman,
-				mainMaterial, TableKindSurfaceSet.getInstance()::getSurfaceSetIDs, objectID, compositionSetID, partner);
-		lastSurfaceSetID = choice.setID;
-		surfacesBySource[choice.source.ordinal()]++;
-		if (choice.source != SurfaceAssignment.Source.none) {
-			MaterialSet surface = TableMaterialSet.getInstance().getMaterialSet(choice.setID);
-			incompleteObject.getHiddenObject().setSomething(StateAppearance.class.getName(),
-					StateAppearance.METHODNAME_SET_SURFACE_SET, surface);
-		}
-		boolean rightPiece = (partnerCompositionSetID != CompositionAssignment.NO_SET);
-		ColourAssignment.Choice colours = deriveColours(incompleteObject, isHuman, fullClassName, choice.setID,
-				rightPiece ? lastColours : null);
-		lastColours = colours;
-		int[] colourSetIDs = new int[colours.size()];
-		ColourSet[] colourSets = new ColourSet[colours.size()];
-		for (int i = 0; i < colours.size(); i++) {
-			colourSetIDs[i] = colours.setID(i);
-			colourSets[i] = (colourSetIDs[i] == ColourAssignment.NO_SET) ? ColourSet.getObjectNothing()
-					: TableColourSet.getInstance().getColourSet(colourSetIDs[i]);
-		}
-		// B3.7 (2026-12-14): the colours go into StateAppearance at once (which derives the brightness), as the surface
-		incompleteObject.getHiddenObject().setSomething(StateAppearance.class.getName(),
-				StateAppearance.METHODNAME_SET_COLOUR_SETS, colourSets);
-		int surfaceSetID = (choice.source == SurfaceAssignment.Source.none) ? TableStateAppearance.NO_SURFACE_SET : choice.setID;
-		appearanceRows.add(new TableStateAppearance.Row(objectID, surfaceSetID, colourSetIDs));
-	}
-
-	/**
-	 * The colours of a new instance (appearance and features concept A5a, A5b; build plan B3.5, B3.6, 2026-12-14),
-	 * chosen per colour surface by ColourAssignment from swkind_colourset: the palette of its class, else the natural
-	 * colour set of its surface set (same ID). The right piece of a pair takes the colours of the left one.
-	 */
-	private ColourAssignment.Choice deriveColours(IncompleteSimulationObject incompleteObject, boolean isHuman,
-			String fullClassName, int surfaceSetID, ColourAssignment.Choice partner) {
-		SimulationObject object = incompleteObject.getObject();
-		List<String> surfaces = new ArrayList<String>();
-		for (PropertyName name : object.getUsedStateAppearanceColourPropertyNames()) {
-			if (surfaces.size() < StateAppearance.COUNT_COLOUR_SETS) surfaces.add(PaletteCatalog.surfaceName(name));
-		}
-		Material mainSurfaceMaterial = (surfaceSetID == CompositionAssignment.NO_SET) ? Material.nothing : mainMaterialOf(surfaceSetID);
-		ColourAssignment.Choice choice = ColourAssignment.choose(CompositionAssignment.simpleName(fullClassName), isHuman,
-				mainSurfaceMaterial, surfaces, TableKindColourSet.getInstance()::getColourSetIDs, object.getObjectID(),
-				surfaceSetID, partner);
-		for (int i = 0; i < choice.size(); i++) coloursBySource[choice.source(i).ordinal()]++;
-		return choice;
-	}
-
-	/**
-	 * The mass and the volume of a new instance (mass concept 3.2, 3.3, step 4, 2026-11-28): the typical mass of its
-	 * class in mass.csv, spread by its objectID; a human by the body build of its character, the same key as for the
-	 * composition. The volume comes from the mass and the densities of the set just given, 0 without a set. Both go
-	 * into the state through the hidden object (grant mass); since 2026-11-30 they are saved with the world (D6).
-	 */
-	private void deriveMass(IncompleteSimulationObject incompleteObject, SimulationObject_Type type,
-			String fullClassName, MaterialSet set) {
-		int objectID = incompleteObject.getObject().getObjectID();
-		boolean isHuman = (type == SimulationObject_Type.humanoid);
-		String key = CompositionAssignment.templateName(CompositionAssignment.simpleName(fullClassName), isHuman,
-				isHuman ? BodyBuildCatalog.getInstance().get(incompleteObject.getCharacterNumber()) : null);
-		MassCatalog.Entry entry = MassCatalog.getInstance().get(key);
-		if (entry == null) {
-			massesWithoutEntry++;
-			return;
-		}
-		int grams = MassAssignment.grams(entry, key, objectID);
-		float volume = MassAssignment.volume(grams, MassAssignment.shares(set, tokenCore));
-		incompleteObject.getHiddenObject().setMass(grams, volume);
-		massesSet++;
-		if (volume == 0f) volumesZero++;
-	}
-
-	/** @return the main material (largest share) of a material set, Material.nothing if it has none */
-	private static Material mainMaterialOf(int setID) {
-		MaterialSet set = TableMaterialSet.getInstance().getMaterialSet(setID);
-		Object main = set.getMain();
-		return (main instanceof Material) ? (Material) main : Material.nothing;
 	}
 
 	/**
@@ -580,18 +424,18 @@ final class StartCreation {
 	private void saveAppearances() {
 		long start = System.currentTimeMillis();
 		TableStateAppearance table = TableStateAppearance.getInstance();
-		int written = table.write(appearanceRows);
+		int written = table.write(derivation.appearanceRows());
 		int[] counted = table.countRows();
 		long seconds = (System.currentTimeMillis() - start) / 1000;
-		System.out.println("Surface: " + surfacesBySource[SurfaceAssignment.Source.catalog.ordinal()] + " from surface.csv (swkind_surfaceset), "
-				+ surfacesBySource[SurfaceAssignment.Source.composition.ordinal()] + " from the composition, "
-				+ surfacesBySource[SurfaceAssignment.Source.none.ordinal()] + " without; " + counted[1] + " of " + appearanceRows.size()
+		System.out.println("Surface: " + derivation.surfacesBy(SurfaceAssignment.Source.catalog) + " from surface.csv (swkind_surfaceset), "
+				+ derivation.surfacesBy(SurfaceAssignment.Source.composition) + " from the composition, "
+				+ derivation.surfacesBy(SurfaceAssignment.Source.none) + " without; " + counted[1] + " of " + derivation.appearanceRows().size()
 				+ " saved in swstate_appearance (" + seconds + " s)");
-		System.out.println("Colour: " + coloursBySource[ColourAssignment.Source.palette.ordinal()] + " surfaces from palette.csv (swkind_colourset), "
-				+ coloursBySource[ColourAssignment.Source.natural.ordinal()] + " natural (colour set of the surface set), "
-				+ coloursBySource[ColourAssignment.Source.none.ordinal()] + " without; " + counted[0] + " of " + appearanceRows.size()
+		System.out.println("Colour: " + derivation.coloursBy(ColourAssignment.Source.palette) + " surfaces from palette.csv (swkind_colourset), "
+				+ derivation.coloursBy(ColourAssignment.Source.natural) + " natural (colour set of the surface set), "
+				+ derivation.coloursBy(ColourAssignment.Source.none) + " without; " + counted[0] + " of " + derivation.appearanceRows().size()
 				+ " rows in swstate_appearance");
-		if (written < 0 || counted[0] < appearanceRows.size()) {
+		if (written < 0 || counted[0] < derivation.appearanceRows().size()) {
 			System.out.println("Surface, colour: WARNING, rows are missing in swstate_appearance (" + written + " written)");
 		}
 	}
@@ -647,14 +491,14 @@ final class StartCreation {
 	private void saveCompositions() {
 		long start = System.currentTimeMillis();
 		TableStateComposition table = new TableStateComposition();
-		for (int[] row : compositionRows) table.insert(row[0], row[1]);
+		for (int[] row : derivation.compositionRows()) table.insert(row[0], row[1]);
 		table.select(1, "", "");
 		int saved = table.rowCount();
-		System.out.println("Composition: derived from swkind_materialset and saved, " + saved + " of " + compositionRows.size()
-				+ " rows in swstate_composition, " + compositionsWithoutSet + " objects without template, "
-				+ compositionsWithoutMaterial + " without a variant of the material asked for ("
+		System.out.println("Composition: derived from swkind_materialset and saved, " + saved + " of " + derivation.compositionRows().size()
+				+ " rows in swstate_composition, " + derivation.compositionsWithoutSet() + " objects without template, "
+				+ derivation.compositionsWithoutMaterial() + " without a variant of the material asked for ("
 				+ (System.currentTimeMillis() - start) / 1000 + " s)");
-		if (saved < compositionRows.size()) {
+		if (saved < derivation.compositionRows().size()) {
 			System.out.println("Composition: WARNING, rows are missing (no row in sw_object for the ID? press FillObject)");
 		}
 	}
