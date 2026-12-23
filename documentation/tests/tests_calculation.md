@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): expressions, functions, knowledge, positions and vectors.
 
-**25 test classes, 180 tests.**
+**27 test classes, 187 tests.**
 
 ## Overview
 
@@ -15,6 +15,8 @@ Part of the [test overview](TESTS.md): expressions, functions, knowledge, positi
 | Calculation | `BranchingProbabilityTest` | 3 | a single comparison is decided by the sigmoid | – |
 | Calculation | `ValueListConditionTest` | 5 | a condition on a named list: `1 sight.threat >= 3000` from the list sight, without a point from the event parameters (E2.3); on sight soft like an attribute, on the event parameters hard | – |
 | Calculation | `PredationViewTest` | 2 | threat and preyValue of a being in sight (E2.3): nothing without hunter or prey, both sides from the same line | – |
+| Calculation | `AnimalAbilityTest` | 2 | an animal without ISpeaking cannot say or talk; its reaction becomes no action (E2.5 way A) | – |
+| Calculation | `SightLockTest` | 5 | the lock per pair of seer and seen for 5 s after a sight reaction (E2.5), cleaning, the SIGHT line per minute | – |
 | Calculation | `SightInterestTest` | 4 | why a being may react to one it sees (E2.4b): the sight events of the family, today the interest predation, the filter, the list sight | – |
 | Calculation | `MXPlusNTest` | 1 | many MX+N expressions are all valid and share the func_id of the same function | – |
 | Calculation | `ChangeAttributeConditionTest` | 4 | condition term of an event influence rule: several comparisons are strict, one stays soft | – |
@@ -154,6 +156,37 @@ Animal plan E2.4b (2026-12-22): the events of the family `creatureInSight` get i
 
 - **Needs:** no database.
 - **Not checked:** the filter and the list in `ActionCreator` itself (needs the running simulation); that is the run E2.5.
+
+### `AnimalAbilityTest`
+
+`src/test/java/org/socialworld/calculation/application/AnimalAbilityTest.java`
+
+Animal plan E2.5 way A (user 2026-12-23): the rules of F1-F5 offer animals saying; `ActionSay` aborted it, the animal grid showed an abort mark. `ActionCreator` now drops an action the animal cannot perform (`AnimalAbility.canPerform`), as a reaction (`createAnimalReaction`) and from the own State2Action rules (`createAnimalActionByState`, where the says of the run came from).
+
+| Test | Checks |
+|---|---|
+| `sayingAndTalking_needSpeaking` | say and talk false for a mute object, true for an `ISpeaking` |
+| `everythingElse_isLeftToTheActionItself` | move, examine, useWeapon and null stay true |
+
+- **Needs:** no database.
+- **Not checked:** the dropping in `ActionCreator` itself; that is the run (no more say aborts of animals).
+
+### `SightLockTest`
+
+`src/test/java/org/socialworld/calculation/application/SightLockTest.java`
+
+Animal plan E2.5 (user 2026-12-23): in the first run every chicken started some 35 flights a second, because a pair sees itself several times a second. `SightLock` locks the pair (seer, seen) for 5 s after a sight reaction; `ActionCreator.createReaction` checks it after the filter and books it when the reaction goes into the queue. `SightCounts` writes the diagnosis as one line per minute instead of one per sighting.
+
+| Test | Checks |
+|---|---|
+| `afterAReaction_thePairIsLockedFor5Seconds` | locked from 1000 to 5999 ms, free at 6000 |
+| `anotherPair_isNotLocked_bothDirectionsAreTwoPairs` | another dog, another chicken and the dog seeing the chicken stay free |
+| `aClockThatGoesBack_doesNotLockForever` | a booking at 50 s does not lock at 0.1 s (loaded world) |
+| `manyPairs_areCleanedOut_whenTheirLockIsOver` | above `CLEAN_ABOVE` pairs the old ones go |
+| `theCounts_giveOneLinePerMinute` | no line within the minute; at 60 s the line "SIGHT 00:00" with the counts and actions; then all at 0; minute 29966817 is 06:57 UTC |
+
+- **Needs:** no database.
+- **Not checked:** the lock in `ActionCreator` itself; that is the run.
 
 ### `MXPlusNTest`
 

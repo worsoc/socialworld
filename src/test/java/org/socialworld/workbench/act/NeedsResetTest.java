@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -46,6 +47,10 @@ class NeedsResetTest {
 
   @Test
   void theResultSaysHowManyWereWokenAndFetched() {
-    assertThat(new NeedsReset.Result(12, 5).toString()).isEqualTo("12 geweckt, 5 vom Essen geholt");
+    // since animal plan E2.5 (2026-12-23) with the animals counted on their own
+    assertThat(new NeedsReset.Result(12, 5).toString())
+        .isEqualTo("12 geweckt, 5 vom Essen geholt (davon Tiere: 0 geweckt, 0 vom Essen geholt)");
+    assertThat(new NeedsReset.Result(14, 8, 2, 3).toString())
+        .isEqualTo("14 geweckt, 8 vom Essen geholt (davon Tiere: 2 geweckt, 3 vom Essen geholt)");
   }
 }

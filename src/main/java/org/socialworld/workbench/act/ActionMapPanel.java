@@ -48,7 +48,8 @@ import org.socialworld.visualize.SimColorConstants;
  * Shows the humans seen from above, the causer, the range of the event and who is within it.
  * The scale is fitted once and then stays fixed; the map lies in a scroll pane and grows when
  * a human leaves it (see ActionMapFrame). Each human is coloured by its running action
- * (see ActionColors), a legend lists the actions running now.
+ * (see ActionColors), a legend lists the actions running now. Since animal plan E2.5 (2026-12-23) the animals lie
+ * on the map too, as small triangles coloured the same way; they cannot be chosen, dragged or be in the range.
  * With a GTE map (see ActionTerrain) the ground lies underneath: the material as colour, the slopes shaded
  * as if lit from the north west; the tooltip tells material, height and inclination under the mouse, and how the
  * material acts on movement (speed factor and friction, ground concept H3d).
@@ -69,10 +70,15 @@ final class ActionMapPanel extends JPanel {
 	private static final Color COLOR_RANGE_LINE = new Color(214, 96, 20);
 	private static final int SCALE_BAR_MILLIMETERS = 10000;
 	private static final Color COLOR_DOT_OUTLINE = new Color(40, 40, 40);
+	// an animal that does nothing: brown, so that it is not taken for an idle human
+	private static final Color COLOR_ANIMAL = new Color(150, 110, 60);
+	private static final int TRIANGLE = 5;
 
 	private Map<Integer, Point> positions = new HashMap<Integer, Point>();
 	private List<Integer> objectsInRange = new ArrayList<Integer>();
 	private Map<Integer, ActionMode> running = new HashMap<Integer, ActionMode>();
+	private Map<Integer, Point> animalPositions = new HashMap<Integer, Point>();
+	private Map<Integer, ActionMode> animalsRunning = new HashMap<Integer, ActionMode>();
 	private ActionMapFrame frame;
 	private int causer = ActionMapScale.NO_OBJECT;
 	private float rangeInMillimeters;
@@ -171,6 +177,12 @@ final class ActionMapPanel extends JPanel {
 		this.relocationListener = listener;
 	}
 
+	/** The animals for the next show(): where they are and what they do now. */
+	void showAnimals(Map<Integer, Point> animalPositions, Map<Integer, ActionMode> animalsRunning) {
+		this.animalPositions = animalPositions;
+		this.animalsRunning = animalsRunning;
+	}
+
 	void show(Map<Integer, Point> positions, Map<Integer, ActionMode> running, int causer, float rangeInMillimeters,
 			List<Integer> objectsInRange) {
 		this.positions = positions;
@@ -196,13 +208,14 @@ final class ActionMapPanel extends JPanel {
 		if (view.width <= 0 || view.height <= 0) return;
 
 		Point viewPosition = viewport.getViewPosition();
+		List<Point> all = allPositions();
 		if (frame == null) {
-			if (positions.isEmpty()) return;
-			frame = ActionMapFrame.fit(positions.values(), view.width, view.height);
+			if (all.isEmpty()) return;
+			frame = ActionMapFrame.fit(all, view.width, view.height);
 			viewPosition = new Point();
 		}
 
-		Point shiftInclude = frame.include(positions.values());
+		Point shiftInclude = frame.include(all);
 		Point shiftFill = frame.fill(view.width, view.height);
 
 		Dimension size = new Dimension(frame.getPixelWidth(), frame.getPixelHeight());
@@ -218,7 +231,14 @@ final class ActionMapPanel extends JPanel {
 
 	private ActionMapScale createScale() {
 		if (frame != null) return frame.getScale();
-		return new ActionMapScale(positions.values(), getWidth(), getHeight());
+		return new ActionMapScale(allPositions(), getWidth(), getHeight());
+	}
+
+	/** humans and animals: the map holds both */
+	private List<Point> allPositions() {
+		List<Point> all = new ArrayList<Point>(positions.values());
+		all.addAll(animalPositions.values());
+		return all;
 	}
 
 	@Override
@@ -232,6 +252,9 @@ final class ActionMapPanel extends JPanel {
 
 		drawTerrain(g, scale);
 		drawRange(g, scale);
+		for (Map.Entry<Integer, Point> entry : animalPositions.entrySet()) {
+			drawAnimal(g, scale, entry.getKey(), entry.getValue());
+		}
 		for (Map.Entry<Integer, Point> entry : positions.entrySet()) {
 			drawHuman(g, scale, entry.getKey(), entry.getValue());
 		}
@@ -312,6 +335,29 @@ final class ActionMapPanel extends JPanel {
 			g.setColor(isCauser ? COLOR_CAUSER : inRange ? COLOR_IN_RANGE : action);
 			g.drawString(String.valueOf(id), x + size + 2, y - size);
 		}
+	}
+
+	/** an animal: a small triangle pointing up, in the colour of its action, its number when it acts */
+	private void drawAnimal(Graphics2D g, ActionMapScale scale, int id, Point position) {
+		Color action = ActionColors.of(animalsRunning.get(id));
+		int x = scale.toPixelX(position.x);
+		int y = scale.toPixelY(position.y);
+		java.awt.Polygon triangle = triangle(x, y);
+
+		g.setColor(action != null ? action : COLOR_ANIMAL);
+		g.fillPolygon(triangle);
+		g.setColor(COLOR_DOT_OUTLINE);
+		g.drawPolygon(triangle);
+		if (action != null) {
+			g.setColor(action);
+			g.drawString(String.valueOf(id), x + TRIANGLE + 2, y - TRIANGLE);
+		}
+	}
+
+	/** @return the triangle of an animal around its pixel: tip up, base below */
+	static java.awt.Polygon triangle(int x, int y) {
+		return new java.awt.Polygon(new int[] { x, x + TRIANGLE, x - TRIANGLE },
+				new int[] { y - TRIANGLE, y + TRIANGLE, y + TRIANGLE }, 3);
 	}
 
 	/** the actions running now with their colour and how many humans do them, at the upper left of the part seen */

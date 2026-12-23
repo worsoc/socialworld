@@ -18,6 +18,7 @@
  */
 package org.socialworld.calculation.application;
 
+import org.socialworld.objects.SimulationObject;
 import org.socialworld.objects.StateAnimal;
 import org.socialworld.objects.StateSimulationObject;
 import org.socialworld.objects.access.HiddenSimulationObject;
@@ -47,6 +48,7 @@ import org.socialworld.calculation.descriptions.State2ActionDescription;
 import org.socialworld.calculation.functions.FunctionByExpression;
 import org.socialworld.collections.CapacityQueue;
 import org.socialworld.collections.ValueArrayList;
+import org.socialworld.attributes.ActualTime;
 import org.socialworld.core.Event;
 import org.socialworld.core.EventPriority;
 import org.socialworld.core.EventType;
@@ -95,6 +97,10 @@ public class ActionCreator extends SocialWorldThread {
 	private int actorWriteIndex = 0;
 
 	// Allokationsfreier Sandbox-Puffer für die Thread-Isolierung
+	// a being in sight (animal plan E2.5, 2026-12-23): the lock per pair and the diagnosis per minute
+	private final SightLock sightLock = new SightLock();
+	private final SightCounts sightCounts = new SightCounts();
+
 	private final ThreadLocal<ValueArrayList> localEvalArgs = 
 	    ThreadLocal.withInitial(() -> new ValueArrayList());
 
@@ -192,8 +198,27 @@ public class ActionCreator extends SocialWorldThread {
 
 			// a being in sight (animal plan E2.3, E2.4b, 2026-12-22): only what holds an interest of the reactor (today
 			// hunter or prey) gets into the queue; every object is seen in turn, the others would only fill it
-			if (SightInterest.isSightEvent(type) && !SightInterest.anyHolds(stateSimObj.getObject(), event.getCauser())) {
-				return;
+			// E2.5 (2026-12-23): and the pair of seer and seen is locked for 5 s after a reaction (SightLock)
+			boolean sight = SightInterest.isSightEvent(type);
+			int seenID = 0;
+			long now = 0;
+			if (sight) {
+				now = ActualTime.inMilliseconds();
+				if (GlobalSwitches.OUTPUT_DEBUG_SIGHT) {
+					String line = sightCounts.nextMinute(now, sightLock.size());
+					if (line != null) System.out.println(line);
+					sightCounts.events.incrementAndGet();
+				}
+				SimulationObject seen = event.getCauser();
+				if (!SightInterest.anyHolds(stateSimObj.getObject(), seen)) {
+					if (GlobalSwitches.OUTPUT_DEBUG_SIGHT) sightCounts.filtered.incrementAndGet();
+					return;
+				}
+				seenID = seen.getObjectID();
+				if (sightLock.isLocked(objectID, seenID, now)) {
+					if (GlobalSwitches.OUTPUT_DEBUG_SIGHT) sightCounts.locked.incrementAndGet();
+					return;
+				}
 			}
 
 			// Absolute Überholspur: CRITICAL-Events 
@@ -209,9 +234,15 @@ public class ActionCreator extends SocialWorldThread {
                 // Wenn die aktuelle Last kleiner als 'relevanceThreshold' ist, 
                 // zählt die Methode intern hoch und gibt true zurück. Ansonsten false.
                 if (!this.simulation.checkAndApplyCooldown(objectID, TickObjectCooldown.TYPE_REACTION, 1, relevanceThreshold)) {
+                    if (sight && GlobalSwitches.OUTPUT_DEBUG_SIGHT) sightCounts.throttled.incrementAndGet();
                     return; // Abgelehnt! Zu hohe Last für die Relevanz dieses Events.
                 }
             }     
+           
+			if (sight) {
+				sightLock.book(objectID, seenID, now);
+				if (GlobalSwitches.OUTPUT_DEBUG_SIGHT) sightCounts.queued.incrementAndGet();
+			}
            
 			// Bitmasken-Recycling statt 'new'
 			int targetIdx = reactorWriteIndex & (REACTOR_POOL_SIZE - 1);
@@ -452,6 +483,16 @@ public class ActionCreator extends SocialWorldThread {
 
 	    AbstractAction reaction = getObjectRequester().requestAction(token, result, this);
 	    
+	    // E2.5 way A (2026-12-23): what the animal cannot do at all (a chicken saying) becomes no action, not an abort
+	    if (reaction != null && !reaction.isToBeIgnored()
+	    		&& !AnimalAbility.canPerform(stateReactor.getObject(), reaction.getType())) {
+	    	reaction = null;
+	    }
+	    
+	    if (GlobalSwitches.OUTPUT_DEBUG_SIGHT && SightInterest.isSightEvent(event.getEventType())) {
+	    	sightCounts.action(reaction == null || reaction.isToBeIgnored() ? "none" : reaction.getType() + "." + reaction.getMode());
+	    }
+	    
 	    if (GlobalSwitches.OUTPUT_DEBUG_MOVE_DIRECTION && reaction instanceof ActionMove) {
 	    	Vector direction = ((ActionMove) reaction).getDirection();
 	    	System.out.println("MOVEDIR 1 reaction obj " + reactorsObjectID + " to " + event.getEventType()
@@ -521,7 +562,13 @@ public class ActionCreator extends SocialWorldThread {
 	    // Speicherhygiene gegen Memory Loitering: Kappt alle Objekt-Referenzen im Puffer
 	    localArgs.clear();
 
-	    return getObjectRequester().requestAction(token, result, this);
+	    AbstractAction action = getObjectRequester().requestAction(token, result, this);
+	    // E2.5 way A (2026-12-23): also the own rules of State2Action offer animals saying; what the animal cannot
+	    // do at all becomes no action, not an abort
+	    if (action != null && !action.isToBeIgnored() && !AnimalAbility.canPerform(stateActor.getObject(), action.getType())) {
+	    	return ActionNothing.getInstance();
+	    }
+	    return action;
 	}
 
 

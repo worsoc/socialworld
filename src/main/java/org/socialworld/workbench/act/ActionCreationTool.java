@@ -55,6 +55,7 @@ import org.socialworld.attributes.Position;
 import org.socialworld.attributes.PropertyName;
 import org.socialworld.core.Simulation;
 import org.socialworld.map.ground.WorldGround;
+import org.socialworld.objects.Animal;
 import org.socialworld.objects.Humanoid;
 import org.socialworld.objects.Item;
 import org.socialworld.objects.SimulationObject;
@@ -95,6 +96,9 @@ public final class ActionCreationTool {
 
 	private Map<Integer, Point> positions = new HashMap<Integer, Point>();
 	private Map<Integer, ActionMode> running = new HashMap<Integer, ActionMode>();
+	// the animals, shown as triangles beside the humans (animal plan E2.5, 2026-12-23); they cannot be chosen
+	private Map<Integer, Point> animalPositions = new HashMap<Integer, Point>();
+	private Map<Integer, ActionMode> animalsRunning = new HashMap<Integer, ActionMode>();
 
 	/** the say modes (by range) and then taking and dropping */
 	private static ActionMode[] offeredModes() {
@@ -253,6 +257,7 @@ public final class ActionCreationTool {
 	private void refresh() {
 		positions = readPositions();
 		running = readRunning();
+		readAnimals();
 		showMap();
 	}
 
@@ -287,12 +292,30 @@ public final class ActionCreationTool {
 		return result;
 	}
 
+	/** where the animals are (not the humanoids) and what they do now */
+	private void readAnimals() {
+		Map<Integer, Point> where = new HashMap<Integer, Point>();
+		Map<Integer, ActionMode> doing = new HashMap<Integer, ActionMode>();
+		ListenedMap<Animal> animals = Simulation.getInstance().getObjectMaster().getAnimals();
+		animals.forEach((id, animal) -> {
+			if (animal == null) return;
+			Position position = animal.getPosition(token);
+			if (position.checkIsObjectNothing()) return;
+			where.put(id, new Point(position.getX(token), position.getY(token)));
+			ActionMode mode = animal.getRunningActionMode(token);
+			if (mode != null && mode != ActionMode.ignore) doing.put(id, mode);
+		});
+		animalPositions = where;
+		animalsRunning = doing;
+	}
+
 	private void showMap() {
 		int causer = (Integer) spinnerCauser.getValue();
 		float range = ItemReach.isItemMode(selectedMode()) ? ItemReach.REACH_IN_MILLIMETERS : EventRange.getRangeInMillimeters(selectedMode());
 		List<Integer> inRange = EventRange.getObjectsInRange(causer, range, positions);
 
 		labelRange.setText("Reichweite " + (int) (range / 1000) + " m, " + inRange.size() + " in Reichweite");
+		map.showAnimals(animalPositions, animalsRunning);
 		map.show(positions, running, causer, range, inRange);
 	}
 

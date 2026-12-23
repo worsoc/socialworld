@@ -26,7 +26,7 @@ Part of the [test overview](TESTS.md): the dashboard and the Action Creation Too
 | ACT | `ActionSenderTest` | 6 | properties of the action given into the pipeline, invalid requests are not given, no stop for an invalid causer | – |
 | ACT | `EventRangeTest` | 14 | say modes, their ranges and the humans within the range | – |
 | ACT | `ItemReachTest` | 5 | taking, dropping, switching, setting and getting in the tool, and the blows with a weapon: modes and places, free items within 1 m, a take needs an item, the properties of ActionEquip and ActionAttack | – |
-| ACT | `NeedsResetTest` | 3 | the dashboard intervention ends only sleep and eat, sets tiredness and hunger to 2000 | – |
+| ACT | `NeedsResetTest` | 3 | the dashboard intervention ends only sleep and eat, sets tiredness and hunger to 2000; since E2.5 for animals too | – |
 | ACT | `ActionMapScaleTest` | 11 | world position ↔ pixel on the range map, finding a human under the mouse | – |
 | ACT | `ActionMapFrameTest` | 9 | scrollable range map: scale fitted once and kept, area only grows, shift of the seen part | – |
 | ACT | `ActionColorsTest` | 13 | colour of a human by its running action: family colour from `ActionFamily`, darker for the stronger mode | – |
@@ -310,7 +310,7 @@ The dashboard button "Wecken & Sättigen" (since 2026-11-18) calls `NeedsReset.e
 |---|---|
 | `onlySleepingAndEatingAreEnded` | sleep and eat yes; drink, walk, sayScream and no action no |
 | `tirednessAndHungerGoTo2000` | both values |
-| `theResultSaysHowManyWereWokenAndFetched` | "12 geweckt, 5 vom Essen geholt" |
+| `theResultSaysHowManyWereWokenAndFetched` | "12 geweckt, 5 vom Essen geholt (davon Tiere: 0 geweckt, 0 vom Essen geholt)" and with animals 2 and 3 (animal plan E2.5, 2026-12-23) |
 
 - **Not checked:** ending the actions and setting the attributes in a running simulation.
 

@@ -71,6 +71,9 @@ public class GlobalSwitches {
 	public static boolean OUTPUT_DEBUG_INVENTORY = true;
 	// an action aborted for a technical reason (2026-12-16): line "ABORT <actor> <mode> second <s>"
 	public static boolean OUTPUT_DEBUG_ACTION_ABORT = true;
+	// a being in sight (animal plan E2.5, 2026-12-23): one line per minute "SIGHT <hh:mm>: events, filtered,
+	// locked, throttled, queued, actions {type.mode=n}, locked pairs" (SightCounts in ActionCreator)
+	public static boolean OUTPUT_DEBUG_SIGHT = true;
 	// the weapon of a useWeapon action (inventory concept V7): line "WEAPON <actor> <mode> with <weapon>"
 	public static boolean OUTPUT_DEBUG_WEAPON = true;
 
