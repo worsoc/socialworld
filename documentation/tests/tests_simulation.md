@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): the running simulation core: start, attributes, core, actions, objects.
 
-**74 test classes, 349 tests.**
+**75 test classes, 350 tests.**
 
 ## Overview
 
@@ -25,6 +25,7 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Knowledge | `KnowledgePropertyTest` | 4 | the result of an interpretation (value list: concluded value, certainty) becomes an interpreted atom, an enum value stays perceived, an incomplete list gives no atom, the pool keeps the interpretations of two beings apart (M11 N2) | – |
 | Core | `TickRandomCacheTest` | 10 | random value per object and tick | – |
 | Core | `TickObjectCooldownTest` | 10 | own step of the matrix with an offset per object, cooldown of the effect on the attributes by criticality stage | – |
+| Core | `EventExistsReachTest` | 1 | an object that lets itself be perceived reaches only N mm (`percipientExistsDistanceN`), checked in `EventMaster.determinePossiblePercipients` | – |
 | Core | `EventTypePercipientTest` | 3 | the event for the bystanders of an action (E2.1): `EventType.percipientOf` per general type, none for saying and listening, every percipient view of an action reached | – |
 | Core | `ActionHandlerTest` | 3 | a new action handler has no running action and nothing to stop | – |
 | Core | `ActionAbortTest` | 8 | an action aborted for a technical reason is done at once, not interrupted; an aborted meal eats up nothing, a finished one does; a done action with time left cannot be interrupted by the next one | no database |
@@ -223,6 +224,19 @@ The criteria of the knowledge facts. Colour, material, nutrient and taste are 0 
 
 ## Core
 
+
+### `EventExistsReachTest`
+
+`src/test/java/org/socialworld/core/EventExistsReachTest.java`
+
+User 2026-12-23: in `percipientExistsDistanceN` the number is the reach in mm. The percipient path of the `EventMaster` did not compare it (only the coarse sector search and the sight `maxSee` 100 m of the seen object), so a chicken saw a dog 10 m away through a 5 m event. For the exists events `EventMaster` now compares `Position.getDistance` with the reach before `checkIsPossiblePercipient`.
+
+| Test | Checks |
+|---|---|
+| `theNumberInTheName_isTheReachInMillimeters` | 5000, 1000 and 100000 give their number as `getEffectDistance()` |
+
+- **Needs:** no database.
+- **Not checked:** the loop in `determinePossiblePercipients` itself; that is the run.
 
 ### `EventTypePercipientTest`
 

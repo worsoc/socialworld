@@ -488,14 +488,17 @@ public class EventMaster extends SocialWorldThread {
 		IPerceptible causer;
 		boolean isPossiblePercipient;
 		EventToPercipient event;
+		boolean exists = false;
 
 		// 1. ALLOKATIONSFREIES LEEREN STATT NEW
 				this.percipients.clear();
 
 		if (this.event instanceof EventToPercipient) {
 			event = (EventToPercipient) this.event;
-			if (event.checkIsEvent_LetMeBePerceived())
+			if (event.checkIsEvent_LetMeBePerceived()) {
 				causer = event.getCauser();
+				exists = true;
+			}
 			else
 				causer = event;
 			
@@ -521,6 +524,13 @@ public class EventMaster extends SocialWorldThread {
 					
 					if (percipient != null && percipient.isSimulationObject() && (percipient instanceof Animal)) {
 			
+						// an object that lets itself be perceived reaches only as far as its event says (2026-12-23):
+						// percipientExistsDistanceN reaches N mm; the search by sectors is coarser, and the seen
+						// object only checks the sight of the seer (maxSee 100 m)
+						if (exists && percipient.getPosition(tokenCore).getDistance(this.eventPosition) > this.effectDistance) {
+							continue;
+						}
+
 	//				System.out.println("Position Human: " + percipient.getPosition().toString());
 	
 						isPossiblePercipient = causer.checkIsPossiblePercipient((Animal) percipient);
