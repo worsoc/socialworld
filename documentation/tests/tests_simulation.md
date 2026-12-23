@@ -35,6 +35,7 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Core | `ObjectMasterRemoveTest` | 3 | only a valid token of the cluster inventory may take objects out of the simulation | – |
 | Core | `StartLoadingTest` | 4 | loading builds and links the saved objects anew: created and equipped, saved into memory, read, built, linked and saved again give the same rows, the images of the materials too; a class that is not of the type is not built; a saved offset other than the place's and a held object on no place are problems | no database |
 | Core | `SimulationStartTimeTest` | 5 | the run starts at second 0 only when the world is ready; at any other second never; the ready line (time, duration, next full minute) | – |
+| Core | `FoodGrowthTest` | 3 | how much food grows in a minute (E3.3c): per minute while enough lacks to at most, only what lacks close to it, nothing at or above it | – |
 | Core | `StartCatalogsTest` | 4 | the catalog tables a start needs (creating all ten swcat_, loading swcat_appearance, swcat_interpretation, swcat_eventsenses, swcat_diet, swcat_predation, swcat_food_growth) and the refusal line for an empty or unreadable one | – |
 | Core | `RunningSavingTest` | 4 | saving the running world: the objects are collected and saved while the threads stand at the gate, then they go on; a thread that does not stop means nothing is saved; a failing step and an exception are reported, and the threads go on | – |
 | Core | `SocialWorldThreadPauseTest` | 4 | the gate of the pause: `pauseAll` stops every loop at its gate, `resumeAll` lets them go on; a thread that does not come to the gate lets the pause fail and the others go on; a stopped thread is not waited for; a thread of the simulation cannot pause all | – |
@@ -546,6 +547,21 @@ The threads of the simulation start before the world is created and before the r
 | `aStartOverMidnight_hasAPositiveDuration` | start 23:59:50, ready 00:00:20: 30 s, the run at 00:01:00 |
 
 - **Not checked:** the waiting itself and the notice (thread and clock); a run started around second 40 with "Welt verwerfen" shows it (the test aid that waited for second 45 was removed 2026-12-16).
+- **Needs:** no database.
+
+### `FoodGrowthTest`
+
+`src/test/java/org/socialworld/core/FoodGrowthTest.java`
+
+Animal plan E3.3c (2026-12-23): `FoodGrowth` runs once a minute in the thread of the simulation. Per line of swcat_food_growth it counts the free pieces of the class (not carried, in no container) and lets `RuntimeCreation` create `toCreate(per minute, at most, free)` new ones; it prints `FOOD hh:mm: Apple +2 (77/150), …`.
+
+| Test | Checks |
+|---|---|
+| `perMinute_asLongAsEnoughLackToTheMaximum` | 2 of 150 with none free: 2; 3 of 200 with 197 free: 3 |
+| `onlyWhatLacks_closeToTheMaximum` | 3 of 200 with 199 free: 1 |
+| `nothing_atOrAboveTheMaximum` | at 150 of 150 none; with 170 of 150 (catalog lowered) none, never negative |
+
+- **Not checked:** counting the free items and creating them (ObjectMaster, database); that is the run with the FOOD line.
 - **Needs:** no database.
 
 ### `StartCatalogsTest`

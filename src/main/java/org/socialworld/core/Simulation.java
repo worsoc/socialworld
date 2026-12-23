@@ -329,12 +329,16 @@ public class Simulation extends SocialWorldThread {
 	// the minute of the last telemetry block (2026-12-23: once a minute instead of every second)
 	private long telemetryMinute = -1;
 
+	private final FoodGrowth foodGrowth = new FoodGrowth();
+
 	private void nextTimeStep() {
 		Time actualTime = ActualTime.asTime();
 		System.out.println("Zeit: " + actualTime.toString());
 		TickRandomCache.getInstance().nextTick();
 		objectCooldown.nextTick();
 		printTelemetryOncePerMinute(actualTime.getTotalMilliseconds());
+		// food grows once a minute (animal plan E3.3c, 2026-12-23)
+		foodGrowth.growOncePerMinute(actualTime.getTotalMilliseconds());
 		//KnowledgeCalculator.getInstance().printKnowledgeQueueCounts();
 		//EventMaster.getInstance().printAndResetTickStatistics();
 		if (GlobalSwitches.OUTPUT_MEMORY_TELEMETRY)		printMemoryTelemetry();
