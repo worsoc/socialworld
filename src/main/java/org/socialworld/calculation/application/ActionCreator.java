@@ -32,6 +32,7 @@ import org.socialworld.actions.bodilyfunctions.ActionBodilyFunction;
 import org.socialworld.actions.handle.ActionEquip;
 import org.socialworld.actions.handle.ActionExamine;
 import org.socialworld.actions.handle.ActionHandle;
+import org.socialworld.actions.handle.InventoryPlace;
 import org.socialworld.actions.hear.ActionHear;
 import org.socialworld.actions.move.ActionMove;
 import org.socialworld.actions.say.ActionSay;
@@ -566,6 +567,11 @@ public class ActionCreator extends SocialWorldThread {
 	    // E2.5 way A (2026-12-23): also the own rules of State2Action offer animals saying; what the animal cannot
 	    // do at all becomes no action, not an abort
 	    if (action != null && !action.isToBeIgnored() && !AnimalAbility.canPerform(stateActor.getObject(), action.getType())) {
+	    	return ActionNothing.getInstance();
+	    }
+	    // E3.1 (2026-12-23): no meal without something to eat (drink) in the mouth, until the routine B10 brings it there
+	    if (action != null && !action.isToBeIgnored()
+	    		&& !MealGuard.canStart(action.getMode(), stateActor.getObject(), stateActor.getInventoryItem(InventoryPlace.mouth))) {
 	    	return ActionNothing.getInstance();
 	    }
 	    return action;

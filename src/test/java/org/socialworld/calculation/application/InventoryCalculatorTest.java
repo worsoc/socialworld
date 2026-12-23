@@ -192,4 +192,14 @@ class InventoryCalculatorTest {
 		assertThat(InventoryCalculator.learnFrom(rail, null, 20)).isFalse();
 		assertThat(encounters(human, Material.steel)).isZero();
 	}
+	@Test
+	void animalsTakeWithTheMouth_humansWithTheHands() {
+		// animal plan E3.2 (2026-12-23): an animal that is no humanoid takes with the mouth; by class, as an object
+		// would need the database for its state
+		assertThat(InventoryCalculator.takesWithTheMouth(org.socialworld.objects.concrete.animals.mammals.Husky.class)).isTrue();
+		assertThat(InventoryCalculator.takesWithTheMouth(org.socialworld.objects.concrete.animals.birds.galloanserae.Chicken.class)).isTrue();
+		assertThat(InventoryCalculator.takesWithTheMouth(Human.class)).isFalse();
+		assertThat(InventoryCalculator.takesWithTheMouth(Knife.class)).isFalse();
+		assertThat(InventoryCalculator.takesWithTheMouth((Object) null)).isFalse();
+	}
 }

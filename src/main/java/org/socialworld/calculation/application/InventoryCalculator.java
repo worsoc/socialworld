@@ -34,6 +34,8 @@ import org.socialworld.core.Event;
 import org.socialworld.core.IAccessToken;
 import org.socialworld.core.EventType;
 import org.socialworld.core.IEventParam;
+import org.socialworld.objects.Animal;
+import org.socialworld.objects.Humanoid;
 import org.socialworld.objects.NoSimulationObject;
 import org.socialworld.objects.SimulationObject;
 import org.socialworld.objects.StateAnimal;
@@ -51,6 +53,7 @@ import org.socialworld.knowledge.MaterialEncounter;
  *
  * takeItem: the item is free (carried by nobody), at most 1 m away from the holder (on the ground, x and y);
  *           it goes into the hand given by the place, else into the right hand if it is free, else into the left.
+ *           An animal that is no humanoid takes with the mouth (animal plan E3.2, 2026-12-23): into the free mouth.
  * dropItem: the hand given by the place (else the right one if it holds something, else the left) is emptied;
  *           the item stays where it is, at the place of the hand.
  * switch (V5):  the item of a hand goes into the other, free hand.
@@ -137,9 +140,16 @@ public final class InventoryCalculator implements IObjectReceiver {
 			return noChange("take: item " + item.getObjectID() + " out of reach", holder);
 		}
 
-		InventoryPlace hand = handForTake(readPlace(event),
-				state.canPutToInventory(InventoryPlace.leftHand, item), state.canPutToInventory(InventoryPlace.rightHand, item));
-		if (hand == InventoryPlace.noWhere) return noChange("take: no free hand for item " + item.getObjectID(), holder);
+		InventoryPlace hand;
+		if (takesWithTheMouth(holder)) {
+			hand = state.canPutToInventory(InventoryPlace.mouth, item) ? InventoryPlace.mouth : InventoryPlace.noWhere;
+			if (hand == InventoryPlace.noWhere) return noChange("take: the mouth is not free for item " + item.getObjectID(), holder);
+		}
+		else {
+			hand = handForTake(readPlace(event),
+					state.canPutToInventory(InventoryPlace.leftHand, item), state.canPutToInventory(InventoryPlace.rightHand, item));
+			if (hand == InventoryPlace.noWhere) return noChange("take: no free hand for item " + item.getObjectID(), holder);
+		}
 
 		if (!hiddenWriteAccess.putToInventory(hand, item)) return noChange("take: put refused", holder);
 		boolean learned = learnFrom(hiddenWriteAccess, item, imageCap());
@@ -350,6 +360,15 @@ public final class InventoryCalculator implements IObjectReceiver {
 	 * The hand for taking: the requested hand if it is free; without a requested hand (or another place) the right
 	 * one if it is free, else the left one; noWhere if no hand is free.
 	 */
+	/** @return whether the holder takes with the mouth: an animal that is no humanoid (animal plan E3.2, F3) */
+	static boolean takesWithTheMouth(Object holder) {
+		return holder != null && takesWithTheMouth(holder.getClass());
+	}
+
+	static boolean takesWithTheMouth(Class<?> holderClass) {
+		return Animal.class.isAssignableFrom(holderClass) && !Humanoid.class.isAssignableFrom(holderClass);
+	}
+
 	static InventoryPlace handForTake(InventoryPlace requested, boolean leftFree, boolean rightFree) {
 		if (requested == InventoryPlace.leftHand) return leftFree ? InventoryPlace.leftHand : InventoryPlace.noWhere;
 		if (requested == InventoryPlace.rightHand) return rightFree ? InventoryPlace.rightHand : InventoryPlace.noWhere;

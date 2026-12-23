@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): expressions, functions, knowledge, positions and vectors.
 
-**27 test classes, 187 tests.**
+**28 test classes, 191 tests.**
 
 ## Overview
 
@@ -15,6 +15,7 @@ Part of the [test overview](TESTS.md): expressions, functions, knowledge, positi
 | Calculation | `BranchingProbabilityTest` | 3 | a single comparison is decided by the sigmoid | – |
 | Calculation | `ValueListConditionTest` | 5 | a condition on a named list: `1 sight.threat >= 3000` from the list sight, without a point from the event parameters (E2.3); on sight soft like an attribute, on the event parameters hard | – |
 | Calculation | `PredationViewTest` | 2 | threat and preyValue of a being in sight (E2.3): nothing without hunter or prey, both sides from the same line | – |
+| Calculation | `MealGuardTest` | 3 | no eat or drink from State2Action without something fitting in the mouth (E3.1) | – |
 | Calculation | `AnimalAbilityTest` | 2 | an animal without ISpeaking cannot say or talk; its reaction becomes no action (E2.5 way A) | – |
 | Calculation | `SightLockTest` | 5 | the lock per pair of seer and seen for 5 s after a sight reaction (E2.5), cleaning, the SIGHT line per minute | – |
 | Calculation | `SightInterestTest` | 4 | why a being may react to one it sees (E2.4b): the sight events of the family, today the interest predation, the filter, the list sight | – |
@@ -29,7 +30,7 @@ Part of the [test overview](TESTS.md): expressions, functions, knowledge, positi
 | Calculation | `PositionCalculatorSectorsTest` | 9 | whether a new position stays in the same search sectors | – |
 | Calculation | `PositionMovementTest` | 43 | technical position movement: impulse, friction and rest at 50 mm/s, bystander push 0.2 × v, blows (share of the intensity, away from the hitter, only the candidates event), time step, technical event types in their own block 512..527, no self-push, z on the ground after the step and at the start (ground concept H2), friction μ of the material and sliding downhill (H3b), own speed by material and slope and blocked steps (H3c), the diagnosis line MOVEDIR 4 (H3d), swimmers into the water (animal plan A3b) | – |
 | Calculation | `CarriedFollowTest` | 5 | carried objects take carrier + offset per place without drift, ignore every event but followCarrier, followCarrier is technical (530) | – |
-| Calculation | `InventoryCalculatorTest` | 12 | taking, dropping and switching: the hand (requested, else right, else left), the other hand, the reach of 1 m on the ground, the self inventory events; the own cluster inventory and what it may read; the start equipment only with the token core; taking, getting and eating teach the main material (M11 N10) | no database (the two learning tests) |
+| Calculation | `InventoryCalculatorTest` | 13 | taking (animals with the mouth, E3.2), dropping and switching: the hand (requested, else right, else left), the other hand, the reach of 1 m on the ground, the self inventory events; the own cluster inventory and what it may read; the start equipment only with the token core; taking, getting and eating teach the main material (M11 N10) | no database (the two learning tests) |
 | Calculation | `FoodInInventoryTest` | 7 | where the next thing to eat is in the own inventory: hands (right first), places, containers on them; only eatable, not the mouth, one level of containers | – |
 | Calculation | `EatUpTest` | 3 | a meal that is over eats up what is eatable in the mouth: the technical event eatUp, what counts as eatable, removing from the search | partly: no database |
 | Calculation | `CalculationVectorTest` | 11 | vector operations in `Calculation`: add, subtract, negate, scale, component product, normalize, length | – |
@@ -156,6 +157,21 @@ Animal plan E2.4b (2026-12-22): the events of the family `creatureInSight` get i
 
 - **Needs:** no database.
 - **Not checked:** the filter and the list in `ActionCreator` itself (needs the running simulation); that is the run E2.5.
+
+### `MealGuardTest`
+
+`src/test/java/org/socialworld/calculation/application/MealGuardTest.java`
+
+Animal plan E3.1 (2026-12-23, `animal_food_e3.md`): the State2Action rule fires on hunger alone; `ActionCreator.createAnimalActionByState` makes no action of an eat or drink when nothing fitting is in the mouth (`MealGuard.canStart`). Until the routine B10 (meal) brings food into the mouth; the abort in `ActionBodilyFunction` stays as a net.
+
+| Test | Checks |
+|---|---|
+| `eat_needsSomethingEatableInTheMouth` | an apple yes; nothing, null and beer no |
+| `drink_needsSomethingDrinkableInTheMouth` | beer yes; an apple and nothing no |
+| `otherModes_areNotGuarded` | sleep, walk and null are always true |
+
+- **Needs:** no database.
+- **Not checked:** the guard in `ActionCreator` itself; that is the run.
 
 ### `AnimalAbilityTest`
 
@@ -456,12 +472,14 @@ The InventoryCalculator (inventory concept V4, 2026-11-23) changes the own inven
 | `theStartEquipment_withAnotherToken_changesNothing` | `startPutToInventory` and `startPutIntoContainer` with an attributeArray token give false |
 | `takingGettingAndEating_teachTheMainMaterial_throughTheGrantMaterialImages` | `learnFrom` with the grants inventory and materialImages: a steel knife (steel 70, wood 30) twice gives 2 encounters with steel, none with wood (M11 N10) |
 | `withoutGrant_withoutCap_orWithoutComposition_nothingIsLearned` | only the grant inventory, cap 0, a knife without composition, no thing: false, no image |
+| `animalsTakeWithTheMouth_humansWithTheHands` | `takesWithTheMouth`: Husky and Chicken yes, Human and Knife no, null no; by class (an object would need the database) |
 
 - **Own rail (protection concept S1, 2026-11-24):** the calculator has its own cluster `inventory` (81) instead of `position`; it reads the item and the positions (reach) and writes only by the write access of the holder. `PropertyProtection.checkHasUseAsPermission` still answers true for every use (TEMP_SOLUTION), so the list of the cluster is not yet enforced.
 - **Start equipment (protection concept S2, E7, 2026-11-24):** `Simulation.equip` puts the pieces on their places and into the containers through `startPutToInventory` (the HiddenHuman of the holder, grant `inventory`) and `startPutIntoContainer` (`putInside` with the token of the calculator); both only with the token `core`. Containers are filled by `putInside(token, item)` and emptied by `takeOut(token, item)`, only with the token of the cluster inventory.
 - **V5 (2026-11-23):** switch (into the other, free hand), set (from a hand onto a place, else into the container there, `ContainerContent`), get (an item on a place or in a container of the holder, or the object on a place, into a free hand).
 - **Learning (build plan M11 N10, 2026-12-15):** after a successful take and get, and at eatUp before the food leaves the simulation, `learnFrom` counts one encounter with the main material and all features of the thing; the cap comes once from swcat_interpretation (missing: nothing is learned). The rail of the inventory has the grants inventory and materialImages (StateAnimal). Drop, switch and set teach nothing.
 - **Needs:** the database for the two learning tests (the knife and the human get a state, and a state reads its `CacheTableState…` when it is created); without it they skip themselves (`DatabaseAssumptions.assumeDatabaseIsAvailable`, 2026-12-15, after they failed on GitHub CI with a NullPointerException). The other ten need no database.
+- **Taking with the mouth (animal plan E3.2, 2026-12-23):** an animal that is no humanoid takes into the free mouth instead of a hand; the next eat rule finds the food there.
 - **Not checked:** the calculator with a real event, holder and item (it needs the running simulation).
 
 ### `EatUpTest`
