@@ -326,12 +326,15 @@ public class Simulation extends SocialWorldThread {
 		return this.eventMaster;
 	}
 
+	// the minute of the last telemetry block (2026-12-23: once a minute instead of every second)
+	private long telemetryMinute = -1;
+
 	private void nextTimeStep() {
 		Time actualTime = ActualTime.asTime();
 		System.out.println("Zeit: " + actualTime.toString());
 		TickRandomCache.getInstance().nextTick();
 		objectCooldown.nextTick();
-		AttributeCalculator.getInstance().printInfluencedQueueCounts();
+		printTelemetryOncePerMinute(actualTime.getTotalMilliseconds());
 		//KnowledgeCalculator.getInstance().printKnowledgeQueueCounts();
 		//EventMaster.getInstance().printAndResetTickStatistics();
 		if (GlobalSwitches.OUTPUT_MEMORY_TELEMETRY)		printMemoryTelemetry();
@@ -339,6 +342,23 @@ public class Simulation extends SocialWorldThread {
 		actionMaster.nextSecond(actualTime);
 		// at the end, so that the processes changing velocities have run (movement concept G5)
 		Scheduler.getInstance().sendPositionSteps();
+	}
+
+	/**
+	 * The telemetry of the AttributeCalculator once a minute (user 2026-12-23, it was 13 lines a second): at the first
+	 * second of a new minute, the counters summed over the minute before; the queue counts and the slice maximum run
+	 * from the start on.
+	 */
+	private void printTelemetryOncePerMinute(long nowMillis) {
+		long minute = nowMillis / 60000;
+		if (minute == telemetryMinute) return;
+		if (telemetryMinute >= 0) {
+			long ofDay = Math.floorMod(telemetryMinute, 24 * 60);
+			System.out.println(String.format(java.util.Locale.ROOT, "=== Telemetrie %02d:%02d (Zähler der Minute, Queues seit Start) ===",
+					ofDay / 60, ofDay % 60));
+			AttributeCalculator.getInstance().printInfluencedQueueCounts();
+		}
+		telemetryMinute = minute;
 	}
 
 	private static void printMemoryTelemetry() {
