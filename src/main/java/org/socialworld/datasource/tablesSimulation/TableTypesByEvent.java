@@ -21,9 +21,11 @@ package org.socialworld.datasource.tablesSimulation;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.socialworld.core.EventType;
 import org.socialworld.datasource.mariaDB.SqlRows;
@@ -145,6 +147,27 @@ public abstract class TableTypesByEvent extends Table {
 		// looked up, the rows of the types are found by their id
 		delete("DELETE t FROM " + getTableName() + " t JOIN sw_object o ON o.id = t.id WHERE o.class_id IS NULL");
 		return rowsAffected;
+	}
+
+	/**
+	 * Saving the running world (animal plan E3.3d, 2026-12-23): the objects that have rows in the table, so that only
+	 * objects without (created in the run) get theirs.
+	 *
+	 * @return the IDs, null if the statement failed
+	 */
+	public Set<Integer> selectIDsWithRows() {
+		Set<Integer> ids = new HashSet<Integer>();
+		ResultSet rs = connection.executeQuery("SELECT DISTINCT id FROM " + getTableName());
+		if (rs == null) return null;
+		try {
+			while (rs.next()) ids.add(rs.getInt(1));
+			rs.close();
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			return null;
+		}
+		return ids;
 	}
 
 	/** Loading the world (step 7a, 2026-11-30): the types of every object that has a row; others have 0 everywhere. */

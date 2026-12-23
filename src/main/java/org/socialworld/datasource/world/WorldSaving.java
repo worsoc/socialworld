@@ -22,6 +22,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -69,6 +71,8 @@ public final class WorldSaving {
 		// V2e: the running save keeps the tables of the types and only deletes the rows of objects no longer saved
 		public boolean typesKept;
 		public int typeRowsDeleted;
+		// E3.3d: objects created in the run get their types written; each object counted once over the three tables
+		public int typesOfNewObjects;
 
 		public boolean succeeded() {
 			return failedAt == null;
@@ -80,7 +84,8 @@ public final class WorldSaving {
 					+ newClasses + " new classes, " + attributeArrays + " attribute arrays (" + withTestMatrix
 					+ " with a test matrix, no func_id), " + directions + " directions, " + inventories
 					+ " inventory rows, " + itemPlaces + " item places, " + items + " items, " + materialImages + " material image rows";
-			if (typesKept) counts += ", types kept (" + typeRowsDeleted + " rows of objects no longer saved deleted)";
+			if (typesKept) counts += ", types kept (" + typeRowsDeleted + " rows of objects no longer saved deleted, "
+					+ typesOfNewObjects + " new objects written)";
 			if (succeeded()) return "World: " + counts;
 			return "World: NOT saved, failed at " + failedAt + "; the mark in sw_world is missing (" + counts + ")";
 		}
@@ -188,6 +193,14 @@ public final class WorldSaving {
 			int deleted = store.deleteTypesOfObjectsNotSaved();
 			if (deleted < 0) return failed(result, "deleting the types of objects no longer saved");
 			result.typeRowsDeleted = deleted;
+			// animal plan E3.3d (2026-12-23): objects created in the run have no rows yet
+			Set<Integer> newObjects = new HashSet<Integer>();
+			for (ISaveData.TypesKind kind : ISaveData.TypesKind.values()) {
+				Set<Integer> written = store.insertTypesOfObjectsWithoutRows(kind, withAType(toTarget.types.get(kind)));
+				if (written == null) return failed(result, "sw_" + kind + "byevent of objects created in the run");
+				newObjects.addAll(written);
+			}
+			result.typesOfNewObjects = newObjects.size();
 		}
 		else for (ISaveData.TypesKind kind : ISaveData.TypesKind.values()) {
 			if (!store.insertTypes(kind, toTarget.types.get(kind))) return failed(result, "sw_" + kind + "byevent");
@@ -200,6 +213,22 @@ public final class WorldSaving {
 
 		if (!store.insertMark(now, simTime, result.objects, FORMAT_VERSION, groundFingerprint)) return failed(result, "the mark in sw_world");
 		return result;
+	}
+
+	/** @return the objects that have a type other than 0 (an object with none has no rows and needs none) */
+	static Map<Integer, int[]> withAType(Map<Integer, int[]> typesByID) {
+		Map<Integer, int[]> with = new LinkedHashMap<Integer, int[]>();
+		for (Map.Entry<Integer, int[]> entry : typesByID.entrySet()) {
+			int[] types = entry.getValue();
+			if (types == null) continue;
+			for (int type : types) {
+				if (type != 0) {
+					with.put(entry.getKey(), types);
+					break;
+				}
+			}
+		}
+		return with;
 	}
 
 	/** Every object writes itself into the target; only this package has the token. */

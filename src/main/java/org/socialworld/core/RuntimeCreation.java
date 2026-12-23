@@ -18,9 +18,6 @@
  */
 package org.socialworld.core;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.socialworld.attributes.properties.Material;
 import org.socialworld.collections.ObjectByPositionSearch;
 import org.socialworld.datasource.createObjects.CompositionAssignment;
@@ -35,8 +32,8 @@ import org.socialworld.objects.SimulationObject_Type;
  * routinen_aktionsketten_konzept.md): food that grows (E3.3c), later what work makes. A thing gets what a thing of
  * the start gets (ObjectDerivation: composition, surface, colours, mass), a start position drawn as at the start
  * (swgauss_position), and its place in the search by position. Its rows of swstate_composition and
- * swstate_appearance are written at once; sw_object and the rest come with the next saving of the world, the rows
- * of the types with E3.3d (createdIDs).
+ * swstate_appearance are written at once; sw_object and the rest come with the next saving of the world, which
+ * also writes the rows of the types of objects that have none yet (E3.3d).
  * <p>
  * Removing in the run (eating up) changes the lists of the ObjectMaster from the thread of the InventoryCalculator in
  * the same way; creating is called from the thread of the Simulation, one at a time (synchronized). The IDs are
@@ -49,7 +46,6 @@ public final class RuntimeCreation {
 	private final ObjectMaster objectMaster;
 	private final ObjectByPositionSearch searchByPosition;
 	private final ObjectDerivation derivation = new ObjectDerivation();
-	private final List<Integer> createdIDs = new ArrayList<Integer>();
 	private boolean bandFullReported = false;
 
 	RuntimeCreation(ObjectMaster objectMaster, ObjectByPositionSearch searchByPosition) {
@@ -87,13 +83,7 @@ public final class RuntimeCreation {
 		derivation.derive(incomplete, type, fullClassName, Material.nothing, CompositionAssignment.NO_SET);
 		writeRows();
 		searchByPosition.addObject(created);
-		createdIDs.add(objectID);
 		return created;
-	}
-
-	/** @return the IDs of the objects created in the run, in the order of creation (for the saving, E3.3d) */
-	public synchronized List<Integer> createdIDs() {
-		return new ArrayList<Integer>(createdIDs);
 	}
 
 	/** the rows of the new thing: one of swstate_composition (if it got a set), one of swstate_appearance */

@@ -19,8 +19,11 @@
 package org.socialworld.datasource.world;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.socialworld.actions.handle.InventoryPlace;
 import org.socialworld.datasource.mariaDB.Table;
@@ -105,6 +108,20 @@ public class TableWorldStore implements WorldStore {
 		TablePosition positions = new TablePosition();
 		positions.delete(posIDs);
 		return positions.executionWasSuccessful();
+	}
+
+	@Override
+	public Set<Integer> insertTypesOfObjectsWithoutRows(ISaveData.TypesKind kind, Map<Integer, int[]> typesByID) {
+		TableTypesByEvent table = typesTable(kind);
+		Set<Integer> withRows = table.selectIDsWithRows();
+		if (withRows == null) return null;
+		Map<Integer, int[]> without = new LinkedHashMap<Integer, int[]>();
+		for (Map.Entry<Integer, int[]> entry : typesByID.entrySet()) {
+			if (!withRows.contains(entry.getKey())) without.put(entry.getKey(), entry.getValue());
+		}
+		if (without.isEmpty()) return new HashSet<Integer>();
+		table.insert(without);
+		return table.executionWasSuccessful() ? new HashSet<Integer>(without.keySet()) : null;
 	}
 
 	@Override

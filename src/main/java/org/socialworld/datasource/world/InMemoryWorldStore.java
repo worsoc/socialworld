@@ -131,6 +131,18 @@ public class InMemoryWorldStore implements WorldStore {
 	}
 
 	@Override
+	public Set<Integer> insertTypesOfObjectsWithoutRows(ISaveData.TypesKind kind, Map<Integer, int[]> typesByID) {
+		Map<Integer, int[]> byID = types.computeIfAbsent(kind, k -> new LinkedHashMap<Integer, int[]>());
+		Set<Integer> written = new HashSet<Integer>();
+		for (Map.Entry<Integer, int[]> entry : typesByID.entrySet()) {
+			if (byID.containsKey(entry.getKey())) continue;
+			byID.put(entry.getKey(), entry.getValue());
+			written.add(entry.getKey());
+		}
+		return step("insertTypesOfObjectsWithoutRows " + kind) ? written : null;
+	}
+
+	@Override
 	public int newPosID() {
 		steps.add("newPosID");
 		return firstPosID;

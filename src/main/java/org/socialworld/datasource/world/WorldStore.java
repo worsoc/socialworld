@@ -21,6 +21,7 @@ package org.socialworld.datasource.world;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.socialworld.actions.handle.InventoryPlace;
 import org.socialworld.datasource.tablesSimulation.TableItemPlace;
@@ -64,6 +65,16 @@ public interface WorldStore {
 	 * @return the rows deleted in the three tables, -1 if it failed
 	 */
 	int deleteTypesOfObjectsNotSaved();
+
+	/**
+	 * After deleteTypesOfObjectsNotSaved when saving the running world (animal plan E3.3d, 2026-12-23): writes the
+	 * types of the objects that have no rows in the table of the kind yet, i.e. those created in the run; the others
+	 * keep theirs (V2e).
+	 *
+	 * @param typesByID the types of every saved object that has a type other than 0
+	 * @return the IDs of the objects whose types were written, null if it failed
+	 */
+	Set<Integer> insertTypesOfObjectsWithoutRows(ISaveData.TypesKind kind, Map<Integer, int[]> typesByID);
 
 	/** @return the pos_id the first new position gets (D8: the highest + 1) */
 	int newPosID();

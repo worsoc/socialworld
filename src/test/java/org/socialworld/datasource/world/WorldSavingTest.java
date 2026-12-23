@@ -122,15 +122,54 @@ class WorldSavingTest {
 
 		assertThat(result.succeeded()).isTrue();
 		assertThat(store.steps).containsExactly("deleteMark", "clearObjectDataButTypes", "newPosID", "insertPositions",
-				"saveObjects", "insertAttributes", "deleteTypesOfObjectsNotSaved", "insertDirections",
+				"saveObjects", "insertAttributes", "deleteTypesOfObjectsNotSaved",
+				"insertTypesOfObjectsWithoutRows influence", "insertTypesOfObjectsWithoutRows reaction",
+				"insertTypesOfObjectsWithoutRows perception", "insertDirections",
 				"insertInventories", "insertItemPlaces", "insertItems", "insertMaterialImages", "insertMark");
 		assertThat(store.types.get(ISaveData.TypesKind.influence)).containsOnlyKeys(7);
 		assertThat(store.types.get(ISaveData.TypesKind.influence).get(7)).isSameAs(typesOfTheHuman);
 		assertThat(store.types.get(ISaveData.TypesKind.reaction)).doesNotContainKey(30003);
 		assertThat(result.typeRowsDeleted).isEqualTo(2);
-		assertThat(result.toString()).endsWith("2 items, 0 material image rows, types kept (2 rows of objects no longer saved deleted)");
+		assertThat(result.toString()).endsWith("2 items, 0 material image rows, types kept (2 rows of objects no longer saved deleted, 0 new objects written)");
 		assertThat(store.markSimTime).isEqualTo(45070L);
 		assertThat(store.markGroundFingerprint).isEqualTo(GROUND);
+	}
+
+	@Test
+	void savingTheRunningWorld_writesTheTypesOfObjectsCreatedInTheRun_andOnlyThose() {
+		InMemoryWorldStore store = new InMemoryWorldStore(501);
+		assertThat(WorldSaving.write(aSmallWorld(), new WorldSaving.Result(), store, classesWithTheHuman(), 0L, NOW, null)
+				.succeeded()).isTrue();
+		int[] typesOfTheHuman = store.types.get(ISaveData.TypesKind.influence).get(7);
+		// an apple that grew in the run (animal plan E3.3d), and a stone without any type
+		WorldSaveData running = aSmallWorld();
+		running.object(30004, SimulationObject_Type.item, KNIFE);
+		running.position(3000f, 3000f, 0f);
+		running.types(ISaveData.TypesKind.perception, new int[] {0, 0, 4});
+		running.object(30005, SimulationObject_Type.item, SHOE);
+		running.position(3100f, 3000f, 0f);
+		running.types(ISaveData.TypesKind.perception, new int[] {0, 0, 0});
+
+		WorldSaving.Result result = WorldSaving.write(running, keepingTypes(), store, classesWithTheHuman(), 1000L, NOW, null);
+
+		assertThat(result.succeeded()).isTrue();
+		assertThat(store.types.get(ISaveData.TypesKind.perception)).containsOnlyKeys(30004);
+		assertThat(store.types.get(ISaveData.TypesKind.perception).get(30004)).containsExactly(0, 0, 4);
+		// the human keeps the rows it had (V2e), it is not written again
+		assertThat(store.types.get(ISaveData.TypesKind.influence).get(7)).isSameAs(typesOfTheHuman);
+		assertThat(result.typesOfNewObjects).isEqualTo(1);
+		assertThat(result.toString()).endsWith("1 new objects written)");
+	}
+
+	@Test
+	void writingTheTypesOfNewObjects_thatFails_stopsSaving_andTheMarkIsMissing() {
+		InMemoryWorldStore store = new InMemoryWorldStore(1);
+		store.failAt("insertTypesOfObjectsWithoutRows reaction");
+
+		WorldSaving.Result result = WorldSaving.write(aSmallWorld(), keepingTypes(), store, classesWithTheHuman(), 0L, NOW, null);
+
+		assertThat(result.failedAt).isEqualTo("sw_reactionbyevent of objects created in the run");
+		assertThat(store.hasMark).isFalse();
 	}
 
 	@Test
