@@ -35,7 +35,7 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Core | `ObjectMasterRemoveTest` | 3 | only a valid token of the cluster inventory may take objects out of the simulation | – |
 | Core | `StartLoadingTest` | 4 | loading builds and links the saved objects anew: created and equipped, saved into memory, read, built, linked and saved again give the same rows, the images of the materials too; a class that is not of the type is not built; a saved offset other than the place's and a held object on no place are problems | no database |
 | Core | `SimulationStartTimeTest` | 5 | the run starts at second 0 only when the world is ready; at any other second never; the ready line (time, duration, next full minute) | – |
-| Core | `StartCatalogsTest` | 4 | the catalog tables a start needs (creating all nine swcat_, loading swcat_appearance, swcat_interpretation, swcat_eventsenses, swcat_diet, swcat_predation) and the refusal line for an empty or unreadable one | – |
+| Core | `StartCatalogsTest` | 4 | the catalog tables a start needs (creating all ten swcat_, loading swcat_appearance, swcat_interpretation, swcat_eventsenses, swcat_diet, swcat_predation, swcat_food_growth) and the refusal line for an empty or unreadable one | – |
 | Core | `RunningSavingTest` | 4 | saving the running world: the objects are collected and saved while the threads stand at the gate, then they go on; a thread that does not stop means nothing is saved; a failing step and an exception are reported, and the threads go on | – |
 | Core | `SocialWorldThreadPauseTest` | 4 | the gate of the pause: `pauseAll` stops every loop at its gate, `resumeAll` lets them go on; a thread that does not come to the gate lets the pause fail and the others go on; a stopped thread is not waited for; a thread of the simulation cannot pause all | – |
 | Core | `StartAnimalsTest` | 4 | the animals of a new world: five of each of five kinds (chicken since E2.5), every kind an animal class with its lines in composition, mass, surface and palette; its start food shows its diet | – |
@@ -556,7 +556,7 @@ The simulation reads no catalog file (catalogs in the DB, K6, build plan C5, 202
 
 | Test | Checks |
 |---|---|
-| `creatingNeedsAllNine_loadingOnlyThoseValidAlways` | the two lists in their order; `swcat_diet` (animal plan E2, 2026-12-21) and `swcat_predation` (E2.2, 2026-12-22) in both, they are read while the world runs |
+| `creatingNeedsAllTen_loadingOnlyThoseValidAlways` | the two lists in their order; `swcat_diet` (animal plan E2, 2026-12-21), `swcat_predation` (E2.2, 2026-12-22) and `swcat_food_growth` (E3.3b, 2026-12-23) in both, they are read while the world runs |
 | `allFilled_refusesNothing` | no refusal when every table has rows |
 | `anEmptyNeededTable_refusesTheStart_withItsName` | empty swcat_mass: "Start refused: swcat_mass is empty. Press \"Kataloge in DB\" in the DCT." when creating, nothing when loading (it needs neither the mass nor the material knowledge) |
 | `aTableThatCannotBeRead_refusesTheStart_also` | a count below 0: "… cannot be read …" |

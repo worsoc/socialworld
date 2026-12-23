@@ -77,6 +77,19 @@ class CatalogCheckTest {
 	}
 
 	@Test
+	void theFilesOfTheProject_withFoodGrowth_mayBeWritten_andItsProblemsAreNamed() {
+		assertThat(CatalogCheck.problems(AppearanceCatalog.fromFile(), MassCatalog.fromFile(), BodyBuildCatalog.fromFile(),
+				StartEquipmentCatalog.fromFile(), CompositionCatalog.fromFile(), InterpretationCatalog.fromFile(),
+				EventSensesCatalog.fromFile(), MaterialKnowledgeCatalog.fromFile(), DietCatalog.fromFile(),
+				PredationCatalog.fromFile(), FoodGrowthCatalog.fromFile())).isEmpty();
+		List<String> problems = CatalogCheck.problems(AppearanceCatalog.fromFile(), MassCatalog.fromFile(),
+				BodyBuildCatalog.fromFile(), StartEquipmentCatalog.fromFile(), CompositionCatalog.fromFile(),
+				InterpretationCatalog.fromFile(), EventSensesCatalog.fromFile(), MaterialKnowledgeCatalog.fromFile(),
+				DietCatalog.fromFile(), PredationCatalog.fromFile(), FoodGrowthCatalog.parse(java.util.Arrays.asList("Boot;1;10")));
+		assertThat(problems).containsExactly("food_growth.csv: line 1 (Boot;1;10): Boot is not eatable");
+	}
+
+	@Test
 	void aHunterThatDoesNotEatItsPrey_isNamed() {
 		List<String> problems = CatalogCheck.problems(AppearanceCatalog.fromFile(), MassCatalog.fromFile(),
 				BodyBuildCatalog.fromFile(), StartEquipmentCatalog.fromFile(), CompositionCatalog.fromFile(),

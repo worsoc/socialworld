@@ -119,6 +119,22 @@ public final class CatalogCheck {
 		return problems;
 	}
 
+	/**
+	 * The check of all catalogs that "Kataloge in DB" writes, with what grows in the run (animal plan E3.3b,
+	 * 2026-12-23).
+	 *
+	 * @return what speaks against writing, each with the file it is about; empty if the catalogs may be written
+	 */
+	public static List<String> problems(AppearanceCatalog appearance, MassCatalog mass, BodyBuildCatalog bodyBuild,
+			StartEquipmentCatalog equipment, CompositionCatalog composition, InterpretationCatalog interpretation,
+			EventSensesCatalog eventSenses, MaterialKnowledgeCatalog materialKnowledge, DietCatalog diet,
+			PredationCatalog predation, FoodGrowthCatalog foodGrowth) {
+		List<String> problems = problems(appearance, mass, bodyBuild, equipment, composition, interpretation, eventSenses,
+				materialKnowledge, diet, predation);
+		add(problems, "food_growth.csv", foodGrowth.getProblems());
+		return problems;
+	}
+
 	private static void add(List<String> problems, String file, List<String> found) {
 		for (String problem : found) problems.add(file + ": " + problem);
 	}

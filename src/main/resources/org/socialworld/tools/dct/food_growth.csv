@@ -1,0 +1,9 @@
+# What grows in the world while it runs (animal plan E3.3, 2026-12-23); read by FoodGrowthCatalog, written to
+# swcat_food_growth by "Kataloge in DB" in the DCT. The simulation reads only the table.
+# <item>;<per minute>;<at most>   item = simple name of an eatable item class (Apple, Herb ...);
+#                                 once a minute that many new pieces are laid out at start positions drawn as at the
+#                                 start, as long as fewer than <at most> free pieces (carried by nobody) lie in the world
+# per minute = 1 .. 100, at most = per minute .. 10000. Meat does not grow: it comes from hunting.
+Apple;2;150
+Berries;2;100
+Herb;3;200
