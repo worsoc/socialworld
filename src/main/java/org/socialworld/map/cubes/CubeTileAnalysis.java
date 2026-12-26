@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2026  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -243,13 +244,26 @@ final class CubeTileAnalysis {
 		return Math.max(this.groundHeight, this.surface.heightAt(x, y));
 	}
 
-	/** @return the index of the cube at this position in a vertical cut, or -1 */
+	/** @return the index of the cube at this position, or -1; the position gives the address, letter by letter */
 	int findCube(double x, double y, double z) {
-		for (int i = 0; i < this.cubeX.length; i++) {
-			double edge = this.cubeEdge[i];
-			if (x >= this.cubeX[i] && x < this.cubeX[i] + edge && y >= this.cubeY[i] && y < this.cubeY[i] + edge
-					&& z >= this.cubeZ[i] && z < this.cubeZ[i] + edge) {
-				return i;
+		if (!(x >= 0 && x < this.size && y >= 0 && y < this.size && z >= 0 && z < this.size)) {
+			return -1;
+		}
+		StringBuilder address = new StringBuilder();
+		double edge = this.size;
+		while (address.length() < this.addressesByDepth.length - 1) {
+			edge /= 3;
+			int column = Math.min(2, (int) (x / edge));
+			int row = Math.min(2, (int) (y / edge));
+			int layer = Math.min(2, (int) (z / edge));
+			x -= column * edge;
+			y -= row * edge;
+			z -= layer * edge;
+			address.append(LETTERS.charAt(column + 3 * row + 9 * layer));
+			// the addresses are sorted
+			int index = Collections.binarySearch(this.addresses, address.toString());
+			if (index >= 0) {
+				return index;
 			}
 		}
 		return -1;
@@ -258,13 +272,19 @@ final class CubeTileAnalysis {
 	/** @return the indices of all cubes above each other at this position, the highest cube first */
 	List<Integer> findCubesInColumn(double x, double y) {
 		List<Integer> column = new ArrayList<Integer>();
-		for (int i = 0; i < this.cubeX.length; i++) {
-			double edge = this.cubeEdge[i];
-			if (x >= this.cubeX[i] && x < this.cubeX[i] + edge && y >= this.cubeY[i] && y < this.cubeY[i] + edge) {
-				column.add(i);
+		double smallestEdge = this.size / Math.pow(3, this.addressesByDepth.length - 1);
+		double z = smallestEdge / 2;
+		while (z < this.highestTop) {
+			int cube = findCube(x, y, z);
+			if (cube >= 0) {
+				column.add(cube);
+				z = this.cubeZ[cube] + this.cubeEdge[cube] + smallestEdge / 2;
+			} else {
+				// there can be a gap, if the depth is too small for the height of the tile
+				z += smallestEdge;
 			}
 		}
-		column.sort((first, second) -> Double.compare(this.cubeZ[second], this.cubeZ[first]));
+		Collections.reverse(column);
 		return column;
 	}
 

@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): ground and volume (cubes) and the Map Creation Tool.
 
-**8 test classes, 84 tests.**
+**8 test classes, 85 tests.**
 
 ## Conventions
 
@@ -16,7 +16,7 @@ Part of the [test overview](TESTS.md): ground and volume (cubes) and the Map Cre
 | Area | Test class | Tests | Checks | Skipped when |
 |---|---|--:|---|---|
 | Map | `CubeSurfaceTest` | 11 | cube addresses against a surface computed independently | – |
-| Map | `CubeTileAnalysisTest` | 10 | which tiles exist, their statistics and families | – |
+| Map | `CubeTileAnalysisTest` | 11 | which tiles exist, their statistics and families | – |
 | Map | `CubeCatalogTest` | 11 | catalog equals `createTile`, `isFilled` | – |
 | MCT | `TileGridCubesTest` | 10 | map positions → cubes, against `LTileRaster` | – |
 | Ground | `GroundCellTest` | 12 | one cell of a GTE map as the ground of the simulation: origin, material per meter, height, inclination, loading a `.map` file, the fingerprint for `sw_world` | – |
@@ -64,6 +64,7 @@ Checks the addresses that `createTile` produces against a surface that the test 
 | `surfaceHeight_followsTheCorners_andStopsAtTheGround` | `surfaceHeightAt` of tile 1 |
 | `cubesAndAddresses_belongTogether` | `findCube` finds the cube from its centre; the edge fits the length of the address |
 | `cubesInColumn_reachFromTheBottomToTheTop_withoutGaps` | a column of cubes reaches from 0 to the surface without gaps |
+| `findingCubes_givesTheSameAsLookingAtEveryCube` | `findCube` and `findCubesInColumn` give the same cubes as looking at every cube, also for columns with gaps; outside the tile and for NaN there is none |
 | `familyTiles_fitTogetherAtTheirEdges_andRiseByOneLevel` | within an adapter family the edges meet seamlessly; over 9 tiles one edge rises by 1 m |
 | `groundAddresses_canBeLongerThanTheDepth` | addresses below the surface can be longer than the depth |
 | `emptyTile_hasNoAddresses` | tile 0 at height 0 is empty |

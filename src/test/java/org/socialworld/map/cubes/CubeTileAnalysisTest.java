@@ -1,10 +1,30 @@
+/*
+ * Social World
+ * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.map.cubes;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Random;
 
 import org.junit.jupiter.api.Test;
 
@@ -97,6 +117,52 @@ public class CubeTileAnalysisTest {
         expectedTop = analysis.cubeZ[cube];
       }
       assertThat(expectedTop).isCloseTo(0, within(1e-9));
+    }
+  }
+
+  @Test
+  void findingCubes_givesTheSameAsLookingAtEveryCube() {
+    // the large one has gaps in its columns, the last one has addresses that are longer than its depth
+    checkFinding(new CubeTileAnalysis(6, MEDIUM, (byte) 1, (byte) 4));
+    checkFinding(new CubeTileAnalysis(105, MEDIUM, (byte) 2, (byte) 3));
+    checkFinding(new CubeTileAnalysis(17, LARGE, (byte) 30, (byte) 4));
+    checkFinding(new CubeTileAnalysis(0, SMALL, (byte) 0, (byte) 3));
+    checkFinding(new CubeTileAnalysis(3, MEDIUM, (byte) 1, (byte) 1));
+  }
+
+  private static void checkFinding(CubeTileAnalysis analysis) {
+    Random random = new Random(1);
+    double highest = Math.min(analysis.size, analysis.height + 2);
+    for (int i = 0; i < 200; i++) {
+      double x = random.nextDouble() * analysis.size;
+      double y = random.nextDouble() * analysis.size;
+      double z = random.nextDouble() * highest;
+
+      int expectedCube = -1;
+      List<Integer> expectedColumn = new ArrayList<Integer>();
+      for (int cube = 0; cube < analysis.cubeX.length; cube++) {
+        double edge = analysis.cubeEdge[cube];
+        if (x >= analysis.cubeX[cube] && x < analysis.cubeX[cube] + edge
+            && y >= analysis.cubeY[cube] && y < analysis.cubeY[cube] + edge) {
+          expectedColumn.add(cube);
+          if (z >= analysis.cubeZ[cube] && z < analysis.cubeZ[cube] + edge) {
+            expectedCube = cube;
+          }
+        }
+      }
+      expectedColumn.sort((first, second) -> Double.compare(analysis.cubeZ[second], analysis.cubeZ[first]));
+
+      String position = analysis + " at " + x + ", " + y + ", " + z;
+      assertThat(analysis.findCube(x, y, z)).as(position).isEqualTo(expectedCube);
+      assertThat(analysis.findCubesInColumn(x, y)).as(position).isEqualTo(expectedColumn);
+    }
+
+    double size = analysis.size;
+    for (double outside : new double[] { -0.001, size, Double.NaN }) {
+      assertThat(analysis.findCube(outside, size / 2, 0.01)).isEqualTo(-1);
+      assertThat(analysis.findCube(size / 2, outside, 0.01)).isEqualTo(-1);
+      assertThat(analysis.findCube(size / 2, size / 2, outside)).isEqualTo(-1);
+      assertThat(analysis.findCubesInColumn(outside, size / 2)).isEmpty();
     }
   }
 
