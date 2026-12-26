@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): ground and volume (cubes) and the Map Creation Tool.
 
-**8 test classes, 87 tests.**
+**8 test classes, 89 tests.**
 
 ## Conventions
 
@@ -15,7 +15,7 @@ Part of the [test overview](TESTS.md): ground and volume (cubes) and the Map Cre
 
 | Area | Test class | Tests | Checks | Skipped when |
 |---|---|--:|---|---|
-| Map | `CubeSurfaceTest` | 11 | cube addresses against a surface computed independently | – |
+| Map | `CubeSurfaceTest` | 13 | cube addresses against a surface computed independently | – |
 | Map | `CubeTileAnalysisTest` | 11 | which tiles exist, their statistics and families | – |
 | Map | `CubeCatalogTest` | 12 | catalog equals `createTile`, `isFilled` | – |
 | MCT | `TileGridCubesTest` | 11 | map positions → cubes, against `LTileRaster` | – |
@@ -36,11 +36,14 @@ Checks the addresses that `createTile` produces against a surface that the test 
 
 1. The mean height of the cubes lies between the exact value and the exact value plus a margin of about one cube edge.
 2. No cube lies completely above the surface.
-3. On a 24 × 24 grid, a point just below the surface is covered and a point just above it is not.
+3. On a 24 × 24 grid, a point one margin below the surface is covered and a point one margin above it is not.
+4. A point 10⁻⁶ m below the surface is covered: a cube that the surface runs through is filled.
 
 | Test | Checks |
 |---|---|
 | `standardTiles_small / _medium / _large` | tiles 0–15 at several ground heights, depth 4 (S, M) or 5 (L) |
+| `aSmallDepth_neverLeavesOutTheSurface` | tiles 0–15, M at the ground heights 0–8 and depths 1–3, L at 0, 1, 2, 4, 13, 30, 80 and depths 1–4: the ground is divided finer than these depths and must not leave out the surface |
+| `aCubeCreatesTheSameTileAsANewOne_whenItIsUsedAgain` | `createTile` twice on one object (tile 7, then 1; S, M, L, small adapter 105, then 331) gives the same addresses as a new object |
 | `flatTiles_areExact` | tiles 0 and 15 give exactly the ground height or ground height + 1, only whole layers |
 | `tilesWithTwoLevels_mediumAndLarge` | tiles 16–19 (from base − 1 to base + 1) |
 | `tilesWithTwoLevels_notPossibleOnSmallTile` | tiles 16–19 on a small tile are refused |

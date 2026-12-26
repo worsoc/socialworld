@@ -58,6 +58,48 @@ public class CubeSurfaceTest {
     }
   }
 
+  /* The ground is divided down to 1 m (medium depth 2, large depth 4), a smaller depth must not leave out its surface. */
+  @Test
+  void aSmallDepth_neverLeavesOutTheSurface() {
+    for (int tile : STANDARD_TILES) {
+      for (byte ground = 0; ground <= 8; ground++) {
+        for (byte depth = 1; depth <= 3; depth++) {
+          checkStandardTile(tile, MEDIUM, ground, depth);
+        }
+      }
+      for (byte ground : new byte[] { 0, 1, 2, 4, 13, 30, 80 }) {
+        for (byte depth = 1; depth <= 4; depth++) {
+          checkStandardTile(tile, LARGE, ground, depth);
+        }
+      }
+    }
+  }
+
+  @Test
+  void aCubeCreatesTheSameTileAsANewOne_whenItIsUsedAgain() {
+    byte[][] sizesAndGrounds = { { SMALL, 0 }, { MEDIUM, 0 }, { MEDIUM, 4 }, { LARGE, 30 } };
+    for (byte[] sizeAndGround : sizesAndGrounds) {
+      byte size = sizeAndGround[0];
+      byte ground = sizeAndGround[1];
+      Cube used = new CubeStandard(size, ground);
+      used.createTile(7, (byte) 3, false);
+      used.createTile(1, (byte) 3, false);
+
+      Cube fresh = new CubeStandard(size, ground);
+      fresh.createTile(1, (byte) 3, false);
+
+      assertThat(used.getEndAddresses()).as("size " + size + ", ground " + ground)
+          .containsExactlyInAnyOrderElementsOf(fresh.getEndAddresses());
+    }
+
+    Cube usedAdapter = new CubeAdapter(SMALL, (byte) 0);
+    usedAdapter.createTile(105, (byte) 3, false);
+    usedAdapter.createTile(331, (byte) 3, false);
+    Cube freshAdapter = new CubeAdapter(SMALL, (byte) 0);
+    freshAdapter.createTile(331, (byte) 3, false);
+    assertThat(usedAdapter.getEndAddresses()).containsExactlyInAnyOrderElementsOf(freshAdapter.getEndAddresses());
+  }
+
   @Test
   void flatTiles_areExact() {
     assertThat(createdAddresses(new CubeStandard(SMALL, (byte) 0), 0, (byte) 4)).isEmpty();
@@ -225,6 +267,12 @@ public class CubeSurfaceTest {
     double edge = size / Math.pow(3, depth);
     double margin = edge * (1 + 2.0 / size);
 
+    // the ground is exact to 1 m, so its addresses can be longer than the chosen depth
+    int coverDepth = depth;
+    for (String address : addresses) {
+      coverDepth = Math.max(coverDepth, address.length());
+    }
+
     double exact = ground + exactMeanHeight(corners, fold);
     assertThat(meanHeight(addresses, size)).as("mean height of " + description).isBetween(exact - 1e-9,
         exact + margin);
@@ -242,13 +290,19 @@ public class CubeSurfaceTest {
         double height = ground + heightAt(corners, fold, x / size, y / size);
 
         double below = height - margin - 1e-6;
+        double justBelow = height - 1e-6;
         double above = height + margin + 1e-6;
         if (below >= 0) {
-          assertThat(isCovered(addresses, x, y, below, size, depth))
+          assertThat(isCovered(addresses, x, y, below, size, coverDepth))
               .as("point below the surface of " + description + " at " + x + ", " + y).isTrue();
         }
+        // a cube that the surface runs through is filled, so no point below the surface is empty
+        if (justBelow >= 0) {
+          assertThat(isCovered(addresses, x, y, justBelow, size, coverDepth))
+              .as("point just below the surface of " + description + " at " + x + ", " + y).isTrue();
+        }
         if (above < size) {
-          assertThat(isCovered(addresses, x, y, above, size, depth))
+          assertThat(isCovered(addresses, x, y, above, size, coverDepth))
               .as("point above the surface of " + description + " at " + x + ", " + y).isFalse();
         }
       }

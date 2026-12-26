@@ -417,8 +417,18 @@ public abstract class Cube {
     }
 
     public void createTile(int tileNumber, byte detailDepth, boolean keepPositiveDelta) {
+    	reset();
     	fillTheGround(getGroundHeightForTile(tileNumber));
     	splitCube(tileNumber, detailDepth, keepPositiveDelta);
+    }
+
+    /* Forgets the cubes of the tile created before, the small tiles have no ground that would replace them (2026-12-26). */
+    private void reset() {
+    	this.innerCubes = null;
+    	this.hasChildren = false;
+    	this.countValidChildren = 0;
+    	this.isFullyFilled = false;
+    	this.isValid = true;
     }
 
     public void splitCube(int tileNumber, byte detailDepth, boolean keepPositiveDelta) {
@@ -433,7 +443,8 @@ public abstract class Cube {
     	if (this.isFullyFilled ) return;
 
          if (isBeingSplit(surface, absX, absY, absZ, this.depth)) {
-            if (this.depth < detailDepth) {
+            // the ground can already be divided finer than the chosen depth, then its parts decide (2026-12-26)
+            if (this.depth < detailDepth || this.hasChildren) {
                 double minStep = getMinimalStepForDepth((byte)(this.depth + 1));
                 if (!this.hasChildren) { 
                     this.fillInnerCubes();
@@ -449,7 +460,11 @@ public abstract class Cube {
                         }
                     }
                 }
-            } 
+            }
+            else {
+                // the surface runs through this cube, so it is filled, even if the ground has marked it as empty
+                this.isValid = true;
+            }
 
         } else if (countValidChildren == 0){
             // the center, because a corner of a cube can be on the surface
