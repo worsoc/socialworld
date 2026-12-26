@@ -1,3 +1,21 @@
+/*
+ * Social World
+ * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.map.cubes;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -138,5 +156,22 @@ public class CubeCatalogTest {
     assertThatThrownBy(() -> CubeCatalog.getTile(MEDIUM, 16, 0)).isInstanceOf(IllegalArgumentException.class);
     assertThatThrownBy(() -> CubeCatalog.getTile(MEDIUM, 0, 9)).isInstanceOf(IllegalArgumentException.class);
     assertThatThrownBy(() -> CubeCatalog.getTile((byte) 3, 0, 0)).isInstanceOf(IllegalArgumentException.class);
+  }
+
+  // 2026-12-26 (map/cubes review, step 1): the tolerance pushed points just before the east and north edge out of
+  // the tile, and NaN counted as a position
+  @Test
+  void pointsJustBeforeTheEdge_belongToTheTile_andNaNIsNoPosition() {
+    for (byte size : new byte[] { SMALL, MEDIUM, LARGE }) {
+      for (double distance : new double[] { 1e-6, 1e-7, 1e-9, 1e-12 }) {
+        assertThat(CubeCatalog.isFilled(size, 15, 0, size - distance, 0.5, 0.5)).as("east, %s, %s", size, distance).isTrue();
+        assertThat(CubeCatalog.isFilled(size, 15, 0, 0.5, size - distance, 0.5)).as("north, %s, %s", size, distance).isTrue();
+      }
+      assertThat(CubeCatalog.isFilled(size, 15, 0, size, 0.5, 0.5)).isFalse();
+      assertThat(CubeCatalog.isFilled(size, 15, 0, 0.5, size, 0.5)).isFalse();
+      assertThat(CubeCatalog.isFilled(size, 15, 0, Double.NaN, 0.5, 0.5)).isFalse();
+      assertThat(CubeCatalog.isFilled(size, 15, 0, 0.5, Double.NaN, 0.5)).isFalse();
+      assertThat(CubeCatalog.isFilled(size, 15, 0, 0.5, 0.5, Double.NaN)).isFalse();
+    }
   }
 }

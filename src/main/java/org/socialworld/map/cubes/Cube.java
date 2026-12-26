@@ -126,7 +126,8 @@ public abstract class Cube {
 	protected byte heightOffset;
 	
 	private static byte DIMENSION = 3;
-    public static double epsilon = 0.000001;
+    // the distance below which a point lies on a plane; CubeCatalogTile has a tolerance of its own (2026-12-26)
+    private static final double EPSILON = 0.000001;
     private byte depth = 0;
     private Cube innerCubes[][][];
     private boolean hasChildren = false;
@@ -204,7 +205,7 @@ public abstract class Cube {
         
         /* solve with x,y,z of PointToCheck */
         delta = (pointInCubeToCheck.x * x) + (pointInCubeToCheck.y * y) + (pointInCubeToCheck.z * z) - k;
-        if (Math.abs(delta) < epsilon)
+        if (Math.abs(delta) < EPSILON)
             return 0;
 
         return delta;

@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2026  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -75,7 +76,8 @@ public final class CubeCatalog {
 	 */
 	public static boolean isFilled(byte size, int tile, int height, double x, double y, double z) {
 		CubeTree shape = getShape(size, tile);
-		if (x < 0 || x >= size || y < 0 || y >= size) {
+		// written so that NaN is outside
+		if (!(x >= 0 && x < size && y >= 0 && y < size)) {
 			return false;
 		}
 		int groundHeight = height - CubeTileAnalysis.getMinHeight(size, tile);

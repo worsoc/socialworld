@@ -1,3 +1,21 @@
+/*
+ * Social World
+ * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
 package org.socialworld.tools.mct;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -182,5 +200,19 @@ public class TileGridCubesTest {
       grid.addTile(new Tile(type, 0, 0), index);
     }
     return grid;
+  }
+
+  // 2026-12-26 (map/cubes review, step 1): on the east edge of every tile, not only of the grid, a point just before
+  // the next tile fell out of its own tile
+  @Test
+  void aPointJustBeforeTheEastEdgeOfAnInnerTile_belongsToThatTile() {
+    TileGrid grid = flatGrid(TileType.largeStandard, TileType.TILE_LEVEL_LARGE, null);
+    grid.addTile(new Tile(TileType.largeStandard, 0, 20), 0);
+    TileGridCubes cubes = new TileGridCubes(grid);
+
+    for (double distance : new double[] { 1e-7, 1e-9 }) {
+      assertThat(cubes.isFilled(LARGE - distance, 10, 19.5)).as("distance %s", distance).isTrue();
+    }
+    assertThat(cubes.isFilled(LARGE, 10, 19.5)).as("the next tile is lower").isFalse();
   }
 }

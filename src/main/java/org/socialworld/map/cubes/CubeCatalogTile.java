@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2026  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -29,6 +30,9 @@ import java.util.List;
  * at all other heights and only knows how high the ground reaches below the tree.
  */
 public final class CubeCatalogTile {
+
+	/** a part of a cell, for positions that lie on the border of two cells except for rounding */
+	private static final double CELL_TOLERANCE = 1e-6;
 
 	private final CubeTree shape;
 	private final byte size;
@@ -86,18 +90,21 @@ public final class CubeCatalogTile {
 	 * @return whether the point is in a filled cube; outside the tile nothing is filled
 	 */
 	public boolean isFilled(double x, double y, double z) {
-		int cellX = toCell(x);
-		int cellY = toCell(y);
-		int cellZ = toCell(z);
-		int cells = this.shape.cellsPerEdge;
-		if (cellX < 0 || cellX >= cells || cellY < 0 || cellY >= cells || cellZ < 0 || cellZ >= cells) {
+		if (!isInside(x) || !isInside(y) || !isInside(z)) {
 			return false;
 		}
-		return getState(cellX, cellY, cellZ, 1) == CubeState.FULL;
+		return getState(toCell(x), toCell(y), toCell(z), 1) == CubeState.FULL;
 	}
 
+	/* Written so that NaN is outside. */
+	private boolean isInside(double meters) {
+		return meters >= 0 && meters < this.size;
+	}
+
+	/* The tolerance must not push a point just before the edge out of the tile. */
 	private int toCell(double meters) {
-		return (int) Math.floor(meters * this.shape.cellsPerEdge / this.size + Cube.epsilon);
+		int cell = (int) Math.floor(meters * this.shape.cellsPerEdge / this.size + CELL_TOLERANCE);
+		return Math.min(cell, this.shape.cellsPerEdge - 1);
 	}
 
 	/** @return the addresses of the biggest cubes that are full and together fill the tile */

@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): ground and volume (cubes) and the Map Creation Tool.
 
-**8 test classes, 85 tests.**
+**8 test classes, 87 tests.**
 
 ## Conventions
 
@@ -17,8 +17,8 @@ Part of the [test overview](TESTS.md): ground and volume (cubes) and the Map Cre
 |---|---|--:|---|---|
 | Map | `CubeSurfaceTest` | 11 | cube addresses against a surface computed independently | – |
 | Map | `CubeTileAnalysisTest` | 11 | which tiles exist, their statistics and families | – |
-| Map | `CubeCatalogTest` | 11 | catalog equals `createTile`, `isFilled` | – |
-| MCT | `TileGridCubesTest` | 10 | map positions → cubes, against `LTileRaster` | – |
+| Map | `CubeCatalogTest` | 12 | catalog equals `createTile`, `isFilled` | – |
+| MCT | `TileGridCubesTest` | 11 | map positions → cubes, against `LTileRaster` | – |
 | Ground | `GroundCellTest` | 12 | one cell of a GTE map as the ground of the simulation: origin, material per meter, height, inclination, loading a `.map` file, the fingerprint for `sw_world` | – |
 | Ground | `GroundConfigTest` | 8 | which ground `application.properties` names (`map.file`, `map.cell`), and no ground without it or when it cannot be loaded | – |
 | Ground | `WorldGroundTest` | 9 | the ground service: no ground anywhere without a cell, the cell's answers inside it, no ground outside; the notice when a saved world is loaded on another ground | – |
@@ -87,6 +87,7 @@ The catalog holds one tree per tile type (1/9 m for S and M, 1/3 m for L). The m
 | `allHeightsOfATileType_shareOneTree` | all heights share the same tree |
 | `addresses_mustFitIntoTheDepth` | addresses that are too long or contain invalid letters are refused |
 | `impossibleTiles_areRefused` | e.g. tile 16 on S, tile 101 on L, M at height 9, an unknown size |
+| `pointsJustBeforeTheEdge_belongToTheTile_andNaNIsNoPosition` | on S, M and L, points 10⁻⁶ to 10⁻¹² m before the east and north edge are filled, the edge itself is outside; NaN as x, y or z is not filled |
 
 - **Assumes:** only the merged form is comparable, because `createTile` does not merge cubes below the surface.
 
@@ -107,6 +108,7 @@ The catalog holds one tree per tile type (1/9 m for S and M, 1/3 m for L). The m
 | `twoOppositeRaisedCorners_formARidge` | tiles 6 and 9 form a ridge in the middle, as in `LTileRaster` |
 | `theNextRow_isTheSouthernNeighbour` | row + 1 lies to the south |
 | `aPointOnTheNorthEdgeOfATile_belongsToThatTile` | edge points belong to the tile |
+| `aPointJustBeforeTheEastEdgeOfAnInnerTile_belongsToThatTile` | 10⁻⁷ and 10⁻⁹ m before the east edge of the first tile it is still filled, on the edge the lower neighbour counts |
 | `heightsOfTheMap_canLieOutsideTheCubeOfTheTile` | heights −3 and 100 |
 | `subGrids_leadDownToSmallTiles` | L → M → S, overall edge 729 m |
 | `adapterTiles_areFound` | medium adapter 309 |
