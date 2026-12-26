@@ -90,6 +90,10 @@ public class CubeAdapter extends Cube {
 	}
 
 	public CubeAdapter(byte size, byte heightOffset) {
+		checkSizeAndHeight(size, heightOffset);
+		if (size == CUBE_SIZE_TILE_LARGE) {
+			throw new IllegalArgumentException("There are no adapter tiles of the size " + size + ".");
+		}
 		this.size = size;
 		this.heightOffset = heightOffset;
 	}

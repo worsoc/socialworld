@@ -64,6 +64,7 @@ public class CubeStandard extends Cube {
 	private List<Vector3[]> planes_so_to_nw_2_levels;
 
 	public CubeStandard( byte size, byte heightOffset) {
+		checkSizeAndHeight(size, heightOffset);
 		this.size = size;
 		this.heightOffset = heightOffset;
 		initPlanes();
@@ -374,7 +375,10 @@ public class CubeStandard extends Cube {
     }
 
     protected List<Vector3[]> getPlanesForTile(int bitsNumber) {
-    	
+
+    	if (bitsNumber < 0 || bitsNumber > 19) {
+    		throw new IllegalArgumentException("There is no standard tile " + bitsNumber + ".");
+    	}
     	if (bitsNumber == 0) return planes_flat;
     	if (bitsNumber == 15) return planes_flat_raised;
     	
@@ -448,11 +452,10 @@ public class CubeStandard extends Cube {
             case  3 : return planes_noBit3;
             }
             break;
-        default:
-        	return null;
         }
 
-        return null;
+        // the numbers 0 to 19 are all handled above (2026-12-26)
+        throw new IllegalStateException("No planes found for a standard tile.");
     }
 
    

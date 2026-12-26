@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): ground and volume (cubes) and the Map Creation Tool.
 
-**8 test classes, 89 tests.**
+**8 test classes, 91 tests.**
 
 ## Conventions
 
@@ -15,7 +15,7 @@ Part of the [test overview](TESTS.md): ground and volume (cubes) and the Map Cre
 
 | Area | Test class | Tests | Checks | Skipped when |
 |---|---|--:|---|---|
-| Map | `CubeSurfaceTest` | 13 | cube addresses against a surface computed independently | – |
+| Map | `CubeSurfaceTest` | 15 | cube addresses against a surface computed independently | – |
 | Map | `CubeTileAnalysisTest` | 11 | which tiles exist, their statistics and families | – |
 | Map | `CubeCatalogTest` | 12 | catalog equals `createTile`, `isFilled` | – |
 | MCT | `TileGridCubesTest` | 11 | map positions → cubes, against `LTileRaster` | – |
@@ -46,7 +46,9 @@ Checks the addresses that `createTile` produces against a surface that the test 
 | `aCubeCreatesTheSameTileAsANewOne_whenItIsUsedAgain` | `createTile` twice on one object (tile 7, then 1; S, M, L, small adapter 105, then 331) gives the same addresses as a new object |
 | `flatTiles_areExact` | tiles 0 and 15 give exactly the ground height or ground height + 1, only whole layers |
 | `tilesWithTwoLevels_mediumAndLarge` | tiles 16–19 (from base − 1 to base + 1) |
-| `tilesWithTwoLevels_notPossibleOnSmallTile` | tiles 16–19 on a small tile are refused |
+| `tilesWithTwoLevels_notPossibleOnSmallTile` | tiles 16–19 on a small tile (height 0) are refused because of the size |
+| `standardTiles_unknownNumber` | standard numbers −1, 20, 31, 101 (S, M) are refused with a clear message |
+| `cubes_refuseSizesAndHeightsThatDoNotExist` | sizes 0, 3, 27, heights −1 and the size itself, and large adapters are refused; height size − 1 is accepted |
 | `tilesWithTwoLevels_needHeightOffset` | tiles 16–19 at height 0 are refused |
 | `adapterTiles_unknownNumber` | unknown adapter numbers are refused |
 | `adapterTiles_small / _medium` | all 16 adapter families, 9 steps of 1/9 m each |

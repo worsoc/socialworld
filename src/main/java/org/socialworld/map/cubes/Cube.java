@@ -408,6 +408,16 @@ public abstract class Cube {
         return count;
     }
 
+    /* The highest corner of a tile is one level above its height, and it has to fit into the cube (2026-12-26). */
+    protected static void checkSizeAndHeight(byte size, byte heightOffset) {
+    	if (size != CUBE_SIZE_TILE_SMALL && size != CUBE_SIZE_TILE_MEDIUM && size != CUBE_SIZE_TILE_LARGE) {
+    		throw new IllegalArgumentException("There are no tiles of the size " + size + ".");
+    	}
+    	if (heightOffset < 0 || heightOffset >= size) {
+    		throw new IllegalArgumentException("A tile of the size " + size + " cannot have the height " + heightOffset + ".");
+    	}
+    }
+
     /*
      * The ground reaches up to the lowest corner of the tile. That is the height
      * offset, unless a tile reaches below it.
@@ -431,7 +441,8 @@ public abstract class Cube {
     	this.isValid = true;
     }
 
-    public void splitCube(int tileNumber, byte detailDepth, boolean keepPositiveDelta) {
+    // protected, because alone it does not forget the tile created before, createTile does (2026-12-26)
+    protected void splitCube(int tileNumber, byte detailDepth, boolean keepPositiveDelta) {
         TileSurface surface = new TileSurface(getPlanesForTile(tileNumber));
         this.recursiveSplitting(surface, detailDepth, (double) 0, (double) 0, (double) 0, keepPositiveDelta);
     }

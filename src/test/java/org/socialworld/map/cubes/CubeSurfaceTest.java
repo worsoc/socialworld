@@ -148,12 +148,52 @@ public class CubeSurfaceTest {
   void tilesWithTwoLevels_notPossibleOnSmallTile() {
     for (int tile = 16; tile <= 19; tile++) {
       int number = tile;
-      // height offset 1, so that only the size of the tile can be the reason
-      assertThatThrownBy(() -> new CubeStandard(SMALL, (byte) 1).createTile(number, (byte) 2, false))
-          .isInstanceOf(IllegalArgumentException.class);
-      assertThatThrownBy(() -> new CubeStandard(SMALL, (byte) 1).splitCube(number, (byte) 2, false))
-          .isInstanceOf(IllegalArgumentException.class);
+      // a small tile can only have the height 0, the size is checked before the height
+      assertThatThrownBy(() -> new CubeStandard(SMALL, (byte) 0).createTile(number, (byte) 2, false))
+          .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("small tile");
+      assertThatThrownBy(() -> new CubeStandard(SMALL, (byte) 0).splitCube(number, (byte) 2, false))
+          .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("small tile");
     }
+  }
+
+  @Test
+  void standardTiles_unknownNumber() {
+    for (byte size : new byte[] { SMALL, MEDIUM }) {
+      for (int tile : new int[] { -1, 20, 31, 101 }) {
+        assertThatThrownBy(() -> new CubeStandard(size, (byte) 0).createTile(tile, (byte) 2, false))
+            .as("size " + size + ", tile " + tile).isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("no standard tile");
+      }
+    }
+  }
+
+  @Test
+  void cubes_refuseSizesAndHeightsThatDoNotExist() {
+    for (byte size : new byte[] { 0, 3, 27 }) {
+      assertThatThrownBy(() -> new CubeStandard(size, (byte) 0)).as("size " + size)
+          .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("no tiles of the size");
+      assertThatThrownBy(() -> new CubeAdapter(size, (byte) 0)).as("adapter, size " + size)
+          .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("no tiles of the size");
+    }
+
+    for (byte size : new byte[] { SMALL, MEDIUM, LARGE }) {
+      for (byte height : new byte[] { -1, size }) {
+        assertThatThrownBy(() -> new CubeStandard(size, height)).as("size " + size + ", height " + height)
+            .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("cannot have the height");
+      }
+      new CubeStandard(size, (byte) (size - 1)).createTile(15, (byte) 2, false);
+    }
+
+    for (byte size : new byte[] { SMALL, MEDIUM }) {
+      for (byte height : new byte[] { -1, size }) {
+        assertThatThrownBy(() -> new CubeAdapter(size, height)).as("adapter, size " + size + ", height " + height)
+            .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("cannot have the height");
+      }
+      new CubeAdapter(size, (byte) (size - 1)).createTile(101, (byte) 2, false);
+    }
+
+    assertThatThrownBy(() -> new CubeAdapter(LARGE, (byte) 0))
+        .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("no adapter tiles");
   }
 
   @Test
