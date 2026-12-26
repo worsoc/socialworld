@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2019  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -375,7 +376,8 @@ public class CreateActionExpression  {
 			case "MX+N":		result = new MXPlusN(function[1]);  break;
 			case "MLogX+N":		result = new MLogXPlusN(function[1]);  break;
 			case "MExpX+N":		result = new MExpXPlusN(function[1]);  break;
-			case "Now+N":		result = new CreateValue(Type.longinteger, property, new Constant(calculation.createValue(Type.integer,  Integer.parseInt(function[1] )))); break;
+			// routines stage 1 (2026-12-25): before, a CreateValue of longinteger gave Nothing, the window was 0 ms
+			case "Now+N":		result = new NowPlusN(function[1]); break;
 			case "GetEvParm":	result = new GetValueFromValueList(Value.VALUE_BY_NAME_EVENT_PARAMS, function[1]);  break;
 			case "ActionDir":	result = new DirectionToReference(function[1]);  break;
 			}

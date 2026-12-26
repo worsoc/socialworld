@@ -494,6 +494,7 @@ public abstract class SimulationObject implements IObjectSender, IObjectReceiver
 				actionHandler.insertAction(newAction);
 				return true;
 			}
+			org.socialworld.core.ActionListCounts.duplicate();
 		}
 		return false;
 	}
@@ -525,6 +526,36 @@ public abstract class SimulationObject implements IObjectSender, IObjectReceiver
 			return actionHandler.getRunningActionMode();
 		}
 		return null;
+	}
+
+	/**
+	 * Tells only whether the being sleeps right now, a public yes/no question (routines stage 1, F3, 2026-12-25):
+	 * a sleeper gets no reactions to what it sees. Only the action creator (cluster action) may ask, for any other
+	 * caller the answer is false.
+	 *
+	 * @param token the token of the caller
+	 * @return true if the running action is sleep and the caller may ask
+	 */
+	public final boolean isAsleep(IAccessToken token) {
+		if (token != null && token.isValid() && token.getSimulationCluster() == SimulationCluster.action) {
+			return actionHandler.isAsleep();
+		}
+		return false;
+	}
+
+	/**
+	 * Tells only whether the being moves on its own right now (a move action runs), a yes/no question as isAsleep
+	 * (2026-12-26): FoodGrowth lays food only beside a being that stands (development aid until B10). Only the cluster
+	 * core may ask, for any other caller the answer is false.
+	 *
+	 * @param token the token of the caller
+	 * @return true if a move action runs and the caller may ask
+	 */
+	public final boolean isMoving(IAccessToken token) {
+		if (token != null && token.isValid() && token.getSimulationCluster() == SimulationCluster.core) {
+			return actionHandler.isMoving();
+		}
+		return false;
 	}
 
 	/**
@@ -689,8 +720,15 @@ public abstract class SimulationObject implements IObjectSender, IObjectReceiver
 	public final void setAction(AbstractAction newAction, WriteAccessToSimulationObject guard) {
 
 		if (this.guard == guard) {
-			if (actionHandler.findAction(new SearchActionDescription(newAction)) == ActionNothing.getInstance()) {
-				actionHandler.insertAction(newAction);
+			boolean take = newAction.getType() == org.socialworld.actions.ActionType.equip
+					&& newAction.getMode() == ActionMode.takeItem;
+			// a more important action of the same type and mode replaces the waiting one (2026-12-26)
+			if (actionHandler.insertOrReplace(newAction) != ActionHandler.DUPLICATE) {
+				if (take) org.socialworld.core.TakeCounts.queued();
+			}
+			else {
+				org.socialworld.core.ActionListCounts.duplicate();
+				if (take) org.socialworld.core.TakeCounts.duplicate();
 			}
 		}
 	}

@@ -18,11 +18,15 @@
  */
 package org.socialworld.core;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.ToIntFunction;
 
+import org.socialworld.datasource.createObjects.DietCatalog;
+import org.socialworld.datasource.createObjects.FoodGrowthCatalog;
+import org.socialworld.datasource.createObjects.PredationCatalog;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatAppearance;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatBodyBuild;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatDiet;
@@ -72,6 +76,43 @@ final class StartCatalogs {
 			if (rows == 0) return "Start refused: " + table + " is empty. Press \"Kataloge in DB\" in the DCT.";
 		}
 		return null;
+	}
+
+	/**
+	 * Loads the catalogs that the world reads while it runs (diet, predation, food growth; 2026-12-26), once, here in
+	 * the start thread before the threads of the simulation run. Before, the first being that asked loaded them in its
+	 * own thread; when that one reading failed, the empty catalog stayed for the whole run and nobody said so (runs
+	 * without any diet). Writes every problem of a catalog as a line "CATALOG ...".
+	 *
+	 * @return the refusal for the first catalog that is empty, null if the start may go on
+	 */
+	static String loadRunCatalogs() {
+		DietCatalog diet = DietCatalog.getInstance();
+		PredationCatalog predation = PredationCatalog.getInstance();
+		FoodGrowthCatalog foodGrowth = FoodGrowthCatalog.getInstance();
+		List<String> lines = new ArrayList<>();
+		lines.addAll(problemLines(TableCatDiet.TABLE_NAME, diet.getProblems()));
+		lines.addAll(problemLines(TableCatPredation.TABLE_NAME, predation.getProblems()));
+		lines.addAll(problemLines(TableCatFoodGrowth.TABLE_NAME, foodGrowth.getProblems()));
+		for (String line : lines) System.out.println(line);
+		String refusal = refusalOfRunCatalog(TableCatDiet.TABLE_NAME, diet.isEmpty(), diet.getProblems());
+		if (refusal == null) refusal = refusalOfRunCatalog(TableCatPredation.TABLE_NAME, predation.isEmpty(), predation.getProblems());
+		if (refusal == null) refusal = refusalOfRunCatalog(TableCatFoodGrowth.TABLE_NAME, foodGrowth.lines().isEmpty(), foodGrowth.getProblems());
+		return refusal;
+	}
+
+	/** @return one line "CATALOG <table>: <problem>" per problem */
+	static List<String> problemLines(String table, List<String> problems) {
+		List<String> lines = new ArrayList<>();
+		for (String problem : problems) lines.add("CATALOG " + table + ": " + problem);
+		return lines;
+	}
+
+	/** @return the refusal if the loaded catalog is empty (with its first problem), else null */
+	static String refusalOfRunCatalog(String table, boolean empty, List<String> problems) {
+		if (!empty) return null;
+		String why = problems.isEmpty() ? "no entries" : problems.get(0);
+		return "Start refused: " + table + " could not be loaded (" + why + ").";
 	}
 
 	/** @return the refusal for the tables in the database, null if the start may go on */

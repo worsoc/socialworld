@@ -18,6 +18,7 @@
  */
 package org.socialworld.core;
 
+import org.socialworld.attributes.Position;
 import org.socialworld.attributes.properties.Material;
 import org.socialworld.collections.ObjectByPositionSearch;
 import org.socialworld.datasource.createObjects.CompositionAssignment;
@@ -66,13 +67,24 @@ public final class RuntimeCreation {
 	 * @return the new item, NoSimulationObject if the class does not make one or the band of the items is full
 	 */
 	public synchronized SimulationObject createItem(String fullClassName) {
+		return createItem(fullClassName, null);
+	}
+
+	/**
+	 * Creates an item of the class at the given position (2026-12-26, the development aid DEV_FOOD_NEAR_ANIMALS), or at
+	 * a drawn start position if it is null.
+	 *
+	 * @return the new item, NoSimulationObject if the class does not make one or the band of the items is full
+	 */
+	public synchronized SimulationObject createItem(String fullClassName, Position at) {
 		SimulationObject_Type type = SimulationObject_Type.item;
 		if (!objectMaster.hasFreeID(type)) {
 			if (!bandFullReported) System.err.println("RuntimeCreation: the band of the items is full, nothing more is created");
 			bandFullReported = true;
 			return NoSimulationObject.getObjectNothing();
 		}
-		int index = objectMaster.createSimulationObject(type, fullClassName);
+		int index = at == null ? objectMaster.createSimulationObject(type, fullClassName)
+				: objectMaster.createSimulationObject(type, fullClassName, at);
 		if (index < 0) return NoSimulationObject.getObjectNothing();
 		int objectID = objectMaster.getObjectIDForIncompleteObjectIndex(index);
 		if (objectID <= 0) return NoSimulationObject.getObjectNothing();
@@ -86,11 +98,20 @@ public final class RuntimeCreation {
 		return created;
 	}
 
-	/** the rows of the new thing: one of swstate_composition (if it got a set), one of swstate_appearance */
+	/**
+	 * The rows of the new thing: one of swstate_composition (if it got a set), one of swstate_appearance. A row of the
+	 * same ID may be there already: a thing that grew in an earlier run after the last saving (2026-12-25, seen in a
+	 * run); the IDs of the loaded world count on from the saved ones, so that row belongs to no thing and goes first.
+	 */
 	private void writeRows() {
 		TableStateComposition composition = new TableStateComposition();
-		for (int[] row : derivation.compositionRows()) composition.insert(row[0], row[1]);
-		if (!derivation.appearanceRows().isEmpty()) TableStateAppearance.getInstance().write(derivation.appearanceRows());
+		TableStateAppearance appearance = TableStateAppearance.getInstance();
+		for (int[] row : derivation.compositionRows()) {
+			composition.delete(row[0]);
+			composition.insert(row[0], row[1]);
+		}
+		for (TableStateAppearance.Row row : derivation.appearanceRows()) appearance.delete(row.id);
+		if (!derivation.appearanceRows().isEmpty()) appearance.write(derivation.appearanceRows());
 		derivation.clearRows();
 	}
 }

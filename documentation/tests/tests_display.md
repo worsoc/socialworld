@@ -247,11 +247,11 @@ What the user entered in the window, before anything is sent.
 | Test | Checks |
 |---|---|
 | `keepsItsValues` | mode, causer, intensity, priority and duration come back unchanged |
-| `acceptsAValidRequest` / `acceptsTheLimits` | `NONE` for a valid request, also for intensity 0, priority 0 and 256, duration 0 and one hour |
+| `acceptsAValidRequest` / `acceptsTheLimits` | `NONE` for a valid request, also for intensity 0, priority 0 and 255, duration 0 and one hour |
 | `rejectsAMissingMode` / `rejectsAModeOfAnotherFamily` | no mode or `walk` → `MODE_NOT_SUPPORTED` |
 | `rejectsAnInvalidCauser` | ID 0 or −1 → `INVALID_CAUSER` |
 | `rejectsAnInvalidIntensity` | negative, NaN, infinite → `INVALID_INTENSITY` |
-| `rejectsAnInvalidPriority` | −1 or 257 → `INVALID_PRIORITY` |
+| `rejectsAnInvalidPriority` | −1 or 256 → `INVALID_PRIORITY` (priorities 0..255 since 2026-12-25) |
 | `rejectsAnInvalidDuration` | −1 ms or more than one hour → `INVALID_DURATION` |
 
 ### `ActionSenderTest`

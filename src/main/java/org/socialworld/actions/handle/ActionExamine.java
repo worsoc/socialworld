@@ -34,17 +34,26 @@ public class ActionExamine extends AbstractAction {
 
 	private Examine examine;
 	
-	private SimulationObject target = NoSimulationObject.getObjectNothing();
+	// no initializer (2026-12-25): the constructor of AbstractAction sets it through setFurtherProperties, and an
+	// initializer would run after that and overwrite it; the default comes in setDefaults, after super(...)
+	private SimulationObject target;
 
 	private static AccessTokenActionHandle token = AccessTokenActionHandle.getValid();
 
 	public ActionExamine(ValueArrayList actionProperties) {
 		super(actionProperties);
+		setDefaults();
 	}
 
 	
 	public ActionExamine(ActionExamine original) {
 		super(original);
+		setDefaults();
+	}
+
+	/** the defaults of the fields that setFurtherProperties left empty (see the note at the fields) */
+	private void setDefaults() {
+		if (this.target == null) this.target = NoSimulationObject.getObjectNothing();
 	}
 
 	@Override

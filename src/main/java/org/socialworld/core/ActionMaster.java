@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import org.socialworld.GlobalSwitches;
 import org.socialworld.actions.AbstractAction;
 import org.socialworld.attributes.Time;
 
@@ -97,6 +98,8 @@ public class ActionMaster extends SocialWorldThread {
 	// the actual time step (measured in seconds per minute)
 	// is associated to the priority list for reported action handlers
 	private byte secondOfTheActualMinute;
+	// the minute of the last call of nextSecond, for the minute line ACTIONS; -1 before the first
+	private long lastMinute = -1;
 	
 	
 	/**
@@ -114,7 +117,9 @@ public class ActionMaster extends SocialWorldThread {
 		
 	
 	    int maxSeconds = ActionHandler.MAX_ACTION_WAIT_SECONDS;
-	    int maxPriorities = AbstractAction.MAX_ACTION_PRIORITY; 
+	    // one column per priority 0..MAX_ACTION_PRIORITY, that is 256 (routines stage 1, finding 3, 2026-12-25: before,
+	    // priorities went to 256 with 256 columns, and priority 0 had the index 256, out of bounds)
+	    int maxPriorities = AbstractAction.MAX_ACTION_PRIORITY + 1; 
 
 		// list (b):
 	    // Initialisierung des Arrays mit der festen Sekunden-Größe
@@ -202,13 +207,10 @@ public class ActionMaster extends SocialWorldThread {
         }
 		
         // Prio 2: Reported-Liste (Liste b)
-        if (secondHasActions[secondOfTheActualMinute]) {
-	        ConcurrentLinkedQueue<ActionHandler> actionHandlersNow = getFromSecondPriorityMatrix((byte)secondOfTheActualMinute, 0);
-	        if (!actionHandlersNow.isEmpty()) {
-	            handler = actionHandlersNow.poll();
-	            executeHandler(handler, ActionHandlerListType.priorityList);
-	            return;
-	        }
+        handler = pollReported(secondOfTheActualMinute);
+        if (handler != null) {
+            executeHandler(handler, ActionHandlerListType.priorityList);
+            return;
         }
         
 	    // Prio 3: Alle Handler (Liste a) - Index-basiert und resilient gegen Größenänderungen
@@ -281,10 +283,11 @@ public class ActionMaster extends SocialWorldThread {
 		waitSeconds = waitMilliseconds / 1000;
 		
 		if (waitSeconds < 0) {
-			System.out.println("ActionMaster.reportBetterAction(): waitSeconds < 0: now: " + nowInMilliseconds + " time: " + timeInMilliseconds);
+			if (GlobalSwitches.OUTPUT_DEBUG_ACTION_LIST)
+				System.out.println("ActionMaster.reportBetterAction(): waitSeconds < 0: now: " + nowInMilliseconds + " time: " + timeInMilliseconds);
 			waitSeconds = 0;
 		}
-		else
+		else if (GlobalSwitches.OUTPUT_DEBUG_ACTION_LIST)
 			System.out.println("ActionMaster.reportBetterAction(): waitSeconds :" + waitSeconds);
 			
 		
@@ -343,29 +346,51 @@ public class ActionMaster extends SocialWorldThread {
 		nowInMilliseconds = time.getTotalMilliseconds();
 		secondOfTheActualMinute = time.getSecond();
 		
+		// the minute line of the action lists (routines stage 1, S1.5, 2026-12-25): written when a new minute begins
+		long minute = nowInMilliseconds / 60000;
+		if (minute != lastMinute) {
+			if (lastMinute >= 0) {
+				String line = ActionListCounts.lineAndReset(lastMinute);
+				if (line != null) System.out.println(line);
+			}
+			lastMinute = minute;
+		}
+		
 		
 		//TODO (MatWorsoc) there must be a call to "all" ActionHandler.reset() somewhere 
 		// if  the counting of seconds starts with 0
 
 	}
 	
-	private ConcurrentLinkedQueue<ActionHandler> getFromSecondPriorityMatrix(byte second, int priority) {
+	/**
+	 * The reported handler of that second with the highest priority, taken out of the matrix; null if none is
+	 * reported (routines stage 1, finding 3, 2026-12-25: before, only the column of priority 0 was read, and that
+	 * column did not exist). The mark of the second is cleared first and set again if a handler is found, so a
+	 * handler reported meanwhile does not lose its mark.
+	 */
+	ActionHandler pollReported(byte second) {
+		if (second < 0 || second >= ActionHandler.MAX_ACTION_WAIT_SECONDS) return null;
+		if (!secondHasActions[second]) return null;
+		secondHasActions[second] = false;
+		ConcurrentLinkedQueue<ActionHandler>[] byPriority = reportedActionHandlers[second];
+		for (int indexPrio = 0; indexPrio < byPriority.length; indexPrio++) {
+			ActionHandler handler = byPriority[indexPrio].poll();
+			if (handler != null) {
+				secondHasActions[second] = true;
+				return handler;
+			}
+		}
+		return null;
+	}
 	
-		 if (second >= 0 && second < ActionHandler.MAX_ACTION_WAIT_SECONDS 
-			        && priority >= 0 && priority <= AbstractAction.MAX_ACTION_PRIORITY) {
-
-			int indexPrio = AbstractAction.MAX_ACTION_PRIORITY - priority ;
-			return reportedActionHandlers[second][indexPrio];
-			
-		 }
-		 else
-			 return new ConcurrentLinkedQueue<ActionHandler>();
-		 
+	/** column of a priority: the highest priority first; priorities outside 0..MAX_ACTION_PRIORITY are bounded */
+	static int indexOfPriority(int priority) {
+		int bounded = Math.max(0, Math.min(AbstractAction.MAX_ACTION_PRIORITY, priority));
+		return AbstractAction.MAX_ACTION_PRIORITY - bounded;
 	}
 	
 	private void addHandlerToPSecondriorityMatrix(byte second, int priority, ActionHandler handler) {
-		int indexPrio = AbstractAction.MAX_ACTION_PRIORITY - priority ;
-		reportedActionHandlers[second][indexPrio].add(handler);
+		reportedActionHandlers[second][indexOfPriority(priority)].add(handler);
 	}
 	
 }

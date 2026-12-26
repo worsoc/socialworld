@@ -21,11 +21,13 @@ package org.socialworld.core;
 
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 
 import org.socialworld.attributes.Position;
 import org.socialworld.calculation.SimulationCluster;
+import org.socialworld.calculation.application.InventoryCalculator;
 import org.socialworld.objects.*;
 import org.socialworld.propertyChange.ListenedMap;
 import org.socialworld.datasource.createObjects.CreateAnimal;
@@ -97,6 +99,9 @@ public class ObjectMaster {
 	private int nextIndexForPerceive = 0;
 	
 	private final int[] typeMaxIDs = new int[SimulationObject_Type.values().length];
+
+	// the free things of the watched classes (animal plan E3.4b, concept 3.5, 2026-12-25)
+	private final FreeThings freeThings = new FreeThings(InventoryCalculator::liesFree);
 	private final int[] typeIdCursors = new int[SimulationObject_Type.values().length];
 	private final int[] typeStartIDs = new int[SimulationObject_Type.values().length];
 	private final int[] typeEndIDs = new int[SimulationObject_Type.values().length];
@@ -189,6 +194,28 @@ public class ObjectMaster {
 	 */
 	boolean hasFreeID(SimulationObject_Type type) {
 		return typeMaxIDs[type.getIndex()] + 1 <= rangeEnd(type);
+	}
+
+	/**
+	 * Watches the classes (full names) for their free things (animal plan E3.4b, 2026-12-25): called before the world
+	 * is created or loaded, with the classes of swcat_food_growth.
+	 */
+	void watchFreeThings(Collection<String> fullClassNames) {
+		this.freeThings.watch(fullClassNames);
+	}
+
+	/** @return how many things of the class (full name) lie free: carried by nobody, in no container; 0 if not watched */
+	public int freeCount(String fullClassName) {
+		return this.freeThings.freeCount(fullClassName);
+	}
+
+	/**
+	 * A connection of the object changed (carried, inside, released; animal plan E3.4b): the ObjectMaster reads
+	 * again whether it lies free. Only a message, it sets nothing; before the ObjectMaster exists it is ignored.
+	 */
+	public static void connectionChanged(SimulationObject object) {
+		ObjectMaster master = instance;
+		if (master != null) master.freeThings.recheck(object);
 	}
 
 	public static ObjectMaster getInstance() {
@@ -437,6 +464,7 @@ public class ObjectMaster {
 		default:		return;
 		}
 		this.simulationObjects.delete(objectID);
+		this.freeThings.remove(object);
 	}
 
 	private void addObjectToList(SimulationObject_Type simulationObjectType, SimulationObject object) {
@@ -467,7 +495,8 @@ public class ObjectMaster {
 		// the highest, not the last: loading may come in any order (step 7c); creating always counts up
 		if (objectID > typeMaxIDs[simulationObjectType.getIndex()]) typeMaxIDs[simulationObjectType.getIndex()] = objectID;
 		if (objectID > maxObjectID) maxObjectID = objectID;
-
+		// animal plan E3.4b: a thing of a watched class is counted as free or bound
+		this.freeThings.add(object);
 	}
 	
 	private int getMaxObjectId() {

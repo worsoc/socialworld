@@ -128,6 +128,7 @@ public final class InventoryCalculator implements IObjectReceiver {
 
 	private int take(Event event, StateAnimal state, HiddenAnimal hiddenWriteAccess) {
 		SimulationObject holder = state.getObject();
+		org.socialworld.core.TakeCounts.reached();
 		SimulationObject item = readItem(event);
 		if (!item.isSimulationObject()) return noChange("take: no item", holder);
 		if (item == holder) return noChange("take: itself", holder);
@@ -137,7 +138,10 @@ public final class InventoryCalculator implements IObjectReceiver {
 		Position itemPosition = item.getPosition(token);
 		if (holderPosition.checkIsObjectNothing() || itemPosition.checkIsObjectNothing()) return noChange("take: no position", holder);
 		if (!isInReach(holderPosition.getX(token), holderPosition.getY(token), itemPosition.getX(token), itemPosition.getY(token))) {
-			return noChange("take: item " + item.getObjectID() + " out of reach", holder);
+			double dx = itemPosition.getX(token) - holderPosition.getX(token);
+			double dy = itemPosition.getY(token) - holderPosition.getY(token);
+			return noChange(String.format(java.util.Locale.ROOT, "take: item %d out of reach at %.2f m", item.getObjectID(),
+					Math.sqrt(dx * dx + dy * dy) / 1000.0), holder);
 		}
 
 		InventoryPlace hand;
@@ -153,6 +157,7 @@ public final class InventoryCalculator implements IObjectReceiver {
 
 		if (!hiddenWriteAccess.putToInventory(hand, item)) return noChange("take: put refused", holder);
 		boolean learned = learnFrom(hiddenWriteAccess, item, imageCap());
+		org.socialworld.core.TakeCounts.taken();
 		debug("take: " + holder.getObjectID() + " takes " + item.getObjectID() + " into " + hand + (learned ? ", learned" : ""));
 		return INVENTORY_CALCULATOR_RETURNS_CHANGED;
 	}
@@ -360,6 +365,18 @@ public final class InventoryCalculator implements IObjectReceiver {
 	 * The hand for taking: the requested hand if it is free; without a requested hand (or another place) the right
 	 * one if it is free, else the left one; noWhere if no hand is free.
 	 */
+	/**
+	 * Whether a thing lies free in the world (animal plan E3.4, 2026-12-25): carried by nobody and in no container. The
+	 * connections are read only by the cluster inventory; this answer is open to everyone (user 2026-12-25: the token
+	 * protects access, not the information), e.g. for the growth of food and for food in sight.
+	 *
+	 * @return false for nothing and for null
+	 */
+	public static boolean liesFree(SimulationObject object) {
+		if (object == null || !object.isSimulationObject()) return false;
+		return !object.isCarried(token) && !object.isInside(token);
+	}
+
 	/** @return whether the holder takes with the mouth: an animal that is no humanoid (animal plan E3.2, F3) */
 	static boolean takesWithTheMouth(Object holder) {
 		return holder != null && takesWithTheMouth(holder.getClass());

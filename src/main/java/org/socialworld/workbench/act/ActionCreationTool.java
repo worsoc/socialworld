@@ -48,6 +48,7 @@ import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
+import org.socialworld.actions.AbstractAction;
 import org.socialworld.actions.ActionMode;
 import org.socialworld.actions.handle.InventoryPlace;
 import org.socialworld.attributes.ActualTime;
@@ -85,7 +86,7 @@ public final class ActionCreationTool {
 	private final JSpinner spinnerItem = new JSpinner(new SpinnerNumberModel(0, 0, 99999, 1));
 	private final JComboBox<InventoryPlace> comboHand = new JComboBox<InventoryPlace>(ItemReach.PLACES);
 	private final JSpinner spinnerIntensity = new JSpinner(new SpinnerNumberModel(DEFAULT_INTENSITY, 0d, 9999d, 1d));
-	private final JSpinner spinnerPriority = new JSpinner(new SpinnerNumberModel(DEFAULT_PRIORITY, 0, 256, 1));
+	private final JSpinner spinnerPriority = new JSpinner(new SpinnerNumberModel(DEFAULT_PRIORITY, 0, AbstractAction.MAX_ACTION_PRIORITY, 1));
 	private final JSpinner spinnerDuration = new JSpinner(new SpinnerNumberModel(DEFAULT_DURATION_IN_SECONDS, 0d,
 			ActionRequest.MAX_DURATION_IN_MILLISECONDS / 1000d, 0.5d));
 	private final JLabel labelRange = new JLabel(" ");

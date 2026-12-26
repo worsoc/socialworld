@@ -200,6 +200,7 @@ public class ActionCreator extends SocialWorldThread {
 			// a being in sight (animal plan E2.3, E2.4b, 2026-12-22): only what holds an interest of the reactor (today
 			// hunter or prey) gets into the queue; every object is seen in turn, the others would only fill it
 			// E2.5 (2026-12-23): and the pair of seer and seen is locked for 5 s after a reaction (SightLock)
+			// E3.4 (2026-12-25): for the reach of that event and farther; a nearer event is not locked
 			boolean sight = SightInterest.isSightEvent(type);
 			int seenID = 0;
 			long now = 0;
@@ -210,13 +211,19 @@ public class ActionCreator extends SocialWorldThread {
 					if (line != null) System.out.println(line);
 					sightCounts.events.incrementAndGet();
 				}
+				// routines stage 1, F3 (2026-12-25): a sleeper sees nothing, hearing and touch still reach it
+				if (stateSimObj.getObject().isAsleep(token)) {
+					if (GlobalSwitches.OUTPUT_DEBUG_SIGHT) sightCounts.asleep.incrementAndGet();
+					return;
+				}
 				SimulationObject seen = event.getCauser();
+				if (GlobalSwitches.OUTPUT_DEBUG_SIGHT) sightCounts.reason(SightInterest.reasonOf(stateSimObj.getObject(), seen));
 				if (!SightInterest.anyHolds(stateSimObj.getObject(), seen)) {
 					if (GlobalSwitches.OUTPUT_DEBUG_SIGHT) sightCounts.filtered.incrementAndGet();
 					return;
 				}
 				seenID = seen.getObjectID();
-				if (sightLock.isLocked(objectID, seenID, now)) {
+				if (sightLock.isLocked(objectID, seenID, type.getEffectDistance(), now)) {
 					if (GlobalSwitches.OUTPUT_DEBUG_SIGHT) sightCounts.locked.incrementAndGet();
 					return;
 				}
@@ -241,7 +248,7 @@ public class ActionCreator extends SocialWorldThread {
             }     
            
 			if (sight) {
-				sightLock.book(objectID, seenID, now);
+				sightLock.book(objectID, seenID, type.getEffectDistance(), now);
 				if (GlobalSwitches.OUTPUT_DEBUG_SIGHT) sightCounts.queued.incrementAndGet();
 			}
            
@@ -488,6 +495,12 @@ public class ActionCreator extends SocialWorldThread {
 	    if (reaction != null && !reaction.isToBeIgnored()
 	    		&& !AnimalAbility.canPerform(stateReactor.getObject(), reaction.getType())) {
 	    	reaction = null;
+	    }
+	    
+	    // diagnosis of taking (E3.4, 2026-12-25): the line TAKE once a minute
+	    if (reaction != null && reaction.getType() == ActionType.equip && reaction.getMode() == ActionMode.takeItem) {
+	    	long eventAge = event.getTime() == null ? 0 : ActualTime.inMilliseconds() - event.getTime().getTotalMilliseconds();
+	    	org.socialworld.core.TakeCounts.reaction(!(stateReactor.getObject() instanceof org.socialworld.objects.Human), eventAge);
 	    }
 	    
 	    if (GlobalSwitches.OUTPUT_DEBUG_SIGHT && SightInterest.isSightEvent(event.getEventType())) {

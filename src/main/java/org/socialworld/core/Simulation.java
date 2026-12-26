@@ -169,6 +169,14 @@ public class Simulation extends SocialWorldThread {
 			System.out.println(catalogRefusal);
 			return false;
 		}
+		// the catalogs read while the world runs: loaded once here, before the threads (2026-12-26)
+		String runCatalogRefusal = StartCatalogs.loadRunCatalogs();
+		if (runCatalogRefusal != null) {
+			System.out.println(runCatalogRefusal);
+			return false;
+		}
+		// before the first object comes into being: the things that grow are counted free or bound (E3.4b)
+		this.objectMaster.watchFreeThings(FoodGrowth.watchedClasses());
 		if (world.creates()) {
 			if (!prepareCreation()) return false;
 		}

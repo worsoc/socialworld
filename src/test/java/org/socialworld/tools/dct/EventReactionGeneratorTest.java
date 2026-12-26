@@ -52,21 +52,23 @@ public class EventReactionGeneratorTest {
   }
 
   @Test
-  void generate_writes1404Rules_104PairsStayWithoutReaction() {
+  void generate_writes1420Rules_88PairsStayWithoutReaction() {
     InMemoryEventReactionStore store = new InMemoryEventReactionStore();
     store.insert(EventType.candidatesSayScream.getIndex(), 1, "old");
 
     EventReactionGenerator.Result result = GENERATOR.generate(store);
 
-    // 5 families with one event type and creatureInSight with 8 (E2.4): 13 event types × (116 - 8 indifferent ones)
-    assertThat(EventReactionGenerator.countRules()).isEqualTo(1404);
-    assertThat(result.getCountRules()).isEqualTo(1404);
-    assertThat(result.getCountEmpty()).isEqualTo(104);
+    // 5 families with one event type and creatureInSight with 8 (E2.4): 13 event types × (116 - 8 indifferent ones),
+    // and since E3.4 the 8 indifferent ones at the 2 events of existing fetch food: + 16
+    assertThat(EventReactionGenerator.countRules()).isEqualTo(1420);
+    assertThat(result.getCountRules()).isEqualTo(1420);
+    assertThat(result.getCountEmpty()).isEqualTo(88);
     // per family F1..F5: 6 styles × (8 × 1 + 8 × 2) + indifferent 8 × 1 + former 4 × 2 = 160;
     // per event type of creatureInSight: observer, toucher, brawler 3 × (8 × 2 + 8 × 3), fearful, turningAway, echo
     // 3 × (8 × 1 + 8 × 2), indifferent 8 × 1, former 4 × 1 = 204
-    assertThat(result.getCountEntries()).isEqualTo(5 * 160 + 8 * 204);
-    assertThat(store.size()).isEqualTo(1404);
+    // and one entry for food per type at the 2 events of existing (E3.4)
+    assertThat(result.getCountEntries()).isEqualTo(5 * 160 + 8 * 204 + 2 * 116);
+    assertThat(store.size()).isEqualTo(1420);
     assertThat(store.get(EventType.candidatesSayScream.getIndex(), 1)).isNotEqualTo("old").startsWith("{");
   }
 
@@ -288,8 +290,14 @@ public class EventReactionGeneratorTest {
 
   // ---- a being in sight (animal plan E2.4, 2026-12-22) ----
 
+  /** the rule of a being seen moving: hunter and prey only, no food (E3.4: food only at the events of existing) */
   private static List<EventReactionDescriptionEntry> sight(int type) {
-    return entries(EventReactionFamily.creatureInSight, type);
+    return sightAt(EventType.percipientMoveWalk, type);
+  }
+
+  private static List<EventReactionDescriptionEntry> sightAt(EventType eventType, int type) {
+    JsonEventReactionDescription rule = GENERATOR.buildRule(EventReactionFamily.creatureInSight, eventType, type);
+    return rule == null ? null : new Gson().fromJson(rule.toString(), JsonEventReactionDescription.class).entrys;
   }
 
   private static String mode(ActionMode mode) {
@@ -297,13 +305,84 @@ public class EventReactionGeneratorTest {
   }
 
   @Test
-  void creatureInSight_hasTheEightSightEvents_eachWithTheSameRules() {
+  void creatureInSight_hasTheEightSightEvents_theSameRules_andFoodAtTheTwoEventsOfExisting() {
     assertThat(EventReactionFamily.creatureInSight.getEventTypes()).hasSize(8)
         .contains(EventType.percipientExistsDistance1000, EventType.percipientMoveRun);
     for (EventType eventType : EventReactionFamily.creatureInSight.getEventTypes()) {
       JsonEventReactionDescription rule = GENERATOR.buildRule(EventReactionFamily.creatureInSight, eventType, 21);
       assertThat(rule.eventType).isEqualTo(eventType.name());
-      assertThat(rule.entrys).hasSize(sight(21).size());
+      boolean existing = eventType == EventType.percipientExistsDistance5000
+          || eventType == EventType.percipientExistsDistance1000;
+      assertThat(rule.entrys).hasSize(sight(21).size() + (existing ? 1 : 0));
+    }
+  }
+
+  // ---- free food in sight (animal plan E3.4, 2026-12-25) ----
+
+  @Test
+  void food_seenWithin5m_walkThere_within1m_takeIt_afterTheHunter() {
+    // toucher 16 + c0: flee, then food, then chase
+    List<EventReactionDescriptionEntry> far = sightAt(EventType.percipientExistsDistance5000, 16);
+    assertThat(far).extracting(entry -> entry.conditions).containsExactly("1 sight.threat >= 2000",
+        "1 sight.foodValue >= 500 & hunger >= 3000", "1 sight.preyValue >= 3000 & hunger >= 3000");
+    assertThat(far.get(1).actionMode).isEqualTo(mode(ActionMode.walk));
+    assertThat(far.get(1).direction).isEqualTo(EventReactionGenerator.towardsEvent(16));
+    assertThat(far.get(1).item).isNull();
+    List<EventReactionDescriptionEntry> near = sightAt(EventType.percipientExistsDistance1000, 16);
+    assertThat(near.get(1).actionType).isEqualTo("<Const>" + ActionType.equip.getIndex() + "</Const>");
+    assertThat(near.get(1).actionMode).isEqualTo(mode(ActionMode.takeItem));
+    assertThat(near.get(1).item).isEqualTo(CAUSER);
+    assertThat(near.get(1).direction).isNull();
+    assertThat(near.get(1).duration).isEqualTo("<Const>1000</Const>");
+  }
+
+  @Test
+  void food_theVariantChoosesTheHunger_theIndifferentAndTheFormerTypesFetchFoodToo() {
+    assertThat(sightAt(EventType.percipientExistsDistance5000, 98).get(1).conditions)
+        .isEqualTo("1 sight.foodValue >= 500 & hunger >= 7000");
+    assertThat(sightAt(EventType.percipientExistsDistance5000, 27).get(1).conditions)
+        .isEqualTo("1 sight.foodValue >= 1500 & hunger >= 3000");
+    // indifferent 80 had no rule; now it only fetches food
+    assertThat(sightAt(EventType.percipientExistsDistance1000, 80)).extracting(entry -> entry.actionMode)
+        .containsExactly(mode(ActionMode.takeItem));
+    // former 112: food first, then the look
+    assertThat(sightAt(EventType.percipientExistsDistance5000, 112)).extracting(entry -> entry.actionMode)
+        .containsExactly(mode(ActionMode.walk), mode(ActionMode.look));
+    assertThat(sightAt(EventType.percipientExistsDistance5000, 112).get(0).conditions)
+        .isEqualTo("1 sight.foodValue >= 500 & hunger >= 5000");
+    // the long variant stretches the walk, never the taking
+    assertThat(sightAt(EventType.percipientExistsDistance5000, 24).get(1).duration).isEqualTo("<Const>15000</Const>");
+    assertThat(sightAt(EventType.percipientExistsDistance1000, 24).get(1).duration).isEqualTo("<Const>1000</Const>");
+  }
+
+  @Test
+  void aHunterOrAPreyInSight_andFoodInReach_mayBeAnsweredAtOnce_everythingElseAfterAMoment() {
+    // 2026-12-26: flee (80), warning call (75), walking away (70), chase (65) and taking (57) start from 0 ms, at the
+    // latest after 3 s
+    String now = "<Now+N>0</Now+N>";
+    String moment = "<Now+N>1000</Now+N>";
+    java.util.Set<String> immediate = java.util.Set.of("<Const>80</Const>", "<Const>75</Const>", "<Const>70</Const>",
+        "<Const>65</Const>", "<Const>57</Const>");
+    int atOnce = 0;
+    for (int type = 0; type < EventReactionGenerator.COUNT_REACTION_TYPES; type++) {
+      for (EventType event : new EventType[] {EventType.percipientExistsDistance1000, EventType.percipientExistsDistance5000}) {
+        for (EventReactionDescriptionEntry entry : EventReactionGenerator.sightEntries(type, event)) {
+          boolean shouldBeAtOnce = immediate.contains(entry.priority);
+          assertThat(entry.minTime).as("type %d %s %s", type, event, entry.actionMode)
+              .isEqualTo(shouldBeAtOnce ? now : moment);
+          assertThat(entry.maxTime).isEqualTo(shouldBeAtOnce ? "<Now+N>3000</Now+N>" : "<Now+N>10000</Now+N>");
+          if (shouldBeAtOnce) atOnce++;
+        }
+      }
+    }
+    assertThat(atOnce).isPositive();
+    // heard, touched, looked at: after a moment, also the echo with its priority 70
+    for (EventReactionGenerator.Style style : EventReactionGenerator.Style.values()) {
+      if (style == EventReactionGenerator.Style.indifferent) continue;
+      for (EventReactionFamily family : EventReactionFamily.values()) {
+        assertThat(EventReactionGenerator.action(style, family, 0, false, "mood >= 5000").minTime)
+            .as("%s %s", style, family).isEqualTo(moment);
+      }
     }
   }
 

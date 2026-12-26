@@ -202,4 +202,12 @@ class InventoryCalculatorTest {
 		assertThat(InventoryCalculator.takesWithTheMouth(Knife.class)).isFalse();
 		assertThat(InventoryCalculator.takesWithTheMouth((Object) null)).isFalse();
 	}
+
+	@Test
+	void liesFree_aThingThatNobodyCarries_neverNothing() {
+		// animal plan E3.4 (2026-12-25): the open answer of the cluster inventory, for food growth and food in sight
+		assertThat(InventoryCalculator.liesFree(new Knife())).isTrue();
+		assertThat(InventoryCalculator.liesFree(org.socialworld.objects.NoSimulationObject.getObjectNothing())).isFalse();
+		assertThat(InventoryCalculator.liesFree(null)).isFalse();
+	}
 }

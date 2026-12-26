@@ -74,7 +74,9 @@ public class ActionHandle extends AbstractAction {
 	private Handle handle;
 	
 	private Vector direction;
-    private SimulationObject target = NoSimulationObject.getObjectNothing();
+    // no initializer (2026-12-25): the constructor of AbstractAction sets it through setFurtherProperties, and an
+    // initializer would run after that and overwrite it; the default comes in setDefaults, after super(...)
+    private SimulationObject target;
     
 	private SimulationObject item1 = NoSimulationObject.getObjectNothing();
 	private SimulationObject item2 = NoSimulationObject.getObjectNothing();
@@ -83,10 +85,17 @@ public class ActionHandle extends AbstractAction {
 
 	public ActionHandle(ValueArrayList actionProperties) {
 		super(actionProperties);
+		setDefaults();
 	}
 
 	public ActionHandle(ActionHandle original) {
 		super(original);
+		setDefaults();
+	}
+
+	/** the defaults of the fields that setFurtherProperties left empty (see the note at the fields) */
+	private void setDefaults() {
+		if (this.target == null) this.target = NoSimulationObject.getObjectNothing();
 	}
 	
 	protected void setFurtherProperties(ValueArrayList actionProperties) {

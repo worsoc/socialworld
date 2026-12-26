@@ -27,7 +27,9 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Core | `TickObjectCooldownTest` | 10 | own step of the matrix with an offset per object, cooldown of the effect on the attributes by criticality stage | – |
 | Core | `EventExistsReachTest` | 1 | an object that lets itself be perceived reaches only N mm (`percipientExistsDistanceN`), checked in `EventMaster.determinePossiblePercipients` | – |
 | Core | `EventTypePercipientTest` | 3 | the event for the bystanders of an action (E2.1): `EventType.percipientOf` per general type, none for saying and listening, every percipient view of an action reached | – |
-| Core | `ActionHandlerTest` | 3 | a new action handler has no running action and nothing to stop | – |
+| Core | `ActionListCountsTest` | 1 | the minute line ACTIONS shows the counts of the minute (inserted, duplicate, replaced, expired by type.mode, blocked by, none gap, interrupts, continued, reported) and starts again at zero | – |
+| Core | `ActionMasterTest` | 3 | the reported action handlers per second come out by priority, priority 0 included; an empty second is cleared | – |
+| Core | `ActionHandlerTest` | 16 | a new action handler has no running action, is not asleep and has nothing to stop; the order of the action list by priority and start window (more important before, less important behind, same priority does not interrupt); an action into an empty list reports itself; only an action whose start has come runs, one that missed its window expires; `findAction` with a description from an action compares type and mode; a more important action of the same type and mode replaces the waiting one (`insertOrReplace`), a started one stays behind it; in the same second only the action that has just interrupted may start, once (replaces `linkedAction`) | – |
 | Core | `ActionAbortTest` | 8 | an action aborted for a technical reason is done at once, not interrupted; an aborted meal eats up nothing, a finished one does; a done action with time left cannot be interrupted by the next one | no database |
 | Core | `EventTypeDistancesTest` | 3 | reach of seeing someone move, who can be moved by an event | – |
 | Core | `EventTypeChecksByGeneralTest` | 11 | the checks of `EventType` by general event type and view answer for every event type as the old number ranges did for its old number; the new numbering (base of the view + one number per general type, exists 512..517, technical from 528); every event type of the four views has a general type | – |
@@ -35,12 +37,14 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Core | `ObjectMasterRemoveTest` | 3 | only a valid token of the cluster inventory may take objects out of the simulation | – |
 | Core | `StartLoadingTest` | 4 | loading builds and links the saved objects anew: created and equipped, saved into memory, read, built, linked and saved again give the same rows, the images of the materials too; a class that is not of the type is not built; a saved offset other than the place's and a held object on no place are problems | no database |
 | Core | `SimulationStartTimeTest` | 5 | the run starts at second 0 only when the world is ready; at any other second never; the ready line (time, duration, next full minute) | – |
+| Core | `FreeThingsTest` | 4 | the free things of the watched classes (E3.4b): only watched classes counted, binding and releasing change the count, a wrong or repeated message changes nothing, a thing that leaves is no longer counted | – |
 | Core | `FoodGrowthTest` | 3 | how much food grows in a minute (E3.3c): per minute while enough lacks to at most, only what lacks close to it, nothing at or above it | – |
-| Core | `StartCatalogsTest` | 4 | the catalog tables a start needs (creating all ten swcat_, loading swcat_appearance, swcat_interpretation, swcat_eventsenses, swcat_diet, swcat_predation, swcat_food_growth) and the refusal line for an empty or unreadable one | – |
+| Core | `StartCatalogsTest` | 5 | the catalog tables a start needs (creating all ten swcat_, loading swcat_appearance, swcat_interpretation, swcat_eventsenses, swcat_diet, swcat_predation, swcat_food_growth) and the refusal line for an empty or unreadable one; the catalogs of the run (diet, predation, food growth): one CATALOG line per problem, an empty one refuses the start | – |
 | Core | `RunningSavingTest` | 4 | saving the running world: the objects are collected and saved while the threads stand at the gate, then they go on; a thread that does not stop means nothing is saved; a failing step and an exception are reported, and the threads go on | – |
 | Core | `SocialWorldThreadPauseTest` | 4 | the gate of the pause: `pauseAll` stops every loop at its gate, `resumeAll` lets them go on; a thread that does not come to the gate lets the pause fail and the others go on; a stopped thread is not waited for; a thread of the simulation cannot pause all | – |
 | Core | `StartAnimalsTest` | 4 | the animals of a new world: five of each of five kinds (chicken since E2.5), every kind an animal class with its lines in composition, mass, surface and palette; its start food shows its diet | – |
 | Core | `ObjectMasterIdRangeTest` | 11 | every type keeps to its band of 10000 IDs; beyond it the simulation stops; the perception jumps from band to band; the highest given ID counts only types with objects | – |
+| Actions | `ActionFurtherPropertiesTest` | 3 | what a rule or the ACT gives an action stays in it: no field initializer overwrites item, hand or target after the constructor of AbstractAction | – |
 | Actions | `InventoryMouthTest` | 1 | the inventory gives the item in the mouth as property (eating, drinking) | – |
 | Actions | `InventoryPlacesTest` | 13 | the places of the inventory: empty places give NoSimulationObject, what fits where (IWearable, mouth, ICarryable with its size), dress and overgarment places, old setters; `holds` | no database (the test with sides) |
 | Actions | `StartEquipmentTest` | 8 | where a piece of the start equipment goes: worn places (the side as parameter for a prototype), more clothes first, first food into the mouth, small to the belt, medium and large to hands and back, liquids, coins and food into their containers | no database (the tests with sides) |
@@ -491,10 +495,53 @@ Taking an object out of the simulation belongs to the `ObjectMaster` since 2026-
 | Test | Checks |
 |---|---|
 | `newHandler_hasNoRunningAction` | `isActionRunning()` is false for a new handler |
+| `newHandler_isNotAsleep` | `isAsleep()` is false for a new handler (routines stage 1, F3: only a running sleep counts) |
 | `newHandler_withoutAnAction_doesNothing` | without an action `doActualAction` returns `ACTIONHANDLER_RETURN_NOACTION` and nothing runs |
 | `newHandler_hasNothingToStop` | `requestStop()` is false without a running action, and the handler still does nothing |
+| `moreImportant_goesBefore_unlessTheListedIsOverBeforeItMayStart` | `goesBefore`: take 57 before walk 55 and before a started sleep 40; not before a listed action that is over before the take may start |
+| `lessImportant_goesBehind_unlessItFitsBeforeOneThatHasNotStarted` | walk 55 behind flee 80; before a flee whose earliest start comes after the walk's latest start plus duration, but not if that flee has started |
+| `asImportant_goesBefore_onlyANotStartedOne_thatIsNotOverBeforeItsLatestStart` | same priority: before a not started one, never before a started one, not before one that is over |
+| `insertAction_putsTheLessImportantBehind_theMoreImportantBefore` | sleep 40, flee 80, walk 55, take 57 inserted in this order give flee, take, walk, sleep |
+| `anActionIntoAnEmptyList_reportsItself` | the first action of an empty list reports the handler to the ActionMaster (`pollReported` of that second) |
+| `anActionPlannedForLater_doesNotStartBeforeItsEarliestStart` | `chooseAction`: nothing before the earliest start, the action from then on |
+| `theFirstActionWhoseStartHasCome_isChosen_evenBehindAMoreImportantOne` | a take 57 planned in 5 s stands first, the walk 55 behind it runs now; in 5 s the take |
+| `anActionThatMissedItsStartWindow_expires_anInterruptedOneDoesNot` | a never started action past its latest start leaves the list and is counted; an interrupted one past its window stays and is chosen |
+| `aMoreImportantActionOfTheSameTypeAndMode_replacesTheWaitingOne_anEqualOrLessImportantIsADuplicate` | chase (move.run 65) INSERTED, flight (move.run 80) REPLACED and alone in the list; another run of 80 or 65 DUPLICATE |
+| `aStartedLessImportantOne_staysBehindTheMoreImportant` | an interrupted chase stays; the flight REPLACED goes before it |
+| `inTheSameSecond_onlyTheInterruptingActionMayStart_andOnlyOnce` | `sameSecondGate`: GO_ON is none of the return codes; nothing ended yet NOACTION; the flight that has just interrupted the chase GO_ON; with the start used up, or for another action, ACTIONYETEXECUTED |
+| `findAction_findsAnActionOfTheSameTypeAndMode_notAnother` | a look with other priority and times finds the listed look; a take finds nothing (before S1.4 it found the look) |
 
-- **Not checked:** a running or finished action and ending one by `requestStop()`, because starting an action needs a simulation object and the display.
+Routines stage 1, step S1.2 (2026-12-25): `insertAction` had a dangling else, so a less important new action went before a more important listed one (finding N1, read in the code), and an action into an empty list counted as index 1 and did not report itself (N2). The ordering is now the static `goesBefore`; the list is a `CopyOnWriteArrayList` (written by the ActionCreator thread, read by the ActionMaster thread). Step S1.3 (finding 2, N3, F2): `doActualAction` takes the action from `chooseAction(now)`: the first one whose earliest start has come or that has been started; never started actions past their latest start expire. Step S1.4 (finding 1, F1): `new SearchActionDescription(action)` searches by type and mode; before, it matched every action, so `setAction` put a new action only into an empty list.
+
+- **Not checked:** a running or finished action and ending one by `requestStop()`, because starting an action needs a simulation object and the display; the old behaviour of N1 was not run as a test, only read.
+
+### `ActionListCountsTest`
+
+`src/test/java/org/socialworld/core/ActionListCountsTest.java`
+
+Routines stage 1, step S1.5 (2026-12-25), F4: the single lines of the action list (`interrupt`, `continue after interrupt`, `reportBetterAction(): waitSeconds`) are behind `GlobalSwitches.OUTPUT_DEBUG_ACTION_LIST` (off); instead the ActionMaster writes one line per minute (`OUTPUT_DEBUG_ACTIONS`, on).
+
+| Test | Checks |
+|---|---|
+| `theLineShowsTheCountsOfTheMinute_andTheNextStartsAtZero` | after 2 inserted, 2 expired takes (one behind a scream, one with nothing running and a gap of 4000 ms) and one of each other count the line of 15:08 reads them; the line of 15:09 has zeros and empty maps |
+
+- **Not checked:** the places that count (ActionHandler, SimulationObject.setAction, the ACT) and the writing in `ActionMaster.nextSecond`; seen in the run.
+- **Needs:** no database; static counters (the test empties them first).
+
+### `ActionMasterTest`
+
+`src/test/java/org/socialworld/core/ActionMasterTest.java`
+
+Routines stage 1, step S1.1 (2026-12-25), finding 3 of the routines concept: priorities went to 256 and the matrix of reported handlers had no column for priority 0 (index 256 at length 256); since then priorities are 0..255 with 256 columns, `executeAction` read only that column, and the mark of a second was never cleared.
+
+| Test | Checks |
+|---|---|
+| `everyPriorityHasAColumn_theHighestFirst_outsideIsBounded` | `indexOfPriority`: 255 → 0, 0 → 255, 57 before 40, -5 and 300 are bounded |
+| `reportedHandlers_comeOutByPriority_priorityZeroToo_thenTheSecondIsEmpty` | three handlers reported with 0, 255 and 57 come out of `pollReported` as 255, 57, 0, then null |
+| `aSecondOutsideTheMinute_hasNoHandler` | second 60 and -1 give null |
+
+- **Not checked:** the thread loop of the ActionMaster and `executeHandler` (need actions with simulation objects).
+- **Needs:** no database; uses the singleton ActionMaster (empties second 47 first).
 
 ### `ActionAbortTest`
 
@@ -549,6 +596,22 @@ The threads of the simulation start before the world is created and before the r
 - **Not checked:** the waiting itself and the notice (thread and clock); a run started around second 40 with "Welt verwerfen" shows it (the test aid that waited for second 45 was removed 2026-12-16).
 - **Needs:** no database.
 
+### `FreeThingsTest`
+
+`src/test/java/org/socialworld/core/FreeThingsTest.java`
+
+Animal plan E3.4b (concept 3.5, 2026-12-25): the ObjectMaster counts the free things of the classes of swcat_food_growth (`FreeThings`), so `FoodGrowth` reads `freeCount` instead of going through all items. The ObjectMaster enters and removes; a change of a connection in `StateSimulationObject` only says "look again" (`ObjectMaster.connectionChanged`), the state is always read with `liesFree`. In the test that answer is a stand-in (a set of bound things).
+
+| Test | Checks |
+|---|---|
+| `onlyTheWatchedClasses_areCounted_eachFreeOneOnce` | apple and herb watched: 2 apples, 1 herb; a knife, nothing and null are not counted |
+| `bindingAndReleasing_changeTheCount_aRepeatedMessageChangesNothing` | an apple bound: 1 of 2 free, the same message again: still 1; released: 2 |
+| `aBoundThing_thatIsEntered_isNotFree_andAWrongMessageChangesNothing` | entered while carried: 0; a message for a thing not entered, an unchanged one, null: still 0 |
+| `aThingThatLeaves_isNoLongerCounted_freeOrBound` | a free and a carried apple leave: 0; removed twice or never entered: not below 0; a new one: 1 |
+
+- **Not checked:** the messages from the real connection methods and the count in a run; that is the FOOD line in the run.
+- **Needs:** no database.
+
 ### `FoodGrowthTest`
 
 `src/test/java/org/socialworld/core/FoodGrowthTest.java`
@@ -576,6 +639,7 @@ The simulation reads no catalog file (catalogs in the DB, K6, build plan C5, 202
 | `allFilled_refusesNothing` | no refusal when every table has rows |
 | `anEmptyNeededTable_refusesTheStart_withItsName` | empty swcat_mass: "Start refused: swcat_mass is empty. Press \"Kataloge in DB\" in the DCT." when creating, nothing when loading (it needs neither the mass nor the material knowledge) |
 | `aTableThatCannotBeRead_refusesTheStart_also` | a count below 0: "… cannot be read …" |
+| `theCatalogsOfTheRun_writeEveryProblem_andAnEmptyOneRefusesTheStart` | `problemLines` gives "CATALOG swcat_diet: …" per problem; `refusalOfRunCatalog` for an empty catalog names the first problem or "no entries"; a filled one with problems in single lines gives null |
 
 - **Not checked:** the counting in the database (`refusalInDatabase`) and the refusal in the running start; that is a run with an empty table.
 - **Needs:** no database.
@@ -631,6 +695,21 @@ Building and linking the loaded objects (save concept, steps 7c and 7d, 2026-11-
 ---
 
 ## Actions
+
+### `ActionFurtherPropertiesTest`
+
+`src/test/java/org/socialworld/actions/handle/ActionFurtherPropertiesTest.java`
+
+Seen in a run (2026-12-25): no food reached the mouth, every take said "no item". The constructor of `AbstractAction` sets the further properties (`setFurtherProperties`), and a field initializer of the subclass ran after that and overwrote them with nothing. Since then `ActionEquip.item`/`inventoryPlace`, `ActionExamine.target`, `ActionHandle.target` and `ActionMove.end` have no initializer; their default comes in `setDefaults` after `super(...)`.
+
+| Test | Checks |
+|---|---|
+| `takeItem_keepsTheItemAndTheHand_fromItsProperties` | an equip action from properties keeps the apple and the right hand |
+| `takeItem_withoutItemOrHand_namesNothing_notNull` | without item and hand: NoSimulationObject and noWhere, not null |
+| `look_keepsItsTarget_andACopyToo` | a look keeps its target, a copy too; without target: NoSimulationObject |
+
+- **Not checked:** `ActionHandle` and `ActionMove` (same change, no own test); the run with takes.
+- **Needs:** no database.
 
 ### `InventoryMouthTest`
 

@@ -14,6 +14,8 @@
  *
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://gnu.org>.
+ *
+ * Written with the assistance of Claude (Anthropic), 2026
  */
 package org.socialworld.workbench.act;
 
@@ -54,7 +56,7 @@ public class ActionRequestTest {
 	@Test
 	void acceptsTheLimits() {
 		assertThat(check(ActionMode.sayNormal, 1, 0f, 0)).isEqualTo(Problem.NONE);
-		assertThat(check(ActionMode.sayNormal, 1, 0f, 256)).isEqualTo(Problem.NONE);
+		assertThat(check(ActionMode.sayNormal, 1, 0f, 255)).isEqualTo(Problem.NONE);
 		assertThat(check(ActionMode.sayNormal, 1, 10f, 100, 0)).isEqualTo(Problem.NONE);
 		assertThat(check(ActionMode.sayNormal, 1, 10f, 100, ActionRequest.MAX_DURATION_IN_MILLISECONDS)).isEqualTo(Problem.NONE);
 	}
@@ -85,7 +87,7 @@ public class ActionRequestTest {
 	@Test
 	void rejectsAnInvalidPriority() {
 		assertThat(check(ActionMode.sayNormal, 1, 10f, -1)).isEqualTo(Problem.INVALID_PRIORITY);
-		assertThat(check(ActionMode.sayNormal, 1, 10f, 257)).isEqualTo(Problem.INVALID_PRIORITY);
+		assertThat(check(ActionMode.sayNormal, 1, 10f, 256)).isEqualTo(Problem.INVALID_PRIORITY);
 	}
 
 	@Test

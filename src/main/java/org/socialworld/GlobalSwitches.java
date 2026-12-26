@@ -71,9 +71,18 @@ public class GlobalSwitches {
 	public static boolean OUTPUT_DEBUG_INVENTORY = true;
 	// an action aborted for a technical reason (2026-12-16): line "ABORT <actor> <mode> second <s>"
 	public static boolean OUTPUT_DEBUG_ACTION_ABORT = true;
+	// single lines of the action list (routines stage 1, F4, 2026-12-25): "reportBetterAction(): waitSeconds",
+	// "interrupt", "continue after interrupt"; the minute line ACTIONS replaces them
+	public static boolean OUTPUT_DEBUG_ACTION_LIST = false;
+	// the minute line of the action lists (routines stage 1, F4, 2026-12-25): "ACTIONS <hh:mm>: inserted, duplicate,
+	// expired, interrupts, continued, reported" (ActionListCounts, written by the ActionMaster)
+	public static boolean OUTPUT_DEBUG_ACTIONS = true;
 	// a being in sight (animal plan E2.5, 2026-12-23): one line per minute "SIGHT <hh:mm>: events, filtered,
 	// locked, throttled, queued, actions {type.mode=n}, locked pairs" (SightCounts in ActionCreator)
 	public static boolean OUTPUT_DEBUG_SIGHT = true;
+	// DEVELOPMENT AID until the routine B10 (meal) fetches food (2026-12-26): FoodGrowth lays one new piece per line and
+	// minute 0.3 m beside an animal that eats it and does not move, and lets it be perceived at once
+	public static boolean DEV_FOOD_NEAR_ANIMALS = true;
 	// the weapon of a useWeapon action (inventory concept V7): line "WEAPON <actor> <mode> with <weapon>"
 	public static boolean OUTPUT_DEBUG_WEAPON = true;
 

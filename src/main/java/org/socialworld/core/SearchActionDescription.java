@@ -1,6 +1,7 @@
 /*
 * Social World
 * Copyright (C) 2014  Mathias Sikos
+* Written with the assistance of Claude (Anthropic), 2026
 *
 * This program is free software; you can redistribute it and/or
 * modify it under the terms of the GNU General Public License
@@ -47,8 +48,15 @@ public class SearchActionDescription extends ActionNothing {
 	private boolean searchByDuration = false;
 	private boolean searchByRemainedDuration = false;
 
+	/**
+	 * A description that finds an action of the same type and mode (routines stage 1, S1.4, finding 1, F1,
+	 * 2026-12-25). Before, no search flag was set, so every action matched and setAction put a new action only into
+	 * an empty list. Further properties (target, item) are not compared: a second take waits until the first is done.
+	 */
 	public SearchActionDescription(AbstractAction original) {
 		super(original);
+		this.searchByType = true;
+		this.searchByMode = true;
 	}
 
 	/**

@@ -25,7 +25,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * The diagnosis of a being in sight (animal plan E2.5, 2026-12-23): instead of one line per sighting (231,577 lines in
- * 34 s) one line per minute of simulation time, "SIGHT <hh:mm>: events <n>, filtered <f>, locked <l>, throttled
+ * 34 s) one line per minute of simulation time, "SIGHT <hh:mm>: events <n>, asleep <s>, filtered <f>, reasons {predation=.., food=.., being=.., notEatable=.., ...}, locked <l>, throttled
  * <t>, queued <q>, actions {type.mode=n, ...}, locked pairs <p>". The time is that of the simulation clock in UTC, as
  * the console line "Zeit:" shows it. Written when the first sighting of the next minute comes, so the last minute of a
  * run is not written.
@@ -33,11 +33,13 @@ import java.util.concurrent.atomic.AtomicInteger;
 final class SightCounts {
 
 	final AtomicInteger events = new AtomicInteger();
+	final AtomicInteger asleep = new AtomicInteger();
 	final AtomicInteger filtered = new AtomicInteger();
 	final AtomicInteger locked = new AtomicInteger();
 	final AtomicInteger throttled = new AtomicInteger();
 	final AtomicInteger queued = new AtomicInteger();
 	private final Map<String, AtomicInteger> actions = new ConcurrentHashMap<>();
+	private final Map<String, AtomicInteger> reasons = new ConcurrentHashMap<>();
 	private long minute = -1;
 
 	/** writes the line of the past minute when a new minute has begun, and starts counting again */
@@ -48,11 +50,13 @@ final class SightCounts {
 		String line = line(lockedPairs);
 		minute = now;
 		events.set(0);
+		asleep.set(0);
 		filtered.set(0);
 		locked.set(0);
 		throttled.set(0);
 		queued.set(0);
 		actions.clear();
+		reasons.clear();
 		return line;
 	}
 
@@ -62,14 +66,25 @@ final class SightCounts {
 		return String.format(java.util.Locale.ROOT, "%02d:%02d", ofDay / 60, ofDay % 60);
 	}
 
+	/** the reason of the filter for one sighting (SightInterest.reasonOf), routines stage 1, 2026-12-26 */
+	void reason(String reason) {
+		reasons.computeIfAbsent(reason, key -> new AtomicInteger()).incrementAndGet();
+	}
+
+	private static Map<String, Integer> sorted(Map<String, AtomicInteger> counts) {
+		Map<String, Integer> sorted = new TreeMap<>();
+		for (Map.Entry<String, AtomicInteger> entry : counts.entrySet()) sorted.put(entry.getKey(), entry.getValue().get());
+		return sorted;
+	}
+
 	void action(String typeAndMode) {
 		actions.computeIfAbsent(typeAndMode, key -> new AtomicInteger()).incrementAndGet();
 	}
 
 	String line(int lockedPairs) {
-		Map<String, Integer> sorted = new TreeMap<>();
-		for (Map.Entry<String, AtomicInteger> entry : actions.entrySet()) sorted.put(entry.getKey(), entry.getValue().get());
-		return "SIGHT " + clock(minute) + ": events " + events.get() + ", filtered " + filtered.get() + ", locked "
+		Map<String, Integer> sorted = sorted(actions);
+		return "SIGHT " + clock(minute) + ": events " + events.get() + ", asleep " + asleep.get() + ", filtered " + filtered.get()
+				+ ", reasons " + sorted(reasons) + ", locked "
 				+ locked.get() + ", throttled " + throttled.get() + ", queued " + queued.get() + ", actions " + sorted
 				+ ", locked pairs " + lockedPairs;
 	}

@@ -83,7 +83,8 @@ import org.socialworld.objects.access.HiddenSimulationObject;
  *
  */
 public abstract class AbstractAction implements IObjectSender, IObjectReceiver {
-	public static final int MAX_ACTION_PRIORITY = 256;
+	// priorities 0..255, a higher value is more important (routines stage 1, 2026-12-25: before 0..256)
+	public static final int MAX_ACTION_PRIORITY = 255;
 	
 	
 	protected SimulationObject actor;
@@ -104,8 +105,6 @@ public abstract class AbstractAction implements IObjectSender, IObjectReceiver {
 	protected boolean aborted = false;
 	
 	private Simulation simulation = Simulation.getInstance();
-
-	protected AbstractAction linkedAction;
 
 	static private String[] standardPropertyNames = ActionType.getStandardPropertyNames();
 	protected final String[] furtherPropertyNames;
@@ -267,8 +266,6 @@ public abstract class AbstractAction implements IObjectSender, IObjectReceiver {
 		this.setDuration(duration);
 		this.setRemainedDuration(duration);
 
-		this.linkedAction = null;
-		
 		if (duration > 0) interruptable = true;
 		
 	}
@@ -312,25 +309,6 @@ public abstract class AbstractAction implements IObjectSender, IObjectReceiver {
 		addEvent(new EventToPercipient(eventType.getIndex(), actor /* as causer */, ActualTime.asTime(), position, performer));
 	}
 	
-	/**
-	 * The method sets the linked action.
-	 * 
-	 * @param linked action
-	 */
-	public void setLinkedAction (AbstractAction linkedAction) {
-		this.linkedAction = linkedAction;
-	}
-	
-	/**
-	 * The method returns the linked action.
-	 * It is null if there is no linked action.
-	 * 
-	 * @return linked action
-	 */
-	public AbstractAction getLinkedAction() {
-		return linkedAction;
-	}
-
 	public SimulationObject getActor() {
 		return actor;
 	}

@@ -56,6 +56,14 @@ public class EventReactionGenerator {
 	static final String CAUSER = "<GetEvParm>" + Value.VALUE_BY_NAME_EVENT_CAUSER + "</GetEvParm>";
 	static final String LOUDNESS = "3 " + Value.VALUE_BY_NAME_EVENT_SAY_LOUDNESS;
 	static final int LONG_FACTOR = 3;
+	/** the earliest start of a reaction in ms from the moment the rule is evaluated: after a moment */
+	static final int MIN_TIME_REACTION = 1000;
+	/** the earliest start of a reaction that must come at once: a hunter or a prey in sight, food in reach (2026-12-26) */
+	static final int MIN_TIME_IMMEDIATE = 0;
+	/** the latest start of a reaction in ms from the moment the rule is evaluated */
+	static final int MAX_TIME_REACTION = 10000;
+	/** the latest start of a reaction that must come at once: later it makes no sense any more, it expires (2026-12-26) */
+	static final int MAX_TIME_IMMEDIATE = 3000;
 	static final double DIRECTION_LENGTH = 5.0;
 
 	/** The seven styles, in the order of the types. */
@@ -92,6 +100,13 @@ public class EventReactionGenerator {
 			"1 sight.preyValue >= 3000 & courage >= 5000"};
 	/** A being in sight (E2.4): the observer looks at a prey without hunger, soft. */
 	static final String PREY_LOOK_CONDITION = "1 sight.preyValue >= 3000";
+	/**
+	 * Free food in sight (animal plan E3.4, 2026-12-25): the condition per variant c, with hunger (c0..c2) or, for c3,
+	 * only food the being likes (a larger share of its diet) at little hunger. 500 = a share of 5 % in the diet.
+	 */
+	static final String[] FOOD_CONDITIONS = {"1 sight.foodValue >= 500 & hunger >= 3000",
+			"1 sight.foodValue >= 500 & hunger >= 5000", "1 sight.foodValue >= 500 & hunger >= 7000",
+			"1 sight.foodValue >= 1500 & hunger >= 3000"};
 	/** A being in sight (E2.4): always true for what gets through the filter (hunter or prey, 100 and more). */
 	static final String SEEN_CONDITION = "1 sight.threat >= 100 | 1 sight.preyValue >= 100";
 
@@ -130,7 +145,8 @@ public class EventReactionGenerator {
 	public static int countRules() {
 		int eventTypes = 0;
 		for (EventReactionFamily family : EventReactionFamily.values()) eventTypes += family.getEventTypes().size();
-		return eventTypes * (COUNT_REACTION_TYPES - COUNT_VARIANTS / 2);
+		// the indifferent ones without fallback have no rule, but at the 2 events of existing they fetch food (E3.4)
+		return eventTypes * (COUNT_REACTION_TYPES - COUNT_VARIANTS / 2) + 2 * (COUNT_VARIANTS / 2);
 	}
 
 	static Style styleOf(int reactionType) {
@@ -196,7 +212,8 @@ public class EventReactionGenerator {
 
 	/** @return the rule of the pair, null if this reaction type does not react to the family */
 	public JsonEventReactionDescription buildRule(EventReactionFamily family, EventType eventType, int reactionType) {
-		List<EventReactionDescriptionEntry> entries = entries(family, reactionType, testFly);
+		List<EventReactionDescriptionEntry> entries = (family == EventReactionFamily.creatureInSight)
+				? sightEntries(reactionType, eventType) : entries(family, reactionType, testFly);
 		if (entries.isEmpty()) return null;
 
 		JsonEventReactionDescription rule = new JsonEventReactionDescription();
@@ -315,12 +332,12 @@ public class EventReactionGenerator {
 			entries.add(flee(THREAT_CONDITIONS[c], reactionType, longer));
 			break;
 		case turningAway:
-			entries.add(entry(THREAT_CONDITIONS[c], ActionType.move, ActionMode.walk, 70, "<MX+N>8;0.015;23</MX+N>", 5000,
-					longer, null, awayFromEvent(reactionType)));
+			entries.add(immediate(entry(THREAT_CONDITIONS[c], ActionType.move, ActionMode.walk, 70, "<MX+N>8;0.015;23</MX+N>",
+					5000, longer, null, awayFromEvent(reactionType))));
 			break;
 		case echo:
-			entries.add(entry(THREAT_CONDITIONS[c], ActionType.say, ActionMode.sayScream, 75, "<MX+N>8;0.03;0</MX+N>", 1000,
-					longer, null, null));
+			entries.add(immediate(entry(THREAT_CONDITIONS[c], ActionType.say, ActionMode.sayScream, 75, "<MX+N>8;0.03;0</MX+N>",
+					1000, longer, null, null)));
 			break;
 		default:
 			// indifferent: freezes, no action of its own
@@ -330,20 +347,56 @@ public class EventReactionGenerator {
 		return entries;
 	}
 
+	/**
+	 * A being in sight with free food (animal plan E3.4, 2026-12-25): the entries of sightEntries, and for the two
+	 * events of existing the food: seen within 5 m it walks there, within 1 m it takes it (an animal into the mouth,
+	 * a human into the hand). The food comes after the hunter (fleeing goes first) and before the rest. A thing does
+	 * not move, so the events of moving have no food.
+	 */
+	static List<EventReactionDescriptionEntry> sightEntries(int reactionType, EventType eventType) {
+		List<EventReactionDescriptionEntry> entries = sightEntries(reactionType);
+		EventReactionDescriptionEntry food = foodEntry(reactionType, eventType);
+		if (food == null) return entries;
+		entries.add(hasThreatEntry(reactionType) ? 1 : 0, food);
+		return entries;
+	}
+
+	/** @return whether sightEntries begins with the entry for a hunter (every style but indifferent, not the former) */
+	private static boolean hasThreatEntry(int reactionType) {
+		return reactionType < FIRST_FORMER_TYPE && styleOf(reactionType) != Style.indifferent;
+	}
+
+	/** @return the entry for free food at that event, null for the events of moving */
+	static EventReactionDescriptionEntry foodEntry(int reactionType, EventType eventType) {
+		String condition = FOOD_CONDITIONS[reactionType < FIRST_FORMER_TYPE ? conditionOf(reactionType) : 1];
+		boolean longer = reactionType < FIRST_FORMER_TYPE && isLong(reactionType);
+		if (eventType == EventType.percipientExistsDistance5000) {
+			return entry(condition, ActionType.move, ActionMode.walk, 55, "<MX+N>8;0.015;23</MX+N>", 5000, longer, null,
+					towardsEvent(reactionType));
+		}
+		if (eventType == EventType.percipientExistsDistance1000) {
+			EventReactionDescriptionEntry take = entry(condition, ActionType.equip, ActionMode.takeItem, 57,
+					"<MX+N>8;0.015;0</MX+N>", 1000, false, null, null);
+			take.item = CAUSER;
+			return immediate(take);
+		}
+		return null;
+	}
+
 	private static EventReactionDescriptionEntry look(String condition, boolean longer) {
 		return entry(condition, ActionType.examine, ActionMode.look, 60, "<MX+N>8;0.015;0</MX+N>", 5000, longer, CAUSER, null);
 	}
 
-	/** Flee from a hunter: run away from the event (the place of the one seen). */
+	/** Flee from a hunter: run away from the event (the place of the one seen), at once. */
 	private static EventReactionDescriptionEntry flee(String condition, int reactionType, boolean longer) {
-		return entry(condition, ActionType.move, ActionMode.run, 80, "<MX+N>8;0.015;23</MX+N>", 2000, longer, null,
-				awayFromEvent(reactionType));
+		return immediate(entry(condition, ActionType.move, ActionMode.run, 80, "<MX+N>8;0.015;23</MX+N>", 2000, longer, null,
+				awayFromEvent(reactionType)));
 	}
 
-	/** Chase a prey: run towards the event (the place of the one seen). */
+	/** Chase a prey: run towards the event (the place of the one seen), at once. */
 	private static EventReactionDescriptionEntry chase(String condition, int reactionType, boolean longer) {
-		return entry(condition, ActionType.move, ActionMode.run, 65, "<MX+N>8;0.015;23</MX+N>", 2000, longer, null,
-				towardsEvent(reactionType));
+		return immediate(entry(condition, ActionType.move, ActionMode.run, 65, "<MX+N>8;0.015;23</MX+N>", 2000, longer, null,
+				towardsEvent(reactionType)));
 	}
 
 	/** The echo answers in the manner of the family: scream to a scream, whisper to a whisper. */
@@ -405,14 +458,25 @@ public class EventReactionGenerator {
 		entry.conditions = conditions;
 		entry.actionType = constant(Integer.toString(actionType.getIndex()));
 		entry.actionMode = constant(Integer.toString(actionMode.getIndex()));
-		entry.minTime = "<Now+N>1000</Now+N>";
-		entry.maxTime = "<Now+N>10000</Now+N>";
+		entry.minTime = nowPlus(MIN_TIME_REACTION);
+		entry.maxTime = nowPlus(MAX_TIME_REACTION);
 		entry.priority = constant(Integer.toString(priority));
 		entry.intensity = intensity;
 		entry.duration = constant(Integer.toString(longer ? duration * LONG_FACTOR : duration));
 		if (target != null) entry.target = target;
 		if (direction != null) entry.direction = direction;
 		return entry;
+	}
+
+	/** A reaction that may start at once (minTime 0) and must start within 3 s. */
+	static EventReactionDescriptionEntry immediate(EventReactionDescriptionEntry entry) {
+		entry.minTime = nowPlus(MIN_TIME_IMMEDIATE);
+		entry.maxTime = nowPlus(MAX_TIME_IMMEDIATE);
+		return entry;
+	}
+
+	private static String nowPlus(int milliseconds) {
+		return "<Now+N>" + milliseconds + "</Now+N>";
 	}
 
 	private static String constant(String value) {

@@ -17,9 +17,11 @@ Part of the [test overview](TESTS.md): expressions, functions, knowledge, positi
 | Calculation | `PredationViewTest` | 2 | threat and preyValue of a being in sight (E2.3): nothing without hunter or prey, both sides from the same line | – |
 | Calculation | `MealGuardTest` | 3 | no eat or drink from State2Action without something fitting in the mouth (E3.1) | – |
 | Calculation | `AnimalAbilityTest` | 2 | an animal without ISpeaking cannot say or talk; its reaction becomes no action (E2.5 way A) | – |
-| Calculation | `SightLockTest` | 5 | the lock per pair of seer and seen for 5 s after a sight reaction (E2.5), cleaning, the SIGHT line per minute | – |
-| Calculation | `SightInterestTest` | 4 | why a being may react to one it sees (E2.4b): the sight events of the family, today the interest predation, the filter, the list sight | – |
+| Calculation | `SightLockTest` | 6 | the lock per pair of seer and seen for 5 s after a sight reaction (E2.5), for the reach of that event and farther (E3.4), cleaning, the SIGHT line per minute | – |
+| Calculation | `SightInterestTest` | 7 | why a being may react to one it sees (E2.4b): the sight events of the family, the interests predation and food (E3.4, foodValue), the filter, the list sight, the reason of the filter for the line SIGHT | – |
 | Calculation | `MXPlusNTest` | 1 | many MX+N expressions are all valid and share the func_id of the same function | – |
+| Calculation | `NowPlusNTest` | 2 | the rule tag Now+N evaluated gives now + N ms (through its function, with a func_id); no whole number stays invalid | – |
+| Calculation | `FunctionNowPlusNTest` | 3 | now + N as longinteger, the clock is read at every calculation, one function per N | – |
 | Calculation | `ChangeAttributeConditionTest` | 4 | condition term of an event influence rule: several comparisons are strict, one stays soft | – |
 | Calculation | `SequenceTest` | 2 | every expression of a sequence runs exactly once and in order, for 1 to 15 expressions | – |
 | Calculation | `State2ActionDescriptionTest` | 4 | state-to-action rules from JSON as one chain, no event parameter; the reaction entry keeps the common fields | – |
@@ -30,7 +32,7 @@ Part of the [test overview](TESTS.md): expressions, functions, knowledge, positi
 | Calculation | `PositionCalculatorSectorsTest` | 9 | whether a new position stays in the same search sectors | – |
 | Calculation | `PositionMovementTest` | 43 | technical position movement: impulse, friction and rest at 50 mm/s, bystander push 0.2 × v, blows (share of the intensity, away from the hitter, only the candidates event), time step, technical event types in their own block 512..527, no self-push, z on the ground after the step and at the start (ground concept H2), friction μ of the material and sliding downhill (H3b), own speed by material and slope and blocked steps (H3c), the diagnosis line MOVEDIR 4 (H3d), swimmers into the water (animal plan A3b) | – |
 | Calculation | `CarriedFollowTest` | 5 | carried objects take carrier + offset per place without drift, ignore every event but followCarrier, followCarrier is technical (530) | – |
-| Calculation | `InventoryCalculatorTest` | 13 | taking (animals with the mouth, E3.2), dropping and switching: the hand (requested, else right, else left), the other hand, the reach of 1 m on the ground, the self inventory events; the own cluster inventory and what it may read; the start equipment only with the token core; taking, getting and eating teach the main material (M11 N10) | no database (the two learning tests) |
+| Calculation | `InventoryCalculatorTest` | 14 | taking (animals with the mouth, E3.2), `liesFree` (E3.4), dropping and switching: the hand (requested, else right, else left), the other hand, the reach of 1 m on the ground, the self inventory events; the own cluster inventory and what it may read; the start equipment only with the token core; taking, getting and eating teach the main material (M11 N10) | no database (the two learning tests) |
 | Calculation | `FoodInInventoryTest` | 7 | where the next thing to eat is in the own inventory: hands (right first), places, containers on them; only eatable, not the mouth, one level of containers | – |
 | Calculation | `EatUpTest` | 3 | a meal that is over eats up what is eatable in the mouth: the technical event eatUp, what counts as eatable, removing from the search | partly: no database |
 | Calculation | `CalculationVectorTest` | 11 | vector operations in `Calculation`: add, subtract, negate, scale, component product, normalize, length | – |
@@ -151,9 +153,12 @@ Animal plan E2.4b (2026-12-22): the events of the family `creatureInSight` get i
 | Test | Checks |
 |---|---|
 | `theSightEvents_areThoseOfTheFamily` | `SIGHT_EVENTS` = the event types of `creatureInSight`; not exists 100000, not eat |
-| `todayThereIsOneInterest_predation` | the interests are exactly `predation` |
+| `todayThereAreTwoInterests_predationAndFood` | the interests are exactly `predation` and `food` (E3.4) |
 | `withoutAnInterest_theSeerDoesNotReact_neverToItselfOrToNothing` | husky/stork, an apple, oneself, null: no; husky/chicken as `PredationView.matters` |
-| `theListSight_holdsTheValuesOfAllInterests_asIntegers` | `sight` with two integers threat and preyValue, 0 for chicken/stork |
+| `theListSight_holdsTheValuesOfAllInterests_asIntegers` | `sight` with three integers threat, preyValue and foodValue, 0 for chicken/stork |
+| `food_isTheShareOfItsKindInTheDiet_times100_forAThingLyingFree` | E3.4: an ostrich with the diet of diet.csv (overridden, no database): apple (fruit 10) 1000, herb (leaves 20) 2000; the filter lets the apple through; `sight.foodValue` 2000 for the herb |
+| `food_notWhatTheSeerDoesNotEat_notWithoutADiet_notWhatIsNoFood` | sausage (meat) for the ostrich 0; husky without swcat_diet 0; a stork, a knife, null and no seer 0 |
+| `theReasonOfTheFilter_followsTheChecksOfTheInterests` | `reasonOf`: ostrich and apple food; husky and stork being; knife notEatable; husky (empty diet without swcat_diet) and apple, ostrich and sausage notInDiet; no seer nothing |
 
 - **Needs:** no database.
 - **Not checked:** the filter and the list in `ActionCreator` itself (needs the running simulation); that is the run E2.5.
@@ -196,10 +201,11 @@ Animal plan E2.5 (user 2026-12-23): in the first run every chicken started some 
 | Test | Checks |
 |---|---|
 | `afterAReaction_thePairIsLockedFor5Seconds` | locked from 1000 to 5999 ms, free at 6000 |
+| `whatWasSeenNear_countsAsSeenFarther_aNearerEventIsNotLocked` | E3.4 (user 2026-12-25): the lock holds the reach of the event reacted to; after 5 m, 5 m and 20 m are locked, 1 m is not; after the reaction to 1 m, 1 m and 5 m are locked, 0.1 m is not; the 5 s run from the last reaction |
 | `anotherPair_isNotLocked_bothDirectionsAreTwoPairs` | another dog, another chicken and the dog seeing the chicken stay free |
 | `aClockThatGoesBack_doesNotLockForever` | a booking at 50 s does not lock at 0.1 s (loaded world) |
 | `manyPairs_areCleanedOut_whenTheirLockIsOver` | above `CLEAN_ABOVE` pairs the old ones go |
-| `theCounts_giveOneLinePerMinute` | no line within the minute; at 60 s the line "SIGHT 00:00" with the counts and actions; then all at 0; minute 29966817 is 06:57 UTC |
+| `theCounts_giveOneLinePerMinute` | no line within the minute; at 60 s the line "SIGHT 00:00" with the counts (asleep included) and actions; then all at 0; minute 29966817 is 06:57 UTC |
 
 - **Needs:** no database.
 - **Not checked:** the lock in `ActionCreator` itself; that is the run.
@@ -210,6 +216,32 @@ Animal plan E2.5 (user 2026-12-23): in the first run every chicken started some 
 
 - **Checks:** 20,000 `MXPlusN` expressions with 10 different functions (`tiredness;1.00;-50.00` … `-41.00`) are all valid. Each gets a func_id from `FunctionPool.FIRST_RUNTIME_FUNCTION_ID` on; the same function always the same func_id, different functions different ones. Before 2026-11-16 every expression took its own slot in the class `Functions`, which was limited to 10000..99999.
 - **Assumes:** like the new tests of `FunctionPoolTest`, it builds the singleton `FunctionPool`.
+
+### `NowPlusNTest`
+
+`src/test/java/org/socialworld/calculation/expressions/NowPlusNTest.java`
+
+The tag `<Now+N>…</Now+N>` of a rule is the start window of an action, N milliseconds from the moment the rule is evaluated (routines stage 1, 2026-12-25). Before, `CreateActionExpression` turned it into a `CreateValue` of `longinteger`, which gave Nothing; every action from a rule had a start window of 0 ms.
+
+| Test | Checks |
+|---|---|
+| `evaluated_givesNowPlusN` | `NowPlusN("1000")` is valid, has a func_id from `FunctionPool.FIRST_RUNTIME_FUNCTION_ID` on, and evaluated lies between before + 1000 and after + 1000 |
+| `noWholeNumber_staysInvalid` | "abc", "1.5" and "" give an invalid expression |
+
+- **Needs:** no database.
+- **Not checked:** the way through `CreateActionExpression` (needs conditions with attributes); that is the run.
+
+### `FunctionNowPlusNTest`
+
+`src/test/java/org/socialworld/calculation/functions/FunctionNowPlusNTest.java`
+
+| Test | Checks |
+|---|---|
+| `theValueIsNowPlusN_asLonginteger` | the value is a longinteger between before + 1000 and after + 1000 |
+| `theClockIsReadAtEveryCalculation` | two calculations 5 ms apart give a later second value |
+| `theSameN_givesTheSameFunction` | `getInstance` gives one function per N |
+
+- **Needs:** no database.
 
 ### `ChangeAttributeConditionTest`
 
@@ -473,6 +505,7 @@ The InventoryCalculator (inventory concept V4, 2026-11-23) changes the own inven
 | `takingGettingAndEating_teachTheMainMaterial_throughTheGrantMaterialImages` | `learnFrom` with the grants inventory and materialImages: a steel knife (steel 70, wood 30) twice gives 2 encounters with steel, none with wood (M11 N10) |
 | `withoutGrant_withoutCap_orWithoutComposition_nothingIsLearned` | only the grant inventory, cap 0, a knife without composition, no thing: false, no image |
 | `animalsTakeWithTheMouth_humansWithTheHands` | `takesWithTheMouth`: Husky and Chicken yes, Human and Knife no, null no; by class (an object would need the database) |
+| `liesFree_aThingThatNobodyCarries_neverNothing` | E3.4: `liesFree` (open answer of the cluster inventory) for a knife nobody carries true, for nothing and null false; a carried thing is not checked here (needs a holder with state) |
 
 - **Own rail (protection concept S1, 2026-11-24):** the calculator has its own cluster `inventory` (81) instead of `position`; it reads the item and the positions (reach) and writes only by the write access of the holder. `PropertyProtection.checkHasUseAsPermission` still answers true for every use (TEMP_SOLUTION), so the list of the cluster is not yet enforced.
 - **Start equipment (protection concept S2, E7, 2026-11-24):** `Simulation.equip` puts the pieces on their places and into the containers through `startPutToInventory` (the HiddenHuman of the holder, grant `inventory`) and `startPutIntoContainer` (`putInside` with the token of the calculator); both only with the token `core`. Containers are filled by `putInside(token, item)` and emptied by `takeOut(token, item)`, only with the token of the cluster inventory.

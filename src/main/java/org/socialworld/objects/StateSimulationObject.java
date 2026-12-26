@@ -36,6 +36,7 @@ import org.socialworld.calculation.ValueProperty;
 import org.socialworld.calculation.application.Scheduler;
 import org.socialworld.core.IAccessToken;
 import org.socialworld.core.Event;
+import org.socialworld.core.ObjectMaster;
 import org.socialworld.core.TechnicalEvent;
 import org.socialworld.objects.access.GrantedAccessToProperty;
 import org.socialworld.objects.access.HiddenSimulationObject;
@@ -361,32 +362,44 @@ public abstract class StateSimulationObject extends ListenedBase implements IObj
 	final void connectAsMasterTo(SimulationObject object, ConnectionType type, WriteAccessToSimulationObject guard) {
 		if (checkGuard(guard)) {
 			this.connections.connectAsMasterTo(object, type);
+			ObjectMaster.connectionChanged(object);
 		}
 	}
 
 	final void connectAsSlaveTo(SimulationObject object, ConnectionType type, WriteAccessToSimulationObject guard) {
 		if (checkGuard(guard)) {
 			this.connections.connectAsSlaveTo(object, type);
+			ObjectMaster.connectionChanged(getObject());
 		}
 	}
 
 	final void connectAsMasterTo(SimulationObject object, ConnectionType type, Vector offset, WriteAccessToSimulationObject guard) {
 		if (checkGuard(guard)) {
 			this.connections.connectAsMasterTo(object, type, offset);
+			ObjectMaster.connectionChanged(object);
 		}
 	}
 
-	/** Releases every connection of the object on both sides (O1: the object leaves the simulation). */
+	/**
+	 * Releases every connection of the object on both sides (O1: the object leaves the simulation); what it carried
+	 * or held inside lies free now (E3.4b: the ObjectMaster is told).
+	 */
 	final void releaseAllConnections(WriteAccessToSimulationObject guard) {
 		if (checkGuard(guard)) {
+			List<SimulationObject> held = this.connections.getSlaves(ConnectionType.carried);
+			held.addAll(this.connections.getSlaves(ConnectionType.inside));
 			this.connections.releaseAll();
+			for (SimulationObject object : held) ObjectMaster.connectionChanged(object);
+			ObjectMaster.connectionChanged(getObject());
 		}
 	}
 
-	/** Releases the connection to the object on both sides. */
+	/** Releases the connection to the object on both sides; both are told to the ObjectMaster (E3.4b). */
 	final void releaseConnectionTo(SimulationObject object, WriteAccessToSimulationObject guard) {
 		if (checkGuard(guard)) {
 			this.connections.releaseConnection(object);
+			ObjectMaster.connectionChanged(object);
+			ObjectMaster.connectionChanged(getObject());
 		}
 	}
 

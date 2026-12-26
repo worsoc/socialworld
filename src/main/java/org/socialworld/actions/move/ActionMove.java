@@ -86,7 +86,9 @@ public class ActionMove extends AbstractAction {
 	private boolean firstPerforming = true;
 	
 	private Path path = Path.getObjectNothing();
-	private Position end = Position.getObjectNothing();
+	// no initializer (2026-12-25): the constructor of AbstractAction sets it through setFurtherProperties, and an
+	// initializer would run after that and overwrite it; the default comes in setDefaults, after super(...)
+	private Position end;
 	
 	private Vector direction;
 	
@@ -106,11 +108,18 @@ public class ActionMove extends AbstractAction {
 	
 	public ActionMove(ValueArrayList actionProperties) {
 		super(actionProperties);
+		setDefaults();
 	}
 
 
 	public ActionMove(ActionMove original) {
 		super(original);
+		setDefaults();
+	}
+
+	/** the defaults of the fields that setFurtherProperties left empty (see the note at the fields) */
+	private void setDefaults() {
+		if (this.end == null) this.end = Position.getObjectNothing();
 	}
 
 

@@ -72,4 +72,17 @@ class StartCatalogsTest {
 		assertThat(StartCatalogs.refusal(false, table -> -1))
 				.isEqualTo("Start refused: swcat_appearance cannot be read. Press \"Kataloge in DB\" in the DCT.");
 	}
+
+	@Test
+	void theCatalogsOfTheRun_writeEveryProblem_andAnEmptyOneRefusesTheStart() {
+		// 2026-12-26: diet, predation and food growth are loaded at the start; an empty one stops it
+		assertThat(StartCatalogs.problemLines("swcat_diet", java.util.List.of("swcat_diet not readable: x", "line 3: y")))
+				.containsExactly("CATALOG swcat_diet: swcat_diet not readable: x", "CATALOG swcat_diet: line 3: y");
+		assertThat(StartCatalogs.refusalOfRunCatalog("swcat_diet", true, java.util.List.of("swcat_diet not readable: x")))
+				.isEqualTo("Start refused: swcat_diet could not be loaded (swcat_diet not readable: x).");
+		assertThat(StartCatalogs.refusalOfRunCatalog("swcat_predation", true, java.util.List.of()))
+				.isEqualTo("Start refused: swcat_predation could not be loaded (no entries).");
+		// a filled catalog with problems in single lines goes on
+		assertThat(StartCatalogs.refusalOfRunCatalog("swcat_diet", false, java.util.List.of("line 3: y"))).isNull();
+	}
 }

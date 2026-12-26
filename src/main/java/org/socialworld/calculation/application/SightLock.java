@@ -26,6 +26,11 @@ import java.util.concurrent.ConcurrentHashMap;
  * The lock per pair of seer and seen (animal plan E2.5, user 2026-12-23): after a reaction to a being in sight, the
  * same seer does not react to the same seen one again for LOCK_MILLIS. Every object is seen several times a second;
  * without the lock a chicken started some 35 flights a second. A second hunter is another pair and is not locked.
+ * <p>
+ * The lock holds the reach of the event reacted to (animal plan E3.4, user 2026-12-25): what was seen within 5 m
+ * counts as seen within 10 m as well. An event of the same or a larger reach is locked; one of a smaller reach (the
+ * thing came nearer, e.g. food within 1 m after seeing it within 5 m) is not, and its reaction locks the smaller
+ * reach. So every further distance of letBePerceived fits without change.
  */
 final class SightLock {
 
@@ -35,23 +40,42 @@ final class SightLock {
 	/** above this many pairs the old ones are cleared out */
 	static final int CLEAN_ABOVE = 10000;
 
-	// pair (seer << 32 | seen) -> time of the last reaction in ms
-	private final Map<Long, Long> lastReaction = new ConcurrentHashMap<>();
+	/** the last reaction of a pair: when and to which reach */
+	private static final class Entry {
+		final long millis;
+		final float reach;
+
+		Entry(long millis, float reach) {
+			this.millis = millis;
+			this.reach = reach;
+		}
+
+		boolean runs(long nowMillis) {
+			return nowMillis - millis < LOCK_MILLIS && nowMillis >= millis;
+		}
+	}
+
+	// pair (seer << 32 | seen) -> the last reaction
+	private final Map<Long, Entry> lastReaction = new ConcurrentHashMap<>();
 
 	static long pair(int seerID, int seenID) {
 		return ((long) seerID << 32) | (seenID & 0xFFFFFFFFL);
 	}
 
-	/** @return whether the pair is locked at that time (a reaction less than LOCK_MILLIS ago) */
-	boolean isLocked(int seerID, int seenID, long nowMillis) {
-		Long last = lastReaction.get(pair(seerID, seenID));
-		return last != null && nowMillis - last < LOCK_MILLIS && nowMillis >= last;
+	/**
+	 * @param reach the reach of the event in mm (EventType.getEffectDistance)
+	 * @return whether the pair is locked for that reach at that time: a reaction less than LOCK_MILLIS ago to an
+	 *         event of the same or a smaller reach
+	 */
+	boolean isLocked(int seerID, int seenID, float reach, long nowMillis) {
+		Entry last = lastReaction.get(pair(seerID, seenID));
+		return last != null && last.runs(nowMillis) && reach >= last.reach;
 	}
 
-	/** books a reaction of the pair at that time */
-	void book(int seerID, int seenID, long nowMillis) {
+	/** books a reaction of the pair to an event of that reach at that time */
+	void book(int seerID, int seenID, float reach, long nowMillis) {
 		if (lastReaction.size() > CLEAN_ABOVE) clean(nowMillis);
-		lastReaction.put(pair(seerID, seenID), nowMillis);
+		lastReaction.put(pair(seerID, seenID), new Entry(nowMillis, reach));
 	}
 
 	int size() {
@@ -59,9 +83,8 @@ final class SightLock {
 	}
 
 	private void clean(long nowMillis) {
-		for (Iterator<Map.Entry<Long, Long>> it = lastReaction.entrySet().iterator(); it.hasNext();) {
-			long last = it.next().getValue();
-			if (nowMillis - last >= LOCK_MILLIS || nowMillis < last) it.remove();
+		for (Iterator<Map.Entry<Long, Entry>> it = lastReaction.entrySet().iterator(); it.hasNext();) {
+			if (!it.next().getValue().runs(nowMillis)) it.remove();
 		}
 	}
 }

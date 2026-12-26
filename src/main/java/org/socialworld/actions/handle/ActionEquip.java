@@ -41,14 +41,23 @@ public class ActionEquip extends AbstractAction {
 	private Equip equip;
 	
     // default (inventory concept V4): without an item in the rule the event names none, instead of null
-    private SimulationObject item = NoSimulationObject.getObjectNothing();
+    // no initializer (2026-12-25): the constructor of AbstractAction sets it through setFurtherProperties, and an
+    // initializer would run after that and overwrite it; the default comes in setDefaults, after super(...)
+    private SimulationObject item;
     
-    private InventoryPlace inventoryPlace = InventoryPlace.noWhere;
+    private InventoryPlace inventoryPlace;
 
 	private static AccessTokenActionHandle token = AccessTokenActionHandle.getValid();
   
 	public ActionEquip(ValueArrayList actionProperties) {
 		super(actionProperties);
+		setDefaults();
+	}
+
+	/** the defaults of the fields that setFurtherProperties left empty (see the note at the fields) */
+	private void setDefaults() {
+		if (this.item == null) this.item = NoSimulationObject.getObjectNothing();
+		if (this.inventoryPlace == null) this.inventoryPlace = InventoryPlace.noWhere;
 	}
 
 	@Override
@@ -94,6 +103,8 @@ public class ActionEquip extends AbstractAction {
 	public void perform() {
 
       	this.equip = new Equip( this);
+      	// the wait is counted from the earliest start; for a take from a rule that is the moment of its creation
+      	if (mode == ActionMode.takeItem) org.socialworld.core.TakeCounts.performed(ActualTime.inMilliseconds() - getMinStartMillis());
       	
 		Position position = actor.getPosition(token);
 		Time actualTime = ActualTime.asTime();

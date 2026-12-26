@@ -20,14 +20,14 @@ package org.socialworld.core;
 
 
 import org.socialworld.objects.Animal;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Iterator;
-import java.util.ListIterator;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import java.lang.Math;
 
 import org.socialworld.objects.SimulationObject;
+import org.socialworld.attributes.ActualTime;
 import org.socialworld.SocialWorld;
 import org.socialworld.GlobalSwitches;
 import org.socialworld.actions.AbstractAction;
@@ -73,6 +73,15 @@ public class ActionHandler  {
 	 * needed for decision whether 2 (or more) actions belong together (linked actions) 
 	 */
 	private AbstractAction lastExecutedAction;
+	// the action that interrupted the running one: it may still start in that second, once (2026-12-26, replaces
+	// AbstractAction.linkedAction, which only served this and let the handler spin in the continue list)
+	private AbstractAction startAllowedAfterInterrupt;
+	// every change of the action list goes under this lock (2026-12-26): the ActionCreator thread inserts, the
+	// ActionMaster thread removes; between finding the place and inserting, a removal made the place invalid
+	// (IndexOutOfBoundsException, the ActionCreator thread died). Reading needs no lock, the list reads a snapshot.
+	private final Object listLock = new Object();
+	// the return code of sameSecondGate that lets doActualAction go on
+	static final int GO_ON = Integer.MIN_VALUE;	// none of the ACTIONHANDLER_RETURN_ codes
 
 	/**
 	 * the second of the actual minute.
@@ -92,6 +101,9 @@ public class ActionHandler  {
 	 * 
 	 */
 	private long latestExecutionTime;
+	// the diagnosis "none gap" (2026-12-26): when doActualAction was called last, and the gap of the running call
+	private volatile long lastCalledMillis = -1;
+	private long gapOfThisCall = -1;
 
 	/**
 	 * the running action that is to be ended from outside at the next calculation, null if none.
@@ -104,7 +116,9 @@ public class ActionHandler  {
 	
 	public ActionHandler(final SimulationObject simulationObject) {
 		this.actualAction = null;
-		this.actionList = new ArrayList<AbstractAction>();
+		// written by the ActionCreator thread (insertAction), read and changed by the ActionMaster thread; since more
+		// than one action can be in the list (routines stage 1, 2026-12-25) a copy-on-write list keeps both safe
+		this.actionList = new CopyOnWriteArrayList<AbstractAction>();
 		this.object = simulationObject;
 		
 		// the new created action handler is added to the action master
@@ -143,29 +157,22 @@ public class ActionHandler  {
 		AbstractAction action;
 		boolean interrupt = false;
 		
-		if (this.actionList.size() > 0)	{	
-			action = this.actionList.get(0);
-			if (action == null) return ACTIONHANDLER_RETURN_NOACTION;
-		}
-		else
-			return ACTIONHANDLER_RETURN_NOACTION;
+		// routines stage 1, S1.3 (2026-12-25): the first action whose start has come, not simply the first of the list
+		long nowMillis = ActualTime.inMilliseconds();
+		this.gapOfThisCall = this.lastCalledMillis < 0 ? -1 : nowMillis - this.lastCalledMillis;
+		this.lastCalledMillis = nowMillis;
+		action = chooseAction(nowMillis);
+		if (action == null) return ACTIONHANDLER_RETURN_NOACTION;
 
-		// if there has been executed an action in the actual time step
-		// then determine, whether there are linked action
-		// if there are no linked actions return without execution of a further action
+		// one start per second and handler; only the action that has just interrupted the running one may still start
+		// in this second, once
 		if (actualSecond == this.secondOfTheActualMinute) {
-			
-			if (this.lastExecutedAction == null) {
-				return ACTIONHANDLER_RETURN_NOACTION;
-			}
-			
-			if (action == this.lastExecutedAction.getLinkedAction() )
-				;
-			else
-				return ACTIONHANDLER_RETURN_ACTIONYETEXECUTED;
-			
+			int gate = sameSecondGate(this.lastExecutedAction, this.startAllowedAfterInterrupt, action);
+			if (gate != GO_ON) return gate;
+			this.startAllowedAfterInterrupt = null;	// once
 		}
-		else 
+		else {
+			this.startAllowedAfterInterrupt = null;
 			if ((action != this.actualAction) && (this.actualAction != null)) {
 				if (canBeInterrupted(this.actualAction)) {
 					interrupt = true;
@@ -173,6 +180,7 @@ public class ActionHandler  {
 				else
 					reset();
 			}
+		}
 			
 			
 		int secondsPast;
@@ -188,7 +196,9 @@ public class ActionHandler  {
 		
 		if (!interrupt) {
 			if (action.isInterrupted()) {
-				System.out.println("ActionHandler.doActualAction(): continue after interrupt "  + action.toString());
+				ActionListCounts.continued();
+				if (GlobalSwitches.OUTPUT_DEBUG_ACTION_LIST)
+					System.out.println("ActionHandler.doActualAction(): continue after interrupt "  + action.toString());
 				action.continueAfterInterrupt();
 			}
 			this.actualAction = action;
@@ -244,18 +254,24 @@ public class ActionHandler  {
 				this.lastExecutedAction = this.actualAction;
 				secondsTillNextCalculation = 0;
 				if (interrupt && !stop) {
-					System.out.println("ActionHandler.doActualAction(): interrupt " + this.actualAction.getActor().toString() + " " + action.toString());
-					this.actualAction.setLinkedAction(action);
+					ActionListCounts.interrupt();
+					if (GlobalSwitches.OUTPUT_DEBUG_ACTION_LIST)
+						System.out.println("ActionHandler.doActualAction(): interrupt " + this.actualAction.getActor().toString() + " " + action.toString());
+					allowOneStartAfterInterrupt(action);
 					if (this.actualAction.isInterruptable()) {
 						this.actualAction.interrupt();
 					}
 					else {
-						this.actionList.remove(this.actualAction);
+						synchronized (this.listLock) {
+							this.actionList.remove(this.actualAction);
+						}
 					}
 					return ACTIONHANDLER_RETURN_ACTIONINTERRUPTED;
 				}
 				else {
-					this.actionList.remove(this.actualAction);
+					synchronized (this.listLock) {
+						this.actionList.remove(this.actualAction);
+					}
 					return ACTIONHANDLER_RETURN_ACTIONDONE;
 				}
 			}
@@ -308,6 +324,21 @@ public class ActionHandler  {
 		return action.getMode();
 	}
 
+	/**
+	 * @return true if the running action is a move (2026-12-26, for the development aid DEV_FOOD_NEAR_ANIMALS)
+	 */
+	public boolean isMoving() {
+		AbstractAction action = this.actualAction;
+		return action != null && !action.isDone() && action.getType() == ActionType.move;
+	}
+
+	/**
+	 * @return true if the running action is sleep (routines stage 1, F3, 2026-12-25)
+	 */
+	public boolean isAsleep() {
+		return getRunningActionMode() == ActionMode.sleep;
+	}
+
 	public boolean requestStop() {
 		AbstractAction action = this.actualAction;
 		if (action == null || action.isDone()) return false;
@@ -316,89 +347,127 @@ public class ActionHandler  {
 	}
 
 	/**
-	 * The method adds an action element to the action list of a simulation
-	 * object.
-	 *  Therefore it compares the new action element to the priority and time of the list's actions
-	 *  and inserts the new action elements according to the action list's order
-	 * 
+	 * The method adds an action element to the action list of a simulation object. It goes through the list from
+	 * the front and puts the new action before the first listed one it ranks before (see goesBefore). If it lands
+	 * at the front, the handler reports itself to the action master.
+	 *
+	 * Routines stage 1, step S1.2 (2026-12-25): before, a dangling else let a less important new action go before
+	 * a more important listed one (walk 55 before flee 80), and an action put into an empty list counted as index 1
+	 * and did not report itself.
+	 *
 	 * @param newAction
 	 */
 	public void insertAction(final AbstractAction newAction) {
-		
-		long minTimeInMilliseconds;
-		long maxTimeInMilliseconds;
-		int priority;
-		long duration;
-		boolean added = false;
-		
-		AbstractAction listedAction;
-		
-		ListIterator<AbstractAction> iterator;
-		int currentIndex = 0;
-		
 		if (newAction == null ) return;
 		if (newAction.isToBeIgnored() ) return;
-		
-		
-		minTimeInMilliseconds = newAction.getMinStartMillis();
-		maxTimeInMilliseconds = newAction.getMaxStartMillis();
 
-		priority = newAction.getPriority();
-		duration = newAction.getDuration();
-		
-		if (this.actionList.size() > 0) {
-			iterator = this.actionList.listIterator();
-			while (iterator.hasNext() && added == false) {
-				currentIndex = iterator.nextIndex() ;
-				listedAction = iterator.next();
-				
-				// a higher priority value means more important
-				
-				if ( listedAction.getPriority() < priority ) 
-					if ( listedAction.getExpectedMaxEndMillis() <
-							minTimeInMilliseconds )
-						continue;
-					else
-						;
-				else if ( listedAction.getPriority() == priority ) 
-					if ( listedAction.getExpectedMaxEndMillis() <
-							maxTimeInMilliseconds )
-						continue;
-					else
-						if (currentIndex == 0) 
-							if ((this.actualAction != null) && (this.actionList.indexOf(this.actualAction) == 0) && (this.actualAction.isInterruptable()))
-								continue;
-				else // if ( listedAction.getPriority() > priority )
-					if ( listedAction.getMinStartMillis()  <=
-							( maxTimeInMilliseconds + duration ) )
-						continue;
-					else
-						if (currentIndex == 0) 
-							if ((this.actualAction != null) && (this.actionList.indexOf(this.actualAction) == 0) && (this.actualAction.isInterruptable()))
-								continue;
-	
-				// insert the new action element at the determined position (index)
-				this.actionList.add(currentIndex, newAction);
-				added = true;
-
-			}  // end while
-			
-		}  // end (if size > 0)
-
-		// the action element is appended to the end of the list
-		if (added == false) {
-			currentIndex++;
-			this.actionList.add(newAction);
-			added = true;
+		int index;
+		synchronized (this.listLock) {
+			index = insertAtItsPlace(newAction);
 		}
+		reportIfFirst(newAction, index);
+	}
 
-		// if the new action element is inserted at start (that means rated as best (execute as first))
-		// the action handler reports itself to the action master
-		if (currentIndex == 0) {
-			latestExecutionTime = maxTimeInMilliseconds;
-			ActionMaster.getInstance().reportBetterAction(this, latestExecutionTime, priority);
+	/** finds the place and inserts; only under listLock */
+	private int insertAtItsPlace(final AbstractAction newAction) {
+		int index = 0;
+		while (index < this.actionList.size()) {
+			AbstractAction listedAction = this.actionList.get(index);
+			if (goesBefore(newAction, listedAction, isStarted(listedAction))) break;
+			index++;
 		}
-		
+		this.actionList.add(index, newAction);
+		ActionListCounts.inserted();
+		return index;
+	}
+
+	/** outside the lock: the new action is rated best (to be executed first), the handler reports itself */
+	private void reportIfFirst(final AbstractAction newAction, int index) {
+		if (index == 0) {
+			latestExecutionTime = newAction.getMaxStartMillis();
+			ActionListCounts.reported();
+			ActionMaster.getInstance().reportBetterAction(this, latestExecutionTime, newAction.getPriority());
+		}
+	}
+
+	/**
+	 * The action to execute now (routines stage 1, S1.3, finding 2, 2026-12-25): the first of the list whose earliest
+	 * start has come, or that has been started (the running one, or an interrupted one going on). Before, the first
+	 * of the list ran at once, also an action planned for later.
+	 * On the way it takes out every action that has never been started and whose latest start has passed (F2): it
+	 * missed its start window. An interrupted action never expires.
+	 *
+	 * @return the action, or null if none may start now
+	 */
+	/** @return what keeps the expiring action from starting: the action chosen before it, else the running one, else "none" */
+	private String blocker(AbstractAction chosenBefore) {
+		if (chosenBefore != null) return typeAndMode(chosenBefore);
+		AbstractAction running = this.actualAction;
+		if (running != null && !running.isDone()) return typeAndMode(running);
+		return "none";
+	}
+
+	private static String typeAndMode(AbstractAction action) {
+		return action.getType() + "." + action.getMode();
+	}
+
+	AbstractAction chooseAction(long nowInMilliseconds) {
+		AbstractAction chosen = null;
+		for (AbstractAction listed : this.actionList) {
+			if (listed == null) continue;
+			boolean started = isStarted(listed);
+			if (!started && listed.getMaxStartMillis() < nowInMilliseconds) {
+				synchronized (this.listLock) {
+					this.actionList.remove(listed);
+				}
+				expiredCount++;
+				ActionListCounts.expired(typeAndMode(listed), blocker(chosen), this.gapOfThisCall);
+				continue;
+			}
+			if (chosen == null && (started || listed.getMinStartMillis() <= nowInMilliseconds)) chosen = listed;
+		}
+		return chosen;
+	}
+
+	/** how many actions of this handler missed their start window (the minute line ACTIONS counts them for all) */
+	private int expiredCount = 0;
+
+	int getExpiredCount() {
+		return expiredCount;
+	}
+
+	/** @return the actions of the list in their order, as a copy (for tests in the package) */
+	List<AbstractAction> actionsInOrder() {
+		return new java.util.ArrayList<AbstractAction>(this.actionList);
+	}
+
+	/** @return whether the action has been started: the running one, or one that was interrupted and waits to go on */
+	private boolean isStarted(AbstractAction action) {
+		return action == this.actualAction || action.isInterrupted();
+	}
+
+	/**
+	 * Whether a new action goes before a listed one (a higher priority value means more important):
+	 * <ul>
+	 * <li>more important: before, unless the listed one is over before the new one may start</li>
+	 * <li>as important: before if the listed one is not over before the new one's latest start; but never before
+	 *  a started one (an action of the same priority does not interrupt)</li>
+	 * <li>less important: only before one that has not started and whose earliest start comes after the new one's
+	 *  latest start plus its duration (it fits in before)</li>
+	 * </ul>
+	 */
+	static boolean goesBefore(AbstractAction newAction, AbstractAction listedAction, boolean listedIsStarted) {
+		int newPriority = newAction.getPriority();
+		int listedPriority = listedAction.getPriority();
+		if (newPriority > listedPriority) {
+			return listedAction.getExpectedMaxEndMillis() >= newAction.getMinStartMillis();
+		}
+		if (newPriority == listedPriority) {
+			if (listedIsStarted) return false;
+			return listedAction.getExpectedMaxEndMillis() >= newAction.getMaxStartMillis();
+		}
+		if (listedIsStarted) return false;
+		return listedAction.getMinStartMillis() > newAction.getMaxStartMillis() + newAction.getDuration();
 	}
 
 	/**
@@ -411,6 +480,62 @@ public class ActionHandler  {
 	 *            (search criteria)
 	 * @return action element that meets the search criteria
 	 */
+	/**
+	 * The gate of a further call in the same second (2026-12-26); the caller clears the allowed start once used.
+	 *
+	 * @param lastExecuted the action that ended or was interrupted last, null if none
+	 * @param allowed the action that has just interrupted, null if none
+	 * @return GO_ON for the allowed action, else NOACTION if no action ended yet and ACTIONYETEXECUTED if one did
+	 */
+	static int sameSecondGate(AbstractAction lastExecuted, AbstractAction allowed, AbstractAction action) {
+		if (lastExecuted == null) return ACTIONHANDLER_RETURN_NOACTION;
+		if (action != null && action == allowed) return GO_ON;
+		return ACTIONHANDLER_RETURN_ACTIONYETEXECUTED;
+	}
+
+	/** the interrupting action may start in the second of the interruption, once */
+	private void allowOneStartAfterInterrupt(AbstractAction interrupting) {
+		this.startAllowedAfterInterrupt = interrupting;
+	}
+
+	/** insertOrReplace: the action went into the list */
+	public static final int INSERTED = 1;
+	/** insertOrReplace: an action of the same type and mode with a lower priority was there; the new one went in */
+	public static final int REPLACED = 2;
+	/** insertOrReplace: an action of the same type and mode with the same or a higher priority was there */
+	public static final int DUPLICATE = 0;
+
+	/**
+	 * Puts a new action into the list unless an action of the same type and mode is there (F1), but a more important one
+	 * is never a duplicate (2026-12-26): flight and chase are both move.run, and a flight seen while chasing would else
+	 * be dropped. The less important one is then taken out if it has not started yet; a started one stays and is
+	 * interrupted by the new one, it goes on later.
+	 *
+	 * @return INSERTED, REPLACED or DUPLICATE
+	 */
+	public int insertOrReplace(AbstractAction newAction) {
+		if (newAction == null || newAction.isToBeIgnored()) return DUPLICATE;
+		int result;
+		int index;
+		synchronized (this.listLock) {
+			AbstractAction same = findAction(new SearchActionDescription(newAction));
+			if (same == ActionNothing.getInstance()) {
+				result = INSERTED;
+			}
+			else if (newAction.getPriority() <= same.getPriority()) {
+				return DUPLICATE;
+			}
+			else {
+				if (!isStarted(same)) this.actionList.remove(same);
+				ActionListCounts.replaced();
+				result = REPLACED;
+			}
+			index = insertAtItsPlace(newAction);
+		}
+		reportIfFirst(newAction, index);
+		return result;
+	}
+
 	public AbstractAction findAction(final SearchActionDescription actionDescription) {
 		AbstractAction action;
 		AbstractAction noAction;
