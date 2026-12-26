@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -26,6 +27,7 @@ import org.junit.jupiter.api.Test;
 import org.socialworld.calculation.Calculation;
 import org.socialworld.calculation.Expression;
 import org.socialworld.calculation.Expression_Function;
+import org.socialworld.calculation.FunctionBase;
 import org.socialworld.calculation.Value;
 import org.socialworld.collections.ValueArrayList;
 
@@ -35,24 +37,27 @@ import org.socialworld.collections.ValueArrayList;
  */
 class SequenceTest {
 
-	/** Records its number in a shared log when evaluated. */
+	/**
+	 * Records its number in a shared log when evaluated: through a function, since Expression.evaluate is final
+	 * (2026-12-26).
+	 */
 	private static final class Recorder extends Expression {
-		private final int number;
-		private final List<Integer> log;
 
 		Recorder(int number, List<Integer> log) {
-			this.number = number;
-			this.log = log;
+			setFunction(new FunctionBase() {
+				@Override
+				public Value calculate(ValueArrayList arguments) {
+					log.add(number);
+					return Calculation.getNothing();
+				}
+			});
 			// a new Expression has the operation nothing, and Sequence skips a third
 			// part with nothing; real entries (Branching) have a real operation
-			setOperation(Expression_Function.value);
+			setOperation(Expression_Function.function);
+			setExpression1(Nothing.getInstance());
+			setExpression2(Nothing.getInstance());
+			setExpression3(Nothing.getInstance());
 			setValid();
-		}
-
-		@Override
-		public Value evaluate(ValueArrayList arguments) {
-			log.add(number);
-			return Calculation.getNothing();
 		}
 	}
 

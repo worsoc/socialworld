@@ -18,48 +18,28 @@
  */
 package org.socialworld.calculation.expressions;
 
-import java.util.EnumSet;
-import java.util.Map;
 import java.util.Set;
 
-import org.socialworld.attributes.PropertyName;
-import org.socialworld.calculation.Calculation;
 import org.socialworld.calculation.Expression;
 import org.socialworld.calculation.Expression_Function;
 import org.socialworld.calculation.PropertyUsingAs;
-import org.socialworld.calculation.Type;
 import org.socialworld.calculation.Value;
-import org.socialworld.collections.ValueArrayList;
-import org.socialworld.core.TickRandomCache;
+import org.socialworld.calculation.functions.FunctionInterpretation;
+import org.socialworld.datasource.pool.FunctionPool;
 import org.socialworld.knowledge.KnowledgeFact_Criterion;
-import org.socialworld.knowledge.KnowledgeProperty;
-import org.socialworld.knowledge.MaterialEncounter;
-import org.socialworld.knowledge.MaterialImages;
 import org.socialworld.knowledge.MaterialInterpretation;
-import org.socialworld.objects.NoSimulationObject;
-import org.socialworld.objects.SimulationObject;
 
 /**
  * The interpretation of the material of a thing in a rule of perception (concept appearance and features 7b.2, D1,
  * build plan M11 N9, 2026-12-15): an extraction with category "interpretation" whose path ends at the thing.
- * <ol>
- * <li>the path gives the thing</li>
- * <li>its features: the main colour and the main features of its appearance, only those the senses of the event
- * give (perceivable, 7b.5)</li>
- * <li>the images of the percipient (myself in the arguments), read with the token of the knowledge expressions</li>
- * <li>MaterialInterpretation compares them (7b.4); r of the percipient in this tick decides a tie</li>
- * <li>the result: the pair material and certainty as a valueList under the value name of the extraction, which
- * KnowledgeProperty turns into an interpreted atom; nothing if nothing is concluded, then no atom comes about</li>
- * </ol>
+ * <p>
+ * Built as MXPlusN (2026-12-26): the expression only sets up its parts, the calculation is in FunctionInterpretation.
+ * Expression 1 is the path to the thing, expression 2 the percipient (myself in the arguments); the function gets
+ * both and gives the pair material and certainty under the value name of the extraction, or nothing.
  */
 public class InterpretExpression extends Expression {
 
 	private static final AccessTokenExpressions4Knowledge token = AccessTokenExpressions4Knowledge.getValid();
-
-	private final Expression pathToThing;
-	private final Set<KnowledgeFact_Criterion> perceivable;
-	private final MaterialInterpretation.Parameters parameters;
-	private final String valueName;
 
 	/**
 	 * @param pathToThing the path to the thing in dot notation
@@ -71,42 +51,20 @@ public class InterpretExpression extends Expression {
 			MaterialInterpretation.Parameters parameters) {
 		super();
 		boolean hasPath = pathToThing != null && !pathToThing.isEmpty();
-		this.pathToThing = hasPath ? new GetValue(token, PropertyUsingAs.knowledgeProperty, pathToThing, valueName)
+		Expression path = hasPath ? new GetValue(token, PropertyUsingAs.knowledgeProperty, pathToThing, valueName)
 				: Nothing.getInstance();
-		this.perceivable = (perceivable == null || perceivable.isEmpty()) ? EnumSet.noneOf(KnowledgeFact_Criterion.class)
-				: EnumSet.copyOf(perceivable);
-		this.parameters = parameters;
-		this.valueName = valueName;
-		setOperation(Expression_Function.nothing);
-		if (parameters != null && hasPath && this.pathToThing.isValid()) setValid();
-	}
+		if (parameters == null || !hasPath || !path.isValid()) return;
 
-	@Override
-	public Value evaluate(ValueArrayList arguments) {
-		if (!isValid() || arguments == null) return Calculation.getNothing();
+		FunctionInterpretation function = new FunctionInterpretation(token, valueName, perceivable, parameters);
+		setFuncID(FunctionPool.getInstance().register(function));
+		setFunction(function);
 
-		Value thingValue = this.pathToThing.evaluate(arguments);
-		if (thingValue == null || !thingValue.isValid()) return Calculation.getNothing();
-		SimulationObject thing = getObjectRequester().requestSimulationObject(token, thingValue, this);
-		SimulationObject myself = getObjectRequester().requestSimulationObject(token,
-				arguments.getValue(Value.VALUE_NAME_KNOWLEDGE_SOURCE_MYSELF), this);
-		if (!isObject(thing) || !isObject(myself)) return Calculation.getNothing();
+		setOperation(Expression_Function.function);
 
-		Object images = myself.getProperty(token, PropertyName.simobj_materialImages, PropertyName.simobj_materialImages.name())
-				.getObject(token, Type.simObjProp);
-		if (!(images instanceof MaterialImages)) return Calculation.getNothing();
+		setExpression1(path);
+		setExpression2(new GetArgumentByName(Value.VALUE_NAME_KNOWLEDGE_SOURCE_MYSELF));
+		setExpression3(Nothing.getInstance());
 
-		Map<KnowledgeFact_Criterion, Integer> features = MaterialEncounter.featuresOf(thing, token);
-		features.keySet().retainAll(this.perceivable);
-		double r = TickRandomCache.getInstance().getRandom(myself.getObjectID());
-
-		MaterialInterpretation.Result result = MaterialInterpretation.interpret(features, (MaterialImages) images,
-				this.parameters, r);
-		if (result.isNone()) return Calculation.getNothing();
-		return KnowledgeProperty.interpretationResult(this.valueName, result.material, result.certainty);
-	}
-
-	private static boolean isObject(SimulationObject object) {
-		return object != null && object != NoSimulationObject.getObjectNothing() && object.isSimulationObject();
+		setValid();
 	}
 }

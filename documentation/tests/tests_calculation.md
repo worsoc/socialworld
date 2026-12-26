@@ -23,7 +23,7 @@ Part of the [test overview](TESTS.md): expressions, functions, knowledge, positi
 | Calculation | `NowPlusNTest` | 2 | the rule tag Now+N evaluated gives now + N ms (through its function, with a func_id); no whole number stays invalid | – |
 | Calculation | `FunctionNowPlusNTest` | 3 | now + N as longinteger, the clock is read at every calculation, one function per N | – |
 | Calculation | `ChangeAttributeConditionTest` | 4 | condition term of an event influence rule: several comparisons are strict, one stays soft | – |
-| Calculation | `SequenceTest` | 2 | every expression of a sequence runs exactly once and in order, for 1 to 15 expressions | – |
+| Calculation | `SequenceTest` | 2 | every expression of a sequence runs exactly once and in order, for 1 to 15 expressions (the recorder logs through a function, `Expression.evaluate` is final) | – |
 | Calculation | `State2ActionDescriptionTest` | 4 | state-to-action rules from JSON as one chain, no event parameter; the reaction entry keeps the common fields | – |
 | Calculation | `InterpretExpressionTest` | 4 | the interpretation in a rule of perception: the farmer sees the cap and gets straw 33 as a pair under the name of the extraction; no senses for the features, no images or no thing give nothing; without parameters or path not valid; category interpretation in JSON becomes an InterpretExpression in the element (M11 N9) | no database (the first two tests) |
 | Calculation | `InterpretationParametersTest` | 1 | a rule with an interpretation takes the tuned numbers of the catalog (M11 N9) | – |

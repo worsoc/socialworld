@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2014  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -233,11 +234,13 @@ public class Expression implements IObjectReceiver{
 	}
 	
 		
-	protected Value evaluate() {
+	protected final Value evaluate() {
 		return evaluate(ValueArrayList.EMPTY_ARGUMENTS);
 	}
 
-	public Value evaluate(ValueArrayList arguments) {
+	// final (2026-12-26): a derived expression only sets up its parts; what it calculates goes into a FunctionBase
+	// (operation function) or into createValue (operation create)
+	public final Value evaluate(ValueArrayList arguments) {
 		
 		Value tmp;
 		String name;
