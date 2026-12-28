@@ -40,6 +40,8 @@ class EventSensesCatalogTest {
 		assertThat(catalog.getProblems()).isEmpty();
 		assertThat(catalog.get(EventType.percipientExistsDistance5000)).containsExactly("sight");
 		assertThat(catalog.get(EventType.percipientExistsDistance100)).containsExactly("sight", "hearing", "smell");
+		assertThat(catalog.get(EventType.percipientSmellDistance30000)).containsExactly("smell");
+		assertThat(catalog.get(EventType.percipientSmellDistance250000)).containsExactly("smell");
 		assertThat(catalog.get(EventType.percipientExamineByTouch)).containsExactly("touch");
 		assertThat(catalog.get(EventType.percipientAnswerWhisper)).containsExactly("hearing");
 		assertThat(catalog.get(EventType.percipientEat)).containsExactly("sight", "smell");

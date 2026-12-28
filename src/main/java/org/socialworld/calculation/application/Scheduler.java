@@ -126,6 +126,11 @@ public class Scheduler{
 
 	}
 	
+	/** What a smell leaves in the nose (2026-12-28): done at once, in the thread of the event. */
+	public void calculateSmellInfluence(final Event event, final StateAnimal stateAnimal, final HiddenAnimal hiddenWriteAccess) {
+		FoodSmell.influence(event, stateAnimal, hiddenWriteAccess);
+	}
+
 	/** Taking and dropping (inventory concept V4): done at once, in the thread of the event. */
 	public void calculateInventoryChangedByEvent(final Event event, final StateAnimal stateAnimal, final HiddenAnimal hiddenWriteAccess) {
 		InventoryCalculator.getInstance().calculateInventoryChangedByEvent(event, stateAnimal, hiddenWriteAccess);

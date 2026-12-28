@@ -483,6 +483,15 @@ public class EventMaster extends SocialWorldThread {
 	}
 	
 	
+	/**
+	 * Smell needs no sight (2026-12-28): it goes in all directions and farther than the 100 m of the sight. The caller
+	 * has compared the distance with the reach of the event already. Every other event is still asked for its sight.
+	 */
+	static boolean isPossiblePercipient(EventType type, IPerceptible causer, Animal percipient) {
+		if (type.isSmellEvent()) return percipient != causer;
+		return causer.checkIsPossiblePercipient(percipient);
+	}
+
 	private void determinePossiblePercipients() {
 		
 		IPerceptible causer;
@@ -533,7 +542,7 @@ public class EventMaster extends SocialWorldThread {
 
 	//				System.out.println("Position Human: " + percipient.getPosition().toString());
 	
-						isPossiblePercipient = causer.checkIsPossiblePercipient((Animal) percipient);
+						isPossiblePercipient = isPossiblePercipient(this.event.getEventType(), causer, (Animal) percipient);
 						if ( isPossiblePercipient ) {
 							percipients.add(percipient);
 						}

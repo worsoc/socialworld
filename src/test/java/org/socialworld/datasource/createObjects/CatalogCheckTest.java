@@ -90,6 +90,21 @@ class CatalogCheckTest {
 	}
 
 	@Test
+	void theFilesOfTheProject_withFoodSmell_mayBeWritten_andAKindWithoutReachIsNamed() {
+		assertThat(withFoodSmell(FoodSmellCatalog.fromFile())).isEmpty();
+		List<String> withoutBread = java.util.Arrays.stream(org.socialworld.objects.properties.FoodKind.values())
+				.map(Enum::name).filter(kind -> !kind.equals("bread")).map(kind -> kind + ";30000").toList();
+		assertThat(withFoodSmell(FoodSmellCatalog.parse(withoutBread))).containsExactly("food_smell.csv: no line bread");
+	}
+
+	private static List<String> withFoodSmell(FoodSmellCatalog foodSmell) {
+		return CatalogCheck.problems(AppearanceCatalog.fromFile(), MassCatalog.fromFile(), BodyBuildCatalog.fromFile(),
+				StartEquipmentCatalog.fromFile(), CompositionCatalog.fromFile(), InterpretationCatalog.fromFile(),
+				EventSensesCatalog.fromFile(), MaterialKnowledgeCatalog.fromFile(), DietCatalog.fromFile(),
+				PredationCatalog.fromFile(), FoodGrowthCatalog.fromFile(), foodSmell);
+	}
+
+	@Test
 	void aHunterThatDoesNotEatItsPrey_isNamed() {
 		List<String> problems = CatalogCheck.problems(AppearanceCatalog.fromFile(), MassCatalog.fromFile(),
 				BodyBuildCatalog.fromFile(), StartEquipmentCatalog.fromFile(), CompositionCatalog.fromFile(),

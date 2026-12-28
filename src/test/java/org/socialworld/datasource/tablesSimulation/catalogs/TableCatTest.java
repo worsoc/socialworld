@@ -41,6 +41,7 @@ class TableCatTest {
 		assertThat(TableCatPredation.valuesOf(new TableCatPredation.Row("Dog", "Chicken", 60)))
 				.isEqualTo("('Dog', 'Chicken', 60)");
 		assertThat(TableCatFoodGrowth.valuesOf(new TableCatFoodGrowth.Row("Apple", 2, 150))).isEqualTo("('Apple', 2, 150)");
+		assertThat(TableCatFoodSmell.valuesOf(new TableCatFoodSmell.Row(13, 250000))).isEqualTo("(13, 250000)");
 		// a quote cannot break out of the statement
 		assertThat(TableCatMass.valuesOf(new TableCatMass.Row("Hat'; DROP TABLE x", 1, 0)))
 				.isEqualTo("('Hat''; DROP TABLE x', 1, 0)");
@@ -54,6 +55,7 @@ class TableCatTest {
 		assertThat(TableCatStartEquipment.COLUMNS).isEqualTo("character_no, lfd_nr, part, class_name, side, material");
 		assertThat(TableCatPredation.COLUMNS).isEqualTo("hunter, prey, share");
 		assertThat(TableCatFoodGrowth.COLUMNS).isEqualTo("class_name, per_minute, maximum");
+		assertThat(TableCatFoodSmell.COLUMNS).isEqualTo("food_kind, reach");
 	}
 
 	@Test

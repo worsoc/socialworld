@@ -158,6 +158,29 @@ public final class InventoryQuestions {
 		return InventoryPlace.noWhere;
 	}
 
+	/**
+	 * Diagnosis for the line ROUTINE_END (2026-12-28): what is in the hands (in the mouth of an animal that takes with it),
+	 * and whether it could be stored: "rightHand 30449 Sword (no place), leftHand empty".
+	 */
+	public String describeGrasping() {
+		StringBuilder text = new StringBuilder();
+		for (InventoryPlace place : graspingPlaces()) {
+			if (text.length() > 0) text.append(", ");
+			text.append(place).append(' ');
+			if (isFree(place)) {
+				text.append("empty");
+				continue;
+			}
+			SimulationObject thing = this.itemOn.apply(place);
+			text.append(thing.getObjectID()).append(' ').append(thing.getClass().getSimpleName());
+			if (place.isHand()) {
+				InventoryPlace store = placeToStore(thing);
+				text.append(store == InventoryPlace.noWhere ? " (no place)" : " (to " + store + ")");
+			}
+		}
+		return text.toString();
+	}
+
 	/** the hands, or the mouth of an animal that takes with it */
 	private InventoryPlace[] graspingPlaces() {
 		return InventoryCalculator.takesWithTheMouth(this.being) ? MOUTH : HANDS;

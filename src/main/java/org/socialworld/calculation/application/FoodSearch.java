@@ -30,6 +30,9 @@ import org.socialworld.actions.handle.InventoryPlace;
 import org.socialworld.attributes.Position;
 import org.socialworld.calculation.Type;
 import org.socialworld.calculation.Value;
+import org.socialworld.calculation.geometry.Vector;
+import org.socialworld.attributes.ActualTime;
+import org.socialworld.attributes.percipience.SmellImpression;
 import org.socialworld.collections.ValueArrayList;
 import org.socialworld.core.IAccessToken;
 import org.socialworld.objects.SimulationObject;
@@ -41,8 +44,8 @@ import org.socialworld.objects.concrete.animals.IFeeding;
  * own with searchesFood and chance, as the list sight of a reaction. A condition reads it as
  * {@code 1 own.searchesFood == 1}.
  * <p>
- * An animal without fitting food in its mouth searches: it goes a bit in a drawn direction until it sees some (then
- * the chain "fetch food" goes on). It knows no place, so it does not travel. From which hunger on it searches is the
+ * An animal without fitting food in its mouth searches: it goes a bit until it sees some (then the chain "fetch food"
+ * goes on), in most searches towards what it smells, else in a drawn direction (T-6a, 2026-12-28). It knows no place, so it does not travel. From which hunger on it searches is the
  * matter of the rule of its character.
  */
 public final class FoodSearch {
@@ -53,6 +56,9 @@ public final class FoodSearch {
 	public static final String CHANCE = "chance";
 	/** the priority of the search in the rules: below eating (40) and food in sight (55) */
 	public static final int PRIORITY = 35;
+
+	/** so many of 10 searches follow the smell, if there is an impression */
+	static final int FOLLOWS_SMELL_OF_10 = 7;
 
 	private static final LongAdder searches = new LongAdder();
 
@@ -71,13 +77,28 @@ public final class FoodSearch {
 		return new Value(Type.valueList, Value.VALUE_BY_NAME_OWN, own);
 	}
 
+	/**
+	 * @param smelled what the being has in the nose, null for nothing
+	 * @return where its search is drawn to, null if the direction is to be drawn by chance
+	 */
+	static Vector directionOf(SmellImpression smelled) {
+		return directionOf(smelled, ActualTime.inMilliseconds(), ThreadLocalRandom.current().nextInt(10));
+	}
+
+	/** @param chance 0 .. 9 */
+	static Vector directionOf(SmellImpression smelled, long now, int chance) {
+		return smelled == null || smelled.isOver(now) || chance >= FOLLOWS_SMELL_OF_10 ? null : smelled.getDirection();
+	}
+
 	static boolean searchesFood(SimulationObject being, SimulationObject inMouth) {
 		return being instanceof IFeeding && InventoryCalculator.takesWithTheMouth(being) && !IFeeding.eats(being, inMouth);
 	}
 
-	/** counts the action if it is a search, for the line SEARCH */
-	static void count(AbstractAction action) {
-		if (action.getMode() == ActionMode.walk && action.getPriority() == PRIORITY) searches.increment();
+	/** counts the action if it is a search, for the lines SEARCH and SMELL */
+	static void count(AbstractAction action, boolean towardsSmell) {
+		if (action.getMode() != ActionMode.walk || action.getPriority() != PRIORITY) return;
+		searches.increment();
+		if (towardsSmell) FoodSmell.countFollowed();
 	}
 
 	/** @return the free thing nearest to the seer that is in its diet, null if there is none (diagnosis, line HUNGRY) */

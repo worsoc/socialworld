@@ -201,6 +201,11 @@ public class ActionCreator extends SocialWorldThread {
 			EventPriority priority = type.getPriority();
 			int objectID = stateSimObj.getObjectID();
 
+			// a smell (2026-12-28): only one that affects the being, as with the sight; today none does, the impression
+			// of food is an influence (StateAnimal.calculateEventInfluence)
+			if (type.isSmellEvent() && !(stateSimObj instanceof StateAnimal && SmellInterest.anyAffects(stateSimObj.getObject(),
+					((StateAnimal) stateSimObj).getInventoryItem(InventoryPlace.mouth), event.getCauser()))) return;
+
 			// a being in sight (animal plan E2.3, E2.4b, 2026-12-22): only what holds an interest of the reactor (today
 			// hunter or prey) gets into the queue; every object is seen in turn, the others would only fill it
 			// E2.5 (2026-12-23): and the pair of seer and seen is locked for 5 s after a reaction (SightLock)
@@ -586,6 +591,9 @@ public class ActionCreator extends SocialWorldThread {
 	    
 	    // T-3 (2026-12-28): whether the being searches for food, and a chance; a condition reads "1 own.searchesFood == 1"
 	    localArgs.add( FoodSearch.ownOf(stateActor) );
+	    // T-6a (2026-12-28): where a search is drawn to; the tag SearchDir reads it, without it the direction is drawn
+	    Vector searchDirection = FoodSearch.directionOf(stateActor.getSmellImpression(token));
+	    if (searchDirection != null) localArgs.add( new Value(Type.vector, Value.VALUE_BY_NAME_SEARCH_DIRECTION, searchDirection) );
 	    
 	    // Berechnung direkt mit den Sandbox-Argumenten
 	    Value result = f_CreateAction.calculate(localArgs);
@@ -610,7 +618,7 @@ public class ActionCreator extends SocialWorldThread {
 	    		&& !MealGuard.canStart(action.getMode(), stateActor.getObject(), stateActor.getInventoryItem(InventoryPlace.mouth))) {
 	    	return ActionNothing.getInstance();
 	    }
-	    if (action != null && !action.isToBeIgnored()) FoodSearch.count(action);
+	    if (action != null && !action.isToBeIgnored()) FoodSearch.count(action, searchDirection != null);
 	    return action;
 	}
 

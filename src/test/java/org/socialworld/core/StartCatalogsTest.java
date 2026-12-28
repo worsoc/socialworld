@@ -32,14 +32,14 @@ import org.junit.jupiter.api.Test;
 class StartCatalogsTest {
 
 	@Test
-	void creatingNeedsAllTen_loadingOnlyThoseValidAlways() {
+	void creatingNeedsAllEleven_loadingOnlyThoseValidAlways() {
 		// swcat_diet since animal plan E2 (2026-12-21) and swcat_predation since E2.2 (2026-12-22), for both: they are
-		// read while the world runs; swcat_food_growth since E3.3b (2026-12-23), also read while it runs
+		// read while the world runs; swcat_food_growth since E3.3b (2026-12-23), also read while it runs; swcat_food_smell since T-6b (2026-12-28)
 		assertThat(StartCatalogs.needed(true)).containsExactly("swcat_appearance", "swcat_mass", "swcat_bodybuild",
 				"swcat_startequipment", "swcat_interpretation", "swcat_eventsenses", "swcat_materialknowledge", "swcat_diet",
-				"swcat_predation", "swcat_food_growth");
+				"swcat_predation", "swcat_food_growth", "swcat_food_smell");
 		assertThat(StartCatalogs.needed(false)).containsExactly("swcat_appearance", "swcat_interpretation", "swcat_eventsenses",
-				"swcat_diet", "swcat_predation", "swcat_food_growth");
+				"swcat_diet", "swcat_predation", "swcat_food_growth", "swcat_food_smell");
 	}
 
 	@Test
@@ -61,6 +61,7 @@ class StartCatalogsTest {
 		rows.put("swcat_diet", 4);
 		rows.put("swcat_predation", 1);
 		rows.put("swcat_food_growth", 3);
+		rows.put("swcat_food_smell", 16);
 		assertThat(StartCatalogs.refusal(true, rows::get))
 				.isEqualTo("Start refused: swcat_mass is empty. Press \"Kataloge in DB\" in the DCT.");
 		// loading needs neither the mass nor the material knowledge (start catalogs)

@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): the running simulation core: start, attributes, core, actions, objects.
 
-**90 test classes, 467 tests.**
+**92 test classes, 473 tests.**
 
 ## Overview
 
@@ -25,7 +25,7 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Knowledge | `KnowledgePropertyTest` | 4 | the result of an interpretation (value list: concluded value, certainty) becomes an interpreted atom, an enum value stays perceived, an incomplete list gives no atom, the pool keeps the interpretations of two beings apart (M11 N2) | – |
 | Core | `TickRandomCacheTest` | 10 | random value per object and tick | – |
 | Core | `TickObjectCooldownTest` | 10 | own step of the matrix with an offset per object, cooldown of the effect on the attributes by criticality stage | – |
-| Core | `EventExistsReachTest` | 1 | an object that lets itself be perceived reaches only N mm (`percipientExistsDistanceN`), checked in `EventMaster.determinePossiblePercipients` | – |
+| Core | `EventExistsReachTest` | 2 | an object that lets itself be perceived reaches only N mm (`percipientExistsDistanceN`, `percipientSmellDistanceN`), checked in `EventMaster.determinePossiblePercipients`; a smell needs no sight | – |
 | Core | `EventTypePercipientTest` | 3 | the event for the bystanders of an action (E2.1): `EventType.percipientOf` per general type, none for saying and listening, every percipient view of an action reached | – |
 | Core | `ActionListCountsTest` | 1 | the minute line ACTIONS shows the counts of the minute (inserted, duplicate, replaced, expired by type.mode, blocked by, none gap, interrupts, continued, reported) and starts again at zero | – |
 | Core | `RoutineCountsTest` | 1 | the minute line ROUTINE shows the counts of the minute by chain, failures by chain and mark, steps by mode (routines S2.7) | – |
@@ -34,6 +34,7 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Core | `ActionHandlerRoutineTest` | 12 | the place of the order in the action handler (routines S2.2): beside the action list, a more important order replaces a waiting one, animals only; the steps as actions in the list (S2.3) | no database (the six tests with steps) |
 | Core | `RoutineRunnerTest` | 24 | carrying out chains (routines S2.3): order, jumps, loops, attempts, calls, roles, re-entry, budget, displacement | – |
 | Core | `EverydayChainsTest` | 12 | the chains Meal and FetchFood (routines S2.6) with the real runner and the real questions about the inventory; the inventory is a map | – |
+| Core | `MoveInterruptedTest` | 4 | a move that is interrupted, stopped or out of time sends no last event beside the stop; an interrupted one goes on in its direction for the time left | no database |
 | Core | `ActionAbortTest` | 8 | an action aborted for a technical reason is done at once, not interrupted; an aborted meal eats up nothing, a finished one does; a done action with time left cannot be interrupted by the next one | no database |
 | Core | `EventTypeDistancesTest` | 3 | reach of seeing someone move, who can be moved by an event | – |
 | Core | `EventTypeChecksByGeneralTest` | 11 | the checks of `EventType` by general event type and view answer for every event type as the old number ranges did for its old number; the new numbering (base of the view + one number per general type, exists 512..517, technical from 528); every event type of the four views has a general type | – |
@@ -44,7 +45,7 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Core | `FreeThingsTest` | 4 | the free things of the watched classes (E3.4b): only watched classes counted, binding and releasing change the count, a wrong or repeated message changes nothing, a thing that leaves is no longer counted | – |
 | Core | `FoodGrowthTest` | 5 | how much food grows in a minute (E3.3c): per minute while enough lacks to at most, only what lacks close to it, nothing at or above it; how often it grows | – |
 | Core | `RuntimeCreationPlaceTest` | 1 | the place of a thing created in the run: drawn from all start positions, again and again | – |
-| Core | `StartCatalogsTest` | 5 | the catalog tables a start needs (creating all ten swcat_, loading swcat_appearance, swcat_interpretation, swcat_eventsenses, swcat_diet, swcat_predation, swcat_food_growth) and the refusal line for an empty or unreadable one; the catalogs of the run (diet, predation, food growth): one CATALOG line per problem, an empty one refuses the start | – |
+| Core | `StartCatalogsTest` | 5 | the catalog tables a start needs (creating all eleven swcat_, loading swcat_appearance, swcat_interpretation, swcat_eventsenses, swcat_diet, swcat_predation, swcat_food_growth, swcat_food_smell) and the refusal line for an empty or unreadable one; the catalogs of the run (diet, predation, food growth): one CATALOG line per problem, an empty one refuses the start | – |
 | Core | `RunningSavingTest` | 4 | saving the running world: the objects are collected and saved while the threads stand at the gate, then they go on; a thread that does not stop means nothing is saved; a failing step and an exception are reported, and the threads go on | – |
 | Core | `SocialWorldThreadPauseTest` | 4 | the gate of the pause: `pauseAll` stops every loop at its gate, `resumeAll` lets them go on; a thread that does not come to the gate lets the pause fail and the others go on; a stopped thread is not waited for; a thread of the simulation cannot pause all | – |
 | Core | `StartAnimalsTest` | 4 | the animals of a new world: five of each of five kinds (chicken since E2.5), every kind an animal class with its lines in composition, mass, surface and palette; its start food shows its diet | – |
@@ -83,6 +84,7 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Objects | `SaveDataTest` | 4 | an object writes its data itself into an ISaveData (save concept D10): object, state, animal and item part, inventory places, holder with offset, side; only for the cluster persistence; arrays as copies | no database |
 | Objects | `OwnActionHandlerTest` | 2 | only the own action handler may end the meal (eatUp) or stop the active move, as in doAction | no database (eatUp test) |
 | Objects | `SetRoutineTest` | 3 | the protected way of an order (routines S2.2): grant action, own guard, hasRoutine only for the cluster action | no database |
+| Objects | `NoticeSmellTest` | 1 | the smell impression lies in the state of the animal: grant smell, the stronger stays, read only by the cluster action | no database |
 | Objects | `LeaveSimulationTest` | 5 | an object leaving the simulation lets go of everything and everything lets go of it: container, content, carrier's place; only with the right to remove | no database |
 | Objects | `ItemSideTest` | 4 | the side of an item lies in its state, written only through HiddenItem and WriteAccessToItem with the grant side (or all) | no database (tests with states) |
 | Objects | `NatureCatalogTest` | 5 | the 7 things of nature (parts of plants and animals, solids): created without database, lexeme value on the species level of its own base group, abilities | – |
@@ -248,7 +250,8 @@ User 2026-12-23: in `percipientExistsDistanceN` the number is the reach in mm. T
 
 | Test | Checks |
 |---|---|
-| `theNumberInTheName_isTheReachInMillimeters` | 5000, 1000 and 100000 give their number as `getEffectDistance()` |
+| `theNumberInTheName_isTheReachInMillimeters` | 5000, 1000 and 100000 give their number as `getEffectDistance()`, the smell events 30000 and 250000 too |
+| `aSmell_reachesEveryAnimalButTheOneItComesFrom_withoutSight` | `EventMaster.isPossiblePercipient` (2026-12-28): a smell event reaches another animal, not the one it comes from, and also from a thing nobody can see; the exists events still ask for the sight |
 
 - **Needs:** no database.
 - **Not checked:** the loop in `determinePossiblePercipients` itself; that is the run.
@@ -420,7 +423,7 @@ Distances of `EventType`: how far an event reaches (`getEffectDistance`) and how
 
 `src/test/java/org/socialworld/core/EventTypeChecksByGeneralTest.java`
 
-Steps 2 and 3 of the action numbering concept (2026-12-16): the checks of `EventType` go by the general event type (`EventTypeGeneral`) and the view (self, target, candidates, percipient) instead of number ranges, and the event types are numbered anew. The test keeps the old numbers (of the general types and of the event types without one) and the old range checks as the reference: every check must answer for every event type as the old range check did for its old number.
+Steps 2 and 3 of the action numbering concept (2026-12-16): the checks of `EventType` go by the general event type (`EventTypeGeneral`) and the view (self, target, candidates, percipient) instead of number ranges, and the event types are numbered anew. The test keeps the old numbers (of the general types and of the event types without one) and the old range checks as the reference: every check must answer for every event type as the old range check did for its old number. Event types added later (the smell events, 2026-12-28) have no old number and are left out of the comparison.
 
 | Test | Checks |
 |---|---|
@@ -432,7 +435,7 @@ Steps 2 and 3 of the action numbering concept (2026-12-16): the checks of `Event
 | `isRelevantForEffectiveCheck_asTheOldRanges` | `isRelevantForEffectiveCheck` as its old ranges and values, the technical events included |
 | `theOldNumbers_areComplete` | the old numbers name every general type and give no number twice |
 | `index_isTheBaseOfTheViewPlusOneNumberPerGeneralType` | index − base of the view (0, 128, 256, 384) is the same in every view of a general type, 1..127, different between general types; move from 1, say up to 76, sleep 79 |
-| `existsAndTechnical_haveTheirOwnBlocks` | percipientExists… 512..517 (to percipients, let me be perceived, not technical), `MAX_EVENT_TYPE` 528, technical 528..543 (not to percipients) |
+| `existsAndTechnical_haveTheirOwnBlocks` | percipientExists… 512..517 (to percipients, let me be perceived, not technical, no smell), percipientSmellDistance30000 and 250000 518 and 519 (let me be perceived, smell), `MAX_EVENT_TYPE` 528, technical 528..543 (not to percipients) |
 | `everyEventTypeOfTheFourViews_hasAGeneralType` | every event type except nothing, the percipientExists… and the technical ones has a general type (the talk and say views were missing until 2026-12-16) |
 | `theChecks_findSomethingAtAll` | one true answer per check, so the comparison does not pass on two empty sides |
 
@@ -543,7 +546,7 @@ Routines stage 1, step S1.2 (2026-12-25): `insertAction` had a dangling else, so
 | `aMoveToAThing_goesStraightThere_andIsNoJourney` | an object as target: its place is the goal, there is no end |
 | `anOrderOfTheChainUnderWay_isRefused_alsoIfMoreImportant` | `acceptsRoutine` and `offerRoutine`; another chain is taken (S2.5) |
 | `theMeal_startsWithWhatTheBeingHasInItsHands` | the chain Meal with a real inventory: from the hand into the mouth, then eating as long as the order says (S2.6); `isAtRoutine` while it waits and runs |
-| `anOrderThatEndsEarly_isReportedWithTheBeingAndTheThing` | the line `ROUTINE_END` for an order whose window is over |
+| `anOrderThatEndsEarly_isReportedWithTheBeingAndTheThing` | the line `ROUTINE_END` for an order whose window is over, with what is in the hands |
 | `aFailedWalk_isReportedWithItsPlaces` | distance over the ground, height, and begin, aim and end of each walk |
 
 - **Needs:** the database for the eight tests with steps (an action gets the `Simulation`); without it they skip themselves.
@@ -641,6 +644,22 @@ Routines stage 1, step S1.1 (2026-12-25), finding 3 of the routines concept: pri
 
 - **Not checked:** the thread loop of the ActionMaster and `executeHandler` (need actions with simulation objects).
 - **Needs:** no database; uses the singleton ActionMaster (empties second 47 first).
+
+### `MoveInterruptedTest`
+
+`src/test/java/org/socialworld/core/MoveInterruptedTest.java`
+
+Run of 2026-12-28: an ostrich went straight on for 3.4 km, because the last event of an interrupted move came after its stop. The test goes through `doActualAction`, with a human, its own handler and a display that shows nothing (set by reflection and put back).
+
+| Test | Checks |
+|---|---|
+| `anInterruptedWalk_sendsNoLastEvent_andGoesOnInItsDirection_forTheTimeLeft` | a look interrupts after 2 of 6 s: no event, the walk stays in the list; after the look it goes on at once with 4 s left, the same direction, one event a second, then it is done |
+| `aWalkStoppedFromOutside_sendsNoLastEvent_andDoesNotGoOn` | `requestStop`: done, no event, nothing left to do |
+| `aWalkWhoseTimeRanOut_becauseSecondsWereSkipped_sendsNoLastEvent` | 3 s of duration, next calculation after 5 s |
+| `onlyMoves_areLeftOut` | another action is still performed when it is interrupted |
+
+- **Needs:** the database (an action gets the `Simulation`); without it the tests skip themselves.
+- **Not checked:** the order of event and stop with the real threads.
 
 ### `ActionAbortTest`
 
@@ -749,7 +768,7 @@ The simulation reads no catalog file (catalogs in the DB, K6, build plan C5, 202
 
 | Test | Checks |
 |---|---|
-| `creatingNeedsAllTen_loadingOnlyThoseValidAlways` | the two lists in their order; `swcat_diet` (animal plan E2, 2026-12-21), `swcat_predation` (E2.2, 2026-12-22) and `swcat_food_growth` (E3.3b, 2026-12-23) in both, they are read while the world runs |
+| `creatingNeedsAllEleven_loadingOnlyThoseValidAlways` | the two lists in their order; `swcat_diet` (animal plan E2, 2026-12-21), `swcat_predation` (E2.2, 2026-12-22) `swcat_food_growth` (E3.3b, 2026-12-23) and `swcat_food_smell` (T-6b, 2026-12-28) in both, they are read while the world runs |
 | `allFilled_refusesNothing` | no refusal when every table has rows |
 | `anEmptyNeededTable_refusesTheStart_withItsName` | empty swcat_mass: "Start refused: swcat_mass is empty. Press \"Kataloge in DB\" in the DCT." when creating, nothing when loading (it needs neither the mass nor the material knowledge) |
 | `aTableThatCannotBeRead_refusesTheStart_also` | a count below 0: "… cannot be read …" |
@@ -1428,6 +1447,16 @@ P2 (2026-11-24): `Animal.eatUp(ActionHandler)` and `SimulationObject.stopActiveM
 | `onlyTheClusterAction_getsAnAnswer` | another cluster, an invalid token and null get false, for `hasRoutine` and `acceptsRoutine` |
 
 - **Needs:** the database (a state reads it when it is created); without it the tests skip themselves.
+
+### `NoticeSmellTest`
+
+`src/test/java/org/socialworld/objects/NoticeSmellTest.java`
+
+| Test | Checks |
+|---|---|
+| `onlyWithTheGrant_theStrongerStays_onlyTheClusterActionReadsIt` | `HiddenAnimal.noticeSmell` with the grant knowledge gives the code for no grant and changes nothing; with smell the nearer of two sources stays; another cluster, an invalid token and null get `null` |
+
+- **Needs:** the database (a state reads it when it is created); without it the test skips itself.
 
 ### `LeaveSimulationTest`
 

@@ -159,7 +159,7 @@ public class CreateActionExpression  {
 		Expression[] sequence = new Expression[2];
 		Expression createAction;
 		
-		String[] functionTags = {"Const", "Table", "VSPE", "MX+N","MLogX+N", "MExpX+N","Now+N", "GetEvParm", "ActionDir", "RandomDir"};
+		String[] functionTags = {"Const", "Table", "VSPE", "MX+N","MLogX+N", "MExpX+N","Now+N", "GetEvParm", "ActionDir", "RandomDir", "SearchDir"};
 		String[] function;
 		
 		
@@ -249,7 +249,7 @@ public class CreateActionExpression  {
 		Expression[] sequence = new Expression[2];
 		Expression createAction;
 		
-		String[] functionTags = {"Const", "Table", "VSPE", "MX+N","MLogX+N", "MExpX+N","Now+N", "GetEvParm", "ActionDir", "RandomDir"};
+		String[] functionTags = {"Const", "Table", "VSPE", "MX+N","MLogX+N", "MExpX+N","Now+N", "GetEvParm", "ActionDir", "RandomDir", "SearchDir"};
 		String[] function;
 		
 		int posDann = line.indexOf("DANN");
@@ -381,6 +381,7 @@ public class CreateActionExpression  {
 			case "GetEvParm":	result = new GetValueFromValueList(Value.VALUE_BY_NAME_EVENT_PARAMS, function[1]);  break;
 			case "ActionDir":	result = new DirectionToReference(function[1]);  break;
 			case "RandomDir":	result = new DirectionRandom(function[1]);  break;
+			case "SearchDir":	result = new DirectionSearch(function[1]);  break;
 			}
 		}
 		return result;

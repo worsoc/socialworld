@@ -52,6 +52,7 @@ import org.socialworld.datasource.createObjects.CompositionCatalog;
 import org.socialworld.datasource.createObjects.DietCatalog;
 import org.socialworld.datasource.createObjects.PredationCatalog;
 import org.socialworld.datasource.createObjects.FoodGrowthCatalog;
+import org.socialworld.datasource.createObjects.FoodSmellCatalog;
 import org.socialworld.datasource.createObjects.EventSensesCatalog;
 import org.socialworld.datasource.createObjects.InterpretationCatalog;
 import org.socialworld.datasource.createObjects.MassCatalog;
@@ -68,6 +69,7 @@ import org.socialworld.datasource.tablesSimulation.catalogs.TableCatBodyBuild;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatDiet;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatPredation;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatFoodGrowth;
+import org.socialworld.datasource.tablesSimulation.catalogs.TableCatFoodSmell;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatEventSenses;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatInterpretation;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatMass;
@@ -588,8 +590,9 @@ public class PropertySetCreationTool {
 		DietCatalog diet = DietCatalog.fromFile();
 		PredationCatalog predation = PredationCatalog.fromFile();
 		FoodGrowthCatalog foodGrowth = FoodGrowthCatalog.fromFile();
+		FoodSmellCatalog foodSmell = FoodSmellCatalog.fromFile();
 		java.util.List<String> problems = CatalogCheck.problems(appearance, mass, bodyBuild, equipment, composition,
-				interpretation, eventSenses, materialKnowledge, diet, predation, foodGrowth);
+				interpretation, eventSenses, materialKnowledge, diet, predation, foodGrowth, foodSmell);
 		if (!problems.isEmpty()) {
 			for (String problem : problems) System.out.println("Kataloge: " + problem);
 			System.out.println("Kataloge: nothing written, " + problems.size() + " problems");
@@ -606,6 +609,7 @@ public class PropertySetCreationTool {
 		TableCatDiet tableDiet = new TableCatDiet();
 		TableCatPredation tablePredation = new TableCatPredation();
 		TableCatFoodGrowth tableFoodGrowth = new TableCatFoodGrowth();
+		TableCatFoodSmell tableFoodSmell = new TableCatFoodSmell();
 		tableAppearance.clear();
 		tableMass.clear();
 		tableBodyBuild.clear();
@@ -616,6 +620,7 @@ public class PropertySetCreationTool {
 		tableDiet.clear();
 		tablePredation.clear();
 		tableFoodGrowth.clear();
+		tableFoodSmell.clear();
 		String written = reportCatalog(TableCatAppearance.TABLE_NAME, tableAppearance.write(appearance.toRows()), tableAppearance.count())
 				+ ", " + reportCatalog(TableCatMass.TABLE_NAME, tableMass.write(mass.toRows()), tableMass.count())
 				+ ", " + reportCatalog(TableCatBodyBuild.TABLE_NAME, tableBodyBuild.write(bodyBuild.toRows()), tableBodyBuild.count())
@@ -625,7 +630,8 @@ public class PropertySetCreationTool {
 				+ ", " + reportCatalog(TableCatMaterialKnowledge.TABLE_NAME, tableMaterialKnowledge.write(materialKnowledge.toRows()), tableMaterialKnowledge.count())
 				+ ", " + reportCatalog(TableCatDiet.TABLE_NAME, tableDiet.write(diet.toRows()), tableDiet.count())
 				+ ", " + reportCatalog(TableCatPredation.TABLE_NAME, tablePredation.write(predation.toRows()), tablePredation.count())
-				+ ", " + reportCatalog(TableCatFoodGrowth.TABLE_NAME, tableFoodGrowth.write(foodGrowth.toRows()), tableFoodGrowth.count());
+				+ ", " + reportCatalog(TableCatFoodGrowth.TABLE_NAME, tableFoodGrowth.write(foodGrowth.toRows()), tableFoodGrowth.count())
+				+ ", " + reportCatalog(TableCatFoodSmell.TABLE_NAME, tableFoodSmell.write(foodSmell.toRows()), tableFoodSmell.count());
 		System.out.println("Kataloge: " + written + " (" + secondsSince(start) + " s)");
 	}
 

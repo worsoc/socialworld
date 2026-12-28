@@ -107,6 +107,15 @@ public class InventoryQuestionsTest {
 	}
 
 	@Test
+	void whatIsInTheHands_isDescribed_withThePlaceItCouldGoTo() {
+		places.put(InventoryPlace.rightHand, new Knife());
+		assertThat(human.describeGrasping()).matches("rightHand -?\\d+ Knife \\(to belt1\\), leftHand empty");
+		for (InventoryPlace belt : List.of(InventoryPlace.belt1, InventoryPlace.belt2, InventoryPlace.belt3)) places.put(belt, new Knife());
+		assertThat(human.describeGrasping()).contains("Knife (no place)");
+		assertThat(questions(new Ostrich()).describeGrasping()).isEqualTo("mouth empty");
+	}
+
+	@Test
 	void thePlaceToStore_isBeltOrBack_thenAContainer_thePurseOnlyForValuables() {
 		Knife knife = new Knife();
 		assertThat(human.placeFor(ActionMode.setItemToInventory, knife)).isEqualTo(InventoryPlace.belt1);

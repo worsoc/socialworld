@@ -237,7 +237,8 @@ public class ActionHandlerRoutineTest {
 		finally {
 			System.setOut(console);
 		}
-		assertThat(written.toString()).contains("ROUTINE_END over FetchFood.", " Human", "food ", " Apple free");
+		assertThat(written.toString()).contains("ROUTINE_END over FetchFood.", " Human", "food ", " Apple free",
+				", rightHand empty, leftHand empty");
 		assertThat(handler.hasRoutine()).isFalse();
 	}
 

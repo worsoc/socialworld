@@ -8,6 +8,8 @@ percipientExistsDistance5000;sight
 percipientExistsDistance2000;sight
 percipientExistsDistance1000;sight,hearing
 percipientExistsDistance100;sight,hearing,smell
+percipientSmellDistance30000;smell
+percipientSmellDistance250000;smell
 percipientExamineByLook;sight
 percipientExamineBySmell;smell
 percipientExamineByTouch;touch

@@ -28,6 +28,7 @@ import org.socialworld.objects.concrete.animals.ISpeaking;
 import org.socialworld.attributes.properties.Material;
 import org.socialworld.knowledge.KnowledgeFact_Criterion;
 import org.socialworld.knowledge.MaterialImages;
+import org.socialworld.attributes.percipience.SmellImpression;
 import org.socialworld.actions.handle.InventoryPlace;
 import org.socialworld.actions.handle.Inventory;
 import org.socialworld.actions.move.Path;
@@ -193,6 +194,19 @@ public class WriteAccessToAnimal extends WriteAccessToSimulationObject {
 		if (checkCaller(caller))
 			if	(checkAccessToPropertyGranted(caller, GrantedAccessToProperty.materialImages)) {
 				animalState.setMaterialImages(images, this);
+				return WRITE_ACCESS_RETURNS_SUCCESS;
+			}
+			else
+				return WRITE_ACCESS_RETURNS_NO_GRANT_FOR_PROPERTY;
+		else
+			return WRITE_ACCESS_RETURNS_INVALID_CALLER;
+	}
+
+	/** A smell has reached the nose (2026-12-28); needs the grant smell. */
+	public int noticeSmell(SmellImpression impression, long now, HiddenSimulationObject caller) {
+		if (checkCaller(caller))
+			if	(checkAccessToPropertyGranted(caller, GrantedAccessToProperty.smell)) {
+				animalState.noticeSmell(impression, now, this);
 				return WRITE_ACCESS_RETURNS_SUCCESS;
 			}
 			else

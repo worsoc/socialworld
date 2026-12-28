@@ -88,6 +88,10 @@ class FoodSearchTest {
 
 	/** @return the action the rule gives */
 	private static AbstractAction actionOf(int hunger, boolean searchesFood, int chance) {
+		return actionOf(hunger, searchesFood, chance, null);
+	}
+
+	private static AbstractAction actionOf(int hunger, boolean searchesFood, int chance, Vector searchDirection) {
 		DatabaseAssumptions.assumeDatabaseIsAvailable();	// making an action reaches the database
 		int[] values = new int[Attribute.NUMBER_OF_ATTRIBUTES];
 		values[Attribute.hunger.getIndex()] = hunger;
@@ -95,6 +99,8 @@ class FoodSearchTest {
 		arguments.add(new Value(Type.integer, Value.VALUE_BY_NAME_OBJECTID, 10001));
 		arguments.add(new Value(Type.attributeArray, PropertyName.simobj_attributeArray.toString(), new AttributeArray(values)));
 		arguments.add(FoodSearch.ownOf(searchesFood, chance));
+		if (searchDirection != null)
+			arguments.add(new Value(Type.vector, Value.VALUE_BY_NAME_SEARCH_DIRECTION, searchDirection));
 		Object result = farmer.getFunction(0).calculate(arguments).getObject(Type.action);
 		return result instanceof AbstractAction ? (AbstractAction) result : ActionNothing.getInstance();
 	}
@@ -110,6 +116,13 @@ class FoodSearchTest {
 		assertThat(action.getPriority()).isEqualTo(FoodSearch.PRIORITY);
 		assertThat(action.getDuration()).isEqualTo(10000);
 		assertThat(((ActionMove) action).getDirection().length()).isCloseTo(5f, within(0.001f));
+	}
+
+	@Test
+	void withASmellInTheNose_theRuleGoesThere() {
+		Vector direction = ((ActionMove) actionOf(9999, true, 49, new Vector(0, 1, 0))).getDirection();
+		assertThat(direction.getX()).isCloseTo(0f, within(0.001f));
+		assertThat(direction.getY()).isCloseTo(5f, within(0.001f));
 	}
 
 	@Test

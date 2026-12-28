@@ -32,6 +32,7 @@ import org.socialworld.attributes.Attribute;
 import org.socialworld.attributes.PropertyName;
 import org.socialworld.attributes.Position;
 import org.socialworld.calculation.application.FoodSearch;
+import org.socialworld.calculation.application.FoodSmell;
 import org.socialworld.calculation.application.InventoryQuestions;
 import org.socialworld.datasource.createObjects.FoodGrowthCatalog;
 import org.socialworld.objects.Animal;
@@ -141,6 +142,7 @@ final class FoodGrowth {
 		if (takes != null) System.out.println(takes);
 		// how many times a hungry animal set out to look for food in the minute before (T-3, 2026-12-28)
 		System.out.println("SEARCH: " + FoodSearch.countAndReset());
+		System.out.println(FoodSmell.lineAndReset());
 		if (GlobalSwitches.OUTPUT_DEBUG_HUNGRY) printHungry(minute);
 	}
 

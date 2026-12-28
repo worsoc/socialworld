@@ -26,12 +26,14 @@ import java.util.function.ToIntFunction;
 
 import org.socialworld.datasource.createObjects.DietCatalog;
 import org.socialworld.datasource.createObjects.FoodGrowthCatalog;
+import org.socialworld.datasource.createObjects.FoodSmellCatalog;
 import org.socialworld.datasource.createObjects.PredationCatalog;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatAppearance;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatBodyBuild;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatDiet;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatPredation;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatFoodGrowth;
+import org.socialworld.datasource.tablesSimulation.catalogs.TableCatFoodSmell;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatEventSenses;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatInterpretation;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatMass;
@@ -40,7 +42,7 @@ import org.socialworld.datasource.tablesSimulation.catalogs.TableCatStartEquipme
 
 /**
  * Which catalog tables a start needs (catalogs in the DB, K6, build plan C5, 2026-12-09). An empty needed table
- * refuses the start, because the simulation reads no catalog file: creating needs all seven, loading only those
+ * refuses the start, because the simulation reads no catalog file: creating needs all, loading only those
  * valid always: swcat_appearance (the features of the surfaces are derived when loading; mass, build and equipment are
  * saved) and, since build plan M11 N3 (2026-12-15), swcat_interpretation and swcat_eventsenses; swcat_materialknowledge
  * is a start catalog (the images of the materials are saved).
@@ -50,12 +52,13 @@ final class StartCatalogs {
 	static final List<String> FOR_CREATION = Collections.unmodifiableList(Arrays.asList(TableCatAppearance.TABLE_NAME,
 			TableCatMass.TABLE_NAME, TableCatBodyBuild.TABLE_NAME, TableCatStartEquipment.TABLE_NAME,
 			TableCatInterpretation.TABLE_NAME, TableCatEventSenses.TABLE_NAME, TableCatMaterialKnowledge.TABLE_NAME,
-			TableCatDiet.TABLE_NAME, TableCatPredation.TABLE_NAME, TableCatFoodGrowth.TABLE_NAME));
-	// swcat_diet (animal plan E2, 2026-12-21), swcat_predation (E2.2, 2026-12-22) and swcat_food_growth (E3.3b,
-	// 2026-12-23) are read while the world runs: needed by both
+			TableCatDiet.TABLE_NAME, TableCatPredation.TABLE_NAME, TableCatFoodGrowth.TABLE_NAME,
+			TableCatFoodSmell.TABLE_NAME));
+	// swcat_diet (animal plan E2, 2026-12-21), swcat_predation (E2.2, 2026-12-22), swcat_food_growth (E3.3b,
+	// 2026-12-23) and swcat_food_smell (food concept T-6b, 2026-12-28) are read while the world runs: needed by both
 	static final List<String> FOR_LOADING = Collections.unmodifiableList(Arrays.asList(TableCatAppearance.TABLE_NAME,
 			TableCatInterpretation.TABLE_NAME, TableCatEventSenses.TABLE_NAME, TableCatDiet.TABLE_NAME,
-			TableCatPredation.TABLE_NAME, TableCatFoodGrowth.TABLE_NAME));
+			TableCatPredation.TABLE_NAME, TableCatFoodGrowth.TABLE_NAME, TableCatFoodSmell.TABLE_NAME));
 
 	private StartCatalogs() {
 	}
@@ -79,7 +82,7 @@ final class StartCatalogs {
 	}
 
 	/**
-	 * Loads the catalogs that the world reads while it runs (diet, predation, food growth; 2026-12-26), once, here in
+	 * Loads the catalogs that the world reads while it runs (diet, predation, food growth; 2026-12-26; food smell 2026-12-28), once, here in
 	 * the start thread before the threads of the simulation run. Before, the first being that asked loaded them in its
 	 * own thread; when that one reading failed, the empty catalog stayed for the whole run and nobody said so (runs
 	 * without any diet). Writes every problem of a catalog as a line "CATALOG ...".
@@ -90,14 +93,17 @@ final class StartCatalogs {
 		DietCatalog diet = DietCatalog.getInstance();
 		PredationCatalog predation = PredationCatalog.getInstance();
 		FoodGrowthCatalog foodGrowth = FoodGrowthCatalog.getInstance();
+		FoodSmellCatalog foodSmell = FoodSmellCatalog.getInstance();
 		List<String> lines = new ArrayList<>();
 		lines.addAll(problemLines(TableCatDiet.TABLE_NAME, diet.getProblems()));
 		lines.addAll(problemLines(TableCatPredation.TABLE_NAME, predation.getProblems()));
 		lines.addAll(problemLines(TableCatFoodGrowth.TABLE_NAME, foodGrowth.getProblems()));
+		lines.addAll(problemLines(TableCatFoodSmell.TABLE_NAME, foodSmell.getProblems()));
 		for (String line : lines) System.out.println(line);
 		String refusal = refusalOfRunCatalog(TableCatDiet.TABLE_NAME, diet.isEmpty(), diet.getProblems());
 		if (refusal == null) refusal = refusalOfRunCatalog(TableCatPredation.TABLE_NAME, predation.isEmpty(), predation.getProblems());
 		if (refusal == null) refusal = refusalOfRunCatalog(TableCatFoodGrowth.TABLE_NAME, foodGrowth.lines().isEmpty(), foodGrowth.getProblems());
+		if (refusal == null) refusal = refusalOfRunCatalog(TableCatFoodSmell.TABLE_NAME, foodSmell.isEmpty(), foodSmell.getProblems());
 		return refusal;
 	}
 
@@ -132,6 +138,7 @@ final class StartCatalogs {
 			if (table.equals(TableCatDiet.TABLE_NAME)) return new TableCatDiet().count();
 			if (table.equals(TableCatPredation.TABLE_NAME)) return new TableCatPredation().count();
 			if (table.equals(TableCatFoodGrowth.TABLE_NAME)) return new TableCatFoodGrowth().count();
+			if (table.equals(TableCatFoodSmell.TABLE_NAME)) return new TableCatFoodSmell().count();
 		} catch (RuntimeException e) {
 			// the table is missing or the database is not reachable
 		}

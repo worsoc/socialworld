@@ -201,6 +201,9 @@ public enum EventType {
 	    percipientExistsDistance2000(515, EventPriority.AMBIENT),
 	    percipientExistsDistance1000(516, EventPriority.AMBIENT),
 	    percipientExistsDistance100(517, EventPriority.AMBIENT),
+	// a thing lets itself be smelled (food concept 3.3a, 2026-12-28); the exists events above are for seeing
+	    percipientSmellDistance30000(518, EventPriority.AMBIENT),
+	    percipientSmellDistance250000(519, EventPriority.AMBIENT),
 
 //////////////////////////////////////////////////////////////////////
 //technical events (movement concept 2026-11-19, own block since 2026-11-20, 528..543 since 2026-12-16): outside all
@@ -654,6 +657,8 @@ public enum EventType {
 		case percipientExistsDistance100000:
 		case percipientExistsDistance10000:
 		case percipientExistsDistance5000:
+		case percipientSmellDistance30000:
+		case percipientSmellDistance250000:
 			return 4;
 			
 		default:
@@ -701,6 +706,22 @@ public enum EventType {
 	
 	public boolean isLetMeBePerceivedEvent() {
 		return this.index >= EXISTS_FIRST && this.index < EXISTS_END;
+	}
+
+	/**
+	 * @return whether a thing lets itself be smelled with this event (2026-12-28): also a letMeBePerceived event, but
+	 *         it needs no sight; how far it influences a being is told by SmellInterest
+	 */
+	public boolean isSmellEvent() {
+		return this == percipientSmellDistance30000 || this == percipientSmellDistance250000;
+	}
+
+	/** @return the smell event with the smallest effect distance that covers the reach (mm), nothing if there is none */
+	public static EventType smellEventFor(int reach) {
+		if (reach <= 0) return nothing;
+		if (reach <= percipientSmellDistance30000.getEffectDistance()) return percipientSmellDistance30000;
+		if (reach <= percipientSmellDistance250000.getEffectDistance()) return percipientSmellDistance250000;
+		return nothing;
 	}
 
 	public float getEffectDistance() {
@@ -770,6 +791,8 @@ public enum EventType {
 		case percipientExistsDistance2000: return 2000.0F;
 		case percipientExistsDistance1000: return 1000.0F;
 		case percipientExistsDistance100: return 100.0F;
+		case percipientSmellDistance30000: return 30000.0F;
+		case percipientSmellDistance250000: return 250000.0F;
 			
 		default:
 			return 5000.0F;

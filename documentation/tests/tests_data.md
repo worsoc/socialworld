@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): pools and tables, and the Data Creation Tool that fills them.
 
-**59 test classes, 381 tests.**
+**60 test classes, 386 tests.**
 
 ## Overview
 
@@ -28,7 +28,8 @@ Part of the [test overview](TESTS.md): pools and tables, and the Data Creation T
 | Data | `ColourSetTablesTest` | 4 | swkind_colourset row with NULL for natural, valid keys; reading; TableMaterialSet.readRows of a range, fresh and ordered; TableColourSet holds IDs up to 3999, an empty place gives nothing | reading and TableColourSet |
 | Data | `PaletteCatalogTest` | 7 | palette.csv: the project's file without problems, phenotypes of the same length, own colours of beer and wine, alternatives (colour set with shares or natural), keys by class, material and surface, surface names from PropertyName, mistakes named | – |
 | Data | `CatalogFileReadersTest` | 2 | the simulation reads no catalog file: `<Catalog>.fromFile(` and the resource paths of the catalog files occur in the main sources only in tools.dct and the catalogs (since M11 N3 also the three of the interpretation and `CatalogLines`) | – |
-| Data | `CatalogCheckTest` | 8 | the check before "Kataloge in DB": the project's files may be written, also with the three catalogs of the interpretation, with diet and predation and with food growth; a hunter that does not eat its prey is named; a body build without Human.<build> in mass.csv or composition.csv is named; a character of material_knowledge.csv not in characters.csv is named; problems of a file carry its name | – |
+| Data | `FoodSmellCatalogTest` | 4 | food_smell.csv, how far food smells (T-6b): a reach for every kind of food, mistakes named, the rows of swcat_food_smell give the same reaches, the smell event for a reach | – |
+| Data | `CatalogCheckTest` | 9 | the check before "Kataloge in DB": the project's files may be written, also with the three catalogs of the interpretation, with diet and predation and with food growth; a hunter that does not eat its prey is named; a body build without Human.<build> in mass.csv or composition.csv is named; a character of material_knowledge.csv not in characters.csv is named; problems of a file carry its name | – |
 | Data | `InterpretationCatalogTest` | 3 | interpretation.csv: the start values of F1 and tradeEncounters 10; a comma, an unknown name, a value out of range and a missing name are named; file → rows → catalog the same (M11 N3) | – |
 | Data | `EventSensesCatalogTest` | 5 | event_senses.csv: the senses of the concept (percipientExistsDistance5000 sight, percipientExistsDistance100 sight/hearing/smell, touch, hearing, eat); an event without a line has no sense; the senses of an event give its features (N4); unknown event, unknown sense and twice are named; file → rows → catalog the same (M11 N3) | – |
 | Data | `MaterialKnowledgeCatalogTest` | 4 | material_knowledge.csv: everyone and the village smith; a character without a line knows nothing more; unknown material, twice and a bad key are named; file → rows → catalog the same (M11 N3) | – |
@@ -637,6 +638,21 @@ Principle 2 of the catalogs in the DB (build plan C6, 2026-12-09): the simulatio
 - **Not checked:** a reading through another route (a hand-built path, reflection).
 - **Needs:** the sources in `src/main/java`; no database.
 
+### `FoodSmellCatalogTest`
+
+`src/test/java/org/socialworld/datasource/createObjects/FoodSmellCatalogTest.java`
+
+Concept food for the animals T-6b (2026-12-28): `FoodSmellCatalog` reads food_smell.csv (`<food kind>;<reach in mm>`). The simulation reads swcat_food_smell (`Kataloge in DB`), with the index of `FoodKind`.
+
+| Test | Checks |
+|---|---|
+| `theFileOfTheProject_hasAReachForEveryKind_carrionTheFarthest` | no problems, a line for every `FoodKind`: carrion 250000, all others 30000 |
+| `aLineWithAMistake_isLeftOut_andNamed_theOthersAreRead` | unknown kind, reach 0, reach above 250000, no number, a kind twice, a missing field |
+| `theRowsOfTheTable_readBack_giveTheSameReaches` | file → rows → catalog |
+| `theSmellEvent_isTheNearestThatCoversTheReach` | `EventType.smellEventFor`: up to 30000 the event of 30 m, up to 250000 that of 250 m, else nothing |
+
+- **Needs:** no database.
+
 ### `CatalogCheckTest`
 
 `src/test/java/org/socialworld/datasource/createObjects/CatalogCheckTest.java`
@@ -650,7 +666,8 @@ The check before the DCT button "Kataloge in DB" writes the four `swcat_` tables
 | `theFilesOfTheProject_withTheCatalogsOfTheInterpretation_mayBeWritten` | the eight files of the project give no problem (the check with interpretation.csv, event_senses.csv, material_knowledge.csv, M11 N3) |
 | `aCharacterOfTheMaterialKnowledge_thatIsNotInCharacters_isNamed` | material_knowledge.csv with character 999: "material_knowledge.csv: no character 999 in characters.csv", nothing else |
 | `theFilesOfTheProject_withDietAndPredation_mayBeWritten` | all ten catalogs of the project give no problem (E2.2, 2026-12-22) |
-| `theFilesOfTheProject_withFoodGrowth_mayBeWritten_andItsProblemsAreNamed` | all eleven catalogs of the project give no problem (E3.3b, 2026-12-23); food growth with `Boot;1;10`: exactly "food_growth.csv: line 1 (Boot;1;10): Boot is not eatable" |
+| `theFilesOfTheProject_withFoodGrowth_mayBeWritten_andItsProblemsAreNamed` | the eleven catalogs of the project up to food growth give no problem (E3.3b, 2026-12-23); food growth with `Boot;1;10`: exactly "food_growth.csv: line 1 (Boot;1;10): Boot is not eatable" |
+| `theFilesOfTheProject_withFoodSmell_mayBeWritten_andAKindWithoutReachIsNamed` | all twelve catalogs give no problem (T-6b, 2026-12-28); without the line bread: exactly "food_smell.csv: no line bread" |
 | `aHunterThatDoesNotEatItsPrey_isNamed` | predation with `Ostrich;Chicken` and `Mammal;Chicken`: exactly the two problems, each with "predation.csv: " |
 | `theProblemsOfAFile_areNamedWithTheFile` | an empty appearance: every problem starts with "appearance.csv: " |
 
@@ -679,7 +696,7 @@ The senses with which an event is perceived (concept appearance and features 7b.
 
 | Test | Checks |
 |---|---|
-| `theFileOfTheProject_givesTheSensesOfTheConcept` | no problems; percipientExistsDistance5000 sight; percipientExistsDistance100 sight, hearing, smell; examine by touch touch; answer whisper hearing; eat sight, smell |
+| `theFileOfTheProject_givesTheSensesOfTheConcept` | no problems; percipientExistsDistance5000 sight; percipientExistsDistance100 sight, hearing, smell; the two percipientSmellDistance events smell; examine by touch touch; answer whisper hearing; eat sight, smell |
 | `anEventWithoutALine_hasNoSense` | examine by taste and sleep: no sense |
 | `theSensesOfAnEvent_giveTheFeaturesItShows` | `senses` and `features` (M11 N4): percipientExistsDistance5000 sight with colour, gloss, brightness; percipientExistsDistance100 with sound and smell, without hardness; examine by touch the four features of touch; examine by taste none |
 | `anUnknownEvent_anUnknownSense_andTwice_areNamed` | unknown event type, sense taste, a sense twice, an event twice are named by line; the first line of an event stays |
@@ -932,15 +949,15 @@ The two sources of the generated event influence rules: `event_situations.csv` (
 | `generate_writesOneRulePerType_andClearsTheStoreFirst` | 100 rules with 574 entries, 1 fallback, each with its own type; an old entry is gone |
 | `typeT_getsCharacterTPlusOne` | type 0 farmer, 77 character 78, 98 night watchman |
 | `sleepAndEat_comeFirst_atTheIdealOfTheCharacter` | farmer `tiredness >= 7000`, `hunger >= 6000` (as before); alchemist `tiredness >= 9000`; starving refugee `hunger >= 9500`; modes sleep 111, eat 113 (since 2026-12-16) |
-| `searchForFood_comesBeforeEating_atTheSameHunger_inADrawnDirection` | second entry: `hunger >= 6000 & 1 own.searchesFood == 1 & 1 own.chance < 50`, walk, priority 35, 10 s, `<RandomDir>5</RandomDir>`; refugee from 9500 |
+| `searchForFood_comesBeforeEating_atTheSameHunger_inASearchDirection` | second entry: `hunger >= 6000 & 1 own.searchesFood == 1 & 1 own.chance < 50`, walk, priority 35, 10 s, `<SearchDir>5</SearchDir>`; refugee from 9500 |
 | `sleepLasts_theSleepHoursOfTheCharacter_eatingStays18Minutes` | farmer 8 h, mad prophet 6 h, paralysed old man 10 h; eating 1080000 for all |
-| `farmer_powerHigh_runs_inHisDirection` | power `+` → `power >= 6650`, run (move 12, 5 s), direction `(5.00,0.00,0)` |
+| `farmer_powerHigh_runs_inADrawnDirection` | power `+` → `power >= 6650`, run (move 12, 5 s), direction `<RandomDir>5</RandomDir>` (since 2026-12-28; before `(5.00,0.00,0)`) |
 | `maid_fourPronouncedLevels_theFirstThreeInTheOrderOfTheAttributes` | courage `-` → sneak, morals `+` → sayNormal (no direction), materialism `-` → sayWhisper; spirituality `+` is the fourth and left out |
 | `nightWatchman_hungerAndTirednessGiveNoOwnRule` | sleep at 9500; mood `-` → sayScream, curiosity `-` → sneak; tiredness `+++` and hunger `+` give no own rule |
 | `theMostPronouncedLevel_comesFirst` | alchemist: curiosity `++` before courage `+` and materialism `+` |
-| `ropemaker_withoutAPronouncedLevel_getsTheFormerCuriosityRule` | ropemaker (only `o` and `~`): the curiosity rule with `(2,7,0)` |
+| `ropemaker_withoutAPronouncedLevel_getsTheFormerCuriosityRule` | ropemaker (only `o` and `~`): the curiosity rule with `<RandomDir>5</RandomDir>` |
 | `middleOfTheBand_roundedUp` | 6650, 8200, 9500, 3350, 1800, 500 |
-| `direction_dependsOnTheNumber_withADecimalPoint_andWithoutMinusZero` | maid `(4.91,0.94,0)`, alchemist `(0.63,-4.96,0)`, 90° and 270° without `-0.00` |
+| `noRule_hasAFixedDirection_whoMovesDrawsIt` | all 100 characters: every direction is `<RandomDir>5</RandomDir>` or `<SearchDir>5</SearchDir>` |
 | `everyRule_becomesOneChain_withoutEventParameters` | all 100: no `GetEvParm`, no escaping, no `null`, no `'`; read back as `State2ActionDescription`: 4 to 6 entries, 1 function |
 
 - **Assumes:** `characters.csv` as it is in git (values of the named characters).

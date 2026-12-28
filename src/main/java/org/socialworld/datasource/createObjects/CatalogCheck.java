@@ -25,6 +25,7 @@ import java.util.Set;
 
 import org.socialworld.attributes.BodyBuild;
 import org.socialworld.datasource.tablesSimulation.catalogs.TableCatBodyBuild;
+import org.socialworld.objects.properties.FoodKind;
 
 /**
  * The check before the DCT writes the catalogs into the DB (catalogs in the DB, K5, build plan C4, 2026-12-09): all
@@ -132,6 +133,23 @@ public final class CatalogCheck {
 		List<String> problems = problems(appearance, mass, bodyBuild, equipment, composition, interpretation, eventSenses,
 				materialKnowledge, diet, predation);
 		add(problems, "food_growth.csv", foodGrowth.getProblems());
+		return problems;
+	}
+
+	/**
+	 * The check of all catalogs that "Kataloge in DB" writes, with how far food smells (concept food for the animals
+	 * T-6b, 2026-12-28): every kind of food has a reach.
+	 *
+	 * @return what speaks against writing, each with the file it is about; empty if the catalogs may be written
+	 */
+	public static List<String> problems(AppearanceCatalog appearance, MassCatalog mass, BodyBuildCatalog bodyBuild,
+			StartEquipmentCatalog equipment, CompositionCatalog composition, InterpretationCatalog interpretation,
+			EventSensesCatalog eventSenses, MaterialKnowledgeCatalog materialKnowledge, DietCatalog diet,
+			PredationCatalog predation, FoodGrowthCatalog foodGrowth, FoodSmellCatalog foodSmell) {
+		List<String> problems = problems(appearance, mass, bodyBuild, equipment, composition, interpretation, eventSenses,
+				materialKnowledge, diet, predation, foodGrowth);
+		add(problems, "food_smell.csv", foodSmell.getProblems());
+		for (FoodKind kind : foodSmell.kindsWithoutReach()) problems.add("food_smell.csv: no line " + kind);
 		return problems;
 	}
 

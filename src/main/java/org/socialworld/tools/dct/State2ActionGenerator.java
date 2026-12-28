@@ -58,6 +58,11 @@ public class State2ActionGenerator {
 	static final int DURATION_SEARCH = 10000;
 	/** Length of the walking direction. */
 	static final double DIRECTION_LENGTH = 5.0;
+	/**
+	 * The own rules draw their direction each time (2026-12-28). Before, every character had a fixed one in the
+	 * coordinates of the world: a courageous animal ran straight on, 670 m in 9 minutes, away from all food.
+	 */
+	static final String RANDOM_DIRECTION = String.format(Locale.ROOT, "<RandomDir>%.0f</RandomDir>", DIRECTION_LENGTH);
 
 	/** The attributes that can give an own rule, in the order that decides a tie. */
 	static final Attribute[] OWN_RULE_ATTRIBUTES = {Attribute.mood, Attribute.courage, Attribute.morals,
@@ -208,7 +213,7 @@ public class State2ActionGenerator {
 		State2ActionDescriptionEntry entry = entry(Attribute.hunger + " >= " + threshold
 				+ " & " + own + FoodSearch.SEARCHES_FOOD + " == 1 & " + own + FoodSearch.CHANCE + " < " + CHANCE_SEARCH,
 				ActionType.move, ActionMode.walk, 1000, 5000, FoodSearch.PRIORITY, "8;0.015;23", DURATION_SEARCH, null);
-		entry.direction = String.format(Locale.ROOT, "<RandomDir>%.0f</RandomDir>", DIRECTION_LENGTH);
+		entry.direction = String.format(Locale.ROOT, "<SearchDir>%.0f</SearchDir>", DIRECTION_LENGTH);
 		return entry;
 	}
 
@@ -279,23 +284,18 @@ public class State2ActionGenerator {
 		boolean high = isHigh(level);
 		String condition = attribute + (high ? " >= " : " < ") + middleOfBand(level);
 		OwnAction action = actionFor(attribute, high);
-		return entry(condition, action.type, action.mode, 1000, 5000, action.priority, action.intensity, action.duration,
-				action.hasDirection ? direction(character.getNumber()) : null);
-	}
-
-	/** @return the walking direction of the character: angle (number - 1) × 3.6°, length 5, two decimals */
-	static String direction(int characterNumber) {
-		double angle = Math.toRadians((characterNumber - 1) * 360.0 / 100);
-		// + 0.0 turns -0.0 into 0.0
-		double x = Math.round(DIRECTION_LENGTH * Math.cos(angle) * 100) / 100.0 + 0.0;
-		double y = Math.round(DIRECTION_LENGTH * Math.sin(angle) * 100) / 100.0 + 0.0;
-		return String.format(Locale.ROOT, "(%.2f,%.2f,0)", x, y);
+		State2ActionDescriptionEntry entry = entry(condition, action.type, action.mode, 1000, 5000, action.priority,
+				action.intensity, action.duration, null);
+		if (action.hasDirection) entry.direction = RANDOM_DIRECTION;
+		return entry;
 	}
 
 	/** The former curiosity rule, for a character without a pronounced level (concept 7.3.7). */
 	static State2ActionDescriptionEntry fallback() {
-		return entry("curiosity >= 5500 & curiosity < 6500 & power >= 3000", ActionType.move, ActionMode.walk,
-				1000, 5000, 50, "8;0.015;23", 2000, "(2,7,0)");
+		State2ActionDescriptionEntry entry = entry("curiosity >= 5500 & curiosity < 6500 & power >= 3000", ActionType.move, ActionMode.walk,
+				1000, 5000, 50, "8;0.015;23", 2000, null);
+		entry.direction = RANDOM_DIRECTION;
+		return entry;
 	}
 
 	private static State2ActionDescriptionEntry entry(String conditions, ActionType actionType, ActionMode actionMode,

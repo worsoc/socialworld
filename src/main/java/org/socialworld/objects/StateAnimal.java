@@ -48,7 +48,10 @@ import org.socialworld.knowledge.Knowledge;
 import org.socialworld.knowledge.KnowledgeElement;
 import org.socialworld.knowledge.KnownPathsPool;
 import org.socialworld.knowledge.LastPerceivedObjects;
+import org.socialworld.calculation.SimulationCluster;
 import org.socialworld.knowledge.MaterialImages;
+import org.socialworld.attributes.percipience.SmellImpression;
+import org.socialworld.calculation.application.SmellInterest;
 import org.socialworld.objects.access.GrantedAccessToProperty;
 import org.socialworld.objects.access.HiddenAnimal;
 import org.socialworld.objects.concrete.animals.ISocial;
@@ -78,6 +81,9 @@ public class StateAnimal extends StateSimulationObject {
 	// the images of the materials the being knows (build plan M11 N5)
 	private MaterialImages materialImages;
 	private KnownPathsPool knownPathsPool;
+	// what it has in the nose, null for nothing (2026-12-28); not saved, it lasts two minutes. Written by the thread of
+	// the EventMaster, read by the ActionCreator
+	private volatile SmellImpression smellImpression = null;
 
 	
 	private GrantedAccessToProperty grantAccessToPropertyAttributes[];
@@ -88,6 +94,7 @@ public class StateAnimal extends StateSimulationObject {
 	private GrantedAccessToProperty grantAccessToPropertyAction[];
 	private GrantedAccessToProperty grantAccessToPropertyKnowledge[];
 	private GrantedAccessToProperty grantAccessToPropertyTalk[];
+	private GrantedAccessToProperty grantAccessToPropertySmell[];
 	
 	private static AccessTokenStateSimulationObject token = AccessTokenStateSimulationObject.getValid();
 	
@@ -148,6 +155,9 @@ public class StateAnimal extends StateSimulationObject {
 		// animal plan H2 (2026-12-22): from StateHuman / StateHumanoid, the same grant as before
 		grantAccessToPropertyTalk = new GrantedAccessToProperty[1];
 		grantAccessToPropertyTalk[0] = GrantedAccessToProperty.talks;
+
+		grantAccessToPropertySmell = new GrantedAccessToProperty[1];
+		grantAccessToPropertySmell[0] = GrantedAccessToProperty.smell;
 		
 		attributes = new AttributeArray(Attribute.NUMBER_OF_ATTRIBUTES);
 		
@@ -207,6 +217,12 @@ public class StateAnimal extends StateSimulationObject {
 	void calculateEventInfluence(Event event) {
 		
 		super.calculateEventInfluence(event);
+
+		// a smell (2026-12-28): the impression in the nose; attributes and knowledge only if it affects the being
+		if (event.getEventType().isSmellEvent()) {
+			Scheduler.getInstance().calculateSmellInfluence(event, (StateAnimal)getMeReadableOnly(), (HiddenAnimal)getMeWritableButHidden(grantAccessToPropertySmell) );
+			if (!SmellInterest.anyAffects(getObject(), getInventoryItem(InventoryPlace.mouth), event.getCauser())) return;
+		}
 
 		if (GlobalSwitches.STATE_ANIMAL_CALCULATE_EVENTINFLUENCE_ATTRIBUTES == true)
 			Scheduler.getInstance().calculateAttributesChangedByEvent(event, (StateAnimal)getMeReadableOnly(), (HiddenAnimal)getMeWritableButHidden(grantAccessToPropertyAttributes) );
@@ -393,6 +409,19 @@ public class StateAnimal extends StateSimulationObject {
 		if (checkGuard(guard)) {
 			this.materialImages.learn(material, features, weight, cap);
 		}
+	}
+
+	/** A smell has reached the nose (2026-12-28): the stronger impression stays, an old one gives way. */
+	final public void noticeSmell(SmellImpression impression, long now, WriteAccessToAnimal guard) {
+		if (checkGuard(guard)) {
+			this.smellImpression = SmellImpression.strongerOf(this.smellImpression, impression, now);
+		}
+	}
+
+	/** @return what the animal has in the nose, null for nothing; only the cluster action gets an answer */
+	final public SmellImpression getSmellImpression(IAccessToken token) {
+		if (token == null || !token.isValid() || token.getSimulationCluster() != SimulationCluster.action) return null;
+		return this.smellImpression;
 	}
 
 	/** The images of the materials as loaded (build plan M11 N7); replaces the images the being has. */

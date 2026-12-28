@@ -115,6 +115,8 @@ public class Value {
 	public static final String VALUE_BY_NAME_SIGHT = "sight";
 	// what a state-to-action rule can ask about the being itself (FoodSearch, 2026-12-28): searchesFood, chance
 	public static final String VALUE_BY_NAME_OWN = "own";
+	// where a searching being is drawn to (FoodSearch, 2026-12-28); missing if nothing draws it
+	public static final String VALUE_BY_NAME_SEARCH_DIRECTION = "searchDirection";
 	public static final String VALUE_BY_NAME_EVENT_PARAMS = PRAEFIX_EVENT + "params";
 	public static final String VALUE_BY_NAME_EVENT_POSITION = PRAEFIX_EVENT + "position";
 	public static final String VALUE_BY_NAME_EVENT_CAUSER = PRAEFIX_EVENT + "causer";

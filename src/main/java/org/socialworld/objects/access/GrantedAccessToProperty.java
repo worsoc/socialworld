@@ -29,7 +29,7 @@ public enum GrantedAccessToProperty {
 	state, position,  directionMove, powerMove, velocity, mass, action, influenceTypes, reactionTypes, perceptionTypes, state2ActionType,
 	
 	// animal
-	attributes, matrix, path, knowledge, materialImages, directionChest, directionView, directionActiveMove,
+	attributes, matrix, path, knowledge, materialImages, smell, directionChest, directionView, directionActiveMove,
 	
 	// human
 	inventory, sentence, factsFromSentence, answer, talks,  acquaintance, lastSaidSentence,

@@ -100,13 +100,13 @@ public class State2ActionGeneratorTest {
   }
 
   @Test
-  void searchForFood_comesBeforeEating_atTheSameHunger_inADrawnDirection() {
+  void searchForFood_comesBeforeEating_atTheSameHunger_inASearchDirection() {
     State2ActionDescriptionEntry search = entries(FARMER).get(1);
     assertThat(search.conditions).isEqualTo("hunger >= 6000 & 1 own.searchesFood == 1 & 1 own.chance < 50");
     assertThat(search.actionMode).isEqualTo("<Const>11</Const>");
     assertThat(search.priority).isEqualTo("<Const>35</Const>");
     assertThat(search.duration).isEqualTo("<Const>10000</Const>");
-    assertThat(search.direction).isEqualTo("<RandomDir>5</RandomDir>");
+    assertThat(search.direction).isEqualTo("<SearchDir>5</SearchDir>");
     assertThat(entries(STARVING_REFUGEE).get(1).conditions).startsWith("hunger >= 9500 & ");
   }
 
@@ -121,7 +121,7 @@ public class State2ActionGeneratorTest {
   }
 
   @Test
-  void farmer_powerHigh_runs_inHisDirection() {
+  void farmer_powerHigh_runs_inADrawnDirection() {
     List<State2ActionDescriptionEntry> entries = entries(FARMER);
 
     assertThat(entries).hasSize(4);
@@ -129,7 +129,7 @@ public class State2ActionGeneratorTest {
     assertThat(entries.get(3).actionType).isEqualTo("<Const>1</Const>");
     assertThat(entries.get(3).actionMode).isEqualTo("<Const>12</Const>");
     assertThat(entries.get(3).duration).isEqualTo("<Const>5000</Const>");
-    assertThat(entries.get(3).direction).isEqualTo("<Const>(5.00,0.00,0)</Const>");
+    assertThat(entries.get(3).direction).isEqualTo("<RandomDir>5</RandomDir>");
   }
 
   @Test
@@ -174,7 +174,7 @@ public class State2ActionGeneratorTest {
 
     assertThat(entries).hasSize(4);
     assertThat(entries.get(3).conditions).isEqualTo("curiosity >= 5500 & curiosity < 6500 & power >= 3000");
-    assertThat(entries.get(3).direction).isEqualTo("<Const>(2,7,0)</Const>");
+    assertThat(entries.get(3).direction).isEqualTo("<RandomDir>5</RandomDir>");
   }
 
   @Test
@@ -188,12 +188,12 @@ public class State2ActionGeneratorTest {
   }
 
   @Test
-  void direction_dependsOnTheNumber_withADecimalPoint_andWithoutMinusZero() {
-    assertThat(State2ActionGenerator.direction(4)).isEqualTo("(4.91,0.94,0)");
-    assertThat(State2ActionGenerator.direction(78)).isEqualTo("(0.63,-4.96,0)");
-    // 90° and 270°: the cosine is a tiny number around 0
-    assertThat(State2ActionGenerator.direction(26)).isEqualTo("(0.00,5.00,0)");
-    assertThat(State2ActionGenerator.direction(76)).isEqualTo("(0.00,-5.00,0)");
+  void noRule_hasAFixedDirection_whoMovesDrawsIt() {
+    for (int character = 0; character < 100; character++) {
+      for (State2ActionDescriptionEntry entry : entries(character)) {
+        if (entry.direction != null) assertThat(entry.direction).isIn("<RandomDir>5</RandomDir>", "<SearchDir>5</SearchDir>");
+      }
+    }
   }
 
   @Test

@@ -28,6 +28,7 @@ import org.socialworld.objects.concrete.animals.ISpeaking;
 import org.socialworld.attributes.properties.Material;
 import org.socialworld.knowledge.KnowledgeFact_Criterion;
 import org.socialworld.knowledge.MaterialImages;
+import org.socialworld.attributes.percipience.SmellImpression;
 
 import org.socialworld.objects.SimulationObject;
 import org.socialworld.actions.handle.InventoryPlace;
@@ -105,6 +106,11 @@ public class HiddenAnimal extends HiddenSimulationObject {
 	/** The images of the materials as loaded (build plan M11 N7). */
 	public int setMaterialImages(MaterialImages images) {
 		return wa.setMaterialImages(images, this);
+	}
+
+	/** A smell has reached the nose (2026-12-28); the stronger impression stays. */
+	public int noticeSmell(SmellImpression impression, long now) {
+		return wa.noticeSmell(impression, now, this);
 	}
 
 	public int setMatrix(FunctionByMatrix matrix) {

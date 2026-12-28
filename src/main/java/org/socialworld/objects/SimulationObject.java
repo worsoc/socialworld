@@ -31,6 +31,7 @@ import java.util.Map;
 import org.socialworld.actions.AbstractAction;
 import org.socialworld.actions.ActionMode;
 import org.socialworld.actions.ActionNothing;
+import org.socialworld.attributes.ActualTime;
 import org.socialworld.attributes.Attribute;
 import org.socialworld.attributes.Position;
 import org.socialworld.attributes.PropertyName;
@@ -44,6 +45,7 @@ import org.socialworld.calculation.ObjectRequester;
 import org.socialworld.calculation.SimulationCluster;
 import org.socialworld.calculation.Type;
 import org.socialworld.calculation.ValueProperty;
+import org.socialworld.calculation.application.FoodSmell;
 import org.socialworld.calculation.application.Scheduler;
 import org.socialworld.collections.ValueArrayList;
 import org.socialworld.conversation.Lexem;
@@ -63,6 +65,7 @@ import org.socialworld.objects.concrete.*;
 import org.socialworld.objects.connections.Connection;
 import org.socialworld.objects.connections.ConnectionType;
 import org.socialworld.objects.enums.EnumBaseSimObj;
+import org.socialworld.objects.properties.IEatable;
 import org.socialworld.objects.properties.IPerceptible;
 import org.socialworld.objects.statics.Mapping_Base2LexemIDHigherPart;
 import org.socialworld.tools.StringTupel;
@@ -800,7 +803,44 @@ public abstract class SimulationObject implements IObjectSender, IObjectReceiver
 		}
 	}
 
+	/**
+	 * The whole perception of this object by others, sense by sense (2026-12-28); each sense has its own rhythm.
+	 * Tasting is left out, because it does not work at a distance.
+	 */
 	public final void letBePerceived() {
+		letBeSeen();
+		letBeHeard();
+		letBeSmelled();
+	}
+
+	/** nothing sounds by itself yet; what is heard today comes with the events of the actions */
+	private void letBeHeard() {
+	}
+
+	/** the minute of the last smell (FoodSmell.minuteOf), below 0 before the first turn */
+	private long smellMinute = -1;
+
+	/**
+	 * Once a minute, today only food that lies free (food concept T-6c, 2026-12-28). The first turn only notes the
+	 * minute, so not all things smell in the first second of a start.
+	 */
+	private void letBeSmelled() {
+		if (!(this instanceof IEatable)) return;
+		long minute = FoodSmell.minuteOf(this.objectID, ActualTime.inMilliseconds());
+		if (minute == this.smellMinute) return;
+		boolean first = this.smellMinute < 0;
+		this.smellMinute = minute;
+		if (first) return;
+
+		EventType smell = EventType.smellEventFor(FoodSmell.reachOf(this));
+		if (smell == EventType.nothing) return;
+		Simulation.getInstance().getEventMaster().addEvent(new EventToPercipient(smell, this /* as causer*/,
+				getSimObjectType().getPercipiencePriority(), this.getPosition(token)));
+		FoodSmell.countSent();
+	}
+
+	/** every time its turn comes, several times a second */
+	private void letBeSeen() {
 		
      	Event event;
      	

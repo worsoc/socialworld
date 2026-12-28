@@ -20,7 +20,9 @@ package org.socialworld.core;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
@@ -62,6 +64,11 @@ public class EventTypeChecksByGeneralTest {
 
 	private static final Map<String, Integer> OLD_GENERAL = numbers(OLD_GENERAL_NUMBERS);
 	private static final Map<String, Integer> OLD_OTHER = numbers(OLD_OTHER_NUMBERS);
+
+	/** @return the event types that had an old number: all but those added later (the smell events, 2026-12-28) */
+	private static List<EventType> typesWithOldNumber() {
+		return Arrays.stream(EventType.values()).filter(type -> !type.isSmellEvent()).toList();
+	}
 
 	/** @return the number the event type had before 2026-12-16 */
 	private static int oldIndex(EventType type) {
@@ -121,35 +128,35 @@ public class EventTypeChecksByGeneralTest {
 
 	@Test
 	void isSelfMove_asTheOldRange() {
-		for (EventType type : EventType.values()) {
+		for (EventType type : typesWithOldNumber()) {
 			assertThat(type.isSelfMove()).as(type.name()).isEqualTo(oldSelfMove(oldIndex(type)));
 		}
 	}
 
 	@Test
 	void isCandidatesMove_asTheOldRange() {
-		for (EventType type : EventType.values()) {
+		for (EventType type : typesWithOldNumber()) {
 			assertThat(type.isCandidatesMove()).as(type.name()).isEqualTo(oldCandidatesMove(oldIndex(type)));
 		}
 	}
 
 	@Test
 	void isCandidatesWeapon_asTheOldRange() {
-		for (EventType type : EventType.values()) {
+		for (EventType type : typesWithOldNumber()) {
 			assertThat(type.isCandidatesWeapon()).as(type.name()).isEqualTo(oldCandidatesWeapon(oldIndex(type)));
 		}
 	}
 
 	@Test
 	void isCandidatesBlow_asTheOldRange() {
-		for (EventType type : EventType.values()) {
+		for (EventType type : typesWithOldNumber()) {
 			assertThat(type.isCandidatesBlow()).as(type.name()).isEqualTo(oldCandidatesBlow(oldIndex(type)));
 		}
 	}
 
 	@Test
 	void isRelevantForChangingPosition_asTheOldRanges() {
-		for (EventType type : EventType.values()) {
+		for (EventType type : typesWithOldNumber()) {
 			assertThat(type.isRelevantForChangingPosition()).as(type.name())
 					.isEqualTo(oldChangingPosition(oldIndex(type)));
 		}
@@ -157,7 +164,7 @@ public class EventTypeChecksByGeneralTest {
 
 	@Test
 	void isRelevantForEffectiveCheck_asTheOldRanges() {
-		for (EventType type : EventType.values()) {
+		for (EventType type : typesWithOldNumber()) {
 			assertThat(type.isRelevantForEffectiveCheck()).as(type.name())
 					.isEqualTo(oldEffectiveCheck(oldIndex(type)));
 		}
@@ -166,7 +173,7 @@ public class EventTypeChecksByGeneralTest {
 	@Test
 	void theOldNumbers_areComplete() {
 		assertThat(OLD_GENERAL).hasSize(EventTypeGeneral.values().length - 1);
-		assertThat(EventType.values()).extracting(EventTypeChecksByGeneralTest::oldIndex).doesNotHaveDuplicates();
+		assertThat(typesWithOldNumber()).extracting(EventTypeChecksByGeneralTest::oldIndex).doesNotHaveDuplicates();
 	}
 
 	@Test
@@ -198,6 +205,12 @@ public class EventTypeChecksByGeneralTest {
 		assertThat(EventType.percipientExistsDistance100.isLetMeBePerceivedEvent()).isTrue();
 		assertThat(EventType.percipientExistsDistance100.isEventToPercipient()).isTrue();
 		assertThat(EventType.percipientExistsDistance100.isTechnical()).isFalse();
+		assertThat(EventType.percipientExistsDistance100.isSmellEvent()).isFalse();
+		assertThat(EventType.percipientSmellDistance30000.getIndex()).isEqualTo(518);
+		assertThat(EventType.percipientSmellDistance250000.getIndex()).isEqualTo(519);
+		assertThat(EventType.percipientSmellDistance30000.isSmellEvent()).isTrue();
+		assertThat(EventType.percipientSmellDistance250000.isSmellEvent()).isTrue();
+		assertThat(EventType.percipientSmellDistance30000.isLetMeBePerceivedEvent()).isTrue();
 		assertThat(EventType.MAX_EVENT_TYPE).isEqualTo(528);
 		assertThat(EventType.positionStep.getIndex()).isEqualTo(EventType.TECHNICAL_FIRST);
 		assertThat(EventType.positionStep.isTechnical()).isTrue();

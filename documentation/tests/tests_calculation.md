@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): expressions, functions, knowledge, positions and vectors.
 
-**35 test classes, 235 tests.**
+**38 test classes, 249 tests.**
 
 ## Overview
 
@@ -23,7 +23,10 @@ Part of the [test overview](TESTS.md): expressions, functions, knowledge, positi
 | Calculation | `SightInterestTest` | 7 | why a being may react to one it sees (E2.4b): the sight events of the family, the interests predation and food (E3.4, foodValue), the filter, the list sight, the reason of the filter for the line SIGHT | no database (one test) |
 | Calculation | `MXPlusNTest` | 1 | many MX+N expressions are all valid and share the func_id of the same function | – |
 | Calculation | `DirectionRandomTest` | 2 | the rule tag RandomDir: a horizontal direction of the given length, drawn at every evaluation; no length above 0 stays invalid | – |
-| Calculation | `FoodSearchTest` | 5 | a hungry animal without fitting food looks for some (T-3): who searches, the whole rule from the generator to the action, and the nearest food for the line HUNGRY | no database (three tests) |
+| Calculation | `DirectionSearchTest` | 3 | the rule tag SearchDir: towards what draws the being, with the length of the tag, else drawn as by RandomDir | – |
+| Calculation | `FoodSmellTest` | 5 | the smell of food (T-6c): once a minute per thing, spread over the seconds; for whom it is something; food leaves only an impression; the line SMELL | – |
+| Calculation | `SmellImpressionTest` | 4 | what an animal has in the nose (T-6a): a blurred direction, the stronger of two, over after 2 minutes; 7 of 10 searches follow it | – |
+| Calculation | `FoodSearchTest` | 6 | a hungry animal without fitting food looks for some (T-3): who searches, the whole rule from the generator to the action, and the nearest food for the line HUNGRY | no database (four tests) |
 | Calculation | `NowPlusNTest` | 2 | the rule tag Now+N evaluated gives now + N ms (through its function, with a func_id); no whole number stays invalid | – |
 | Calculation | `FunctionNowPlusNTest` | 3 | now + N as longinteger, the clock is read at every calculation, one function per N | – |
 | Calculation | `ChangeAttributeConditionTest` | 4 | condition term of an event influence rule: several comparisons are strict, one stays soft | – |
@@ -38,7 +41,7 @@ Part of the [test overview](TESTS.md): expressions, functions, knowledge, positi
 | Calculation | `CarriedFollowTest` | 5 | carried objects take carrier + offset per place without drift, ignore every event but followCarrier, followCarrier is technical (530) | – |
 | Calculation | `InventoryCalculatorTest` | 15 | taking (animals with the mouth, E3.2), `liesFree` (E3.4), dropping and switching: the hand (requested, else right, else left), the other hand, the reach of 1 m on the ground, the self inventory events; the own cluster inventory and what it may read; the start equipment only with the token core; taking, getting and eating teach the main material (M11 N10) | no database (the two learning tests) |
 | Calculation | `FoodInInventoryTest` | 7 | where the next thing to eat is in the own inventory: hands (right first), places, containers on them; only eatable, not the mouth, one level of containers | – |
-| Calculation | `InventoryQuestionsTest` | 7 | what a routine asks about the inventory (routines S2.6): conditions, finding a thing, the place to store or drop | MariaDB for one test |
+| Calculation | `InventoryQuestionsTest` | 8 | what a routine asks about the inventory (routines S2.6): conditions, finding a thing, the place to store or drop | MariaDB for one test |
 | Calculation | `EatUpTest` | 3 | a meal that is over eats up what is eatable in the mouth: the technical event eatUp, what counts as eatable, removing from the search | partly: no database |
 | Calculation | `CalculationVectorTest` | 11 | vector operations in `Calculation`: add, subtract, negate, scale, component product, normalize, length | – |
 | Calculation | `DirectionToReferenceTest` | 10 | tag `ActionDir`: direction to or away from a reference position, height weight, offset, fallback | – |
@@ -274,6 +277,53 @@ The tag `<RandomDir>5</RandomDir>` of a rule (2026-12-28), calculated by `Functi
 
 - **Needs:** no database.
 
+### `DirectionSearchTest`
+
+`src/test/java/org/socialworld/calculation/expressions/DirectionSearchTest.java`
+
+The tag `<SearchDir>5</SearchDir>` of a rule (T-6a, 2026-12-28), calculated by `FunctionDirectionSearch` from the argument `searchDirection`.
+
+| Test | Checks |
+|---|---|
+| `whatDrawsTheBeing_givesTheDirection_theTagTheLength` | (0.6, -0.8, 0) gives (3, -4, 0) |
+| `withoutIt_theDirectionIsDrawn_inAllQuarters` | without the argument 200 evaluations: length 5, all four quarters; the zero vector counts as none |
+| `noLengthAboveZero_staysInvalid` | text, empty, 0, negative, NaN and `null` |
+
+- **Needs:** no database.
+
+### `FoodSmellTest`
+
+`src/test/java/org/socialworld/calculation/application/FoodSmellTest.java`
+
+Concept food for the animals T-6c (2026-12-28): food that lies free sends a smell event once a minute (`SimulationObject.letBeSmelled`); an awake animal that searches and eats the thing keeps an impression.
+
+| Test | Checks |
+|---|---|
+| `aThingSmellsOnceAMinute_theThingsAreSpreadOverIt` | 60 things with IDs in a row: each changes its minute once in 60 s, every second another one |
+| `onlyFoodOfItsDiet_andOnlyWithoutFoodInTheMouth_isSomethingForAnAnimal` | a stork: earthworms yes, grain no, with earthworms in the mouth no, with grain in the mouth yes; a human never |
+| `foodLeavesOnlyAnImpression_itAffectsNobody` | `SmellInterest`: the food interest holds for the stork, but `anyAffects` is false, so the smell reaches neither attributes, knowledge nor reaction |
+| `whatIsNotEatable_hasNoReach` | knife, stork and null: 0 |
+| `theLineOfTheMinute_startsAnew` | the counts of the line SMELL and their reset |
+
+- **Needs:** no database.
+- **Not checked:** the way of the event through the `EventMaster`, that sleepers notice nothing, and the reach of lying food (from swcat_food_smell); that is the run with the line SMELL.
+
+### `SmellImpressionTest`
+
+`src/test/java/org/socialworld/calculation/application/SmellImpressionTest.java`
+
+What an animal has in the nose (food concept 3.3a, T-6a, 2026-12-28): direction and strength, never the place, the distance or the thing. Until the same day `SmellImpressionsTest`: the impression was in a shared table, now it lies in `StateAnimal` (`NoticeSmellTest`).
+
+| Test | Checks |
+|---|---|
+| `theDirection_isHorizontalWithLength1_blurredByUpTo45Degrees` | a source at 90°: 90° with chance 0.5, 45° and 135° at the ends |
+| `theStrongerCounts_untilItIsTooOld` | `strongerOf`: the stronger one, whichever comes first; the weaker one once the stronger is over 2 minutes old |
+| `beyondTheReach_orRightAtTheSource_nothingIsNoticed` | at the reach and at distance 0: `null` |
+| `sevenOfTenSearches_followIt_asLongAsItIsNotTooOld` | 7 of 10 chances give a direction after 2 minutes, 0 one ms later or without an impression |
+
+- **Needs:** no database.
+- **Not checked:** the smell events; see `FoodSmellTest`.
+
 ### `FoodSearchTest`
 
 `src/test/java/org/socialworld/calculation/application/FoodSearchTest.java`
@@ -284,11 +334,12 @@ Concept food for the animals T-3 (2026-12-28): a hungry animal with nothing in t
 |---|---|
 | `anAnimalSearches_withoutFittingFoodInTheMouth_aHumanNever` | a stork with an empty mouth or with grain searches, with earthworms not; a human and a knife never |
 | `hungryAndWithoutFood_theRuleGoesInADrawnDirection` | the rule gives walk with a direction of length 5 |
+| `withASmellInTheNose_theRuleGoesThere` | with `searchDirection` (0, 1, 0) in the arguments the walk goes to (0, 5, 0) (T-6a) |
 | `withFood_orWithoutTheChance_orAHuman_theRuleEatsAsBefore` | searchesFood 0 or chance 50: eat |
 | `belowTheHungerOfTheCharacter_nobodySearches` | hunger 5999 no walk, 6000 walk |
 | `nearestFood_isTheNearestThatTheAnimalEats` | for the diagnosis line HUNGRY: earthworms at 7.4 m before those at 20 m, grain at 1 m does not count for a stork; only grain: null |
 
-- **Needs:** MariaDB: the three tests of the whole rule are skipped without a database (2026-12-28).
+- **Needs:** MariaDB: the four tests of the whole rule are skipped without a database (2026-12-28).
 - **Not checked:** that animals find food that way; that is the run with the lines SEARCH, HUNGRY and ROUTINE.
 
 ### `NowPlusNTest`
@@ -623,6 +674,7 @@ Routines stage 2, S2.6 (2026-12-27).
 | `withoutAThing_nothingLiesFreeOrIsInReach` | liesFree and inReach need the thing |
 | `aTool_isFoundAsFoodIs_inHandsPlacesAndContainers` | the search is not only for food |
 | `thePlaceToStore_isBeltOrBack_thenAContainer_thePurseOnlyForValuables` | the place left open by a step |
+| `whatIsInTheHands_isDescribed_withThePlaceItCouldGoTo` | the text for the line `ROUTINE_END` (2026-12-28): thing, place to store or "no place", empty; an animal has its mouth |
 | `aThingIsDropped_fromTheHandItIsIn` | the hand for dropping |
 | `theRealInventory_answersOnlyTheClusterCore` | with another cluster the inventory looks empty |
 

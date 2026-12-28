@@ -170,6 +170,19 @@ public class ActionHandler  {
 	}
 
 	/**
+	 * A move that ends or pauses in this calculation is not performed once more (run of 2026-12-28): its event would wait
+	 * in the queue of the EventMaster, while the stop goes straight to the PositionCalculator. If the stop came first, the
+	 * late event set the velocity again and nobody stopped it any more: an ostrich went straight on for 3.4 km, also while
+	 * eating. An interrupted move goes on later as before: when it is continued it has time left and is performed at once.
+	 *
+	 * @param passed    ms since the last calculation
+	 * @param cutShort  whether it is interrupted, or stopped from outside
+	 */
+	static boolean isMoveOver(AbstractAction action, int passed, boolean cutShort) {
+		return action.getType() == ActionType.move && (cutShort || action.getRemainedDuration() <= passed);
+	}
+
+	/**
 	 * The method gets the first action element from action list and lets the according
 	 * object execute the action.
 	 * 
@@ -245,6 +258,9 @@ public class ActionHandler  {
 				// remaining time pass and does NOT call perform() any more. Before, every action ended
 				// with one more perform() and so with one more event (e.g. one more step of a move,
 				// one more selfSleep). If something looks odd at the end of actions, look here first.
+				this.actualAction.lowerRemainedDuration(1000 * secondsSinceLastCalculation);
+			}
+			else if (isMoveOver(this.actualAction, 1000 * secondsSinceLastCalculation, interrupt || stop)) {
 				this.actualAction.lowerRemainedDuration(1000 * secondsSinceLastCalculation);
 			}
 			else {
@@ -709,6 +725,7 @@ public class ActionHandler  {
 					}
 				}
 			}
+			line.append(", ").append(inventory().describeGrasping());
 			for (String walk : this.walks) line.append("; ").append(walk);
 			return line.toString();
 		}

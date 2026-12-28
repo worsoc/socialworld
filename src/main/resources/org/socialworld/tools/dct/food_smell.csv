@@ -1,0 +1,20 @@
+# How far food smells (concept food for the animals 3.3a, T-6b, 2026-12-28); read by FoodSmellCatalog, written to
+# swcat_food_smell by "Kataloge in DB" in the DCT. The simulation reads only the table.
+# <food kind>;<reach>   food kind = name in FoodKind, one line for each; reach = whole mm, 1 .. 250000
+# How strong the smell is falls evenly from the thing to the reach. What a thing smells of is not part of this.
+grass;30000
+leaves;30000
+fruit;30000
+seeds;30000
+roots;30000
+nectar;30000
+aquaticPlants;30000
+insects;30000
+worms;30000
+fish;30000
+eggs;30000
+meat;30000
+carrion;250000
+plankton;30000
+milk;30000
+bread;30000
