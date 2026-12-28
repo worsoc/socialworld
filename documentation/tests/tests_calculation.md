@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): expressions, functions, knowledge, positions and vectors.
 
-**28 test classes, 191 tests.**
+**35 test classes, 235 tests.**
 
 ## Overview
 
@@ -16,10 +16,14 @@ Part of the [test overview](TESTS.md): expressions, functions, knowledge, positi
 | Calculation | `ValueListConditionTest` | 5 | a condition on a named list: `1 sight.threat >= 3000` from the list sight, without a point from the event parameters (E2.3); on sight soft like an attribute, on the event parameters hard | – |
 | Calculation | `PredationViewTest` | 2 | threat and preyValue of a being in sight (E2.3): nothing without hunter or prey, both sides from the same line | – |
 | Calculation | `MealGuardTest` | 3 | no eat or drink from State2Action without something fitting in the mouth (E3.1) | – |
+| Calculation | `StepRoundsTest` | 3 | the actions of a second wait for its position steps, at most 250 ms | – |
+| Calculation | `RoutineCreatorTest` | 12 | from the proposal of a rule to the order of a routine (routines S2.5): the occasions hunger and foodSeen, everything else stays a single action | – |
 | Calculation | `AnimalAbilityTest` | 2 | an animal without ISpeaking cannot say or talk; its reaction becomes no action (E2.5 way A) | – |
 | Calculation | `SightLockTest` | 6 | the lock per pair of seer and seen for 5 s after a sight reaction (E2.5), for the reach of that event and farther (E3.4), cleaning, the SIGHT line per minute | – |
-| Calculation | `SightInterestTest` | 7 | why a being may react to one it sees (E2.4b): the sight events of the family, the interests predation and food (E3.4, foodValue), the filter, the list sight, the reason of the filter for the line SIGHT | – |
+| Calculation | `SightInterestTest` | 7 | why a being may react to one it sees (E2.4b): the sight events of the family, the interests predation and food (E3.4, foodValue), the filter, the list sight, the reason of the filter for the line SIGHT | no database (one test) |
 | Calculation | `MXPlusNTest` | 1 | many MX+N expressions are all valid and share the func_id of the same function | – |
+| Calculation | `DirectionRandomTest` | 2 | the rule tag RandomDir: a horizontal direction of the given length, drawn at every evaluation; no length above 0 stays invalid | – |
+| Calculation | `FoodSearchTest` | 5 | a hungry animal without fitting food looks for some (T-3): who searches, the whole rule from the generator to the action, and the nearest food for the line HUNGRY | no database (three tests) |
 | Calculation | `NowPlusNTest` | 2 | the rule tag Now+N evaluated gives now + N ms (through its function, with a func_id); no whole number stays invalid | – |
 | Calculation | `FunctionNowPlusNTest` | 3 | now + N as longinteger, the clock is read at every calculation, one function per N | – |
 | Calculation | `ChangeAttributeConditionTest` | 4 | condition term of an event influence rule: several comparisons are strict, one stays soft | – |
@@ -30,10 +34,11 @@ Part of the [test overview](TESTS.md): expressions, functions, knowledge, positi
 | Calculation | `EventReactionDescriptionTest` | 4 | reaction rules as JSON for swpool_erd: readable tags, pair and one function, unknown event type | – |
 | Calculation | `EventInfluenceRulesFromDatabaseTest` | 1 | real rules with real arrays | no database or empty table |
 | Calculation | `PositionCalculatorSectorsTest` | 9 | whether a new position stays in the same search sectors | – |
-| Calculation | `PositionMovementTest` | 43 | technical position movement: impulse, friction and rest at 50 mm/s, bystander push 0.2 × v, blows (share of the intensity, away from the hitter, only the candidates event), time step, technical event types in their own block 512..527, no self-push, z on the ground after the step and at the start (ground concept H2), friction μ of the material and sliding downhill (H3b), own speed by material and slope and blocked steps (H3c), the diagnosis line MOVEDIR 4 (H3d), swimmers into the water (animal plan A3b) | – |
+| Calculation | `PositionMovementTest` | 47 | technical position movement: impulse, friction and rest at 50 mm/s, bystander push 0.2 × v, blows (share of the intensity, away from the hitter, only the candidates event), time step, technical event types in their own block 512..527, no self-push, z on the ground after the step and at the start (ground concept H2), friction μ of the material and sliding downhill (H3b), own speed by material and slope and blocked steps (H3c), the diagnosis line MOVEDIR 4 (H3d), swimmers into the water (animal plan A3b) | – |
 | Calculation | `CarriedFollowTest` | 5 | carried objects take carrier + offset per place without drift, ignore every event but followCarrier, followCarrier is technical (530) | – |
-| Calculation | `InventoryCalculatorTest` | 14 | taking (animals with the mouth, E3.2), `liesFree` (E3.4), dropping and switching: the hand (requested, else right, else left), the other hand, the reach of 1 m on the ground, the self inventory events; the own cluster inventory and what it may read; the start equipment only with the token core; taking, getting and eating teach the main material (M11 N10) | no database (the two learning tests) |
+| Calculation | `InventoryCalculatorTest` | 15 | taking (animals with the mouth, E3.2), `liesFree` (E3.4), dropping and switching: the hand (requested, else right, else left), the other hand, the reach of 1 m on the ground, the self inventory events; the own cluster inventory and what it may read; the start equipment only with the token core; taking, getting and eating teach the main material (M11 N10) | no database (the two learning tests) |
 | Calculation | `FoodInInventoryTest` | 7 | where the next thing to eat is in the own inventory: hands (right first), places, containers on them; only eatable, not the mouth, one level of containers | – |
+| Calculation | `InventoryQuestionsTest` | 7 | what a routine asks about the inventory (routines S2.6): conditions, finding a thing, the place to store or drop | MariaDB for one test |
 | Calculation | `EatUpTest` | 3 | a meal that is over eats up what is eatable in the mouth: the technical event eatUp, what counts as eatable, removing from the search | partly: no database |
 | Calculation | `CalculationVectorTest` | 11 | vector operations in `Calculation`: add, subtract, negate, scale, component product, normalize, length | – |
 | Calculation | `DirectionToReferenceTest` | 10 | tag `ActionDir`: direction to or away from a reference position, height weight, offset, fallback | – |
@@ -160,7 +165,7 @@ Animal plan E2.4b (2026-12-22): the events of the family `creatureInSight` get i
 | `food_notWhatTheSeerDoesNotEat_notWithoutADiet_notWhatIsNoFood` | sausage (meat) for the ostrich 0; husky without swcat_diet 0; a stork, a knife, null and no seer 0 |
 | `theReasonOfTheFilter_followsTheChecksOfTheInterests` | `reasonOf`: ostrich and apple food; husky and stork being; knife notEatable; husky (empty diet without swcat_diet) and apple, ostrich and sausage notInDiet; no seer nothing |
 
-- **Needs:** no database.
+- **Needs:** MariaDB: the test of the reason is skipped without a database (2026-12-28).
 - **Not checked:** the filter and the list in `ActionCreator` itself (needs the running simulation); that is the run E2.5.
 
 ### `MealGuardTest`
@@ -177,6 +182,45 @@ Animal plan E3.1 (2026-12-23, `animal_food_e3.md`): the State2Action rule fires 
 
 - **Needs:** no database.
 - **Not checked:** the guard in `ActionCreator` itself; that is the run.
+
+### `StepRoundsTest`
+
+`src/test/java/org/socialworld/calculation/application/StepRoundsTest.java`
+
+Since 2026-12-28: a move that looked at its place before the position step was done took the same step twice and went past its goal.
+
+| Test | Checks |
+|---|---|
+| `beforeTheFirstRound_nobodyWaits` | done without a round |
+| `aRound_isDoneWithItsEnd_notWithThatOfAnEarlierOne` | the end of the first round does not end the second |
+| `aRoundThatNeverEnds_doesNotStopTheActions` | after `MAX_WAIT_MILLIS` the actions go on |
+
+- **Needs:** no database.
+- **Not checked:** the two threads together; that is the run.
+
+### `RoutineCreatorTest`
+
+`src/test/java/org/socialworld/calculation/application/RoutineCreatorTest.java`
+
+Routines stage 2, S2.5 (2026-12-27): `RoutineOccasion` recognizes a proposal that needs several steps, `RoutineCreator` makes the order with the chain of the occasion. The chains here are made up.
+
+| Test | Checks |
+|---|---|
+| `hungerWithAnEmptyMouth_becomesAnOrder_withTheValuesOfTheRule` | priority, intensity and duration of the rule, the window of the occasion |
+| `foodInTheMouth_andEveryOtherOwnProposal_stayASingleAction` | eat with an apple in the mouth, sleep, drink |
+| `foodInSight_becomesAnOrder_thatBringsTheFoodAlong` | walk and takeItem, the food as fixed role |
+| `otherReactionsToASight_stayASingleAction` | food outside the diet, a human, looking, no causer |
+| `whoIsAtTheRoutineAlready_getsNoSecondOrder_andNoSingleActionEither` | not accepted: the proposal is dropped |
+| `whileAMealIsUnderWay_noSingleEatingBesideIt_butAfterIt` | food in the mouth: dropped while the meal is under way, a single action while it pauses or without a chain |
+| `anOccasionWithoutAChain_leavesTheProposalAsItIs` | the single action |
+| `hungerWithoutFood_makesNoRoutine` | no chain without food in the inventory (S2.6) |
+| `theChains_forHandsAndForTheMouth` | which chain a human and an ostrich get (S2.6) |
+| `whoHoldsFood_fetchesNone_andDoesNotWalkThereEither` | neither an order nor the single action |
+| `holdingFood_isFoodInMouthOrHand_notWhatTheBeingDoesNotEat` | food at the belt does not count, nor a sausage in the mouth of a fruit eater |
+| `noIntensity_becomesTheSmallest_andAChainThatDoesNotFit_leavesTheProposal` | intensity 0 of a rule; an order that cannot be made does not throw |
+
+- **Needs:** no database.
+- **Not checked:** the places in `ActionCreator` that ask; that is the run (S2.7).
 
 ### `AnimalAbilityTest`
 
@@ -216,6 +260,36 @@ Animal plan E2.5 (user 2026-12-23): in the first run every chicken started some 
 
 - **Checks:** 20,000 `MXPlusN` expressions with 10 different functions (`tiredness;1.00;-50.00` … `-41.00`) are all valid. Each gets a func_id from `FunctionPool.FIRST_RUNTIME_FUNCTION_ID` on; the same function always the same func_id, different functions different ones. Before 2026-11-16 every expression took its own slot in the class `Functions`, which was limited to 10000..99999.
 - **Assumes:** like the new tests of `FunctionPoolTest`, it builds the singleton `FunctionPool`.
+
+### `DirectionRandomTest`
+
+`src/test/java/org/socialworld/calculation/expressions/DirectionRandomTest.java`
+
+The tag `<RandomDir>5</RandomDir>` of a rule (2026-12-28), calculated by `FunctionDirectionRandom`.
+
+| Test | Checks |
+|---|---|
+| `everyEvaluation_drawsAHorizontalDirection_ofTheLength_inAllQuarters` | 200 evaluations: z 0, length 5, all four quarters |
+| `noLengthAboveZero_staysInvalid` | text, empty, 0, negative, NaN and `null` |
+
+- **Needs:** no database.
+
+### `FoodSearchTest`
+
+`src/test/java/org/socialworld/calculation/application/FoodSearchTest.java`
+
+Concept food for the animals T-3 (2026-12-28): a hungry animal with nothing in the mouth that it eats goes a bit in a drawn direction until it sees food. `FoodSearch` gives the rule the list `own` (`searchesFood`, `chance`); the rule of the farmer (hungry from 6000) comes from `State2ActionGenerator`.
+
+| Test | Checks |
+|---|---|
+| `anAnimalSearches_withoutFittingFoodInTheMouth_aHumanNever` | a stork with an empty mouth or with grain searches, with earthworms not; a human and a knife never |
+| `hungryAndWithoutFood_theRuleGoesInADrawnDirection` | the rule gives walk with a direction of length 5 |
+| `withFood_orWithoutTheChance_orAHuman_theRuleEatsAsBefore` | searchesFood 0 or chance 50: eat |
+| `belowTheHungerOfTheCharacter_nobodySearches` | hunger 5999 no walk, 6000 walk |
+| `nearestFood_isTheNearestThatTheAnimalEats` | for the diagnosis line HUNGRY: earthworms at 7.4 m before those at 20 m, grain at 1 m does not count for a stork; only grain: null |
+
+- **Needs:** MariaDB: the three tests of the whole rule are skipped without a database (2026-12-28).
+- **Not checked:** that animals find food that way; that is the run with the lines SEARCH, HUNGRY and ROUTINE.
 
 ### `NowPlusNTest`
 
@@ -405,6 +479,10 @@ The technical position movement (movement concept 2026-11-19, steps M2 and M3): 
 | `isStepBlocked_fromLandIntoTheWater` | on a shore (grass west of 4.5 m, water east): a step into the water is blocked, one along the land is not |
 | `isStepBlocked_notOutOfTheWater_norThroughIt` | from the water to land and within the water nothing is blocked (E11) |
 | `isStepBlocked_never_whenFlying_orWithoutGround` | flying or without ground nothing is blocked |
+| `isStepBlocked_outOfTheWorld_onEverySide_alsoInFlight` | a step beyond the border of the world is blocked, `Position.isInWorld` |
+| `atTheBorder_aPositionCanBeMade_beyondItCannot` | the corners have an address; beyond, the error of the run of 2026-12-27 |
+| `whatIsCarried_doesNotLeaveTheWorldAlone` | an offset beyond the border: the thing is where its carrier is |
+| `anErrorAtOneObject_isReported_andDoesNotGoOn` | an error does not end the thread |
 | `isStepBlocked_onTheSlopedGrass_notBelow45Degrees` | a step on a slope below 45° is not blocked; steeper than 45° only in `GroundPhysicsTest` (no such raster) |
 | `stepDiagnosis_namesMaterialFactorsSpeedsAndPosition` | ground concept H3d (2026-12-03): the diagnosis line of a step names object, material, m, rise, Tobler factor, wanted and effective speed, passive speed before and after and the position; on sand `m 0.70 … want 1400 eff 980` |
 | `stepDiagnosis_blockedAtTheShore_staysAtTheStart` | a blocked step stays at the start, the passive speed goes to 0, the line ends with `BLOCKED water` |
@@ -506,6 +584,7 @@ The InventoryCalculator (inventory concept V4, 2026-11-23) changes the own inven
 | `withoutGrant_withoutCap_orWithoutComposition_nothingIsLearned` | only the grant inventory, cap 0, a knife without composition, no thing: false, no image |
 | `animalsTakeWithTheMouth_humansWithTheHands` | `takesWithTheMouth`: Husky and Chicken yes, Human and Knife no, null no; by class (an object would need the database) |
 | `liesFree_aThingThatNobodyCarries_neverNothing` | E3.4: `liesFree` (open answer of the cluster inventory) for a knife nobody carries true, for nothing and null false; a carried thing is not checked here (needs a holder with state) |
+| `dropping_emptiesTheMouth_ofAnAnimal_orIfItIsAskedFor` | `dropsFromTheMouth` (2026-12-28) |
 
 - **Own rail (protection concept S1, 2026-11-24):** the calculator has its own cluster `inventory` (81) instead of `position`; it reads the item and the positions (reach) and writes only by the write access of the holder. `PropertyProtection.checkHasUseAsPermission` still answers true for every use (TEMP_SOLUTION), so the list of the cluster is not yet enforced.
 - **Start equipment (protection concept S2, E7, 2026-11-24):** `Simulation.equip` puts the pieces on their places and into the containers through `startPutToInventory` (the HiddenHuman of the holder, grant `inventory`) and `startPutIntoContainer` (`putInside` with the token of the calculator); both only with the token `core`. Containers are filled by `putInside(token, item)` and emptied by `takeOut(token, item)`, only with the token of the cluster inventory.
@@ -530,6 +609,25 @@ When an eat action is done (not when it is only interrupted), the ActionHandler 
 - **Needs:** for `anObjectThatWasNeverInTheSearch_canBeRemoved_withoutHarm` a reachable database, it only reads: the nodes of the search get `ObjectMaster.getInstance()`, whose loaders and creators reach MariaDB. Without a database it is skipped (`DatabaseAssumptions.assumeDatabaseIsAvailable`, 2026-11-24, after it failed on GitHub CI). The other two tests need no database.
 
 - **Not checked:** the eat action ending in the ActionHandler and the removing from the object master (they need the running simulation).
+
+### `InventoryQuestionsTest`
+
+`src/test/java/org/socialworld/calculation/application/InventoryQuestionsTest.java`
+
+Routines stage 2, S2.6 (2026-12-27).
+
+| Test | Checks |
+|---|---|
+| `aCertainThing_orAnyOfTheKind` | inHand, inMouth, held |
+| `aFreeHand_isTheMouthForAnAnimal` | handFree |
+| `withoutAThing_nothingLiesFreeOrIsInReach` | liesFree and inReach need the thing |
+| `aTool_isFoundAsFoodIs_inHandsPlacesAndContainers` | the search is not only for food |
+| `thePlaceToStore_isBeltOrBack_thenAContainer_thePurseOnlyForValuables` | the place left open by a step |
+| `aThingIsDropped_fromTheHandItIsIn` | the hand for dropping |
+| `theRealInventory_answersOnlyTheClusterCore` | with another cluster the inventory looks empty |
+
+- **Needs:** the database for the last test.
+- **Not checked:** `inReach` with real positions.
 
 ### `FoodInInventoryTest`
 

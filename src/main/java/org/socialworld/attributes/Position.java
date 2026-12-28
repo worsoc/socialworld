@@ -62,7 +62,7 @@ import org.socialworld.tools.StringTupel;
 public class Position extends SimProperty implements ICalculatable {
 
 	public final int LOCATIONBYBASEMAXLENGTH = 9;
-	public final int TRANSLATE = 3280500;
+	public static final int TRANSLATE = 3280500;
 	public static final int LOCATIONBASE9 = 9;
 	public static final int LOCATIONBASE25 = 25;
 	
@@ -278,6 +278,16 @@ public class Position extends SimProperty implements ICalculatable {
 //////////////////////////////////// Position private /////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////////////////
 	
+	/**
+	 * Whether the place lies in the world (2026-12-27): from -TRANSLATE up to, but not including, +TRANSLATE. Outside
+	 * there is no address in the map, and a Position there cannot be made.
+	 */
+	public static boolean isInWorld(float x, float y) {
+		float fromWest = x + TRANSLATE;		// calculated as in getLocationByBase
+		float fromSouth = y + TRANSLATE;
+		return fromWest >= 0 && fromWest < 2 * TRANSLATE && fromSouth >= 0 && fromSouth < 2 * TRANSLATE;
+	}
+
 	private void setLocationByBases(Vector position)
 	{
 		this.locationByBase25 = getLocationByBase(position, LOCATIONBASE25);

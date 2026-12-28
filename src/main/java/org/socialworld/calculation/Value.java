@@ -101,6 +101,7 @@ public class Value {
 	public static final String VALUE_BY_NAME_ACTION_MOVE_ACCELERATION = "move_acceleration";
 	public static final String VALUE_BY_NAME_ACTION_MOVE_VELOCITY = "move_velocity";
 	public static final String VALUE_BY_NAME_ACTION_MOVE_ENDPOSITION = "move_endposition";
+	public static final String VALUE_BY_NAME_ACTION_MOVE_GOALPOSITION = "move_goalposition";
 	public static final String VALUE_BY_NAME_ACTION_EQUIP_ITEM = "equip_item";
 	public static final String VALUE_BY_NAME_ACTION_EQUIP_PLACE = "equip_inventoryPlace";
 	public static final String VALUE_BY_NAME_ACTION_BF_ITEM =  "bodilyFunction_item";  
@@ -112,6 +113,8 @@ public class Value {
 	// what a reactor sees in the causer as hunter or prey (animal plan E2.3, 2026-12-22): the list sight with threat
 	// and preyValue; a condition on it is soft like one on an attribute
 	public static final String VALUE_BY_NAME_SIGHT = "sight";
+	// what a state-to-action rule can ask about the being itself (FoodSearch, 2026-12-28): searchesFood, chance
+	public static final String VALUE_BY_NAME_OWN = "own";
 	public static final String VALUE_BY_NAME_EVENT_PARAMS = PRAEFIX_EVENT + "params";
 	public static final String VALUE_BY_NAME_EVENT_POSITION = PRAEFIX_EVENT + "position";
 	public static final String VALUE_BY_NAME_EVENT_CAUSER = PRAEFIX_EVENT + "causer";

@@ -18,10 +18,14 @@
  */
 package org.socialworld.core;
 
+import java.util.Random;
+
 import org.socialworld.attributes.Position;
 import org.socialworld.attributes.properties.Material;
 import org.socialworld.collections.ObjectByPositionSearch;
 import org.socialworld.datasource.createObjects.CompositionAssignment;
+import org.socialworld.datasource.pool.GaussPoolPosition;
+import org.socialworld.datasource.tablesSimulation.TableObject;
 import org.socialworld.datasource.tablesSimulation.states.TableStateAppearance;
 import org.socialworld.datasource.tablesSimulation.states.TableStateComposition;
 import org.socialworld.objects.NoSimulationObject;
@@ -47,6 +51,7 @@ public final class RuntimeCreation {
 	private final ObjectMaster objectMaster;
 	private final ObjectByPositionSearch searchByPosition;
 	private final ObjectDerivation derivation = new ObjectDerivation();
+	private final Random random = new Random();
 	private boolean bandFullReported = false;
 
 	RuntimeCreation(ObjectMaster objectMaster, ObjectByPositionSearch searchByPosition) {
@@ -62,12 +67,20 @@ public final class RuntimeCreation {
 	}
 
 	/**
-	 * Creates an item of the class at a start position drawn as at the start.
+	 * Creates an item of the class at a start position. Unlike at the start the place is not reserved: a place is drawn
+	 * again and again, so things may grow in a world that runs for long (2026-12-28; before, every place was given
+	 * once per run, and after 799 things there was none left).
 	 *
 	 * @return the new item, NoSimulationObject if the class does not make one or the band of the items is full
 	 */
 	public synchronized SimulationObject createItem(String fullClassName) {
-		return createItem(fullClassName, null);
+		return createItem(fullClassName, GaussPoolPosition.getInstance().getPosition(drawPlaceIndex(random)));
+	}
+
+	/** @return the index of a start position, -(capacity - 1) .. capacity - 1, as at the start */
+	static int drawPlaceIndex(Random random) {
+		int index = random.nextInt(GaussPoolPosition.CAPACITY_GPPos_ARRAY);
+		return random.nextBoolean() ? index : -index;
 	}
 
 	/**
@@ -93,8 +106,12 @@ public final class RuntimeCreation {
 		if (!created.isSimulationObject()) return NoSimulationObject.getObjectNothing();
 
 		derivation.derive(incomplete, type, fullClassName, Material.nothing, CompositionAssignment.NO_SET);
-		writeRows();
+		writeRows(objectID, type);
 		searchByPosition.addObject(created);
+		// the start positions lie at height 0, the start sets everything on the ground afterwards (placeAllOnGround); without
+		// this a grown thing hung 6 m above the ground, out of sight for everybody (run of 2026-12-28). It comes after
+		// the search by position, because setting on the ground moves the thing there.
+		created.placeOnGround();
 		return created;
 	}
 
@@ -102,8 +119,11 @@ public final class RuntimeCreation {
 	 * The rows of the new thing: one of swstate_composition (if it got a set), one of swstate_appearance. A row of the
 	 * same ID may be there already: a thing that grew in an earlier run after the last saving (2026-12-25, seen in a
 	 * run); the IDs of the loaded world count on from the saved ones, so that row belongs to no thing and goes first.
+	 * Both tables refer to sw_object, so its row is made first if it is missing (2026-12-28): the rows laid out by
+	 * "FillObject" end at ID 32000. Such a row without a class is no saved object; the next saving fills it.
 	 */
-	private void writeRows() {
+	private void writeRows(int objectID, SimulationObject_Type type) {
+		new TableObject().insertIfMissing(objectID, type.getIndex());
 		TableStateComposition composition = new TableStateComposition();
 		TableStateAppearance appearance = TableStateAppearance.getInstance();
 		for (int[] row : derivation.compositionRows()) {

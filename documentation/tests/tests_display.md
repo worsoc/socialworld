@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): the dashboard and the Action Creation Tool: what shows or nudges the running simulation.
 
-**23 test classes, 250 tests.**
+**23 test classes, 249 tests.**
 
 ## Overview
 
@@ -11,7 +11,7 @@ Part of the [test overview](TESTS.md): the dashboard and the Action Creation Too
 | Display | `VisualModelTest` | 21 | the model between the simulation threads and the display, remaining duration counted down between two reports | – |
 | Display | `AnimalModelTest` | 10 | the model of the animal window (animal plan B4b): only registered animals, aborts per mode and in the last minute, rows per kind, the kind is the simple class name | – |
 | Display | `AnimalWindowTest` | 9 | the animal window (B4d) without a screen: size of the grid, animal under the mouse, abort mark (when, where, colour), tooltip, detail lines, header, place beside the main window | – |
-| Display | `ActionGridTest` | 25 | action families (also by mode), short names, fading, field under the mouse, own colour for fly | – |
+| Display | `ActionGridTest` | 24 | action families (also by mode), short names, fading, field under the mouse | – |
 | Display | `ActionFieldPainterTest` | 3 | the painter of one field, shared by the human grid and the animal window (B4c): the human grid field is painted by it, red border when interrupted, selection border | – |
 | Display | `AttributeMatrixTest` | 23 | colour scale, sorting, the two blocks of 50, change mark | – |
 | Display | `ObjectDetailTest` | 25 | detail column, type of the human, direction of the running move, last actions, history of one human, selection by click | – |
@@ -26,10 +26,10 @@ Part of the [test overview](TESTS.md): the dashboard and the Action Creation Too
 | ACT | `ActionSenderTest` | 6 | properties of the action given into the pipeline, invalid requests are not given, no stop for an invalid causer | – |
 | ACT | `EventRangeTest` | 14 | say modes, their ranges and the humans within the range | – |
 | ACT | `ItemReachTest` | 5 | taking, dropping, switching, setting and getting in the tool, and the blows with a weapon: modes and places, free items within 1 m, a take needs an item, the properties of ActionEquip and ActionAttack | – |
-| ACT | `NeedsResetTest` | 3 | the dashboard intervention ends only sleep and eat, sets tiredness and hunger to 2000; since E2.5 for animals too | – |
+| ACT | `NeedsResetTest` | 4 | the dashboard intervention ends only sleep and eat, sets tiredness and hunger to 2000; since E2.5 for animals too | – |
 | ACT | `ActionMapScaleTest` | 11 | world position ↔ pixel on the range map, finding a human under the mouse | – |
 | ACT | `ActionMapFrameTest` | 9 | scrollable range map: scale fitted once and kept, area only grows, shift of the seen part | – |
-| ACT | `ActionColorsTest` | 13 | colour of a human by its running action: family colour from `ActionFamily`, darker for the stronger mode | – |
+| ACT | `ActionColorsTest` | 12 | colour of a human by its running action: family colour from `ActionFamily`, darker for the stronger mode | – |
 | ACT | `ActionTerrainTest` | 7 | what the range map shows of the ground (shade, from `GroundCell`), the check of the humans on the cell, z on the ground when dragged, speed factor and friction in the tooltip | – |
 
 ---
@@ -95,8 +95,8 @@ The animal window (animal plan B4d, 2026-12-22): a `JDialog` owned by the main w
 | Group | Checks |
 |---|---|
 | Families | every `ActionType` except `ignore` has a family; the colours differ from each other and from the idle gray |
-| Family by mode | `typeOfMode_followsTheNumbering`: mode index / 10 is the type index (sleep → bodilyFunction … sayScream → say, ignore and null → none); `everyActionModeHasAFamily_exceptIgnore`; `colorOfMode_isTheColorOfTypeAndMode` (fly keeps `COLOR_FLY`). Since 2026-11-20 `ActionFamily` is public and also gives the colours of the ACT map |
-| Fly | `runningFly_hasTheConspicuousFlyColor_otherMovesKeepTheFamilyColor`, `flyColor_differsFromAllFamilyColorsAndTheIdleColor`: a running fly has `COLOR_FLY` (test flight, ERD X2 T2), other moves keep the family colour, no type no colour; `COLOR_FLY` differs from all family colours and the idle gray |
+| Family by mode | `typeOfMode_followsTheNumbering`: mode index / 10 is the type index (sleep → bodilyFunction … sayScream → say, ignore and null → none); `everyActionModeHasAFamily_exceptIgnore`; `colorOfMode_isTheColorOfTypeAndMode` (fly has the blue of the moves). Since 2026-11-20 `ActionFamily` is public and also gives the colours of the ACT map |
+| Fly | `runningFly_hasTheColorOfTheOtherMoves`: a running fly has the colour of its family like every move (its own colour from the test flight is gone since 2026-12-28), no type no colour |
 | Short names | every `ActionMode` except `ignore` has a unique name of at most 8 characters |
 | Field | a running action has the full colour, an ended one fades to gray; share of the remaining duration, counted down between two reports; black or white text by contrast |
 | Mouse | position to ID with IDs starting at 1, positions outside stay in range; tool tip text |
@@ -311,6 +311,7 @@ The dashboard button "Wecken & Sättigen" (since 2026-11-18) calls `NeedsReset.e
 | `onlySleepingAndEatingAreEnded` | sleep and eat yes; drink, walk, sayScream and no action no |
 | `tirednessAndHungerGoTo2000` | both values |
 | `theResultSaysHowManyWereWokenAndFetched` | "12 geweckt, 5 vom Essen geholt (davon Tiere: 0 geweckt, 0 vom Essen geholt)" and with animals 2 and 3 (animal plan E2.5, 2026-12-23) |
+| `hungry_isAboveTheThresholdsForFoodInSight_andTheTextSaysHowMany` | the button "Wecken & Hungrig" (2026-12-27, `wakeAndMakeHungry`, all beings, hunger 8000) and its text |
 
 - **Not checked:** ending the actions and setting the attributes in a running simulation.
 
@@ -349,18 +350,17 @@ The area of the scrollable range map (2026-11-20): the scale is fitted once to a
 
 `src/test/java/org/socialworld/workbench/act/ActionColorsTest.java`
 
-The colour of a human on the range map by the mode of its running action (2026-11-20). The hue is the family colour of the dashboard grid, taken from `visualize.ActionFamily` (the one source, `ofMode`/`colorOfMode`): body sienna, movement dodger blue, perception slate gray, item goldenrod, contact dark cyan, fight crimson, speech medium orchid, fly the neon green of the test flight. Within a family the normal mode has the family colour, a stronger one is darker, a weaker one lighter.
+The colour of a human on the range map by the mode of its running action (2026-11-20). The hue is the family colour of the dashboard grid, taken from `visualize.ActionFamily` (the one source, `ofMode`/`colorOfMode`): body sienna, movement dodger blue, perception slate gray, item goldenrod, contact dark cyan, fight crimson, speech medium orchid. Within a family the normal mode has the family colour, a stronger one is darker, a weaker one lighter.
 
 | Test | Checks |
 |---|---|
 | `everyActionHasAColour_noActionHasNone` | every mode except `ignore` has a colour; `ignore` and no action have none (idle dot) |
 | `normalModes_haveTheFamilyColourOfTheDashboardGrid` | eat, walk, listen, combine, hand, straight punch and say have exactly the grid colour of their family |
-| `everyMode_hasTheHueOfItsDashboardFamily` | every mode but fly is its `ActionFamily` colour shaded by its own share |
-| `fly_isTheTestFlightColourOfTheDashboard` | fly is `ActionFamily.COLOR_FLY` as in the grid |
+| `everyMode_hasTheHueOfItsDashboardFamily` | every mode is its `ActionFamily` colour shaded by its own share |
 | `sleepAndEat_areBrown` | sleep and eat are brown (red > green > blue) |
 | `shade_goesTowardsBlackOrWhite` | share 0 keeps the colour, −1 gives black, +1 white, −0.5 halves the channels |
-| `moving_runDarkest_sneakLightest` | run darker than walk darker than sneak; jump and swim lie in between |
-| `moving_isBlue_exceptTheTestFlight` | all move modes but fly are blue |
+| `moving_runDarkest_sneakLightest` | run darker than walk darker than sneak; jump, fly and swim lie in between |
+| `moving_isBlue_alsoFlying` | all move modes are blue |
 | `talking_screamDarkest_whisperLightest_sameForSayAskAnswer` | scream darker than normal darker than whisper; ask and answer share the colour of say at the same loudness |
 | `talking_isOrchid` | the talk modes are orchid (red and blue above green) |
 | `fighting_weaponsDarkerThanFists` | club darker than a straight punch, that darker than an upward punch |

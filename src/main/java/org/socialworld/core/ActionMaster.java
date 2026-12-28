@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import org.socialworld.calculation.application.Scheduler;
 import org.socialworld.GlobalSwitches;
 import org.socialworld.actions.AbstractAction;
 import org.socialworld.attributes.Time;
@@ -152,7 +153,8 @@ public class ActionMaster extends SocialWorldThread {
     public void run() {
         while (isRunning()) {
             waitWhilePaused();	// save concept V2a: the gate of the pause
-            if (executeAllowed) {
+            // the actions of a second look at positions, so the steps of that second come first (2026-12-28)
+            if (executeAllowed && Scheduler.getInstance().arePositionStepsDone()) {
                 // Verarbeite wartende Registrierungen direkt atomar
                 processIncomingHandlers();
                 
@@ -350,6 +352,8 @@ public class ActionMaster extends SocialWorldThread {
 		long minute = nowInMilliseconds / 60000;
 		if (minute != lastMinute) {
 			if (lastMinute >= 0) {
+				String routines = RoutineCounts.lineAndReset(lastMinute);
+				if (routines != null) System.out.println(routines);
 				String line = ActionListCounts.lineAndReset(lastMinute);
 				if (line != null) System.out.println(line);
 			}

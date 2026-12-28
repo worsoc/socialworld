@@ -21,6 +21,7 @@ package org.socialworld.objects;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
+import org.socialworld.calculation.application.InventoryCalculator;
 import org.socialworld.actions.handle.Inventory;
 import org.socialworld.actions.handle.InventoryPlace;
 import org.socialworld.calculation.SimulationCluster;
@@ -104,5 +105,20 @@ class LeaveSimulationTest {
 		assertThat(bread.leaveSimulation(token(true, SimulationCluster.position))).isFalse();
 		assertThat(bread.leaveSimulation(token(false, SimulationCluster.inventory))).isFalse();
 		assertThat(sack.getContents(INVENTORY)).containsExactly(bread);
+	}
+
+	@Test
+	void whatHasLeft_doesNotLieFree_andNobodyGetsItAnyMore() {
+		// run of 2026-12-27: things eaten up were taken and eaten again
+		Bread bread = withState(new Bread());
+		assertThat(bread.isGone()).isFalse();
+		assertThat(InventoryCalculator.liesFree(bread)).isTrue();
+
+		assertThat(bread.leaveSimulation(null)).isFalse();
+		assertThat(bread.isGone()).isFalse();
+		bread.leaveSimulation(INVENTORY);
+		assertThat(bread.isGone()).isTrue();
+		assertThat(InventoryCalculator.liesFree(bread)).isFalse();
+		assertThat(withState(new Sack()).putInside(INVENTORY, bread)).isFalse();
 	}
 }

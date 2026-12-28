@@ -102,6 +102,10 @@ public class ActionCreator extends SocialWorldThread {
 	private final SightLock sightLock = new SightLock();
 	private final SightCounts sightCounts = new SightCounts();
 
+	// a proposal that needs several steps becomes the order of a routine (routines stage 2, S2.5, 2026-12-27)
+	private final RoutineCreator routineCreator = new RoutineCreator(RoutineChains::chainFor,
+			(being, chain) -> being.acceptsRoutine(token, chain), (being, chain) -> being.isAtRoutine(token, chain));
+
 	private final ThreadLocal<ValueArrayList> localEvalArgs = 
 	    ThreadLocal.withInitial(() -> new ValueArrayList());
 
@@ -363,6 +367,8 @@ public class ActionCreator extends SocialWorldThread {
 						}
 						// ... Logging
 						
+						if (stateReactor instanceof StateAnimal && becomesRoutine(
+								ActionProposal.byEvent(reaction, (StateAnimal) stateReactor, event), hiddenReactor)) continue;
 						hiddenReactor.setAction(reaction);
 					}
 				}
@@ -408,7 +414,7 @@ public class ActionCreator extends SocialWorldThread {
 				f_CreateAction = state2ActionDescription.getFunction(index);
 		
 				if (stateActor instanceof StateAnimal) 
-					action = createAnimalActionByState((StateAnimal)stateActor, f_CreateAction);
+					action = createAnimalActionByState((StateAnimal)stateActor, f_CreateAction, hiddenActor);
 				else
 					action = createNoAnimalActionByState(stateActor);
 				
@@ -517,6 +523,13 @@ public class ActionCreator extends SocialWorldThread {
 	    return reaction;
 	}
 
+	/** @return whether a routine stands for the proposal; its order, if there is one, is handed over */
+	private boolean becomesRoutine(ActionProposal proposal, HiddenSimulationObject hiddenActor) {
+		RoutineCreator.Answer answer = routineCreator.answer(proposal, ActualTime.inMilliseconds());
+		if (answer.order() != null) hiddenActor.setRoutine(answer.order());
+		return answer.takesOver();
+	}
+
 	private String debugVector(Value value) {
 		if (value == null || !value.isValid()) return "missing";
 		return String.valueOf(value.getObject(Type.vector));
@@ -555,7 +568,8 @@ public class ActionCreator extends SocialWorldThread {
 	 * 
 	 * @param: stateActor
 	 */
-	private AbstractAction createAnimalActionByState(StateAnimal stateActor, FunctionByExpression f_CreateAction) {
+	private AbstractAction createAnimalActionByState(StateAnimal stateActor, FunctionByExpression f_CreateAction,
+			HiddenSimulationObject hiddenActor) {
 
 	    int actorsObjectID;
 
@@ -570,6 +584,9 @@ public class ActionCreator extends SocialWorldThread {
 	    
 	    localArgs.add( stateActor.getProperty(token, PropertyName.simobj_attributeArray) );
 	    
+	    // T-3 (2026-12-28): whether the being searches for food, and a chance; a condition reads "1 own.searchesFood == 1"
+	    localArgs.add( FoodSearch.ownOf(stateActor) );
+	    
 	    // Berechnung direkt mit den Sandbox-Argumenten
 	    Value result = f_CreateAction.calculate(localArgs);
 	    
@@ -582,11 +599,18 @@ public class ActionCreator extends SocialWorldThread {
 	    if (action != null && !action.isToBeIgnored() && !AnimalAbility.canPerform(stateActor.getObject(), action.getType())) {
 	    	return ActionNothing.getInstance();
 	    }
+	    // S2.5 (2026-12-27): a proposal that needs several steps goes to the action handler as the order of a routine
+	    if (action != null && !action.isToBeIgnored() && becomesRoutine(ActionProposal.byState(action,
+	    		stateActor.getObject(), stateActor.getInventoryItem(InventoryPlace.mouth),
+	    		action.getMode() == ActionMode.eat && InventoryCalculator.getInstance().findFood(stateActor).isFound()), hiddenActor)) {
+	    	return ActionNothing.getInstance();
+	    }
 	    // E3.1 (2026-12-23): no meal without something to eat (drink) in the mouth, until the routine B10 brings it there
 	    if (action != null && !action.isToBeIgnored()
 	    		&& !MealGuard.canStart(action.getMode(), stateActor.getObject(), stateActor.getInventoryItem(InventoryPlace.mouth))) {
 	    	return ActionNothing.getInstance();
 	    }
+	    if (action != null && !action.isToBeIgnored()) FoodSearch.count(action);
 	    return action;
 	}
 

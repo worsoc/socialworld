@@ -31,10 +31,11 @@ import org.socialworld.datasource.tablesSimulation.catalogs.TableCatFoodGrowth;
 class FoodGrowthCatalogTest {
 
 	@Test
-	void theFileOfTheProject_hasAppleBerriesAndHerb_withoutProblems() {
+	void theFileOfTheProject_hasTheEightThings_withoutProblems() {
 		FoodGrowthCatalog catalog = FoodGrowthCatalog.fromFile();
 		assertThat(catalog.getProblems()).isEmpty();
-		assertThat(catalog.lines()).extracting(line -> line.simpleName).containsExactly("Apple", "Berries", "Herb");
+		assertThat(catalog.lines()).extracting(line -> line.simpleName).containsExactly("Apple", "Berries", "Herb",
+				"Grubs", "Earthworms", "Grain", "GrassTuft", "Carrion");
 		FoodGrowthCatalog.Line herb = catalog.lines().get(2);
 		assertThat(herb.fullClassName).isEqualTo("org.socialworld.objects.concrete.plantparts.Herb");
 		assertThat(herb.perMinute).isEqualTo(3);

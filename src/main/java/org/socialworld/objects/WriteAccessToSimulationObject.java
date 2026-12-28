@@ -20,6 +20,7 @@ package org.socialworld.objects;
 import java.util.List;
 
 import org.socialworld.actions.AbstractAction;
+import org.socialworld.actions.routine.RoutineOrder;
 import org.socialworld.attributes.Direction;
 import org.socialworld.attributes.Position;
 import org.socialworld.calculation.geometry.Vector;
@@ -212,6 +213,19 @@ public class WriteAccessToSimulationObject {
 		if (checkCaller(caller)) 
 			if	(checkAccessToPropertyGranted(caller, GrantedAccessToProperty.action)) {
 				object.setAction(action, this);
+				return WRITE_ACCESS_RETURNS_SUCCESS;
+			}
+			else
+				return WRITE_ACCESS_RETURNS_NO_GRANT_FOR_PROPERTY;
+		else
+			return WRITE_ACCESS_RETURNS_INVALID_CALLER;
+	}
+
+	/** The order of a routine (routines stage 2, S2.2); a routine consists of actions, so it needs the grant action. */
+	public int setRoutine(RoutineOrder order, HiddenSimulationObject caller) {
+		if (checkCaller(caller)) 
+			if	(checkAccessToPropertyGranted(caller, GrantedAccessToProperty.action)) {
+				object.setRoutine(order, this);
 				return WRITE_ACCESS_RETURNS_SUCCESS;
 			}
 			else

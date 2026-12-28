@@ -72,5 +72,11 @@ public class Mapping_Food2LexemIDLowerPart {
 		mapping.put(EnumFood.Blackberry, SognFood.LEXEMID_LOWERVALUE_BLACKBERRY);
 		mapping.put(EnumFood.Bilberry, SognFood.LEXEMID_LOWERVALUE_BILBERRY);
 		mapping.put(EnumFood.Elderberry, SognFood.LEXEMID_LOWERVALUE_ELDERBERRY);
+		mapping.put(EnumFood.Forage, SognFood.LEXEMID_LOWERVALUE_FORAGE);
+		mapping.put(EnumFood.Grubs, SognFood.LEXEMID_LOWERVALUE_GRUBS);
+		mapping.put(EnumFood.Earthworms, SognFood.LEXEMID_LOWERVALUE_EARTHWORMS);
+		mapping.put(EnumFood.Grain, SognFood.LEXEMID_LOWERVALUE_GRAIN);
+		mapping.put(EnumFood.GrassTuft, SognFood.LEXEMID_LOWERVALUE_GRASS_TUFT);
+		mapping.put(EnumFood.Carrion, SognFood.LEXEMID_LOWERVALUE_CARRION);
 	}
 }

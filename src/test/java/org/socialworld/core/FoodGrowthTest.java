@@ -44,4 +44,28 @@ class FoodGrowthTest {
 		// more free pieces than at most (the catalog was lowered): nothing, never a negative number
 		assertThat(FoodGrowth.toCreate(2, 150, 170)).isZero();
 	}
+
+	@Test
+	void growthNumber_changesOnceAMinute_orMoreOftenInTestRuns() {
+		// 1 a minute: the number is the minute
+		assertThat(FoodGrowth.growthNumber(119_999, 1)).isEqualTo(1);
+		assertThat(FoodGrowth.growthNumber(120_000, 1)).isEqualTo(2);
+		// 10 a minute: every 6 seconds
+		assertThat(FoodGrowth.growthNumber(5_999, 10)).isZero();
+		assertThat(FoodGrowth.growthNumber(6_000, 10)).isEqualTo(1);
+		assertThat(FoodGrowth.growthNumber(60_000, 10)).isEqualTo(10);
+		// values that make no sense: at least once a minute, at most once a second
+		assertThat(FoodGrowth.growthNumber(60_000, 0)).isEqualTo(1);
+		assertThat(FoodGrowth.growthNumber(60_000, 100_000)).isEqualTo(60);
+	}
+
+	@Test
+	void theDevelopmentAid_knowsAnExistingFoodForEveryStartAnimal() throws ClassNotFoundException {
+		for (String animal : StartCreation.START_ANIMALS) {
+			String food = FoodGrowth.aidFoodFor(Class.forName(animal));
+			assertThat(food).as(animal).isNotNull();
+			assertThat(org.socialworld.objects.properties.IEatable.class).isAssignableFrom(Class.forName(food));
+		}
+		assertThat(FoodGrowth.aidFoodFor(org.socialworld.objects.Human.class)).isNull();
+	}
 }

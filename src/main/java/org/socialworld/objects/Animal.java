@@ -280,12 +280,13 @@ public abstract class Animal extends SimulationObject implements ISeer {
 	}
 
 	/**
-	 * The object on a place of the inventory. Only the Action Creation Tool (inventory concept V4) and the display
-	 * (cluster visualize, inventory window 2026-11-24) may ask, for any other caller the answer is NoSimulationObject.
+	 * The object on a place of the inventory. Only the Action Creation Tool (inventory concept V4), the display
+	 * (cluster visualize, inventory window 2026-11-24) and the cluster inventory itself (routines S2.6, 2026-12-27) may ask, for any other caller the answer is NoSimulationObject.
 	 */
 	final public SimulationObject getInventoryItem(IAccessToken token, InventoryPlace place) {
 		if (token != null && token.isValid()
-				&& (token.getSimulationCluster() == SimulationCluster.act || token.getSimulationCluster() == SimulationCluster.visualize)) {
+				&& (token.getSimulationCluster() == SimulationCluster.act || token.getSimulationCluster() == SimulationCluster.visualize
+						|| token.getSimulationCluster() == SimulationCluster.inventory)) {
 			return this.state.getInventoryItem(place);
 		}
 		return NoSimulationObject.getObjectNothing();

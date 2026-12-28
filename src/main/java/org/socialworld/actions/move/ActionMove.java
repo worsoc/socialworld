@@ -69,6 +69,11 @@ import org.socialworld.objects.concrete.animals.ISwimming;
  *
  *  When a path is completed, the knowledge about it is stored/updated with the actor.
  *
+ *  A move knows where to go in one of three ways (2026-12-27):
+ *   the end of a journey: along a path from the PathFinder, in stages over known points; the path is remembered,
+ *   the goal, the place of something in sight: straight there, without PathFinder, nothing is remembered,
+ *   only a direction.
+ *
  *  The name of the event (EventType)
  *   is determined depending on the action mode (ActionMode).
  *
@@ -89,6 +94,8 @@ public class ActionMove extends AbstractAction {
 	// no initializer (2026-12-25): the constructor of AbstractAction sets it through setFurtherProperties, and an
 	// initializer would run after that and overwrite it; the default comes in setDefaults, after super(...)
 	private Position end;
+	/** the place of something in sight, for going straight there; no journey */
+	private Position goal;
 	
 	private Vector direction;
 	
@@ -120,6 +127,7 @@ public class ActionMove extends AbstractAction {
 	/** the defaults of the fields that setFurtherProperties left empty (see the note at the fields) */
 	private void setDefaults() {
 		if (this.end == null) this.end = Position.getObjectNothing();
+		if (this.goal == null) this.goal = Position.getObjectNothing();
 	}
 
 
@@ -143,16 +151,20 @@ public class ActionMove extends AbstractAction {
 			this.setDirection(direction);
 		}
 		
+		// not in the list of the names for the rules: only the steps of a routine give it (RoutineStepAction)
+		value = actionProperties.getValue(Value.VALUE_BY_NAME_ACTION_MOVE_GOALPOSITION);
+		if (value.isValid()) {
+			this.goal = new Position(PropertyName.action_position, getObjectRequester().requestVector(token, value, this));
+		}
 	}
 	
 	protected void setFurtherProperties(AbstractAction original) {
 		setEnd(((ActionMove) original).getEnd());
+		this.goal = ((ActionMove) original).goal;
 		setDirection(((ActionMove) original).getDirection());
 	}
 	
 	public  void perform() {
-		
-		boolean moveCompleted = false;
 		
 		if (!this.actor.isSimulationObject()) return;
 
@@ -164,29 +176,39 @@ public class ActionMove extends AbstractAction {
 
 		firstStep = firstPerforming;
 		
-		if ((!firstStep) && (!path.isObjectNothing())) {
-			moveCompleted = !move.checkContinueMove();
-			
-			if (moveCompleted) path.completeSection(actor.getPosition(token));
-			
-			if (path.isCompleted()) {
-				if (path.hasRefToKnownPaths()) {
-					path.incrementUsageCounter(1);
-				}
-				else {
-					((HiddenAnimal) getHiddenWriteAccessToActor(this)).addPath(path);
-				}
+		if (hasGoal()) {
+			// straight to something in sight: look anew before every event where it lies
+			Vector way = actor.getPosition(token).getDirectionTo(this.goal);
+			if (Path.isReached(way, isFlight())) {
+				this.firstPerforming = false;
+				setDone();
+				return;
 			}
+			this.directionForSection = directionOnTheWay(way, isFlight());
 		}
-		
+		else if (hasEnd()) {
+			// a journey to an end (routines S2.4, 2026-12-27): look anew before every event where the next point is
+			Position here = actor.getPosition(token);
+			if (firstStep) this.path = findWay(this.end);
+			if (path.isObjectNothing()) {
+				abort();
+				return;
+			}
+			path.completeSection(here, isFlight());
+			if (path.isCompleted()) {
+				arrive();
+				return;
+			}
+			this.directionForSection = directionOnTheWay(here.getDirectionTo(path.getNextPoint()), isFlight());
+		}
+		else if (firstStep) this.directionForSection = new Vector(this.direction);
 		
 		// from the second event on the velocity changes by the acceleration over the event interval
 		if (this.firstStep) this.velocity = startVelocity(mode, this.intensity);
 		else 				this.velocity = nextVelocity(this.velocity, this.acceleration, mode.getEventIntervalSeconds());
 		
-		if (moveCompleted || this.firstStep) 			createMove();
 		// a new Move for every event: a Move is evaluated only once, so each event needs its own
-		else 											this.move = new Move(this);
+		this.move = new Move(this);
 		
 		if (GlobalSwitches.OUTPUT_DEBUG_MOVE_DIRECTION) {
 			System.out.println("MOVEDIR 2 perform obj " + actor.getObjectID() + " mode " + mode
@@ -301,29 +323,50 @@ public class ActionMove extends AbstractAction {
 	}
 	
 	
-	private void createMove() {
-		
-		if (path.isObjectNothing() & !end.isObjectNothing()) createPath();
-		
-		if (path.isObjectNothing()) { 
-			this.directionForSection = new Vector(this.direction);
-		}
-		else {
-			Position nextPoint = path.getNextPoint();
-			if (!nextPoint.checkIsObjectNothing()) {
-				this.directionForSection = this.actor.getPosition(token).getDirectionTo(nextPoint);
-			}
-			else {
-				this.directionForSection = new Vector(this.direction);
-			}
-		}	
-		
-		this.move = new Move( this);
-		
+	private boolean hasEnd() {
+		return end != null && !end.isObjectNothing();
 	}
 
-	private void createPath() {
-		path = ((Animal) actor).findPath(end);
+	private boolean hasGoal() {
+		return goal != null && !goal.isObjectNothing();
+	}
+
+	private boolean isFlight() {
+		return mode == ActionMode.fly;
+	}
+
+	/** the end of the journey is reached: the move is done without a further event, the way goes into the knowledge */
+	private void arrive() {
+		this.firstPerforming = false;
+		if (path.hasRefToKnownPaths()) path.incrementUsageCounter(1);
+		else ((HiddenAnimal) getHiddenWriteAccessToActor(this)).addPath(path);
+		setDone();
+	}
+
+	/**
+	 * The way to the next point as direction of the move. On the ground without height (finding N4, 2026-12-27): a
+	 * velocity with a z part counts as flying (PositionCalculator.onGround), the height comes from the ground.
+	 */
+	static Vector directionOnTheWay(Vector way, boolean flight) {
+		return flight ? new Vector(way) : new Vector(way.getX(), way.getY(), 0);
+	}
+
+	/** the velocity for a point that far away: not farther than up to it until the next event */
+	static float velocityUpTo(float velocity, float distance, int seconds) {
+		return seconds > 0 ? Math.min(velocity, distance / seconds) : velocity;
+	}
+
+	/**
+	 * Slowing down before the goal (2026-12-28): at most half of the way that is left until the next event. Even a step
+	 * that is done twice ends at the goal and not behind it.
+	 */
+	static float brakedVelocity(float velocity, float distance, int seconds) {
+		return velocityUpTo(velocity, distance / 2, seconds);
+	}
+
+	/** the path of a journey, over known points if the actor knows some */
+	Path findWay(Position end) {
+		return ((Animal) actor).findPath(end);
 	}
 	
 	
@@ -358,6 +401,11 @@ public class ActionMove extends AbstractAction {
 		this.end = end;
 	}
 
+	/** @return the place of something in sight the move goes straight to, object nothing if there is none */
+	public Position getGoal() {
+		return goal;
+	}
+
 	public boolean isFirstStep() {
 		return this.firstStep;
 	}
@@ -375,6 +423,9 @@ public class ActionMove extends AbstractAction {
 	}
 
 	float getVelocity() {
+		if (hasGoal() || (hasEnd() && path.isOnLastSection()))
+			return brakedVelocity(this.velocity, getSectionLength(), mode.getEventIntervalSeconds());
+		if (hasEnd()) return velocityUpTo(this.velocity, getSectionLength(), mode.getEventIntervalSeconds());
 		return this.velocity;
 	}
 

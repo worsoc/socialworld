@@ -28,6 +28,7 @@ import org.socialworld.calculation.Type;
 import org.socialworld.calculation.Value;
 import org.socialworld.collections.ValueArrayList;
 import org.socialworld.core.EventType;
+import org.socialworld.datasource.mariaDB.DatabaseAssumptions;
 import org.socialworld.datasource.pool.EventReactionFamily;
 import org.socialworld.objects.SimulationObject;
 import org.socialworld.objects.concrete.animals.birds.aequorlithornithes.Stork;
@@ -129,6 +130,7 @@ public class SightInterestTest {
 
 	@Test
 	void theReasonOfTheFilter_followsTheChecksOfTheInterests() {
+		DatabaseAssumptions.assumeDatabaseIsAvailable();	// the diet of the husky comes from it
 		// the diagnosis of the line SIGHT (routines stage 1, 2026-12-26)
 		assertThat(SightInterest.reasonOf(anOstrich(), new Apple())).isEqualTo("food");
 		assertThat(SightInterest.reasonOf(new Husky(), new Stork())).isEqualTo("being");

@@ -60,6 +60,7 @@ public class SocialWorld  {
 		SimDashboard dashboard = new SimDashboard();
 		// the divine intervention lives in the workbench, the dashboard only offers the button
 		dashboard.setNeedsReset(() -> NeedsReset.endSleepingAndEating().toString());
+		dashboard.setHungryMaking(NeedsReset::wakeAndMakeHungry);
 		// saving the running world (save concept V2c, 2026-11-30); the simulation says itself whether the world is ready
 		dashboard.setWorldSaving(() -> {
 			if (simulation == null) return new SimDashboard.Answer(false, "World: NOT saved, the simulation is not there yet.");

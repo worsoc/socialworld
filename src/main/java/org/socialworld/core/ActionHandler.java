@@ -20,20 +20,31 @@ package org.socialworld.core;
 
 
 import org.socialworld.objects.Animal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Iterator;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicReference;
 
 import java.lang.Math;
 
 import org.socialworld.objects.SimulationObject;
+import org.socialworld.actions.move.ActionMove;
 import org.socialworld.attributes.ActualTime;
+import org.socialworld.attributes.Position;
 import org.socialworld.SocialWorld;
 import org.socialworld.GlobalSwitches;
 import org.socialworld.actions.AbstractAction;
 import org.socialworld.actions.ActionMode;
 import org.socialworld.actions.ActionType;
 import org.socialworld.actions.ActionNothing;
+import org.socialworld.actions.handle.InventoryPlace;
+import org.socialworld.calculation.application.InventoryQuestions;
+import org.socialworld.actions.routine.ActionChain;
+import org.socialworld.actions.routine.ChainCondition;
+import org.socialworld.actions.routine.ChainRole;
+import org.socialworld.actions.routine.ChainStep;
+import org.socialworld.actions.routine.RoutineOrder;
 
 /**
  * Manages the actions of an {@link SimulationObject}.
@@ -111,6 +122,18 @@ public class ActionHandler  {
 	 */
 	private volatile AbstractAction actionToStop;
 	
+	/**
+	 * the order of a routine that waits to be begun, null if none (routines stage 2, S2.2, 2026-12-27): a place of its
+	 * own, not in the action list. Written by the ActionCreator thread, taken by the ActionMaster thread.
+	 */
+	private final AtomicReference<RoutineOrder> waitingRoutine = new AtomicReference<RoutineOrder>();
+
+	/** carries out the routines, null for what is no animal (routines stage 2, S2.3, 2026-12-27) */
+	private final RoutineRunner routineRunner;
+	private final RoutineSteps routineSteps = new RoutineSteps();
+	/** the second in which the runner was called last: once a second is enough */
+	private byte secondOfRoutine = -1;
+
 	protected boolean removeFromActionMasterContinueIterator = false;
 
 	
@@ -120,6 +143,7 @@ public class ActionHandler  {
 		// than one action can be in the list (routines stage 1, 2026-12-25) a copy-on-write list keeps both safe
 		this.actionList = new CopyOnWriteArrayList<AbstractAction>();
 		this.object = simulationObject;
+		this.routineRunner = simulationObject instanceof Animal ? new RoutineRunner(this.routineSteps) : null;
 		
 		// the new created action handler is added to the action master
 		ActionMaster.getInstance().addActionHandler(this);
@@ -161,6 +185,7 @@ public class ActionHandler  {
 		long nowMillis = ActualTime.inMilliseconds();
 		this.gapOfThisCall = this.lastCalledMillis < 0 ? -1 : nowMillis - this.lastCalledMillis;
 		this.lastCalledMillis = nowMillis;
+		runRoutine(actualSecond, nowMillis);
 		action = chooseAction(nowMillis);
 		if (action == null) return ACTIONHANDLER_RETURN_NOACTION;
 
@@ -496,6 +521,217 @@ public class ActionHandler  {
 	/** the interrupting action may start in the second of the interruption, once */
 	private void allowOneStartAfterInterrupt(AbstractAction interrupting) {
 		this.startAllowedAfterInterrupt = interrupting;
+	}
+
+	/**
+	 * Offers the order of a routine (routines stage 2, S2.2, 2026-12-27). Only animals (humans included) have
+	 * routines. A waiting order gives way only to a more important one; an order of a chain that is under way or
+	 * failed a moment ago is not taken (S2.5).
+	 *
+	 * @return whether the order waits now to be begun
+	 */
+	public boolean offerRoutine(RoutineOrder order) {
+		if (order == null || !acceptsRoutine(order.getChain())) return false;
+		while (true) {
+			RoutineOrder waiting = this.waitingRoutine.get();
+			if (waiting != null && waiting.getPriority() >= order.getPriority()) return false;
+			if (this.waitingRoutine.compareAndSet(waiting, order)) {
+				RoutineCounts.ordered(order.getChain().getName());
+				return true;
+			}
+		}
+	}
+
+	/** @return whether the order of a routine waits, runs or was pushed aside */
+	public boolean hasRoutine() {
+		return this.waitingRoutine.get() != null || (this.routineRunner != null && this.routineRunner.isBusy());
+	}
+
+	/** @return whether an order of that chain would be taken now, apart from a waiting one that is as important */
+	public boolean acceptsRoutine(ActionChain chain) {
+		return chain != null && this.routineRunner != null
+				&& this.routineRunner.takes(chain.getName(), ActualTime.inMilliseconds());
+	}
+
+	/** @return whether an order of that chain waits, runs or was pushed aside */
+	public boolean isAtRoutine(ActionChain chain) {
+		if (chain == null || this.routineRunner == null) return false;
+		RoutineOrder waiting = this.waitingRoutine.get();
+		return (waiting != null && waiting.getChain().getName().equals(chain.getName())) || this.routineRunner.isAt(chain.getName());
+	}
+
+	/** takes the waiting order away to begin it, null if there is none */
+	RoutineOrder takeRoutine() {
+		return this.waitingRoutine.getAndSet(null);
+	}
+
+	/**
+	 * Lets the runner hand over the next step, once a second, before the action to execute is chosen. The thread
+	 * serves all objects, so an error in a routine ends the routine and not the thread.
+	 */
+	void runRoutine(byte actualSecond, long nowMillis) {
+		if (this.routineRunner == null || actualSecond == this.secondOfRoutine) return;
+		this.secondOfRoutine = actualSecond;
+		try {
+			this.routineSteps.dropLeftSteps();
+			this.routineRunner.run(nowMillis);
+		}
+		catch (RuntimeException e) {
+			System.err.println("ActionHandler.runRoutine(): the routine of " + this.object.getObjectID() + " is given up");
+			e.printStackTrace();
+			this.routineRunner.giveUp();
+		}
+	}
+
+	/** The steps of the routines as actions of this handler; only used in the thread of the ActionMaster. */
+	private final class RoutineSteps implements RoutineWorld {
+
+		private AbstractAction step;
+		/** diagnosis: the moves to a thing of the order that runs, for the line ROUTINE_END (2026-12-27) */
+		private final List<String> walks = new ArrayList<String>();
+		private SimulationObject walkTo;	// null when the last move is noted completely
+		private long walkBegan;
+		/** running actions the runner no longer cares about: they go when they are interrupted */
+		private final List<AbstractAction> leftSteps = new ArrayList<AbstractAction>();
+
+		@Override
+		public RoutineOrder waitingOrder() {
+			return waitingRoutine.get();
+		}
+
+		@Override
+		public RoutineOrder takeOrder() {
+			RoutineOrder taken = takeRoutine();
+			if (taken != null) RoutineCounts.started(taken.getChain().getName());
+			this.walks.clear();
+			return taken;
+		}
+
+		@Override
+		public boolean holds(ChainCondition.Test test, ChainRole role, Object object) {
+			if (object != null && !(object instanceof SimulationObject)) return false;
+			return inventory().holds(test, role == null ? null : role.kind(), (SimulationObject) object);
+		}
+
+		@Override
+		public Object find(ChainRole role, ChainStep step) {
+			return inventory().find(role.kind(), step.getMode(), step.getPlace());
+		}
+
+		/** only an animal has a runner, and so these questions */
+		private InventoryQuestions inventory() {
+			return InventoryQuestions.about(AccessTokenCore.getValid(), (Animal) object);
+		}
+
+		@Override
+		public Start start(ChainStep chainStep, Object thing, Object target, RoutineOrder order, long now) {
+			InventoryPlace place = chainStep.getPlace();
+			if (place == InventoryPlace.noWhere && thing instanceof SimulationObject) {
+				place = inventory().placeFor(chainStep.getMode(), (SimulationObject) thing);
+				if (place == InventoryPlace.noWhere && chainStep.getMode() == ActionMode.setItemToInventory) return Start.impossible;
+			}
+			AbstractAction action = RoutineStepAction.create(chainStep, thing, target, place, order, now);
+			if (action.isToBeIgnored()) return Start.impossible;
+			if (insertOrReplace(action) == DUPLICATE) return Start.blocked;
+			this.step = action;
+			noteWalkBegin(target, now);
+			RoutineCounts.step(order.getChain().getName(), chainStep.getMode().name());
+			return Start.accepted;
+		}
+
+		private void noteWalkBegin(Object target, long now) {
+			this.walkTo = null;
+			if (!GlobalSwitches.OUTPUT_DEBUG_ROUTINE || !(this.step instanceof ActionMove) || !(target instanceof SimulationObject)) return;
+			this.walkTo = (SimulationObject) target;
+			this.walkBegan = now;
+			this.walks.add("from " + placeOf(object) + " to " + placeOf(this.walkTo));
+		}
+
+		/** where both are when the move is done, before the runner waits for the effect */
+		private void noteWalkEnd() {
+			if (this.walkTo == null || !this.step.isDone()) return;
+			this.walks.add("done after " + (ActualTime.inMilliseconds() - this.walkBegan) / 1000 + " s at " + placeOf(object)
+					+ ", thing at " + placeOf(this.walkTo));
+			this.walkTo = null;
+		}
+
+		/** @return "(x y z)" in mm */
+		private String placeOf(SimulationObject thing) {
+			Position position = thing.getPosition(AccessTokenCore.getValid());
+			if (position.checkIsObjectNothing()) return "(nowhere)";
+			AccessTokenCore core = AccessTokenCore.getValid();
+			return "(" + position.getX(core) + " " + position.getY(core) + " " + position.getZ(core) + ")";
+		}
+
+		@Override
+		public StepState stateOfStep() {
+			noteWalkEnd();
+			if (this.step.isAborted()) return StepState.aborted;
+			if (this.step.isDone()) return StepState.done;
+			// it missed its start window, or a more important action of the same type and mode took its place
+			return actionList.contains(this.step) ? StepState.pending : StepState.lost;
+		}
+
+		@Override
+		public void leaveStep() {
+			if (this.step == actualAction && !this.step.isInterrupted()) this.leftSteps.add(this.step);
+			else takeOut(this.step);
+		}
+
+		@Override
+		public void ended(RoutineOrder order, End how, String at) {
+			RoutineCounts.ended(how, at);
+			if (GlobalSwitches.OUTPUT_DEBUG_ROUTINE && how != End.done) System.out.println(lineOfEnd(order, how, at));
+		}
+
+		/** who gave up, at which step, and where the things of the order are: "ROUTINE_END failed FetchFood.GO: ..." */
+		private String lineOfEnd(RoutineOrder order, End how, String at) {
+			StringBuilder line = new StringBuilder("ROUTINE_END ").append(how).append(' ').append(at).append(": ")
+					.append(object.getObjectID()).append(' ').append(object.getClass().getSimpleName());
+			if (this.step != null) line.append(", last step ").append(this.step.getMode()).append(' ').append(stateOfStep());
+			for (String role : order.getChain().getRoles().keySet()) {
+				if (!(order.getBound(role) instanceof SimulationObject)) continue;
+				SimulationObject thing = (SimulationObject) order.getBound(role);
+				line.append(", ").append(role).append(' ').append(thing.getObjectID()).append(' ').append(thing.getClass().getSimpleName());
+				if (thing.isGone()) line.append(" gone");
+				else {
+					line.append(inventory().holds(ChainCondition.Test.liesFree, null, thing) ? " free" : " not free");
+					Position here = object.getPosition(AccessTokenCore.getValid());
+					Position there = thing.getPosition(AccessTokenCore.getValid());
+					if (!here.checkIsObjectNothing() && !there.checkIsObjectNothing()) {
+						AccessTokenCore core = AccessTokenCore.getValid();
+						double dx = there.getX(core) - here.getX(core);
+						double dy = there.getY(core) - here.getY(core);
+						// the grip reaches over the ground, the height does not count
+						line.append(String.format(java.util.Locale.ROOT, " at %.2f m, height %.2f m", Math.sqrt(dx * dx + dy * dy) / 1000,
+								(there.getZ(core) - here.getZ(core)) / 1000.0));
+						line.append(", being at ").append(placeOf(object)).append(", thing at ").append(placeOf(thing));
+					}
+				}
+			}
+			for (String walk : this.walks) line.append("; ").append(walk);
+			return line.toString();
+		}
+
+		@Override
+		public void displaced(RoutineOrder order) {
+			RoutineCounts.displaced(order.getChain().getName());
+		}
+
+		private void dropLeftSteps() {
+			if (this.leftSteps.isEmpty()) return;
+			for (AbstractAction left : this.leftSteps) {
+				if (left.isInterrupted()) takeOut(left);
+			}
+			this.leftSteps.removeIf(left -> left.isDone());
+		}
+
+		private void takeOut(AbstractAction action) {
+			synchronized (listLock) {
+				actionList.remove(action);
+			}
+			action.setDone();	// else it would count as running
+		}
 	}
 
 	/** insertOrReplace: the action went into the list */

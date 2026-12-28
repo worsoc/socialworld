@@ -35,6 +35,6 @@ public abstract class Bakery extends Food {
 	/** animal plan E1 (2026-12-21) */
 	@Override
 	public FoodKind getFoodKind() {
-		return FoodKind.seeds;
+		return FoodKind.bread;
 	}
 }

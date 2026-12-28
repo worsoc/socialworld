@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): pools and tables, and the Data Creation Tool that fills them.
 
-**58 test classes, 370 tests.**
+**59 test classes, 381 tests.**
 
 ## Overview
 
@@ -17,8 +17,8 @@ Part of the [test overview](TESTS.md): pools and tables, and the Data Creation T
 | Data | `AppearanceCatalogTest` | 4 | appearance.csv: exactly one line for every material but nothing, values of the file read, nothing for a feature that does not apply, mistakes named | – |
 | Data | `SurfaceCatalogTest` | 5 | surface.csv: read without problems, Human with skin and hair, beer and wine are water, every item key has a composition, the three kinds of keys, mistakes named | – |
 | Data | `PredationCatalogTest` | 6 | predation.csv, who hunts whom (E2.2): the project file without problems and its kinds marked `IPredator`/`IPrey`, nearest hunter class then nearest prey class, mistakes named, the hunter eats its prey, rows of swcat_predation | – |
-| Data | `FoodGrowthCatalogTest` | 3 | food_growth.csv, what grows in the run (E3.3b): the project file (Apple, Berries, Herb) without problems, mistakes named, the rows of swcat_food_growth give the same lines | – |
-| Data | `DietCatalogTest` | 6 | diet.csv and the kinds of food: every being with `IFeeding` has a diet, every food a kind, `IFeeding.eats` follows the diet, mistakes named, the rows of swcat_diet give the same diets | – |
+| Data | `FoodGrowthCatalogTest` | 3 | food_growth.csv, what grows in the run (E3.3b): the project file (Apple, Berries, Herb and the five things of the forage) without problems, mistakes named, the rows of swcat_food_growth give the same lines | – |
+| Data | `DietCatalogTest` | 8 | diet.csv and the kinds of food: every being with `IFeeding` has a diet, every food a kind, `IFeeding.eats` follows the diet, mistakes named, the rows of swcat_diet give the same diets | – |
 | Data | `MassCatalogTest` | 5 | mass.csv: every concrete item class, every body build and every start animal has its mass, the same keys as composition.csv, the masses of the old code taken over, mass and spread read, mistakes named | – |
 | Data | `CompositionVariantsTest` | 5 | five variants per class: add up to 100, within the spread, alternatives take turns, the same catalog gives the same sets | – |
 | Data | `MaterialImageRowsTest` | 3 | the rows of swknldg_materialimage from the images of a being: encounters under the criterion material, one row per count, decimal point (M11 N6) | – |
@@ -36,7 +36,7 @@ Part of the [test overview](TESTS.md): pools and tables, and the Data Creation T
 | Data | `TableCatTest` | 3 | the tables of the catalogs (swcat_): value list of a row with escaped text, the columns, reading as many rows as counted | the reading test |
 | Data | `SurfaceAssignmentTest` | 4 | which surface set a new instance gets: Human for the humans, class/material before class, objectID % variants, the right piece of a pair like the left one, without a line the composition, without a composition none | – |
 | Data | `SurfaceSetsTest` | 4 | what "Oberflächen aus Katalog" writes: five sets per key of surface.csv from ID 1000, behind the composition, each adds up to 100, keys accepted by swkind_surfaceset | – |
-| Data | `CompositionSetsTest` | 6 | what "Material-Sets aus Katalog" writes: five sets per class from ID 100 without gaps, each adds up to 100, the coupling class + variant -> set, the humans after all items, the animals after the humans, every name accepted by swkind_materialset | – |
+| Data | `CompositionSetsTest` | 7 | what "Material-Sets aus Katalog" writes: five sets per class from ID 100 without gaps, each adds up to 100, the coupling class + variant -> set, the humans after all items, the animals after the humans, later things at the end so that the numbers stay, every name accepted by swkind_materialset | – |
 | Data | `BodyBuildCatalogTest` | 3 | the body builds of characters.csv for the running simulation: all 100 read, the same as the DCT reads, default and problems | – |
 | Data | `CompositionAssignmentTest` | 7 | which set a new instance gets from swkind_materialset: item by class, human by its build, variant objectID % n, with a material only its variants, the right piece of a pair the set of the left, no template no set; the private setter the simulation calls | – |
 | Data | `StartEquipmentDistributionTest` | 1 | the whole start equipment distributed as at the start of the simulation: nothing at the feet, every liquid in its container, 24 kit pieces left out | no database |
@@ -60,8 +60,8 @@ Part of the [test overview](TESTS.md): pools and tables, and the Data Creation T
 | DCT | `CreationToolEventInfluenceDescriptionTest` | 3 | typed numbers get a decimal point | – |
 | DCT | `EventInfluenceCatalogTest` | 6 | reading event_situations.csv and event_influences.csv | – |
 | DCT | `EventInfluenceGeneratorTest` | 11 | generated event influence rules: tiers (hunger and tiredness at the ideal), order, factor, one character per influence type, neutral rule, need of sleep and food per character | – |
-| DCT | `State2ActionGeneratorTest` | 12 | state-to-action rules per character: sleep and eat at the ideal, sleep for sleepHours, own rules from the most pronounced levels, fallback | – |
-| DCT | `EventReactionGeneratorTest` | 25 | reaction rules: 7 styles × 16 variants + 4 former types per event type, 1420 rules (free food at the events of existing, E3.4); moves go away from the event (`ActionDir`); test flight; a being in sight (E2.4): flee, chase, walk away, warning call, look; the start window: at once (0 ms, at the latest 3 s) for hunter, prey and food in reach, else after 1 s (at the latest 10 s) | – |
+| DCT | `State2ActionGeneratorTest` | 13 | state-to-action rules per character: sleep, search for food and eat at the ideal, sleep for sleepHours, own rules from the most pronounced levels, fallback | – |
+| DCT | `EventReactionGeneratorTest` | 23 | reaction rules: 7 styles × 16 variants + 4 former types per event type, 1420 rules (free food at the events of existing, E3.4); moves go away from the event (`ActionDir`); a being in sight (E2.4): flee, chase, walk away, warning call, look; the start window: at once (0 ms, at the latest 3 s) for hunter, prey and food in reach, else after 1 s (at the latest 10 s) | – |
 | DCT | `AttributeCharacterOverviewTest` | 11 | overview of arrays and matrices per character | partly: no database or empty table |
 | DCT | `AttributeMatrixCellTest` | 6 | text of a matrix cell | – |
 | DCT | `AttributeMatrixTargetsTest` | 8 | target values of a matrix | partly: no database or empty table |
@@ -418,8 +418,10 @@ Animal plan E1 to E4 (2026-12-21): every eatable thing has a `FoodKind` (`IEatab
 |---|---|
 | `theFile_hasNoProblems_andALineForHumans` | diet.csv reads without problems and has a line `Human` |
 | `everyBeingWithIFeeding_hasADiet` | human, husky, chihuahua, stork and ostrich carry `IFeeding` and have a diet; the husky that of `Dog` |
-| `everyFood_hasAKind` | every concrete class of `EnumFood` has a kind; apple fruit, turnip roots, sausage meat, dried fish fish, bread seeds, cheese milk, honey nectar, herb leaves |
+| `everyFood_hasAKind` | every concrete class of `EnumFood` has a kind; apple fruit, turnip roots, sausage meat, dried fish fish, bread bread, grain seeds, cheese milk, honey nectar, herb leaves |
 | `theDiets_decideWhatIsEaten` | the dog eats sausage, not apples; the ostrich apples, not sausage; the stork dried fish; humans bread, apples, sausage, cheese, honey, turnip; without a diet everything eatable; a stork is never food |
+| `theForage_isForAnimals_notForHumans` | humans eat none of grubs, earthworms, grain, tuft of grass, carrion; the dog carrion, the stork grubs and earthworms, the ostrich grubs, grain and grass, the chicken grubs, earthworms and grain; ostrich and chicken still eat bread |
+| `forEveryStartAnimal_somethingItLikes_grows` | for husky, chihuahua, stork, ostrich and chicken at least one line of food_growth.csv has a share of 15 or more in the diet, so that every variant of the rule for food in sight answers |
 | `mistakesInTheFile_areNamed_andTheLineIsLeftOut` | shares not adding up to 100, an unknown kind, an unknown class, a share above 100, a class twice, a wrong separator: 6 problems, only the first ostrich stays |
 | `theRows_giveTheSameDiets` | the rows of swcat_diet give the same diets back; no rows give "swcat_diet is empty"; an unknown kind index is named |
 
@@ -452,7 +454,7 @@ Animal plan E3.3b (2026-12-23): `FoodGrowthCatalog` reads food_growth.csv (`<ite
 
 | Test | Checks |
 |---|---|
-| `theFileOfTheProject_hasAppleBerriesAndHerb_withoutProblems` | no problems, the three lines in their order; Herb found in `plantparts` with 3 per minute and at most 200 |
+| `theFileOfTheProject_hasTheEightThings_withoutProblems` | no problems, the eight lines (since 2026-12-28 with grubs, earthworms, grain, grass tuft, carrion) in their order; Herb found in `plantparts` with 3 per minute and at most 200 |
 | `aLineWithAMistake_isLeftOut_andNamed_theOthersAreRead` | unknown class, not eatable (Boot), per minute 0, at most below per minute, a class twice, not a number, two fields: 7 problems, one line stays |
 | `theRowsOfTheTable_readBack_giveTheSameLines` | the rows of the file read back as from the table give the same lines, no problems |
 
@@ -521,7 +523,8 @@ What the button "Material-Sets aus Katalog" of the PropertySetCreationTool write
 | `everySet_addsUpTo100_withLfdNrFrom1_andKnownMaterials` | lfd_nr counts from 1 per set, every material is known, every set adds up to 100 |
 | `everyClass_isCoupledToFiveSetsOfItsOwn` | every class of the catalog has 5 sets, no set belongs to two variants, variants 0 .. 4 |
 | `theFirstClassOfTheFile_isTheBeret_withItsFirstVariantInSet100` | the order of the file: Beret variant 0 is set 100, wool first |
-| `theHumans_comeAfterAllItems_theAnimalsAfterTheHumans` | the 25 sets of the humans come after all item sets, starting with `Human.gaunt`, and the 25 sets of the five start animals (chicken since E2.5) after them, starting with `Husky` (animal plan B1, 2026-12-21), so the earlier sets keep their IDs |
+| `theHumans_comeAfterAllItems_theAnimalsAfterTheHumans` | the 25 sets of the humans come after all item sets, starting with `Human.gaunt`, and the 25 sets of the five start animals (chicken since E2.5) after them, starting with `Husky` (animal plan B1, 2026-12-21), so the earlier sets keep their IDs; things added later (forage, starting with `Grubs`) follow after the animals |
+| `theSetNumbers_ofTheKindsThere_stayAsTheyAre` | bread 510, stone 630, `Human.gaunt` 690, chicken 735: a saved world keeps the set numbers of its objects, so new lines go to the end of composition.csv (2026-12-28) |
 | `everyNameOfThePlan_isAcceptedBySwkindMaterialset` | `TableKindMaterialSet.isValidClassName` accepts every name of the plan, also `Human.<build>` with its dot (until 2026-11-25 the humans were left out without a word); a name with a quote and `null` are refused |
 
 - **Not checked:** the writing itself (it needs the database, and tests do not write into it).
@@ -922,13 +925,14 @@ The two sources of the generated event influence rules: `event_situations.csv` (
 
 `src/test/java/org/socialworld/tools/dct/State2ActionGeneratorTest.java`
 
-`State2ActionGenerator` writes one rule per state-to-action type from `characters.csv` (DCT button "S2A DB" → `swpool_s2a`, `state2action_konzept.md` section 7). Type t gets character t + 1. The chain: sleep, eat, then up to three own rules from the most pronounced levels (hunger and tiredness left out); a character without one gets the former curiosity rule. Writes into `InMemoryState2ActionStore`.
+`State2ActionGenerator` writes one rule per state-to-action type from `characters.csv` (DCT button "S2A DB" → `swpool_s2a`, `state2action_konzept.md` section 7). Type t gets character t + 1. The chain: sleep, search for food (only animals, since 2026-12-28), eat, then up to three own rules from the most pronounced levels (hunger and tiredness left out); a character without one gets the former curiosity rule. Writes into `InMemoryState2ActionStore`.
 
 | Test | Checks |
 |---|---|
-| `generate_writesOneRulePerType_andClearsTheStoreFirst` | 100 rules with 474 entries, 1 fallback, each with its own type; an old entry is gone |
+| `generate_writesOneRulePerType_andClearsTheStoreFirst` | 100 rules with 574 entries, 1 fallback, each with its own type; an old entry is gone |
 | `typeT_getsCharacterTPlusOne` | type 0 farmer, 77 character 78, 98 night watchman |
 | `sleepAndEat_comeFirst_atTheIdealOfTheCharacter` | farmer `tiredness >= 7000`, `hunger >= 6000` (as before); alchemist `tiredness >= 9000`; starving refugee `hunger >= 9500`; modes sleep 111, eat 113 (since 2026-12-16) |
+| `searchForFood_comesBeforeEating_atTheSameHunger_inADrawnDirection` | second entry: `hunger >= 6000 & 1 own.searchesFood == 1 & 1 own.chance < 50`, walk, priority 35, 10 s, `<RandomDir>5</RandomDir>`; refugee from 9500 |
 | `sleepLasts_theSleepHoursOfTheCharacter_eatingStays18Minutes` | farmer 8 h, mad prophet 6 h, paralysed old man 10 h; eating 1080000 for all |
 | `farmer_powerHigh_runs_inHisDirection` | power `+` → `power >= 6650`, run (move 12, 5 s), direction `(5.00,0.00,0)` |
 | `maid_fourPronouncedLevels_theFirstThreeInTheOrderOfTheAttributes` | courage `-` → sneak, morals `+` → sayNormal (no direction), materialism `-` → sayWhisper; spirituality `+` is the fourth and left out |
@@ -937,7 +941,7 @@ The two sources of the generated event influence rules: `event_situations.csv` (
 | `ropemaker_withoutAPronouncedLevel_getsTheFormerCuriosityRule` | ropemaker (only `o` and `~`): the curiosity rule with `(2,7,0)` |
 | `middleOfTheBand_roundedUp` | 6650, 8200, 9500, 3350, 1800, 500 |
 | `direction_dependsOnTheNumber_withADecimalPoint_andWithoutMinusZero` | maid `(4.91,0.94,0)`, alchemist `(0.63,-4.96,0)`, 90° and 270° without `-0.00` |
-| `everyRule_becomesOneChain_withoutEventParameters` | all 100: no `GetEvParm`, no escaping, no `null`, no `'`; read back as `State2ActionDescription`: 3 to 5 entries, 1 function |
+| `everyRule_becomesOneChain_withoutEventParameters` | all 100: no `GetEvParm`, no escaping, no `null`, no `'`; read back as `State2ActionDescription`: 4 to 6 entries, 1 function |
 
 - **Assumes:** `characters.csv` as it is in git (values of the named characters).
 - **Needs:** no database.
@@ -964,8 +968,6 @@ The two sources of the generated event influence rules: `event_situations.csv` (
 | `formerTypes_lookElseHand_withTheLoudnessOnlyForTheScream` | 112 with `say_loudness > 50` / `> 30`, hand now with the causer as target; 115 looked at without loudness |
 | `awayFromEvent_isTheTagActionDir_withTheTypeDirectionAsFallback` | `<ActionDir>-5;0;(0,0,0);(5.00,0.00,0)</ActionDir>` for type 0, the formula gives a valid `DirectionToReference` |
 | `onlyMoves_haveADirection_andItIsAlwaysAwayFromTheEvent` | in all rules of all families but creatureInSight only move entries (fearful, turning away, also as fallback) have a direction, always `awayFromEvent` of their type |
-| `testFly_letsTheFearfulFlyAwayAndUp_everythingElseStays` | with the test switch (DCT "Test: fly") every sneak becomes fly with `flyAwayFromEvent`, same conditions and duration; all other entries stay as without the switch |
-| `flyAwayFromEvent_isSpatialWithAnUpwardOffset` | `<ActionDir>-5;1;(0,0,3);(5.00,0.00,0)</ActionDir>` for type 0, a valid `DirectionToReference` |
 | `direction_dependsOnTheType_withoutMinusZero` | the fallback direction: 0 `(5.00,0.00,0)`, 29 `(0.00,5.00,0)`, 87 `(0.00,-5.00,0)` |
 | `everyRule_namesItsPair_andBecomesOneChain` | all rules of the first event type of each family read back as `EventReactionDescription`: event type and reaction type match, one function, no escaping, no `null`, no `'` |
 

@@ -30,6 +30,7 @@ import org.socialworld.objects.Human;
 import org.socialworld.objects.SimulationObject;
 import org.socialworld.objects.concrete.animals.IFeeding;
 import org.socialworld.objects.concrete.animals.birds.aequorlithornithes.Stork;
+import org.socialworld.objects.concrete.animals.birds.galloanserae.Chicken;
 import org.socialworld.objects.concrete.animals.birds.palaeognathae.Ostrich;
 import org.socialworld.objects.concrete.animals.mammals.Chihuahua;
 import org.socialworld.objects.concrete.animals.mammals.Husky;
@@ -37,6 +38,11 @@ import org.socialworld.objects.concrete.eatable.bakery.Bread;
 import org.socialworld.objects.concrete.eatable.dairy.Cheese;
 import org.socialworld.objects.concrete.eatable.fish.DriedFish;
 import org.socialworld.objects.concrete.eatable.fruits.Apple;
+import org.socialworld.objects.concrete.eatable.forage.Carrion;
+import org.socialworld.objects.concrete.eatable.forage.Earthworms;
+import org.socialworld.objects.concrete.eatable.forage.Grain;
+import org.socialworld.objects.concrete.eatable.forage.GrassTuft;
+import org.socialworld.objects.concrete.eatable.forage.Grubs;
 import org.socialworld.objects.concrete.eatable.meat.Sausage;
 import org.socialworld.objects.concrete.eatable.sweets.Honey;
 import org.socialworld.objects.concrete.eatable.veggies.Turnip;
@@ -88,7 +94,8 @@ class DietCatalogTest {
 		assertThat(new Turnip().getFoodKind()).isEqualTo(FoodKind.roots);
 		assertThat(new Sausage().getFoodKind()).isEqualTo(FoodKind.meat);
 		assertThat(new DriedFish().getFoodKind()).isEqualTo(FoodKind.fish);
-		assertThat(new Bread().getFoodKind()).isEqualTo(FoodKind.seeds);
+		assertThat(new Bread().getFoodKind()).isEqualTo(FoodKind.bread);
+		assertThat(new Grain().getFoodKind()).isEqualTo(FoodKind.seeds);
 		assertThat(new Cheese().getFoodKind()).isEqualTo(FoodKind.milk);
 		assertThat(new Honey().getFoodKind()).isEqualTo(FoodKind.nectar);
 		assertThat(new Herb().getFoodKind()).isEqualTo(FoodKind.leaves);
@@ -110,6 +117,41 @@ class DietCatalogTest {
 		// without a diet every eatable thing counts, a thing that is not eatable never
 		assertThat(IFeeding.eats((DietSet) null, new Sausage())).isTrue();
 		assertThat(IFeeding.eats(dog, new Stork())).isFalse();
+	}
+
+	/** the forage is for the animals (2026-12-28): the humans eat bread, but nothing of it */
+	@Test
+	void theForage_isForAnimals_notForHumans() {
+		SimulationObject[] forage = {new Grubs(), new Earthworms(), new Grain(), new GrassTuft(), new Carrion()};
+		for (SimulationObject food : forage)
+			assertThat(IFeeding.eats(catalog.dietOf(Human.class), food)).as(food.getClass().getSimpleName()).isFalse();
+		assertThat(eatenOf(forage, Husky.class)).containsExactly("Carrion");
+		assertThat(eatenOf(forage, Stork.class)).containsExactly("Grubs", "Earthworms");
+		assertThat(eatenOf(forage, Ostrich.class)).containsExactly("Grubs", "Grain", "GrassTuft");
+		assertThat(eatenOf(forage, Chicken.class)).containsExactly("Grubs", "Earthworms", "Grain");
+		// bread is still food for those that eat grain
+		assertThat(IFeeding.eats(catalog.dietOf(Ostrich.class), new Bread())).isTrue();
+		assertThat(IFeeding.eats(catalog.dietOf(Chicken.class), new Bread())).isTrue();
+	}
+
+	/** every start animal finds food outside that all variants of the rule for food in sight answer to (a share of 15) */
+	@Test
+	void forEveryStartAnimal_somethingItLikes_grows() throws Exception {
+		for (Class<?> animal : Arrays.<Class<?>>asList(Husky.class, Chihuahua.class, Stork.class, Ostrich.class, Chicken.class)) {
+			List<String> liked = new ArrayList<String>();
+			for (FoodGrowthCatalog.Line line : FoodGrowthCatalog.fromFile().lines()) {
+				IEatable food = (IEatable) Class.forName(line.fullClassName).getDeclaredConstructor().newInstance();
+				if (catalog.dietOf(animal).getShare(food.getFoodKind()) >= 15) liked.add(line.simpleName);
+			}
+			assertThat(liked).as(animal.getSimpleName()).isNotEmpty();
+		}
+	}
+
+	private List<String> eatenOf(SimulationObject[] foods, Class<?> eater) {
+		List<String> eaten = new ArrayList<String>();
+		for (SimulationObject food : foods)
+			if (IFeeding.eats(catalog.dietOf(eater), food)) eaten.add(food.getClass().getSimpleName());
+		return eaten;
 	}
 
 	@Test

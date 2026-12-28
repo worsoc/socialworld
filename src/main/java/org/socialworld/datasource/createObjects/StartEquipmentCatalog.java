@@ -61,7 +61,7 @@ public final class StartEquipmentCatalog {
 		"clothes",	// since 2026-11-25 Cap, Shirt, Shoe, Sock, Glove and Dress are concrete themselves
 		"tools", "weapons", "containers", "valuables", "devotional", "writing", "pastime",
 		"eatable.fruits", "eatable.veggies", "eatable.meat", "eatable.fish", "eatable.bakery", "eatable.dairy",
-		"eatable.sweets", "eatable.liquids", "eatable",
+		"eatable.sweets", "eatable.forage", "eatable.liquids", "eatable",
 		"plantparts", "animalparts", "solids"
 	};
 

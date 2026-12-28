@@ -42,7 +42,6 @@ import java.awt.List;
 import java.awt.Insets;
 import javax.swing.JButton;
 import javax.swing.ToolTipManager;
-import java.awt.Checkbox;
 import java.awt.TextField;
 import java.awt.event.ActionListener;
 import java.awt.event.ActionEvent;
@@ -99,7 +98,6 @@ public class DataCreationTool {
 	double matrixT[][];
 	private final JLabel lblMatrizen = new JLabel("Matrizen:");
 	private final JLabel lblAnzeigeMatrix = new JLabel("Anzeige Matrix:");
-	private final Checkbox checkboxEventReactionTestFly = new Checkbox("Test: fly", false);
 
 	/**
 	 * A button with a tooltip that says what it does (2026-11-25). Swing instead of AWT, because an AWT button has no
@@ -409,7 +407,7 @@ public class DataCreationTool {
 		buttonState2ActionDB.setBounds(938, 261, 77, 26);
 		frame.getContentPane().add(buttonState2ActionDB);
 
-		JButton buttonEventReactionDB = button("ERD DB", "Löscht alle Regeln in swpool_erd und schreibt die Reaktionsregeln neu (fragt vorher).", "Mit „Test: fly“ fliegt der Ängstliche weg und nach oben.");
+		JButton buttonEventReactionDB = button("ERD DB", "Löscht alle Regeln in swpool_erd und schreibt die Reaktionsregeln neu (fragt vorher).");
 		buttonEventReactionDB.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				saveEventReactionRulesToDB();
@@ -417,10 +415,6 @@ public class DataCreationTool {
 		});
 		buttonEventReactionDB.setBounds(938, 293, 77, 26);
 		frame.getContentPane().add(buttonEventReactionDB);
-
-		// test of the reaction direction (ERD X2, T1): the fearful style flies away and up
-		checkboxEventReactionTestFly.setBounds(1021, 293, 100, 26);
-		frame.getContentPane().add(checkboxEventReactionTestFly);
 
 		// save concept 4.1, step 3 (2026-11-29): check sw_class after a package change
 		JButton buttonClasses = button("Klassen", "Prüft, ob sich jede Klasse in sw_class laden lässt (nach einem Paketwechsel).",
@@ -1035,17 +1029,15 @@ public class DataCreationTool {
 	}
 
 	private void saveEventReactionRulesToDB() {
-		boolean testFly = checkboxEventReactionTestFly.getState();
 		int answer = JOptionPane.showConfirmDialog(frame,
 				"Alle Regeln in swpool_erd werden gelöscht und " + EventReactionGenerator.countRules()
-						+ " Reaktionsregeln neu geschrieben (7 Stile × 16 Ausprägungen + 4 bisherige, je Event-Familie)."
-						+ (testFly ? "\nTEST: der Ängstliche fliegt (fly) weg und nach oben statt zu schleichen." : ""),
+						+ " Reaktionsregeln neu geschrieben (7 Stile × 16 Ausprägungen + 4 bisherige, je Event-Familie).",
 				"In DB schreiben", JOptionPane.OK_CANCEL_OPTION);
 		if (answer != JOptionPane.OK_OPTION) return;
 
 		try {
 			EventReactionStore store = new TablePoolEventReactionStore();
-			EventReactionGenerator.Result result = new EventReactionGenerator(testFly).generate(store);
+			EventReactionGenerator.Result result = new EventReactionGenerator().generate(store);
 			System.out.println("Generated event reaction rules: " + result);
 			JOptionPane.showMessageDialog(frame, result + " geschrieben nach " + store.getDescription());
 		} catch (RuntimeException e) {

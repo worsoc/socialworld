@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -66,8 +67,8 @@ public class State2ActionGeneratorTest {
     State2ActionGenerator.Result result = generator.generate(store);
 
     assertThat(result.getCountRules()).isEqualTo(100);
-    // 2 × 100 for sleep and eat, own rules: 81 × 3 + 12 × 2 + 6 × 1, one fallback
-    assertThat(result.getCountEntries()).isEqualTo(474);
+    // 3 × 100 for sleep, search for food and eat, own rules: 81 × 3 + 12 × 2 + 6 × 1, one fallback
+    assertThat(result.getCountEntries()).isEqualTo(574);
     assertThat(result.getCountFallbacks()).isEqualTo(1);
     assertThat(store.size()).isEqualTo(100);
     assertThat(store.get(500)).isNull();
@@ -88,14 +89,25 @@ public class State2ActionGeneratorTest {
   void sleepAndEat_comeFirst_atTheIdealOfTheCharacter() {
     // farmer: 70 / 60, as all had before
     assertThat(entries(FARMER).get(0).conditions).isEqualTo("tiredness >= 7000");
-    assertThat(entries(FARMER).get(1).conditions).isEqualTo("hunger >= 6000");
+    assertThat(entries(FARMER).get(2).conditions).isEqualTo("hunger >= 6000");
     // alchemist, tiredness ++: goes to bed at 90
     assertThat(entries(ALCHEMIST).get(0).conditions).isEqualTo("tiredness >= 9000");
     // starving refugee: goes to eat at 95
-    assertThat(entries(STARVING_REFUGEE).get(1).conditions).isEqualTo("hunger >= 9500");
+    assertThat(entries(STARVING_REFUGEE).get(2).conditions).isEqualTo("hunger >= 9500");
 
     assertThat(entries(FARMER).get(0).actionMode).isEqualTo("<Const>111</Const>");
-    assertThat(entries(FARMER).get(1).actionMode).isEqualTo("<Const>113</Const>");
+    assertThat(entries(FARMER).get(2).actionMode).isEqualTo("<Const>113</Const>");
+  }
+
+  @Test
+  void searchForFood_comesBeforeEating_atTheSameHunger_inADrawnDirection() {
+    State2ActionDescriptionEntry search = entries(FARMER).get(1);
+    assertThat(search.conditions).isEqualTo("hunger >= 6000 & 1 own.searchesFood == 1 & 1 own.chance < 50");
+    assertThat(search.actionMode).isEqualTo("<Const>11</Const>");
+    assertThat(search.priority).isEqualTo("<Const>35</Const>");
+    assertThat(search.duration).isEqualTo("<Const>10000</Const>");
+    assertThat(search.direction).isEqualTo("<RandomDir>5</RandomDir>");
+    assertThat(entries(STARVING_REFUGEE).get(1).conditions).startsWith("hunger >= 9500 & ");
   }
 
   @Test
@@ -104,20 +116,20 @@ public class State2ActionGeneratorTest {
     assertThat(entries(MAD_PROPHET).get(0).duration).isEqualTo("<Const>21600000</Const>");
     assertThat(entries(PARALYSED_OLD_MAN).get(0).duration).isEqualTo("<Const>36000000</Const>");
 
-    assertThat(entries(MAD_PROPHET).get(1).duration).isEqualTo("<Const>1080000</Const>");
-    assertThat(entries(PARALYSED_OLD_MAN).get(1).duration).isEqualTo("<Const>1080000</Const>");
+    assertThat(entries(MAD_PROPHET).get(2).duration).isEqualTo("<Const>1080000</Const>");
+    assertThat(entries(PARALYSED_OLD_MAN).get(2).duration).isEqualTo("<Const>1080000</Const>");
   }
 
   @Test
   void farmer_powerHigh_runs_inHisDirection() {
     List<State2ActionDescriptionEntry> entries = entries(FARMER);
 
-    assertThat(entries).hasSize(3);
-    assertThat(entries.get(2).conditions).isEqualTo("power >= 6650");
-    assertThat(entries.get(2).actionType).isEqualTo("<Const>1</Const>");
-    assertThat(entries.get(2).actionMode).isEqualTo("<Const>12</Const>");
-    assertThat(entries.get(2).duration).isEqualTo("<Const>5000</Const>");
-    assertThat(entries.get(2).direction).isEqualTo("<Const>(5.00,0.00,0)</Const>");
+    assertThat(entries).hasSize(4);
+    assertThat(entries.get(3).conditions).isEqualTo("power >= 6650");
+    assertThat(entries.get(3).actionType).isEqualTo("<Const>1</Const>");
+    assertThat(entries.get(3).actionMode).isEqualTo("<Const>12</Const>");
+    assertThat(entries.get(3).duration).isEqualTo("<Const>5000</Const>");
+    assertThat(entries.get(3).direction).isEqualTo("<Const>(5.00,0.00,0)</Const>");
   }
 
   @Test
@@ -125,14 +137,14 @@ public class State2ActionGeneratorTest {
     // courage -, morals +, materialism -, spirituality + all have distance 1; spirituality is the fourth
     List<State2ActionDescriptionEntry> entries = entries(MAID);
 
-    assertThat(entries).hasSize(5);
-    assertThat(entries.get(2).conditions).isEqualTo("courage < 3350");
-    assertThat(entries.get(2).actionMode).isEqualTo("<Const>13</Const>");
-    assertThat(entries.get(3).conditions).isEqualTo("morals >= 6650");
-    assertThat(entries.get(3).actionMode).isEqualTo("<Const>101</Const>");
-    assertThat(entries.get(3).direction).isNull();
-    assertThat(entries.get(4).conditions).isEqualTo("materialism < 3350");
-    assertThat(entries.get(4).actionMode).isEqualTo("<Const>103</Const>");
+    assertThat(entries).hasSize(6);
+    assertThat(entries.get(3).conditions).isEqualTo("courage < 3350");
+    assertThat(entries.get(3).actionMode).isEqualTo("<Const>13</Const>");
+    assertThat(entries.get(4).conditions).isEqualTo("morals >= 6650");
+    assertThat(entries.get(4).actionMode).isEqualTo("<Const>101</Const>");
+    assertThat(entries.get(4).direction).isNull();
+    assertThat(entries.get(5).conditions).isEqualTo("materialism < 3350");
+    assertThat(entries.get(5).actionMode).isEqualTo("<Const>103</Const>");
   }
 
   @Test
@@ -140,12 +152,12 @@ public class State2ActionGeneratorTest {
     // mood -, curiosity -; tiredness +++ and hunger + are left out
     List<State2ActionDescriptionEntry> entries = entries(NIGHT_WATCHMAN);
 
-    assertThat(entries).hasSize(4);
+    assertThat(entries).hasSize(5);
     assertThat(entries.get(0).conditions).isEqualTo("tiredness >= 9500");
-    assertThat(entries.get(2).conditions).isEqualTo("mood < 3350");
-    assertThat(entries.get(2).actionMode).isEqualTo("<Const>102</Const>");
-    assertThat(entries.get(3).conditions).isEqualTo("curiosity < 3350");
-    assertThat(entries.get(3).actionMode).isEqualTo("<Const>13</Const>");
+    assertThat(entries.get(3).conditions).isEqualTo("mood < 3350");
+    assertThat(entries.get(3).actionMode).isEqualTo("<Const>102</Const>");
+    assertThat(entries.get(4).conditions).isEqualTo("curiosity < 3350");
+    assertThat(entries.get(4).actionMode).isEqualTo("<Const>13</Const>");
   }
 
   @Test
@@ -160,9 +172,9 @@ public class State2ActionGeneratorTest {
   void ropemaker_withoutAPronouncedLevel_getsTheFormerCuriosityRule() {
     List<State2ActionDescriptionEntry> entries = entries(ROPEMAKER);
 
-    assertThat(entries).hasSize(3);
-    assertThat(entries.get(2).conditions).isEqualTo("curiosity >= 5500 & curiosity < 6500 & power >= 3000");
-    assertThat(entries.get(2).direction).isEqualTo("<Const>(2,7,0)</Const>");
+    assertThat(entries).hasSize(4);
+    assertThat(entries.get(3).conditions).isEqualTo("curiosity >= 5500 & curiosity < 6500 & power >= 3000");
+    assertThat(entries.get(3).direction).isEqualTo("<Const>(2,7,0)</Const>");
   }
 
   @Test
@@ -194,7 +206,7 @@ public class State2ActionGeneratorTest {
       description.setFunctions();
 
       assertThat(description.getState2ActionType()).isEqualTo(type);
-      assertThat(description.countEntries()).isBetween(3, 5);
+      assertThat(description.countEntries()).isBetween(4, 6);
       assertThat(description.countFunctions()).isEqualTo(1);
     }
   }

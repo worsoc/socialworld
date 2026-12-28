@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): the running simulation core: start, attributes, core, actions, objects.
 
-**75 test classes, 350 tests.**
+**90 test classes, 467 tests.**
 
 ## Overview
 
@@ -28,8 +28,12 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Core | `EventExistsReachTest` | 1 | an object that lets itself be perceived reaches only N mm (`percipientExistsDistanceN`), checked in `EventMaster.determinePossiblePercipients` | – |
 | Core | `EventTypePercipientTest` | 3 | the event for the bystanders of an action (E2.1): `EventType.percipientOf` per general type, none for saying and listening, every percipient view of an action reached | – |
 | Core | `ActionListCountsTest` | 1 | the minute line ACTIONS shows the counts of the minute (inserted, duplicate, replaced, expired by type.mode, blocked by, none gap, interrupts, continued, reported) and starts again at zero | – |
+| Core | `RoutineCountsTest` | 1 | the minute line ROUTINE shows the counts of the minute by chain, failures by chain and mark, steps by mode (routines S2.7) | – |
 | Core | `ActionMasterTest` | 3 | the reported action handlers per second come out by priority, priority 0 included; an empty second is cleared | – |
-| Core | `ActionHandlerTest` | 16 | a new action handler has no running action, is not asleep and has nothing to stop; the order of the action list by priority and start window (more important before, less important behind, same priority does not interrupt); an action into an empty list reports itself; only an action whose start has come runs, one that missed its window expires; `findAction` with a description from an action compares type and mode; a more important action of the same type and mode replaces the waiting one (`insertOrReplace`), a started one stays behind it; in the same second only the action that has just interrupted may start, once (replaces `linkedAction`) | – |
+| Core | `ActionHandlerTest` | 16 | a new action handler has no running action, is not asleep and has nothing to stop; the order of the action list by priority and start window (more important before, less important behind, same priority does not interrupt); an action into an empty list reports itself; only an action whose start has come runs, one that missed its window expires; `findAction` with a description from an action compares type and mode; a more important action of the same type and mode replaces the waiting one (`insertOrReplace`), a started one stays behind it; in the same second only the action that has just interrupted may start, once (replaces `linkedAction`) | no database (the tests with actions) |
+| Core | `ActionHandlerRoutineTest` | 12 | the place of the order in the action handler (routines S2.2): beside the action list, a more important order replaces a waiting one, animals only; the steps as actions in the list (S2.3) | no database (the six tests with steps) |
+| Core | `RoutineRunnerTest` | 24 | carrying out chains (routines S2.3): order, jumps, loops, attempts, calls, roles, re-entry, budget, displacement | – |
+| Core | `EverydayChainsTest` | 12 | the chains Meal and FetchFood (routines S2.6) with the real runner and the real questions about the inventory; the inventory is a map | – |
 | Core | `ActionAbortTest` | 8 | an action aborted for a technical reason is done at once, not interrupted; an aborted meal eats up nothing, a finished one does; a done action with time left cannot be interrupted by the next one | no database |
 | Core | `EventTypeDistancesTest` | 3 | reach of seeing someone move, who can be moved by an event | – |
 | Core | `EventTypeChecksByGeneralTest` | 11 | the checks of `EventType` by general event type and view answer for every event type as the old number ranges did for its old number; the new numbering (base of the view + one number per general type, exists 512..517, technical from 528); every event type of the four views has a general type | – |
@@ -38,13 +42,14 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Core | `StartLoadingTest` | 4 | loading builds and links the saved objects anew: created and equipped, saved into memory, read, built, linked and saved again give the same rows, the images of the materials too; a class that is not of the type is not built; a saved offset other than the place's and a held object on no place are problems | no database |
 | Core | `SimulationStartTimeTest` | 5 | the run starts at second 0 only when the world is ready; at any other second never; the ready line (time, duration, next full minute) | – |
 | Core | `FreeThingsTest` | 4 | the free things of the watched classes (E3.4b): only watched classes counted, binding and releasing change the count, a wrong or repeated message changes nothing, a thing that leaves is no longer counted | – |
-| Core | `FoodGrowthTest` | 3 | how much food grows in a minute (E3.3c): per minute while enough lacks to at most, only what lacks close to it, nothing at or above it | – |
+| Core | `FoodGrowthTest` | 5 | how much food grows in a minute (E3.3c): per minute while enough lacks to at most, only what lacks close to it, nothing at or above it; how often it grows | – |
+| Core | `RuntimeCreationPlaceTest` | 1 | the place of a thing created in the run: drawn from all start positions, again and again | – |
 | Core | `StartCatalogsTest` | 5 | the catalog tables a start needs (creating all ten swcat_, loading swcat_appearance, swcat_interpretation, swcat_eventsenses, swcat_diet, swcat_predation, swcat_food_growth) and the refusal line for an empty or unreadable one; the catalogs of the run (diet, predation, food growth): one CATALOG line per problem, an empty one refuses the start | – |
 | Core | `RunningSavingTest` | 4 | saving the running world: the objects are collected and saved while the threads stand at the gate, then they go on; a thread that does not stop means nothing is saved; a failing step and an exception are reported, and the threads go on | – |
 | Core | `SocialWorldThreadPauseTest` | 4 | the gate of the pause: `pauseAll` stops every loop at its gate, `resumeAll` lets them go on; a thread that does not come to the gate lets the pause fail and the others go on; a stopped thread is not waited for; a thread of the simulation cannot pause all | – |
 | Core | `StartAnimalsTest` | 4 | the animals of a new world: five of each of five kinds (chicken since E2.5), every kind an animal class with its lines in composition, mass, surface and palette; its start food shows its diet | – |
 | Core | `ObjectMasterIdRangeTest` | 11 | every type keeps to its band of 10000 IDs; beyond it the simulation stops; the perception jumps from band to band; the highest given ID counts only types with objects | – |
-| Actions | `ActionFurtherPropertiesTest` | 3 | what a rule or the ACT gives an action stays in it: no field initializer overwrites item, hand or target after the constructor of AbstractAction | – |
+| Actions | `ActionFurtherPropertiesTest` | 3 | what a rule or the ACT gives an action stays in it: no field initializer overwrites item, hand or target after the constructor of AbstractAction | no database |
 | Actions | `InventoryMouthTest` | 1 | the inventory gives the item in the mouth as property (eating, drinking) | – |
 | Actions | `InventoryPlacesTest` | 13 | the places of the inventory: empty places give NoSimulationObject, what fits where (IWearable, mouth, ICarryable with its size), dress and overgarment places, old setters; `holds` | no database (the test with sides) |
 | Actions | `StartEquipmentTest` | 8 | where a piece of the start equipment goes: worn places (the side as parameter for a prototype), more clothes first, first food into the mouth, small to the belt, medium and large to hands and back, liquids, coins and food into their containers | no database (the tests with sides) |
@@ -52,8 +57,12 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Actions | `ActionAttackPercipientTest` | 4 | the bystanders see a blow (animal plan E2.1a): every punch and weapon mode has its percipient event, the event parameters name the struck one, no target gives the nothing object | – |
 | Actions | `WeaponInHandTest` | 2 | a blow with the weapon in the hand: a club blow takes the right hand, else the left; F1 (a real weapon is not nothing) | – |
 | Actions | `ActionModeTypeTest` | 6 | every action mode names its action type (the type of its decade, ignore to ignore), every type has a mode, the highest mode index is computed, an unknown type gives the enum ignore, a mode of another type gives no action | no database (the test with a mode of another type) |
+| Actions | `ActionChainTest` | 14 | the description of a chain of actions (routines S2.1): steps, marks, roles, re-entry, budget; building refuses what does not fit together or might not end | – |
+| Actions | `RoutineOrderTest` | 5 | the order to carry out a chain (routines S2.2): bound roles, priority, intensity, duration, window, re-entry; refused if it does not fit its chain | – |
 | Actions | `ActionMoveVelocityTest` | 8 | velocity of a move action: start velocity per mode and intensity, then from event to event (uniform, accelerated, braking) | – |
 | Actions | `ActionMoveAbilityTest` | 6 | which object may move in which mode: legs (`IRunning`) for walk, run, sneak, jump; `ISwimming` for swim; `IFlying` for fly | – |
+| Actions | `ActionMoveToEndTest` | 9 | a move with an end (journey in stages) or a goal (straight to something in sight) arrives (routines S2.4): from every distance in every mode on the ground, no step beyond the end, no height in the direction, done at 1 m; a move with a direction only is as before | no database (the five tests with a human) |
+| Actions | `PathTest` | 5 | ways and their points (routines S2.4): reached from 1 m on, joining, known paths take new ones | – |
 | Actions | `ActionSayHumanOnlyTest` | 1 | only humans speak; for an animal the say action is aborted | – |
 | Actions | `ActionHearHumanOnlyTest` | 2 | sentences are heard by a human from a human | – |
 | Actions | `ActionHandleHandsTest` | 2 | the modes with items in the hands need a human; touching, pulling, pushing not | – |
@@ -68,12 +77,13 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Objects | `StateTalkTest` | 6 | H2: the add-on state of the talks: own property name, the sentence said last, a sentence goes into the talk with its partner, an unknown partner gets a talk of its own, null instead of exceptions, each sentence type into its own list | – |
 | Objects | `ClothesCatalogTest` | 5 | the 30 concrete clothes: created without database, one place each, lexeme value, side from the state, abilities | no database (the tests with states) |
 | Objects | `ToolsAndWeaponsCatalogTest` | 5 | the 29 tools and 7 weapons: created without database, lexeme value in its level, weapon properties, abilities | – |
-| Objects | `FoodAndDrinksCatalogTest` | 5 | the 16 kinds of food and 2 drinks: created without database, eatable or drinkable, lexeme value, food values, perishable, abilities | – |
+| Objects | `FoodAndDrinksCatalogTest` | 5 | the 21 kinds of food and 2 drinks: created without database, eatable or drinkable, lexeme value, food values, perishable, abilities | – |
 | Objects | `ContainerAccessTest` | 2 | only a valid token of the cluster inventory may put into or take out of a container | – |
 | Objects | `ReadConnectionsTest` | 5 | isCarried, getCarrier, isInside and getContents only with a token: inventory all four, act two, visualize getContents, others the neutral answer | no database |
 | Objects | `SaveDataTest` | 4 | an object writes its data itself into an ISaveData (save concept D10): object, state, animal and item part, inventory places, holder with offset, side; only for the cluster persistence; arrays as copies | no database |
 | Objects | `OwnActionHandlerTest` | 2 | only the own action handler may end the meal (eatUp) or stop the active move, as in doAction | no database (eatUp test) |
-| Objects | `LeaveSimulationTest` | 4 | an object leaving the simulation lets go of everything and everything lets go of it: container, content, carrier's place; only with the right to remove | no database |
+| Objects | `SetRoutineTest` | 3 | the protected way of an order (routines S2.2): grant action, own guard, hasRoutine only for the cluster action | no database |
+| Objects | `LeaveSimulationTest` | 5 | an object leaving the simulation lets go of everything and everything lets go of it: container, content, carrier's place; only with the right to remove | no database |
 | Objects | `ItemSideTest` | 4 | the side of an item lies in its state, written only through HiddenItem and WriteAccessToItem with the grant side (or all) | no database (tests with states) |
 | Objects | `NatureCatalogTest` | 5 | the 7 things of nature (parts of plants and animals, solids): created without database, lexeme value on the species level of its own base group, abilities | – |
 | Objects | `LiquidStatesTest` | 1 | a liquid gets the three states of every item (before NoState, so no liquid could be created) | no database |
@@ -515,6 +525,95 @@ Routines stage 1, step S1.2 (2026-12-25): `insertAction` had a dangling else, so
 
 - **Not checked:** a running or finished action and ending one by `requestStop()`, because starting an action needs a simulation object and the display; the old behaviour of N1 was not run as a test, only read.
 
+- **Needs:** MariaDB: the tests that make an action are skipped without a database (2026-12-28).
+
+### `ActionHandlerRoutineTest`
+
+`src/test/java/org/socialworld/core/ActionHandlerRoutineTest.java`
+
+| Test | Checks |
+|---|---|
+| `anOrder_waitsUntilItIsTaken_once` | `offerRoutine`, `hasRoutine`, `takeRoutine` |
+| `aWaitingOrder_givesWayOnlyToAMoreImportantOne` | equal and lower priority are refused, a higher one replaces |
+| `anOrder_doesNotGoIntoTheActionList` | the list stays empty |
+| `animalsHaveRoutines_thingsDoNot` | a husky takes an order, an apple does not; null is refused |
+| `aStep_goesIntoTheActionList_onceASecond_withTheValuesOfTheOrder` | mode, priority, intensity, duration, start window of 100 s; the next step not before the next second (S2.3) |
+| `aStepOfAnOrderPushedAside_leavesTheList` | a more important order: the step that has not started goes, the new one is there (S2.3) |
+| `aMoveWithATarget_goesToItsPlace_withoutAPlaceThereIsNoAction` | a position as target: the end of a journey; a target without a place gives no action (S2.4) |
+| `aMoveToAThing_goesStraightThere_andIsNoJourney` | an object as target: its place is the goal, there is no end |
+| `anOrderOfTheChainUnderWay_isRefused_alsoIfMoreImportant` | `acceptsRoutine` and `offerRoutine`; another chain is taken (S2.5) |
+| `theMeal_startsWithWhatTheBeingHasInItsHands` | the chain Meal with a real inventory: from the hand into the mouth, then eating as long as the order says (S2.6); `isAtRoutine` while it waits and runs |
+| `anOrderThatEndsEarly_isReportedWithTheBeingAndTheThing` | the line `ROUTINE_END` for an order whose window is over |
+| `aFailedWalk_isReportedWithItsPlaces` | distance over the ground, height, and begin, aim and end of each walk |
+
+- **Needs:** the database for the eight tests with steps (an action gets the `Simulation`); without it they skip themselves.
+- **Not checked:** offering and taking at the same time from two threads; a running step that is pushed aside (starting an action needs the display).
+
+### `EverydayChainsTest`
+
+`src/test/java/org/socialworld/core/EverydayChainsTest.java`
+
+Routines stage 2, S2.6 (2026-12-27). The actions change a map as the `InventoryCalculator` would change the inventory.
+
+| Test | Checks |
+|---|---|
+| `foodFromTheBag_goesByTheHandIntoTheMouth_andIsEaten` | get, set to the mouth, eat |
+| `foodInAHand_orInTheMouth_isTakenFromThere` | the steps before are left out |
+| `fullHands_storeWhatFits` | the knife goes to the belt, the hammer stays in the hand |
+| `whatFitsNowhere_isPutDown_andTakenAgainBeforeEating` | two hammers |
+| `ifTheFoodCannotBeGot_theHammerIsTakenAgain_andTheMealFails` | three attempts, then the hammer comes back |
+| `anAnimal_goesThere_andTakesTheFoodWithTheMouth` | FetchFood by mouth |
+| `anAnimal_letsFallWhatItDoesNotEat_beforeItFetchesFood` | an ostrich with a sausage in the mouth (2026-12-28) |
+| `foodInReach_needsNoWalk_aHumanTakesItWithTheHand` | FetchFood by hand |
+| `foodThatIsGone_orFoodInTheHandAlready_endsTheChainAtOnce` | no action |
+| `nothingIsPutDownForFoodInSight_onlyStored` | full hands: stored or failed |
+| `takingWithoutEffect_isTriedThreeTimes` | then it has failed |
+| `whoWasLedAwayBeforeTheGrip_goesThereAgain` | after a failed grip the chain looks anew where the food is |
+
+- **Needs:** no database.
+- **Not checked:** the events and the `InventoryCalculator` behind the actions; that is the run (S2.7).
+
+### `RoutineRunnerTest`
+
+`src/test/java/org/socialworld/core/RoutineRunnerTest.java`
+
+Routines stage 2, S2.3 (2026-12-27): the runner carries out made up chains in a made up `RoutineWorld`, with given time and strings as objects.
+
+| Test | Checks |
+|---|---|
+| `theStepsFollowInOrder_eachAfterTheEndOfTheOneBefore` | one action at a time, `done` at the end, `isBusy` meanwhile |
+| `withoutAnOrder_nothingHappens` | no order, no action |
+| `aJump_isTakenIfItsConditionHolds` | with and without the condition |
+| `aLoop_endsAtItsMaximum_andThenTheStepHasFailed`, `aUsedUpLoop_canGoOnBehindIt` | a jump back at most n times, then the reaction to the failure (abort, skip) |
+| `aRepeatedStep_isOneActionEach` | repeat 3 gives three actions |
+| `theEffectOfAStep_mayComeLater_thenItHasSucceeded` | the condition is asked for up to 3 s after the end of the action |
+| `aStepWithoutItsEffect_isTriedAgain_thenTheChainFails` | attempts, then `failed` with chain and mark |
+| `anAbortedStep_failsAtOnce_andSkipsOrJumpsOnAsItSays` | no waiting after an abort; skip and jump |
+| `aRoleBoundAtTheStep_isLookedForOnce_andKept`, `aFixedRole_comesFromTheOrder` | the two bindings; the condition isBound |
+| `whatIsNotFound_orMakesNoAction_failsWithoutFurtherAttempts` | no object, or no action possible |
+| `aCalledChain_runsInBetween_andItsFailureIsThatOfTheCall`, `aRoleOfTheCalledChain_startsAnewWithEveryCall` | building blocks |
+| `aLostStep_leadsBackToTheReentry`, `aBlockedStep_waits_andStartsWhenTheWayIsFree` | the action never started, or an action of the same type and mode is there |
+| `theBudgetOfSteps_andTheTimeOfTheChain_endIt`, `afterTheWindow_noStepBegins_butTheRunningOneEnds` | the ends `over` |
+| `aMoreImportantOrder_pushesTheRunningOneAside_whichGoesOnAtItsReentry` | displacement and going on at the re-entry |
+| `anOrderAsImportant_waitsUntilTheRunningOneHasEnded`, `onlyOneOrderWaitsAside_theLessImportantIsDropped` | one runs, one waits |
+| `givingUp_endsAllOrders` | after an error |
+| `aChainUnderWay_orPushedAside_isNotTakenAgain_anotherIs`, `aFailedChain_isNotTakenForAMinute` | `takes`: no second order of the same chain; 60 s after a failure (S2.5) |
+
+- **Needs:** no database.
+- **Not checked:** the runner in the running simulation (S2.7); a chain whose budget of time goes on after it was pushed aside.
+
+### `RoutineCountsTest`
+
+`src/test/java/org/socialworld/core/RoutineCountsTest.java`
+
+Routines stage 2, S2.7 (2026-12-27).
+
+| Test | Checks |
+|---|---|
+| `theLineShowsTheCountsOfTheMinute_andTheNextStartsAtZero` | every count once, the text of the line, the next minute is empty |
+
+- **Needs:** no database.
+
 ### `ActionListCountsTest`
 
 `src/test/java/org/socialworld/core/ActionListCountsTest.java`
@@ -616,16 +715,31 @@ Animal plan E3.4b (concept 3.5, 2026-12-25): the ObjectMaster counts the free th
 
 `src/test/java/org/socialworld/core/FoodGrowthTest.java`
 
-Animal plan E3.3c (2026-12-23): `FoodGrowth` runs once a minute in the thread of the simulation. Per line of swcat_food_growth it counts the free pieces of the class (not carried, in no container) and lets `RuntimeCreation` create `toCreate(per minute, at most, free)` new ones; it prints `FOOD hh:mm: Apple +2 (77/150), …`.
+Animal plan E3.3c (2026-12-23): `FoodGrowth` runs once a minute in the thread of the simulation (more often in test runs, `DEV_FOOD_GROWTHS_PER_MINUTE`). Per line of swcat_food_growth it counts the free pieces of the class (not carried, in no container) and lets `RuntimeCreation` create `toCreate(per minute, at most, free)` new ones; it prints `FOOD hh:mm: Apple +2 (77/150), …`.
 
 | Test | Checks |
 |---|---|
 | `perMinute_asLongAsEnoughLackToTheMaximum` | 2 of 150 with none free: 2; 3 of 200 with 197 free: 3 |
 | `onlyWhatLacks_closeToTheMaximum` | 3 of 200 with 199 free: 1 |
 | `nothing_atOrAboveTheMaximum` | at 150 of 150 none; with 170 of 150 (catalog lowered) none, never negative |
+| `growthNumber_changesOnceAMinute_orMoreOftenInTestRuns` | `DEV_FOOD_GROWTHS_PER_MINUTE` (2026-12-28): with 1 the number is the minute, with 10 it changes every 6 s; 0 counts as 1, more than 60 as 60 |
+| `theDevelopmentAid_knowsAnExistingFoodForEveryStartAnimal` | the food of `DEV_FOOD_NEAR_ANIMALS` is an eatable class for each kind; a human gets none |
 
 - **Not checked:** counting the free items and creating them (ObjectMaster, database); that is the run with the FOOD line.
 - **Needs:** no database.
+
+### `RuntimeCreationPlaceTest`
+
+`src/test/java/org/socialworld/core/RuntimeCreationPlaceTest.java`
+
+Since 2026-12-28 a thing that grows draws its place from the start positions without reserving it. Before, every place was given once per run, so after 799 things creating failed.
+
+| Test | Checks |
+|---|---|
+| `thePlaces_areDrawnAgainAndAgain_fromAllStartPositions` | 20000 draws lie in -399 .. 399 and hit all 799 places |
+
+- **Needs:** no database.
+- **Not checked:** creating the thing at the place, its row in sw_object and setting it on the ground (database, ground); that is the run with the lines FOOD and INVENTORY take.
 
 ### `StartCatalogsTest`
 
@@ -709,7 +823,7 @@ Seen in a run (2026-12-25): no food reached the mouth, every take said "no item"
 | `look_keepsItsTarget_andACopyToo` | a look keeps its target, a copy too; without target: NoSimulationObject |
 
 - **Not checked:** `ActionHandle` and `ActionMove` (same change, no own test); the run with takes.
-- **Needs:** no database.
+- **Needs:** MariaDB: skipped without a database (2026-12-28).
 
 ### `InventoryMouthTest`
 
@@ -847,6 +961,42 @@ A move action whose actor lacks the ability for the mode is aborted at its first
 - **Not checked:** the abort inside `ActionMove.perform` (it needs a running simulation).
 - **Needs:** no database.
 
+### `ActionMoveToEndTest`
+
+`src/test/java/org/socialworld/actions/move/ActionMoveToEndTest.java`
+
+Routines stage 2, S2.4 (2026-12-27), extension E4: a move with an end looks before every event where the next point is, goes there and is done at a distance of 1 m.
+
+| Test | Checks |
+|---|---|
+| `everyModeOnTheGround_arrivesFromEveryDistance` | walk, run and sneak, three intensities, 0 to 20 m, end 1.5 m higher: calculated second by second |
+| `theLastStep_goesNoFartherThanTheEnd` | `velocityUpTo` |
+| `beforeTheGoal_aStepDoneTwice_doesNotGoPastIt` | `brakedVelocity`: at most half of the way left, full speed far away (2026-12-28) |
+| `onTheGround_theDirectionHasNoHeight_inFlightItHas` | a z part would count as flying (finding N4) |
+| `aWalkToAnEnd_goesTowardsIt_turnsAfterAPush_andIsDoneOnArrival` | the action with a human at three places; done, not aborted |
+| `whoIsThereAlready_isDoneAtOnce` | no step needed |
+| `aMoveWithADirectionOnly_keepsIt` | direction and velocity stay, the move does not end by itself |
+| `aJourney_goesOverTheKnownPoints_oneAfterTheOther` | a path of three stages: each point in turn, done at the end, the path is told to the knowledge |
+| `toSomethingInSight_itGoesStraight_withoutAskingForAPath` | the goal: no path is asked for |
+
+- **Needs:** the database for the last five (state and `Simulation`); without it they skip themselves.
+- **Not checked:** the delay between the event and the position step, water and steep ground on the way; that is the run (S2.7).
+
+### `PathTest`
+
+`src/test/java/org/socialworld/actions/move/PathTest.java`
+
+| Test | Checks |
+|---|---|
+| `theEnd_isReachedFromOneMeterOn` | 1.1 m not, 1 m yes (before: the same search cell of 5 cm, finding 6) |
+| `theHeight_countsOnlyInFlight` | `isReached` with and without height |
+| `joinedPaths_haveTheMeetingPointOnce_andLeadToTheEndOfTheSecond` | `concat` (finding 5: it threw) |
+| `knownPaths_takeNewPaths_alsoBesideGivenOnes` | `KnownPaths.addPath` (finding 4: it threw) |
+| `thePool_takesACompletedPath` | `KnownPathsPool.addPath` runs through |
+
+- **Needs:** no database.
+- **Not checked:** finding a known way again (finding N2, stage 3).
+
 ### `ActionSayHumanOnlyTest`, `ActionHearHumanOnlyTest`, `ActionHandleHandsTest`
 
 `src/test/java/org/socialworld/actions/say/ActionSayHumanOnlyTest.java`, `…/hear/ActionHearHumanOnlyTest.java`, `…/handle/ActionHandleHandsTest.java`
@@ -881,6 +1031,48 @@ Findings F1 to F3 of the action numbering concept (2026-12-16): every `ActionMod
 
 - **Needs:** the database for `modeOfAnotherType_givesNoAction` (an action gets the `Simulation` when it is created, and its creation reads the database); without it the test skips itself (`DatabaseAssumptions.assumeDatabaseIsAvailable`, 2026-12-19). The other tests run without database.
 - **Not checked:** a fitting pair creating its action class; that needs the properties of a real action.
+
+### `ActionChainTest`
+
+`src/test/java/org/socialworld/actions/routine/ActionChainTest.java`
+
+Routines stage 2, S2.1 (2026-12-27, `routinen_stufe2_bauplan.md`): `ActionChain` describes steps with roles instead of concrete objects; `ChainStep` is an action, a jump or the call of another chain. Building checks the chain and names all problems at once.
+
+| Test | Checks |
+|---|---|
+| `aChain_keepsStepsMarksRolesAndBudget` | a chain in the shape of the meal B10: order, marks, END, role, budget, the parts of a step |
+| `aBuiltChain_doesNotChangeWithItsBuilder` | later changes of the builders do not reach the built chain; the roles are unmodifiable |
+| `theReentry_isTheNamedMark_elseTheStart` | re-entry at the named mark, else at step 0; an unknown mark is a problem |
+| `aJumpBack_needsAMaximum` | a jump back (also to itself) without a maximum is a problem, with one it is not |
+| `aJumpForward_orToTheEnd_needsNone` | jumps forward and to END need no maximum |
+| `theWayAfterAFailure_goesForward` | after a failure only marks further on |
+| `marks_areUniqueAndNameAStep` | a mark twice, without a step, named END, or unknown |
+| `roles_haveToBeKnown` | thing, target and condition name only roles of the chain |
+| `anAction_needsAModeAndFittingParts` | no mode or ignore, a place without an equip action, negative duration, no attempt, no repeat |
+| `aCall_givesTheFixedRolesOfTheBlock` | the caller has the fixed roles of the called chain, of a fitting kind |
+| `aBlockWithARoleOfItsOwn_canBeCalledWithoutIt` | roles bound at the step need not be given |
+| `aChain_needsNameStepsAndBudget` | all three missing give three problems |
+| `building_refusesWithAllProblems` | `IllegalArgumentException` with the name of the chain and every problem |
+| `aCondition_takesARoleOnlyIfItsTestAsksForOne` | role and test fit together; turning a condition around |
+
+- **Needs:** no database.
+- **Not checked:** carrying out a chain; that is `RoutineRunnerTest`.
+
+### `RoutineOrderTest`
+
+`src/test/java/org/socialworld/actions/routine/RoutineOrderTest.java`
+
+Routines stage 2, S2.2 (2026-12-27): `RoutineOrder` is immutable and fits its chain or is not made. The chains are made up, with strings and numbers as objects.
+
+| Test | Checks |
+|---|---|
+| `anOrder_keepsItsParts` | chain, bound object, priority, intensity, duration, the end of the window |
+| `theReentry_isThatOfTheOrder_elseThatOfTheChain` | a mark of its own goes before that of the chain; unknown marks and END are refused |
+| `theFixedRoles_andOnlyThey_areBound_withTheRightKind` | missing, wrong kind, bound at the step, unknown |
+| `aStepThatLastsAsLongAsTheOrder_needsADuration_alsoInACalledChain` | `DURATION_OF_ORDER` without a duration is refused, also one level down |
+| `priorityIntensityAndWindow_areNeeded` | priority 0..`MAX_ACTION_PRIORITY`, intensity, window, a chain |
+
+- **Needs:** no database.
 
 ---
 
@@ -1151,11 +1343,11 @@ The 11 containers and the 13 other human crafted goods of the item hierarchy (20
 
 `src/test/java/org/socialworld/objects/concrete/eatable/FoodAndDrinksCatalogTest.java`
 
-The 16 kinds of food and the 2 drinks of the item hierarchy (2026-11-23; five kinds of berries since 2026-12): berries, strawberry, raspberry, blackberry, bilberry, elderberry (fruit), turnip, onion, root (veggie), sausage, ham (meat), dried fish (fish), bread, cake (bakery), cheese (dairy), honey (sweets); beer and wine (liquid, in `eatable/liquids/`). Each class is a species in an order of its group (numbers since 2026-12).
+The 21 kinds of food and the 2 drinks of the item hierarchy (2026-11-23; five kinds of berries since 2026-12): berries, strawberry, raspberry, blackberry, bilberry, elderberry (fruit), turnip, onion, root (veggie), sausage, ham (meat), dried fish (fish), bread, cake (bakery), cheese (dairy), honey (sweets); grubs, earthworms, grain, grass tuft, carrion (forage, 2026-12-28); beer and wine (liquid, in `eatable/liquids/`). Each class is a species in an order of its group (numbers since 2026-12).
 
 | Test | Checks |
 |---|---|
-| `all18_areCreatedWithoutDatabase_foodIsEatable_drinksAreDrinkable` | every class has a constructor without arguments; food is `Food` and `IEatable`, drinks are `IDrinkable` and no `Food` |
+| `all23_areCreatedWithoutDatabase_foodIsEatable_drinksAreDrinkable` | every class has a constructor without arguments; food is `Food` and `IEatable`, drinks are `IDrinkable` and no `Food` |
 | `lexemLowerValue_isUniqueAndInItsGroup` | the lower lexeme value is a species (1..254) in its group or order; unique together with the higher part (food 45 and liquid 41 count independently) |
 | `foodValues_areInRange` | consistence and firmness of every food lie in 0..100 |
 | `perishable_allFoodButHoney` | every food except honey is `IPerishable` with a shelf life > 0; bread keeps shorter than dried fish |
@@ -1225,6 +1417,18 @@ P2 (2026-11-24): `Animal.eatUp(ActionHandler)` and `SimulationObject.stopActiveM
 - **Not checked:** `eatUp` and `stopActiveMove` with the own handler (it is private to the object; the ActionHandler calls them in the running simulation).
 - **Needs:** the database for the tests that create objects with a state (a state reads its `CacheTableState…` when it is created); without it they skip themselves (`DatabaseAssumptions.assumeDatabaseIsAvailable`, 2026-11-24).
 
+### `SetRoutineTest`
+
+`src/test/java/org/socialworld/objects/SetRoutineTest.java`
+
+| Test | Checks |
+|---|---|
+| `withTheGrantAction_theOrderArrives` | `HiddenSimulationObject.setRoutine` returns success and `hasRoutine` is true |
+| `withoutTheGrant_orWithAForeignGuard_itDoesNot` | the grant position gives the code for no grant; no guard or that of another human changes nothing |
+| `onlyTheClusterAction_getsAnAnswer` | another cluster, an invalid token and null get false, for `hasRoutine` and `acceptsRoutine` |
+
+- **Needs:** the database (a state reads it when it is created); without it the tests skip themselves.
+
 ### `LeaveSimulationTest`
 
 `src/test/java/org/socialworld/objects/LeaveSimulationTest.java`
@@ -1237,6 +1441,7 @@ O1 (2026-11-24): `SimulationObject.leaveSimulation(token)`, called by `ObjectMas
 | `theContainerLeaves_theContentStaysAndIsFree` | the sack leaves: the bread is no longer inside and has no carrier |
 | `aCarriedItemLeaves_thePlaceOfTheCarrierIsFree` | a knife in the right hand of a human leaves: it is not carried, the right hand takes another knife |
 | `withoutTheRightToRemove_nothingChanges` | no token, position, an invalid inventory token: refused, the bread stays in the sack |
+| `whatHasLeft_doesNotLieFree_andNobodyGetsItAnyMore` | `isGone`: not free, a container does not take it |
 
 - **Not checked:** the ObjectMaster part (lists, position search), it needs the running simulation; the carrier's list of carried objects directly (not readable from outside, the free place shows it).
 - **Needs:** the database for the tests that create objects with a state (a state reads its `CacheTableState…` when it is created); without it they skip themselves (`DatabaseAssumptions.assumeDatabaseIsAvailable`, 2026-11-24).

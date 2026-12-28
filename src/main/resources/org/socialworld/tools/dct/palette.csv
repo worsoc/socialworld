@@ -50,3 +50,10 @@ Chihuahua;tan:100|sandybrown:100|black:60,tan:40|white:70,tan:30
 Stork;white:75,black:25
 Ostrich;black:70,white:30|gray:100
 Chicken;white:100|sienna:70,black:30|black:100|sienna:60,white:40
+
+# what animals find outside (2026-12-28). New lines always go to the END of the file: the set numbers follow the
+# order of the lines, and a saved world keeps the numbers of its objects
+# (grain and grass have the natural colour of their material)
+Grubs;ivory:100|saddlebrown:100
+Earthworms;rosybrown:100|sienna:100
+Carrion;darkred:70,saddlebrown:30|saddlebrown:100

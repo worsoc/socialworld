@@ -210,4 +210,12 @@ class InventoryCalculatorTest {
 		assertThat(InventoryCalculator.liesFree(org.socialworld.objects.NoSimulationObject.getObjectNothing())).isFalse();
 		assertThat(InventoryCalculator.liesFree(null)).isFalse();
 	}
+
+	@Test
+	void dropping_emptiesTheMouth_ofAnAnimal_orIfItIsAskedFor() {
+		assertThat(InventoryCalculator.dropsFromTheMouth(InventoryPlace.noWhere, true)).isTrue();
+		assertThat(InventoryCalculator.dropsFromTheMouth(InventoryPlace.mouth, false)).isTrue();
+		assertThat(InventoryCalculator.dropsFromTheMouth(InventoryPlace.noWhere, false)).isFalse();
+		assertThat(InventoryCalculator.dropsFromTheMouth(InventoryPlace.rightHand, false)).isFalse();
+	}
 }

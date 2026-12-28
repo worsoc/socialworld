@@ -84,6 +84,11 @@ public class Scheduler{
 		threadPositionCalculator.sendPositionSteps();
 	}
 
+	/** Whether the position steps of the actual second are calculated (2026-12-28). */
+	public boolean arePositionStepsDone() {
+		return threadPositionCalculator.arePositionStepsDone();
+	}
+
 	public void createReaction(final Event event, final StateSimulationObject state, final HiddenSimulationObject hiddenWriteAccess) {
 		
 		threadActionCreator.createReaction(event, state, hiddenWriteAccess);

@@ -77,12 +77,23 @@ public class GlobalSwitches {
 	// the minute line of the action lists (routines stage 1, F4, 2026-12-25): "ACTIONS <hh:mm>: inserted, duplicate,
 	// expired, interrupts, continued, reported" (ActionListCounts, written by the ActionMaster)
 	public static boolean OUTPUT_DEBUG_ACTIONS = true;
+	// the minute line of the routines (routines stage 2, S2.7, 2026-12-27): "ROUTINE <hh:mm>: ordered, started, steps,
+	// done, failed {chain.mark=n}, over, displaced, dropped" (RoutineCounts, written by the ActionMaster)
+	public static boolean OUTPUT_DEBUG_ROUTINE = true;
 	// a being in sight (animal plan E2.5, 2026-12-23): one line per minute "SIGHT <hh:mm>: events, filtered,
 	// locked, throttled, queued, actions {type.mode=n}, locked pairs" (SightCounts in ActionCreator)
 	public static boolean OUTPUT_DEBUG_SIGHT = true;
-	// DEVELOPMENT AID until the routine B10 (meal) fetches food (2026-12-26): FoodGrowth lays one new piece per line and
-	// minute 0.3 m beside an animal that eats it and does not move, and lets it be perceived at once
-	public static boolean DEV_FOOD_NEAR_ANIMALS = true;
+	// DEVELOPMENT AID until the routine B10 (meal) fetches food (2026-12-26): FoodGrowth lays food once
+	// a minute 3 m beside one animal per kind that does not move and has no food in the mouth, and lets it be
+	// perceived at once; on for the second run of S2.7 (2026-12-27): FetchFood has to bring the animal there
+	public static boolean DEV_FOOD_NEAR_ANIMALS = false;
+	// DEVELOPMENT AID for the test runs of the food concept (T-4, 2026-12-28): how many times a minute the food grows,
+	// each time by the numbers of swcat_food_growth, never above "at most". The normal value is 1; 10 is every 6 s
+	// and brings the IDs of the items over 32000 after about 5 minutes instead of 44. Goes back to 1 after the tests
+	public static int DEV_FOOD_GROWTHS_PER_MINUTE = 10;
+	// the search for food (food concept, run T-4, 2026-12-28): once a minute one line per hungry animal without food in the
+	// mouth, "HUNGRY <hh:mm>: <id> <kind> at (x, y) in m, hunger, nearest food" (FoodGrowth, FoodSearch)
+	public static boolean OUTPUT_DEBUG_HUNGRY = true;
 	// the weapon of a useWeapon action (inventory concept V7): line "WEAPON <actor> <mode> with <weapon>"
 	public static boolean OUTPUT_DEBUG_WEAPON = true;
 

@@ -133,15 +133,13 @@ public class PositionCalculator extends SocialWorldThread {
 	            
 	            if (moved != null) {
 	                // Verarbeitet das entnommene Element direkt
-	                calculatePositionChangedByEvent(moved);
-	                moved.clearReferences();
+	                calculateGuarded(moved);
 	                
 		            // Optional: Ein kleiner Loop, um bei Massenbewegungen die Queue 
 		            // sofort komplett leerzufressen, bevor wir wieder schlafen gehen.
 		            CollectionElementSimObjInfluenced nextMoved;
 		            while ((nextMoved = this.moved.poll()) != null) {
-		                calculatePositionChangedByEvent(nextMoved);
-		                nextMoved.clearReferences();
+		                calculateGuarded(nextMoved);
 		            }
 
 	            }
@@ -155,13 +153,62 @@ public class PositionCalculator extends SocialWorldThread {
 	}
 	
 	/**
+	 * One element of the queue. The thread moves all objects, so an error at one of them must not end it
+	 * (2026-12-27): the error is reported and the object takes no more steps until it moves anew.
+	 */
+	private void calculateGuarded(CollectionElementSimObjInfluenced element) {
+		if (element instanceof EndOfRound) {
+			stepRounds.end(((EndOfRound) element).round);
+			return;
+		}
+		StateSimulationObject state = element.getState();
+		if (!isDoneWithoutError(state == null ? 0 : state.getObjectID(), () -> calculatePositionChangedByEvent(element))
+				&& state != null) {
+			movingObjects.remove(state.getObject());
+		}
+		element.clearReferences();
+	}
+
+	/** @return false if the work threw; the error is reported with the number of the object */
+	static boolean isDoneWithoutError(int objectID, Runnable work) {
+		try {
+			work.run();
+			return true;
+		}
+		catch (RuntimeException e) {
+			System.err.println("PositionCalculator: error at object " + objectID + ", it stays where it is");
+			e.printStackTrace();
+			return false;
+		}
+	}
+
+	/**
 	 * Called at the end of every simulation second: every object that moves gets its time step.
 	 * The object hands in its own write access (SimulationObject.stepPosition), the step does not
 	 * go through the EventMaster (technical event, bypass).
 	 */
 	final void sendPositionSteps() {
+		long round = stepRounds.begin(System.nanoTime() / 1_000_000);
 		for (SimulationObject object : movingObjects) {
 			object.stepPosition();
+		}
+		this.moved.add(new EndOfRound(round));
+	}
+
+	/** Whether all steps of the last sendPositionSteps() are calculated; the actions wait for that (2026-12-28). */
+	final boolean arePositionStepsDone() {
+		return stepRounds.areDone(System.nanoTime() / 1_000_000);
+	}
+
+	private final StepRounds stepRounds = new StepRounds();
+
+	/** comes after the last step of a second in the queue */
+	private static final class EndOfRound extends CollectionElementSimObjInfluenced {
+		private final long round;
+
+		EndOfRound(long round) {
+			super(null, null, null);
+			this.round = round;
 		}
 	}
 
@@ -386,6 +433,11 @@ public class PositionCalculator extends SocialWorldThread {
 	static Vector followPosition(Vector carrierPosition, Vector offset) {
 		Vector position = new Vector(carrierPosition);
 		position.add(offset);
+		// at the border of the world the offset could lead outside: then the carried is where the carrier is
+		if (!Position.isInWorld(position.getX(), position.getY())) {
+			position.setX(carrierPosition.getX());
+			position.setY(carrierPosition.getY());
+		}
 		return position;
 	}
 
@@ -611,8 +663,8 @@ public class PositionCalculator extends SocialWorldThread {
 
 	/**
 	 * Whether the step from start to target is blocked (H3c, F2, F5, E11): from land into the water, or more than 45°
-	 * up or down in the direction of the step (rise read at the start). Who flies is never blocked; without ground
-	 * nothing is blocked.
+	 * up or down in the direction of the step (rise read at the start). Who flies is not blocked by that; without
+	 * ground nothing is blocked. A step out of the world is always blocked (2026-12-27).
 	 */
 	static boolean isStepBlocked(Vector start, Vector target, Vector active, WorldGround ground) {
 		return isStepBlocked(start, target, active, ground, false);
@@ -623,6 +675,7 @@ public class PositionCalculator extends SocialWorldThread {
 	 * (animal plan A3b, 2026-12-21). More than 45° stays blocked for it as well.
 	 */
 	static boolean isStepBlocked(Vector start, Vector target, Vector active, WorldGround ground, boolean swimming) {
+		if (!Position.isInWorld(target.getX(), target.getY())) return true;
 		if (active.getZ() != 0) return false;
 		int from = ground.materialAt(start.getX(), start.getY());
 		int to = ground.materialAt(target.getX(), target.getY());

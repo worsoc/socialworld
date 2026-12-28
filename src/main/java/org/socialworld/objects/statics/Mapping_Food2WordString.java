@@ -69,6 +69,12 @@ public class Mapping_Food2WordString {
 		mapping.put(EnumFood.Blackberry, "blackberry");
 		mapping.put(EnumFood.Bilberry, "bilberry");
 		mapping.put(EnumFood.Elderberry, "elderberry");
+		mapping.put(EnumFood.Forage, "forage");
+		mapping.put(EnumFood.Grubs, "grubs");
+		mapping.put(EnumFood.Earthworms, "earthworms");
+		mapping.put(EnumFood.Grain, "grain");
+		mapping.put(EnumFood.GrassTuft, "grassTuft");
+		mapping.put(EnumFood.Carrion, "carrion");
 
 		
 	}	

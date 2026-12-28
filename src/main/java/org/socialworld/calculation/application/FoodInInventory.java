@@ -87,19 +87,29 @@ public final class FoodInInventory {
 	 */
 	static FoodInInventory find(Function<InventoryPlace, SimulationObject> itemOn,
 			Function<SimulationObject, List<SimulationObject>> contents, Predicate<SimulationObject> eats) {
+		return findThing(itemOn, contents, thing -> thing instanceof IEatable && eats.test(thing));
+	}
+
+	/**
+	 * The same search for any thing (routines S2.6, 2026-12-27), e.g. a tool of a chain.
+	 *
+	 * @param wanted whether a thing is what is looked for
+	 */
+	static FoodInInventory findThing(Function<InventoryPlace, SimulationObject> itemOn,
+			Function<SimulationObject, List<SimulationObject>> contents, Predicate<SimulationObject> wanted) {
 		for (InventoryPlace hand : new InventoryPlace[] {InventoryPlace.rightHand, InventoryPlace.leftHand}) {
-			if (isFood(itemOn.apply(hand), eats)) return new FoodInInventory(itemOn.apply(hand), Where.hand, hand);
+			if (isWanted(itemOn.apply(hand), wanted)) return new FoodInInventory(itemOn.apply(hand), Where.hand, hand);
 		}
 		for (InventoryPlace place : InventoryPlace.values()) {
 			if (!isSearchedPlace(place)) continue;
-			if (isFood(itemOn.apply(place), eats)) return new FoodInInventory(itemOn.apply(place), Where.place, place);
+			if (isWanted(itemOn.apply(place), wanted)) return new FoodInInventory(itemOn.apply(place), Where.place, place);
 		}
 		for (InventoryPlace place : InventoryPlace.values()) {
 			if (place == InventoryPlace.noWhere || place == InventoryPlace.mouth) continue;
 			SimulationObject thing = itemOn.apply(place);
 			if (thing == null || !thing.isSimulationObject()) continue;
 			for (SimulationObject inside : contents.apply(thing)) {
-				if (isFood(inside, eats)) return new FoodInInventory(inside, Where.container, place);
+				if (isWanted(inside, wanted)) return new FoodInInventory(inside, Where.container, place);
 			}
 		}
 		return NOTHING;
@@ -110,7 +120,7 @@ public final class FoodInInventory {
 		return place != InventoryPlace.noWhere && place != InventoryPlace.mouth && !place.isHand();
 	}
 
-	private static boolean isFood(SimulationObject thing, Predicate<SimulationObject> eats) {
-		return thing != null && thing.isSimulationObject() && thing instanceof IEatable && eats.test(thing);
+	private static boolean isWanted(SimulationObject thing, Predicate<SimulationObject> wanted) {
+		return thing != null && thing.isSimulationObject() && wanted.test(thing);
 	}
 }

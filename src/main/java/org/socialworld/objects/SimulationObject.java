@@ -38,6 +38,8 @@ import org.socialworld.attributes.properties.Material;
 import org.socialworld.attributes.properties.MaterialSet;
 import org.socialworld.calculation.IObjectReceiver;
 import org.socialworld.calculation.IObjectSender;
+import org.socialworld.actions.routine.ActionChain;
+import org.socialworld.actions.routine.RoutineOrder;
 import org.socialworld.calculation.ObjectRequester;
 import org.socialworld.calculation.SimulationCluster;
 import org.socialworld.calculation.Type;
@@ -115,6 +117,9 @@ public abstract class SimulationObject implements IObjectSender, IObjectReceiver
 	private StateComposition stateComposition = StateComposition.getObjectNothing();
 	
 	private 	ActionHandler 	actionHandler;
+
+	/** set once, when the object leaves the simulation (eaten up ...); read by all threads */
+	private volatile boolean	gone = false;
 	
 	
 	
@@ -559,6 +564,44 @@ public abstract class SimulationObject implements IObjectSender, IObjectReceiver
 	}
 
 	/**
+	 * Tells only whether the being has the order of a routine, a yes/no question as isAsleep (routines stage 2, S2.2,
+	 * 2026-12-27): while it has one, no new order needs to be made. Only the cluster action may ask, for any other
+	 * caller the answer is false.
+	 *
+	 * @param token the token of the caller
+	 * @return true if the being has an order and the caller may ask
+	 */
+	public final boolean hasRoutine(IAccessToken token) {
+		if (token != null && token.isValid() && token.getSimulationCluster() == SimulationCluster.action) {
+			return actionHandler.hasRoutine();
+		}
+		return false;
+	}
+
+	/**
+	 * Tells only whether the being would take an order of that chain now, a yes/no question as hasRoutine (routines
+	 * stage 2, S2.5, 2026-12-27): not while it is at that chain, nor shortly after the chain failed. Only the cluster
+	 * action may ask, for any other caller the answer is false.
+	 */
+	public final boolean acceptsRoutine(IAccessToken token, ActionChain chain) {
+		if (token != null && token.isValid() && token.getSimulationCluster() == SimulationCluster.action) {
+			return actionHandler.acceptsRoutine(chain);
+		}
+		return false;
+	}
+
+	/**
+	 * Tells only whether an order of that chain waits, runs or was pushed aside (2026-12-27); who may ask: as
+	 * acceptsRoutine.
+	 */
+	public final boolean isAtRoutine(IAccessToken token, ActionChain chain) {
+		if (token != null && token.isValid() && token.getSimulationCluster() == SimulationCluster.action) {
+			return actionHandler.isAtRoutine(chain);
+		}
+		return false;
+	}
+
+	/**
 	 * Sets one attribute of an animal or a human from outside, a divine intervention without an event.
 	 * Only the workbench (cluster act) may do this; for objects without attributes it does nothing.
 	 * The attribute calculator may overwrite it if it is just writing a result for this object.
@@ -732,6 +775,14 @@ public abstract class SimulationObject implements IObjectSender, IObjectReceiver
 			}
 		}
 	}
+
+	/**
+	 * Hands the order of a routine to the action handler, beside setAction (routines stage 2, S2.2, 2026-12-27). The
+	 * handler decides whether it takes the order.
+	 */
+	public final void setRoutine(RoutineOrder order, WriteAccessToSimulationObject guard) {
+		if (this.guard == guard) actionHandler.offerRoutine(order);
+	}
 	
 	
 	/**
@@ -855,7 +906,7 @@ public abstract class SimulationObject implements IObjectSender, IObjectReceiver
 	 * checked the guard of the write access (grant inventory).
 	 */
 	final void carry(SimulationObject carried, Vector offset) {
-		if (carried == null || !carried.isSimulationObject() || carried == this) return;
+		if (carried == null || !carried.isSimulationObject() || carried == this || carried.isGone()) return;
 		if (carried.isCarried()) return;
 		this.state.connectAsMasterTo(carried, ConnectionType.carried, offset, this.guard);
 		carried.followCarrier();
@@ -872,7 +923,7 @@ public abstract class SimulationObject implements IObjectSender, IObjectReceiver
 	 */
 	final public boolean putInside(IAccessToken token, SimulationObject content) {
 		if (!isInventoryToken(token)) return false;
-		if (content == null || !content.isSimulationObject() || content == this) return false;
+		if (content == null || !content.isSimulationObject() || content == this || content.isGone()) return false;
 		if (content.isCarried()) return false;
 		this.state.connectAsMasterTo(content, ConnectionType.inside, Vector.get0Vector(), this.guard);
 		content.followCarrier();
@@ -897,11 +948,20 @@ public abstract class SimulationObject implements IObjectSender, IObjectReceiver
 	 */
 	public final boolean leaveSimulation(IAccessToken token) {
 		if (!isInventoryToken(token)) return false;
+		this.gone = true;	// first, so that it never counts as lying free in between
 		if (this.state == null) return true;
 		SimulationObject carrier = this.state.getCarrier();
 		if (carrier.isSimulationObject()) carrier.letGoOf(this);
 		this.state.releaseAllConnections(this.guard);
 		return true;
+	}
+
+	/**
+	 * @return whether the object has left the simulation (2026-12-27): others may still know it, from an event on its
+	 *         way or an order, but it does not lie free and nobody can take it any more
+	 */
+	public final boolean isGone() {
+		return this.gone;
 	}
 
 	/**

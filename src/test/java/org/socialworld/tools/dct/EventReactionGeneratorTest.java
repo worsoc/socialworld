@@ -218,50 +218,6 @@ public class EventReactionGeneratorTest {
   }
 
   @Test
-  void testFly_letsTheFearfulFlyAwayAndUp_everythingElseStays() {
-    EventReactionGenerator testGenerator = new EventReactionGenerator(true);
-    assertThat(testGenerator.isTestFly()).isTrue();
-    assertThat(GENERATOR.isTestFly()).isFalse();
-
-    for (EventReactionFamily family : EventReactionFamily.values()) {
-      EventType eventType = family.getEventTypes().get(0);
-      for (int t = 0; t < EventReactionGenerator.COUNT_REACTION_TYPES; t++) {
-        JsonEventReactionDescription normalRule = GENERATOR.buildRule(family, eventType, t);
-        JsonEventReactionDescription testRule = testGenerator.buildRule(family, eventType, t);
-        if (normalRule == null) {
-          assertThat(testRule).isNull();
-          continue;
-        }
-        assertThat(testRule.entrys).hasSameSizeAs(normalRule.entrys);
-        for (int i = 0; i < normalRule.entrys.size(); i++) {
-          EventReactionDescriptionEntry normal = normalRule.entrys.get(i);
-          EventReactionDescriptionEntry test = testRule.entrys.get(i);
-          boolean sneak = normal.actionMode.equals("<Const>" + ActionMode.sneak.getIndex() + "</Const>");
-          if (sneak) {
-            assertThat(test.actionMode).isEqualTo("<Const>" + ActionMode.fly.getIndex() + "</Const>");
-            assertThat(test.direction).isEqualTo(EventReactionGenerator.flyAwayFromEvent(t));
-            assertThat(test.conditions).isEqualTo(normal.conditions);
-            assertThat(test.duration).isEqualTo(normal.duration);
-          }
-          else {
-            assertThat(test.actionMode).as("%s type %d", family, t).isEqualTo(normal.actionMode);
-            assertThat(test.direction).as("%s type %d", family, t).isEqualTo(normal.direction);
-          }
-        }
-      }
-    }
-  }
-
-  @Test
-  void flyAwayFromEvent_isSpatialWithAnUpwardOffset() {
-    String tag = EventReactionGenerator.flyAwayFromEvent(0);
-
-    assertThat(tag).isEqualTo("<ActionDir>-5;1;(0,0,3);(5.00,0.00,0)</ActionDir>");
-    String formula = tag.substring("<ActionDir>".length(), tag.length() - "</ActionDir>".length());
-    assertThat(new org.socialworld.calculation.expressions.DirectionToReference(formula).isValid()).isTrue();
-  }
-
-  @Test
   void direction_dependsOnTheType_withoutMinusZero() {
     assertThat(EventReactionGenerator.direction(0)).isEqualTo("(5.00,0.00,0)");
     assertThat(EventReactionGenerator.direction(29)).isEqualTo("(0.00,5.00,0)");

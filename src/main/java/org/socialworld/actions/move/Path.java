@@ -27,6 +27,7 @@ import org.socialworld.attributes.SimProperty;
 import org.socialworld.calculation.ValueProperty;
 import org.socialworld.core.IAccessToken;
 import org.socialworld.knowledge.KnownPaths;
+import org.socialworld.calculation.geometry.Vector;
 import org.socialworld.map.IMapProp;
 /**
  * The class Path holds a route description:
@@ -51,6 +52,8 @@ import org.socialworld.map.IMapProp;
 public class Path extends SimProperty implements IMapProp{
 	public static final int LOCATION_BASE25_ACCURACY = 7;
 	private static final int STOP_CHILD_INCREMETUSAGE_CALL = 10;
+	/** from here on a point counts as reached, in mm (extension E4, 2026-12-27); as far as one can reach to take */
+	public static final float ARRIVAL_DISTANCE = 1000.0f;
 	
 	private Position start = Position.getObjectNothing();
 	private Position end = Position.getObjectNothing();
@@ -189,7 +192,7 @@ public class Path extends SimProperty implements IMapProp{
 
 	public void concat (Path b) {
 		if (!b.isObjectNothing()) {
-			points.remove(points.size());
+			points.remove(points.size() - 1);	// the end of this one is the start of b (finding 5, 2026-12-27)
 			add(b);
 		}
 	}
@@ -209,14 +212,31 @@ public class Path extends SimProperty implements IMapProp{
 			return Position.getObjectNothing();
 	}
 	
-	public void completeSection(Position position) {
-		if (!position.isObjectNothing()) {
-			if (position.equals(getNextPoint(), Position.LOCATIONBASE25, LOCATION_BASE25_ACCURACY))
-				if (indexPointToPassNext < length)
-					indexPointToPassNext++;
+	/**
+	 * Goes on to the next point for every point that is reached: at most ARRIVAL_DISTANCE away. Before (finding 6,
+	 * 2026-12-27) the position had to be in the same search cell of about 5 cm, but a step measures 0.5 to 6 m.
+	 *
+	 * @param withHeight whether the height counts; on the ground it does not
+	 */
+	public void completeSection(Position position, boolean withHeight) {
+		if (position.isObjectNothing()) return;
+		while (indexPointToPassNext >= 0 && indexPointToPassNext < length
+				&& isReached(position.getDirectionTo(getNextPoint()), withHeight)) {
+			indexPointToPassNext++;
 		}
 	}
 	
+	/** whether a point that far away counts as reached */
+	static boolean isReached(Vector way, boolean withHeight) {
+		double height = withHeight ? way.getZ() : 0;
+		return Math.sqrt((double) way.getX() * way.getX() + (double) way.getY() * way.getY() + height * height) <= ARRIVAL_DISTANCE;
+	}
+	
+	/** @return whether the next point is the end */
+	public boolean isOnLastSection() {
+		return indexPointToPassNext == length - 1;
+	}
+
 	public boolean isCompleted() {
 		return (indexPointToPassNext == length);
 	}

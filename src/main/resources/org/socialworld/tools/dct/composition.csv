@@ -157,3 +157,11 @@ Chihuahua;meat:55+-4,fat:10+-3,bone:16+-2,water:9+-1,gut:6+-1,fur:4+-1
 Stork;meat:52+-4,fat:6+-2,bone:12+-2,water:10+-1,gut:7+-1,feather:10+-2,horn:3+-1
 Ostrich;meat:58+-4,fat:10+-3,bone:16+-2,water:8+-1,gut:5+-1,feather:2+-1,horn:1
 Chicken;meat:55+-4,fat:8+-2,bone:12+-2,water:10+-1,gut:7+-1,feather:7+-2,horn:1
+
+# what animals find outside (2026-12-28). New lines always go to the END of the file: the set numbers follow the
+# order of the lines, and a saved world keeps the numbers of its objects
+Grubs;meat:60+-5,fat:20+-5,gut:20+-5
+Earthworms;meat:65+-5,gut:20+-5,soil:15+-5
+Grain;grain:100
+GrassTuft;plant:100
+Carrion;meat:60+-8,gut:20+-5,bone:15+-5,fat:5+-3

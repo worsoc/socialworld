@@ -99,6 +99,8 @@ public class SimDashboard implements ISimVisualization, IObjectReceiver {
 	private final JButton needsButton = new JButton("Wecken & S\u00E4ttigen");
 	// set from outside (SocialWorld), so that the display does not depend on the workbench; null: no button
 	private Supplier<String> needsReset;
+	private final JButton hungryButton = new JButton("Wecken & Hungrig");
+	private Supplier<String> hungryMaking;
 	private final JButton saveButton = new JButton("Welt speichern");
 	// set from outside (SocialWorld), like needsReset; null: no button (save concept V2c, 2026-11-30)
 	private Supplier<Answer> worldSaving;
@@ -271,8 +273,13 @@ public class SimDashboard implements ISimVisualization, IObjectReceiver {
 
 		needsButton.setToolTipText("Beendet bei allen Schlafenden und Essenden die Aktion und setzt tiredness und hunger auf 20."
 				+ " Ein g\u00F6ttlicher Eingriff, um Aktionen und Reaktionen zu sehen.");
-		needsButton.addActionListener(event -> resetNeeds());
+		needsButton.addActionListener(event -> intervene(needsReset, needsButton.getText()));
 		needsButton.setVisible(needsReset != null);
+
+		hungryButton.setToolTipText("Weckt alle Schlafenden und setzt bei allen Menschen und Tieren tiredness auf 20 und hunger auf 80."
+				+ " Ein g\u00F6ttlicher Eingriff, um Mahlzeiten und das Futterholen zu sehen. Danach nicht die Welt speichern.");
+		hungryButton.addActionListener(event -> intervene(hungryMaking, hungryButton.getText()));
+		hungryButton.setVisible(hungryMaking != null);
 
 		saveButton.setToolTipText("Speichert den laufenden Stand als gespeicherte Welt; der n\u00E4chste Start l\u00E4dt sie."
 				+ " Die Simulation steht daf\u00FCr einige Sekunden.");
@@ -282,6 +289,7 @@ public class SimDashboard implements ISimVisualization, IObjectReceiver {
 		JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
 		buttons.add(saveButton);
 		buttons.add(needsButton);
+		buttons.add(hungryButton);
 		buttons.add(inventoryButton);
 		buttons.add(typesButton);
 		buttons.add(automaticButton);
@@ -300,17 +308,22 @@ public class SimDashboard implements ISimVisualization, IObjectReceiver {
 		this.needsReset = needsReset;
 	}
 
-	private void resetNeeds() {
-		if (needsReset == null) return;
+	/** Lets the button "Wecken & Hungrig" call the intervention (2026-12-27); as setNeedsReset. */
+	public void setHungryMaking(Supplier<String> hungryMaking) {
+		this.hungryMaking = hungryMaking;
+	}
+
+	private void intervene(Supplier<String> intervention, String title) {
+		if (intervention == null) return;
 		String result;
 		try {
-			result = needsReset.get();
+			result = intervention.get();
 		}
 		catch (RuntimeException e) {
 			e.printStackTrace();
 			result = "Fehler: " + e.getMessage();
 		}
-		JOptionPane.showMessageDialog(null, result, "Wecken & S\u00E4ttigen", JOptionPane.INFORMATION_MESSAGE);
+		JOptionPane.showMessageDialog(null, result, title, JOptionPane.INFORMATION_MESSAGE);
 	}
 
 	/** What a button that calls outside gets back: done or not, and the text shown afterwards. */
@@ -406,7 +419,6 @@ public class SimDashboard implements ISimVisualization, IObjectReceiver {
 		for (ActionFamily family : ActionFamily.values()) {
 			legend.add(createLegendEntry(family.getLabel(), family.getColor()));
 		}
-		legend.add(createLegendEntry("fly (Test)", ActionFamily.COLOR_FLY));
 		legend.add(createLegendEntry("Unt\u00E4tig", ActionGridPanel.COLOR_IDLE));
 		legend.add(new JLabel("Zahl oben rechts: Intensit\u00E4t.  Balken: Restdauer.  Roter Rahmen: unterbrochen."));
 		return legend;

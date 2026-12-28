@@ -90,8 +90,8 @@ final class StartCreation {
 		"org.socialworld.objects.concrete.eatable.meat.Ham",
 		"org.socialworld.objects.concrete.eatable.fish.DriedFish",
 		"org.socialworld.objects.concrete.eatable.meat.Sausage",
-		// the chicken eats bread (seeds)
-		"org.socialworld.objects.concrete.eatable.bakery.Bread"
+		// the chicken eats grain (seeds)
+		"org.socialworld.objects.concrete.eatable.forage.Grain"
 	};
 
 	private final ObjectMaster objectMaster;

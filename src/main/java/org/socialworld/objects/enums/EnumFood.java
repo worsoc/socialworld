@@ -48,7 +48,14 @@ public enum EnumFood {
 	Raspberry("org.socialworld.objects.concrete.eatable.fruits.Raspberry"),
 	Blackberry("org.socialworld.objects.concrete.eatable.fruits.Blackberry"),
 	Bilberry("org.socialworld.objects.concrete.eatable.fruits.Bilberry"),
-	Elderberry("org.socialworld.objects.concrete.eatable.fruits.Elderberry");
+	Elderberry("org.socialworld.objects.concrete.eatable.fruits.Elderberry"),
+	// what animals find outside (2026-12-28), group 8
+	Forage("org.socialworld.objects.concrete.eatable.Forage"),
+	Grubs("org.socialworld.objects.concrete.eatable.forage.Grubs"),
+	Earthworms("org.socialworld.objects.concrete.eatable.forage.Earthworms"),
+	Grain("org.socialworld.objects.concrete.eatable.forage.Grain"),
+	GrassTuft("org.socialworld.objects.concrete.eatable.forage.GrassTuft"),
+	Carrion("org.socialworld.objects.concrete.eatable.forage.Carrion");
 	
 	private String className;
 

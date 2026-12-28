@@ -32,11 +32,15 @@ import org.socialworld.propertyChange.ListenedMap;
  * and its tiredness and hunger are set low, so that it does not go back to bed or to the table at once.
  * Meant to see actions and reactions instead of sleeping and eating; it overrides tiredness and hunger.
  * The attribute matrix pulls both back to the band of the character later.
+ * <p>
+ * The opposite, wakeAndMakeHungry (2026-12-27): everybody is awake and hungry, to see meals and the fetching of food.
  */
 public final class NeedsReset {
 
 	public static final int TIREDNESS = 2000;
 	public static final int HUNGER = 2000;
+	/** above every threshold of the rules for food in sight (3000, 5000, 7000) and of most characters for eating */
+	public static final int HUNGRY = 8000;
 	/** Humans have the IDs of the first band of ObjectMaster. */
 	static final int MAX_HUMAN_ID = 999;
 
@@ -110,6 +114,40 @@ public final class NeedsReset {
 			if (animal != null) count(beasts, end(animal, token));
 		});
 		return new Result(humans[0] + beasts[0], humans[1] + beasts[1], beasts[0], beasts[1]);
+	}
+
+	/**
+	 * Wakes all sleepers and sets the tiredness of all humans and animals to 2000 and their hunger to 8000, whatever
+	 * they do. Who eats goes on eating. Only to be called after the simulation has created its objects.
+	 *
+	 * @return the text for the user; it is written to the console too, so that the log of the run shows the moment
+	 */
+	public static String wakeAndMakeHungry() {
+		AccessTokenAct token = AccessTokenAct.getValid();
+		ListenedMap<Humanoid> humanoids = Simulation.getInstance().getObjectMaster().getHumanoids();
+		int[] humans = new int[2];
+		for (int id = 1; id <= MAX_HUMAN_ID; id++) {
+			Humanoid humanoid = humanoids.get(id);
+			if (humanoid != null) makeHungry(humanoid, token, humans);
+		}
+		int[] beasts = new int[2];
+		Simulation.getInstance().getObjectMaster().getAnimals().forEach((id, animal) -> {
+			if (animal != null) makeHungry(animal, token, beasts);
+		});
+		String text = hungryText(humans[0], beasts[0], humans[1] + beasts[1]);
+		System.out.println("NEEDS: " + text);
+		return text;
+	}
+
+	static String hungryText(int humans, int animals, int woken) {
+		return humans + " Menschen und " + animals + " Tiere hungrig gemacht, " + woken + " davon geweckt";
+	}
+
+	/** @param counts how many are hungry now, and how many of them were woken */
+	private static void makeHungry(SimulationObject being, AccessTokenAct token, int[] counts) {
+		if (being.getRunningActionMode(token) == ActionMode.sleep && being.stopActualAction(token)) counts[1]++;
+		being.setAttributeFromOutside(token, Attribute.tiredness, TIREDNESS);
+		if (being.setAttributeFromOutside(token, Attribute.hunger, HUNGRY)) counts[0]++;
 	}
 
 	private static void count(int[] counts, ActionMode ended) {

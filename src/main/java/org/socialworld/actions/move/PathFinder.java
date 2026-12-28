@@ -170,8 +170,9 @@ public class PathFinder {
 	}
 
 	private Path choosePathFromList(LinkedList<Path> paths) {
+		// the caller asks isObjectNothing (finding N1, 2026-12-27: null threw at the first walk to an end)
 		if (paths.size() == 0) 
-			return null;
+			return Path.getObjectNothing();
 		if (paths.size() == 1) 
 			return paths.get(0);
 		// TODO implement how to decide which path is choosen

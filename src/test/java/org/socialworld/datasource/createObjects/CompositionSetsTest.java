@@ -93,20 +93,37 @@ class CompositionSetsTest {
 		// items, then the humans, then the animals (animal plan B1, 2026-12-21): new kinds at the end keep the set IDs
 		int firstHuman = -1;
 		int firstAnimal = -1;
+		int firstLater = -1;	// things added after the animals (2026-12-28, forage)
 		for (int i = 0; i < PLAN.kinds.size(); i++) {
 			String name = PLAN.kinds.get(i).className;
 			boolean human = CompositionCatalog.isHumanKey(name);
 			boolean animal = AnimalClasses.fullClassName(name) != null;
 			if (human && firstHuman < 0) firstHuman = i;
 			if (animal && firstAnimal < 0) firstAnimal = i;
-			if (firstAnimal >= 0) assertThat(animal).as(name + " after the animals").isTrue();
+			if (firstAnimal >= 0 && !animal && firstLater < 0) firstLater = i;
+			if (firstLater >= 0) assertThat(human || animal).as(name + " after the later things").isFalse();
+			else if (firstAnimal >= 0) assertThat(animal).as(name + " after the animals").isTrue();
 			else if (firstHuman >= 0) assertThat(human).as(name + " after the humans").isTrue();
 		}
 		assertThat(firstHuman).isPositive();
 		assertThat(firstAnimal - firstHuman).isEqualTo(5 * CompositionVariants.VARIANTS);
-		assertThat(PLAN.kinds.size() - firstAnimal).isEqualTo(CompositionCatalogTest.START_ANIMALS.size() * CompositionVariants.VARIANTS);
+		assertThat(firstLater - firstAnimal).isEqualTo(CompositionCatalogTest.START_ANIMALS.size() * CompositionVariants.VARIANTS);
 		assertThat(PLAN.kinds.get(firstHuman).className).isEqualTo("Human.gaunt");
 		assertThat(PLAN.kinds.get(firstAnimal).className).isEqualTo("Husky");
+		assertThat(PLAN.kinds.get(firstLater).className).isEqualTo("Grubs");
+	}
+
+	/** a saved world keeps the set numbers of its objects, so new lines may only follow at the end (2026-12-28) */
+	@Test
+	void theSetNumbers_ofTheKindsThere_stayAsTheyAre() {
+		assertThat(firstSetOf("Bread")).isEqualTo(510);
+		assertThat(firstSetOf("Stone")).isEqualTo(630);
+		assertThat(firstSetOf("Human.gaunt")).isEqualTo(690);
+		assertThat(firstSetOf("Chicken")).isEqualTo(735);
+	}
+
+	private static int firstSetOf(String className) {
+		return PLAN.kinds.stream().filter(row -> row.className.equals(className)).findFirst().orElseThrow().setID;
 	}
 
 	// TableKindMaterialSet.insert leaves out a name it does not accept, without a word: until 2026-11-25 the

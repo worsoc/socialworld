@@ -53,4 +53,11 @@ class NeedsResetTest {
     assertThat(new NeedsReset.Result(14, 8, 2, 3).toString())
         .isEqualTo("14 geweckt, 8 vom Essen geholt (davon Tiere: 2 geweckt, 3 vom Essen geholt)");
   }
+
+  @Test
+  void hungry_isAboveTheThresholdsForFoodInSight_andTheTextSaysHowMany() {
+    assertThat(NeedsReset.HUNGRY).isEqualTo(8000).isGreaterThan(7000);
+    assertThat(NeedsReset.hungryText(100, 24, 31))
+        .isEqualTo("100 Menschen und 24 Tiere hungrig gemacht, 31 davon geweckt");
+  }
 }

@@ -45,7 +45,7 @@ public final class SognFood {
 			GROUPING_NUMBER_ALL_MEATS));
 
 
-	// groups: 1 fruit, 2 vegetables, 3 meat, 4 fish, 5 bakery, 6 dairy, 7 sweets
+	// groups: 1 fruit, 2 vegetables, 3 meat, 4 fish, 5 bakery, 6 dairy, 7 sweets, 8 forage
 	public static final int LEXEMID_LOWERVALUE_FRUIT				= 0b0001_0000_00000000; // 	4096  1/0/0 group
 	public static final int LEXEMID_LOWERVALUE_VEGGIE			= 0b0010_0000_00000000; // 	8192  2/0/0 group
 	public static final int LEXEMID_LOWERVALUE_MEAT				= 0b0011_0000_00000000; // 	12288  3/0/0 group
@@ -53,6 +53,7 @@ public final class SognFood {
 	public static final int LEXEMID_LOWERVALUE_BAKERY			= 0b0101_0000_00000000; // 	20480  5/0/0 group
 	public static final int LEXEMID_LOWERVALUE_DAIRY				= 0b0110_0000_00000000; // 	24576  6/0/0 group
 	public static final int LEXEMID_LOWERVALUE_SWEETS			= 0b0111_0000_00000000; // 	28672  7/0/0 group
+	public static final int LEXEMID_LOWERVALUE_FORAGE                  = 0b1000_0000_00000000; // 	32768  8/0/0 group
 
 	// fruit, orders 1 pome fruit, 2 tropical fruit, 3 berries
 	public static final int LEXEMID_LOWERVALUE_FRUIT_POME		= 0b0001_0001_00000000; // 	4352  1/1/0 order, order without a class of its own (new 2026-12)
@@ -97,4 +98,14 @@ public final class SognFood {
 	// sweets, order 1 natural sweeteners
 	public static final int LEXEMID_LOWERVALUE_SWEETS_NATURAL	= 0b0111_0001_00000000; // 	28928  7/1/0 order, order without a class of its own (new 2026-12)
 	public static final int LEXEMID_LOWERVALUE_HONEY				= 0b0111_0001_00000001; // 	28929  7/1/1 species
+
+	// forage (2026-12-28), orders 1 small creatures, 2 fodder from plants, 3 carrion
+	public static final int LEXEMID_LOWERVALUE_FORAGE_CREATURES        = 0b1000_0001_00000000; // 	33024  8/1/0 order, order without a class of its own
+	public static final int LEXEMID_LOWERVALUE_GRUBS                   = 0b1000_0001_00000001; // 	33025  8/1/1 species
+	public static final int LEXEMID_LOWERVALUE_EARTHWORMS              = 0b1000_0001_00000010; // 	33026  8/1/2 species
+	public static final int LEXEMID_LOWERVALUE_FORAGE_PLANTS           = 0b1000_0010_00000000; // 	33280  8/2/0 order, order without a class of its own
+	public static final int LEXEMID_LOWERVALUE_GRAIN                   = 0b1000_0010_00000001; // 	33281  8/2/1 species
+	public static final int LEXEMID_LOWERVALUE_GRASS_TUFT              = 0b1000_0010_00000010; // 	33282  8/2/2 species
+	public static final int LEXEMID_LOWERVALUE_FORAGE_CARRION          = 0b1000_0011_00000000; // 	33536  8/3/0 order, order without a class of its own
+	public static final int LEXEMID_LOWERVALUE_CARRION                 = 0b1000_0011_00000001; // 	33537  8/3/1 species
 }

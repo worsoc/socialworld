@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -24,6 +25,8 @@ import java.util.Locale;
 import org.socialworld.actions.ActionMode;
 import org.socialworld.actions.ActionType;
 import org.socialworld.attributes.Attribute;
+import org.socialworld.calculation.Value;
+import org.socialworld.calculation.application.FoodSearch;
 import org.socialworld.calculation.descriptions.State2ActionDescriptionEntry;
 import org.socialworld.datasource.parsing.JsonState2ActionDescription;
 import org.socialworld.datasource.pool.GaussPoolState2ActionType;
@@ -32,7 +35,8 @@ import org.socialworld.datasource.pool.GaussPoolState2ActionType;
  * Generates the state-to-action rules for every state-to-action type from characters.csv
  * (state2action_konzept.md, section 7). Type t gets the rules of character t + 1.
  *
- * The chain of a type: sleep (from tiredBed, for sleepHours), eat (from hungerEat, 18 min),
+ * The chain of a type: sleep (from tiredBed, for sleepHours), search for food (from hungerEat, only animals without
+ * food in the mouth, since 2026-12-28), eat (from hungerEat, 18 min),
  * then up to three own rules from the most pronounced levels of the character.
  * A character without a pronounced level gets the former curiosity rule.
  *
@@ -48,6 +52,10 @@ public class State2ActionGenerator {
 	static final int MILLISECONDS_PER_HOUR = 3600000;
 	/** A meal takes 18 min for everybody (108 selfEat events every 10 s), until it follows the food. */
 	static final int DURATION_EAT = 1080000;
+	/** Of 1000, at every evaluation (every 2 s): a hungry animal without food sets out every 40 s on average. */
+	static final int CHANCE_SEARCH = 50;
+	/** How long it goes in the drawn direction, in ms. */
+	static final int DURATION_SEARCH = 10000;
 	/** Length of the walking direction. */
 	static final double DIRECTION_LENGTH = 5.0;
 
@@ -143,6 +151,7 @@ public class State2ActionGenerator {
 		rule.state2ActionType = state2ActionType;
 		rule.entrys = new ArrayList<State2ActionDescriptionEntry>();
 		rule.entrys.add(sleep(character));
+		rule.entrys.add(searchFood(character));
 		rule.entrys.add(eat(character));
 
 		List<Attribute> own = pronouncedAttributes(character);
@@ -186,6 +195,21 @@ public class State2ActionGenerator {
 		int threshold = character.getIdealHighest(Attribute.hunger);
 		return entry(Attribute.hunger + " >= " + threshold, ActionType.bodilyFunction, ActionMode.eat,
 				10000, 100000, 40, "7;0.015;0", DURATION_EAT, null);
+	}
+
+	/**
+	 * A hungry animal without fitting food looks for some (concept food for the animals T-3, 2026-12-28). It comes before
+	 * eating, because eating takes the turn of a hungry being also without food. The condition has several parts, so it
+	 * is sharp and no probability. For the humans, who have the same rules, searchesFood is always 0.
+	 */
+	static State2ActionDescriptionEntry searchFood(AttributeCharacter character) {
+		int threshold = character.getIdealHighest(Attribute.hunger);
+		String own = "1 " + Value.VALUE_BY_NAME_OWN + ".";
+		State2ActionDescriptionEntry entry = entry(Attribute.hunger + " >= " + threshold
+				+ " & " + own + FoodSearch.SEARCHES_FOOD + " == 1 & " + own + FoodSearch.CHANCE + " < " + CHANCE_SEARCH,
+				ActionType.move, ActionMode.walk, 1000, 5000, FoodSearch.PRIORITY, "8;0.015;23", DURATION_SEARCH, null);
+		entry.direction = String.format(Locale.ROOT, "<RandomDir>%.0f</RandomDir>", DIRECTION_LENGTH);
+		return entry;
 	}
 
 	// --- own rules (concept 7.3) ---

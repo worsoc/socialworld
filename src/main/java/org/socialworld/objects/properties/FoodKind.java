@@ -20,13 +20,14 @@ package org.socialworld.objects.properties;
 
 /**
  * What kind of food a thing is, as an animal sees it (animal plan E1, 2026-12-21): the diet of a being (DietSet,
- * IFeeding) names the kinds it eats. Processed food counts by its main part: bread and cake are seeds, sausage and
- * ham meat, dried fish fish, honey nectar. The index is what swcat_diet stores; it never changes.
+ * IFeeding) names the kinds it eats. Processed food counts by its main part: sausage and ham are
+ * meat, dried fish fish, honey nectar. Bread and cake are a kind of their own since 2026-12-28 (they were seeds): the
+ * humans eat bread, but no raw grain. The index is what swcat_diet stores; it never changes.
  */
 public enum FoodKind {
 
 	grass(1), leaves(2), fruit(3), seeds(4), roots(5), nectar(6), aquaticPlants(7), insects(8), worms(9), fish(10),
-	eggs(11), meat(12), carrion(13), plankton(14), milk(15);
+	eggs(11), meat(12), carrion(13), plankton(14), milk(15), bread(16);
 
 	private final int index;
 

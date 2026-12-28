@@ -3,7 +3,13 @@
 # <item>;<per minute>;<at most>   item = simple name of an eatable item class (Apple, Herb ...);
 #                                 once a minute that many new pieces are laid out at start positions drawn as at the
 #                                 start, as long as fewer than <at most> free pieces (carried by nobody) lie in the world
-# per minute = 1 .. 100, at most = per minute .. 10000. Meat does not grow: it comes from hunting.
+# per minute = 1 .. 100, at most = per minute .. 10000. Fresh meat does not grow: it comes from hunting.
+# Carrion grows until animals can die (concept food for the animals, 2026-12-28); then it comes from them.
 Apple;2;150
 Berries;2;100
 Herb;3;200
+Grubs;3;200
+Earthworms;2;150
+Grain;3;200
+GrassTuft;3;200
+Carrion;1;60

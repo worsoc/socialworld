@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -59,15 +60,10 @@ public class ActionColorsTest {
 	@Test
 	void everyMode_hasTheHueOfItsDashboardFamily() {
 		for (ActionMode mode : ActionMode.values()) {
-			if (mode == ActionMode.ignore || mode == ActionMode.fly) continue;
+			if (mode == ActionMode.ignore) continue;
 			Color family = ActionFamily.ofMode(mode).getColor();
 			assertThat(ActionColors.of(mode)).as(mode.name()).isEqualTo(ActionColors.shade(family, ActionColors.shareOf(mode)));
 		}
-	}
-
-	@Test
-	void fly_isTheTestFlightColourOfTheDashboard() {
-		assertThat(ActionColors.of(ActionMode.fly)).isEqualTo(ActionFamily.COLOR_FLY);
 	}
 
 	@Test
@@ -91,15 +87,15 @@ public class ActionColorsTest {
 	void moving_runDarkest_sneakLightest() {
 		assertThat(brightnessOf(ActionMode.run)).isLessThan(brightnessOf(ActionMode.walk));
 		assertThat(brightnessOf(ActionMode.walk)).isLessThan(brightnessOf(ActionMode.sneak));
-		for (ActionMode mode : new ActionMode[] { ActionMode.walk, ActionMode.jump, ActionMode.swim }) {
+		for (ActionMode mode : new ActionMode[] { ActionMode.walk, ActionMode.jump, ActionMode.fly, ActionMode.swim }) {
 			assertThat(brightnessOf(mode)).as(mode.name()).isBetween(brightnessOf(ActionMode.run), brightnessOf(ActionMode.sneak));
 		}
 	}
 
 	@Test
-	void moving_isBlue_exceptTheTestFlight() {
+	void moving_isBlue_alsoFlying() {
 		for (ActionMode mode : new ActionMode[] { ActionMode.run, ActionMode.walk, ActionMode.sneak, ActionMode.jump,
-				ActionMode.swim }) {
+				ActionMode.swim, ActionMode.fly }) {
 			Color color = ActionColors.of(mode);
 			assertThat(color.getBlue()).as(mode.name()).isGreaterThan(color.getRed()).isGreaterThan(color.getGreen() - 1);
 		}

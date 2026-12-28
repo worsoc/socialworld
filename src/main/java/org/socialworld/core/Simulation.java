@@ -345,15 +345,16 @@ public class Simulation extends SocialWorldThread {
 		TickRandomCache.getInstance().nextTick();
 		objectCooldown.nextTick();
 		printTelemetryOncePerMinute(actualTime.getTotalMilliseconds());
-		// food grows once a minute (animal plan E3.3c, 2026-12-23)
-		foodGrowth.growOncePerMinute(actualTime.getTotalMilliseconds());
+		// food grows once a minute (animal plan E3.3c, 2026-12-23), more often in test runs (DEV_FOOD_GROWTHS_PER_MINUTE)
+		foodGrowth.growIfDue(actualTime.getTotalMilliseconds());
 		//KnowledgeCalculator.getInstance().printKnowledgeQueueCounts();
 		//EventMaster.getInstance().printAndResetTickStatistics();
 		if (GlobalSwitches.OUTPUT_MEMORY_TELEMETRY)		printMemoryTelemetry();
 		//if (GlobalSwitches.OUTPUT_MEMORY_TELEMETRY)  Calculation.getInstance().printStatistics();
-		actionMaster.nextSecond(actualTime);
-		// at the end, so that the processes changing velocities have run (movement concept G5)
+		// at the end, so that the processes changing velocities have run (movement concept G5), but before the actions
+		// of the new second: they wait until the steps are done and so see where their object really is (2026-12-28)
 		Scheduler.getInstance().sendPositionSteps();
+		actionMaster.nextSecond(actualTime);
 	}
 
 	/**

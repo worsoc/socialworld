@@ -19,6 +19,7 @@
 package org.socialworld.objects.access;
 
 import org.socialworld.actions.AbstractAction;
+import org.socialworld.actions.routine.RoutineOrder;
 import org.socialworld.attributes.Direction;
 import org.socialworld.attributes.Position;
 import org.socialworld.calculation.geometry.Vector;
@@ -153,6 +154,11 @@ public class HiddenSimulationObject {
 
 	public int setAction(AbstractAction action) {
 		return wa.setAction(action, this);
+	}
+
+	/** The order of a routine (grant action); success means handed over, the action handler decides whether it takes it. */
+	public int setRoutine(RoutineOrder order) {
+		return wa.setRoutine(order, this);
 	}
 
 	public int setInfluenceTypes(int types[]) {

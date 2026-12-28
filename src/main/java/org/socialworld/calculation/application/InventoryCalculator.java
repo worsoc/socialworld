@@ -132,6 +132,7 @@ public final class InventoryCalculator implements IObjectReceiver {
 		SimulationObject item = readItem(event);
 		if (!item.isSimulationObject()) return noChange("take: no item", holder);
 		if (item == holder) return noChange("take: itself", holder);
+		if (item.isGone()) return noChange("take: item " + item.getObjectID() + " is gone", holder);
 		if (item.isCarried(token)) return noChange("take: item " + item.getObjectID() + " is carried by " + item.getCarrier(token).getObjectID(), holder);
 
 		Position holderPosition = holder.getPosition(token);
@@ -164,10 +165,19 @@ public final class InventoryCalculator implements IObjectReceiver {
 
 	private int drop(Event event, StateAnimal state, HiddenAnimal hiddenWriteAccess) {
 		SimulationObject holder = state.getObject();
-		InventoryPlace hand = handForDrop(readPlace(event),
-				state.getInventoryItem(InventoryPlace.leftHand).isSimulationObject(),
-				state.getInventoryItem(InventoryPlace.rightHand).isSimulationObject());
-		if (hand == InventoryPlace.noWhere) return noChange("drop: the hands are empty", holder);
+		InventoryPlace requested = readPlace(event);
+		InventoryPlace hand;
+		if (dropsFromTheMouth(requested, takesWithTheMouth(holder))) {
+			// what it does not eat (2026-12-28), else an animal would never get rid of it
+			hand = InventoryPlace.mouth;
+			if (!state.getInventoryItem(hand).isSimulationObject()) return noChange("drop: the mouth is empty", holder);
+		}
+		else {
+			hand = handForDrop(requested,
+					state.getInventoryItem(InventoryPlace.leftHand).isSimulationObject(),
+					state.getInventoryItem(InventoryPlace.rightHand).isSimulationObject());
+			if (hand == InventoryPlace.noWhere) return noChange("drop: the hands are empty", holder);
+		}
 
 		SimulationObject dropped = hiddenWriteAccess.removeFromInventory(hand);
 		if (!dropped.isSimulationObject()) return noChange("drop: nothing in " + hand, holder);
@@ -370,10 +380,10 @@ public final class InventoryCalculator implements IObjectReceiver {
 	 * connections are read only by the cluster inventory; this answer is open to everyone (user 2026-12-25: the token
 	 * protects access, not the information), e.g. for the growth of food and for food in sight.
 	 *
-	 * @return false for nothing and for null
+	 * @return false for nothing, for null and for a thing that has left the simulation (eaten up)
 	 */
 	public static boolean liesFree(SimulationObject object) {
-		if (object == null || !object.isSimulationObject()) return false;
+		if (object == null || !object.isSimulationObject() || object.isGone()) return false;
 		return !object.isCarried(token) && !object.isInside(token);
 	}
 
@@ -384,6 +394,11 @@ public final class InventoryCalculator implements IObjectReceiver {
 
 	static boolean takesWithTheMouth(Class<?> holderClass) {
 		return Animal.class.isAssignableFrom(holderClass) && !Humanoid.class.isAssignableFrom(holderClass);
+	}
+
+	/** @return whether the mouth is emptied: if it is asked for, and always at a being that takes with the mouth */
+	static boolean dropsFromTheMouth(InventoryPlace requested, boolean takesWithTheMouth) {
+		return requested == InventoryPlace.mouth || takesWithTheMouth;
 	}
 
 	static InventoryPlace handForTake(InventoryPlace requested, boolean leftFree, boolean rightFree) {

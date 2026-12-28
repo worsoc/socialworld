@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -24,8 +25,8 @@ import org.socialworld.visualize.ActionFamily;
 
 /**
  * The colour of a human on the ACT map by its running action (2026-11-20).
- * The hue is the family colour of the dashboard grid, taken from {@link ActionFamily} (the one source),
- * fly the colour of the test flight. Only the shading is the ACT's own: within a family the normal mode
+ * The hue is the family colour of the dashboard grid, taken from {@link ActionFamily} (the one source).
+ * Only the shading is the ACT's own: within a family the normal mode
  * has the family colour, a stronger one is darker, a weaker one lighter, e.g. run dark blue, sneak light
  * blue, scream dark orchid, whisper light orchid.
  */
@@ -38,7 +39,6 @@ final class ActionColors {
 	static Color of(ActionMode mode) {
 		Color family = ActionFamily.colorOfMode(mode);
 		if (family == null) return null;
-		if (mode == ActionMode.fly) return family;
 		return shade(family, shareOf(mode));
 	}
 
@@ -54,6 +54,7 @@ final class ActionColors {
 		// movement
 		case run: return -0.5f;
 		case jump: return -0.3f;
+		case fly: return -0.15f;
 		case swim: return 0.3f;
 		case sneak: return 0.55f;
 

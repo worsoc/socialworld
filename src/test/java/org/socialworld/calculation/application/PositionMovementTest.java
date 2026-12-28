@@ -19,12 +19,15 @@
 package org.socialworld.calculation.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
 import java.util.Arrays;
 import java.util.Collections;
 
 import org.junit.jupiter.api.Test;
+import org.socialworld.attributes.PropertyName;
+import org.socialworld.attributes.Position;
 import org.socialworld.calculation.geometry.Vector;
 import org.socialworld.attributes.GroundMaterial;
 import org.socialworld.core.EventType;
@@ -588,5 +591,48 @@ public class PositionMovementTest {
         new Vector(700, 0, 0), Vector.get0Vector(), Vector.get0Vector(), false, shoreGround(), true);
 
     assertThat(line).contains(" water ").contains("want 700 eff 700").endsWith(" swimming");
+  }
+
+  // ---------------------------------------------------------------- the border of the world (2026-12-27)
+
+  @Test
+  void isStepBlocked_outOfTheWorld_onEverySide_alsoInFlight() {
+    float border = Position.TRANSLATE;
+    Vector inside = new Vector(-border + 1000, 223000, 0);
+    assertThat(PositionCalculator.isStepBlocked(inside, new Vector(-border - 8334, 223000, 0), new Vector(-9000, 0, 0), WorldGround.none())).isTrue();
+    assertThat(PositionCalculator.isStepBlocked(inside, new Vector(-border - 1, 223000, 0), new Vector(-1400, 0, 300), WorldGround.none())).isTrue();
+    assertThat(PositionCalculator.isStepBlocked(inside, new Vector(-border, 223000, 0), new Vector(-1000, 0, 0), WorldGround.none())).isFalse();
+    assertThat(Position.isInWorld(border, 0)).isFalse();
+    assertThat(Position.isInWorld(0, border)).isFalse();
+    assertThat(Position.isInWorld(0, -border - 1)).isFalse();
+    assertThat(Position.isInWorld(border - 1, border - 1)).isTrue();
+  }
+
+  @Test
+  void atTheBorder_aPositionCanBeMade_beyondItCannot() {
+    float border = Position.TRANSLATE;
+    for (float x : new float[] {-border, border - 0.5f}) {
+      for (float y : new float[] {-border, border - 0.5f}) {
+        assertThat(Position.isInWorld(x, y)).isTrue();
+        assertThat(new Position(PropertyName.simobj_position, new Vector(x, y, 0)).getLocationByBase25()).hasSize(9);
+      }
+    }
+    assertThatThrownBy(() -> new Position(PropertyName.simobj_position, new Vector(-border - 8334, 223488, 0)))
+        .isInstanceOf(NumberFormatException.class);	// the error of the run
+  }
+
+  @Test
+  void whatIsCarried_doesNotLeaveTheWorldAlone() {
+    float border = Position.TRANSLATE;
+    Vector carried = PositionCalculator.followPosition(new Vector(-border + 100, 0, 0), new Vector(-300, 50, 800));
+    assertThat(carried.getX()).isEqualTo(-border + 100);
+    assertThat(carried.getY()).isZero();
+    assertThat(carried.getZ()).isEqualTo(800f);
+  }
+
+  @Test
+  void anErrorAtOneObject_isReported_andDoesNotGoOn() {
+    assertThat(PositionCalculator.isDoneWithoutError(7, () -> { throw new IllegalStateException("made up by the test"); })).isFalse();
+    assertThat(PositionCalculator.isDoneWithoutError(7, () -> { })).isTrue();
   }
 }

@@ -3,10 +3,11 @@
 # <class>;<kind>:<share>,...   class = simple name of Human or of an animal class (species or group); a being takes
 #                              the line of its class or of the nearest class above it (Husky -> Dog)
 # kind = grass, leaves, fruit, seeds, roots, nectar, aquaticPlants, insects, worms, fish, eggs, meat, carrion,
-#        plankton, milk (FoodKind); share = 1 .. 100, the shares of a line add up to 100; a kind that is missing is
-#        not food for the being. Processed food counts by its main part: bread and cake seeds, sausage and ham meat.
-Human;fruit:20,roots:15,seeds:20,leaves:5,nectar:5,meat:15,fish:8,eggs:6,milk:6
-Dog;meat:70,fish:10,eggs:10,carrion:10
+#        plankton, milk, bread (FoodKind); share = 1 .. 100, the shares of a line add up to 100; a kind that is missing is
+#        not food for the being. Processed food counts by its main part: sausage and ham meat;
+#        bread and cake are bread (raw grain is seeds, the humans do not eat it).
+Human;fruit:20,roots:15,bread:20,leaves:5,nectar:5,meat:15,fish:8,eggs:6,milk:6
+Dog;meat:55,carrion:25,fish:10,eggs:10
 Stork;fish:40,insects:20,worms:20,meat:20
-Ostrich;grass:30,leaves:20,seeds:30,insects:10,fruit:10
-Chicken;seeds:50,insects:30,worms:10,leaves:10
+Ostrich;grass:30,leaves:20,seeds:20,bread:10,insects:10,fruit:10
+Chicken;seeds:40,bread:10,insects:30,worms:10,leaves:10

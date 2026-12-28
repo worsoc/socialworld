@@ -1,6 +1,7 @@
 /*
  * Social World
  * Copyright (C) 2026  Mathias Sikos
+ * Written with the assistance of Claude (Anthropic), 2026
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -91,7 +92,7 @@ public class ActionGridTest {
 	void colorOfMode_isTheColorOfTypeAndMode() {
 		assertThat(ActionFamily.colorOfMode(ActionMode.sleep)).isEqualTo(ActionFamily.colorOf(ActionType.bodilyFunction, ActionMode.sleep));
 		assertThat(ActionFamily.colorOfMode(ActionMode.sayNormal)).isEqualTo(ActionFamily.SPEECH.getColor());
-		assertThat(ActionFamily.colorOfMode(ActionMode.fly)).isEqualTo(ActionFamily.COLOR_FLY);
+		assertThat(ActionFamily.colorOfMode(ActionMode.fly)).isEqualTo(ActionFamily.MOVEMENT.getColor());
 		assertThat(ActionFamily.colorOfMode(ActionMode.ignore)).isNull();
 	}
 
@@ -143,20 +144,12 @@ public class ActionGridTest {
 	}
 
 	@Test
-	void runningFly_hasTheConspicuousFlyColor_otherMovesKeepTheFamilyColor() {
+	void runningFly_hasTheColorOfTheOtherMoves() {
 		model.startAction(1, new Object(), ActionType.move, ActionMode.fly, 62f, 10000, 4000, 120, 0);
 
-		assertThat(ActionGridPanel.fillColor(state(), 99999)).isEqualTo(ActionFamily.COLOR_FLY);
+		assertThat(ActionGridPanel.fillColor(state(), 99999)).isEqualTo(ActionFamily.MOVEMENT.getColor());
 		assertThat(ActionFamily.colorOf(ActionType.move, ActionMode.sneak)).isEqualTo(ActionFamily.MOVEMENT.getColor());
 		assertThat(ActionFamily.colorOf(null, ActionMode.fly)).isNull();
-	}
-
-	@Test
-	void flyColor_differsFromAllFamilyColorsAndTheIdleColor() {
-		for (ActionFamily family : ActionFamily.values()) {
-			assertThat(ActionFamily.COLOR_FLY).as(family.name()).isNotEqualTo(family.getColor());
-		}
-		assertThat(ActionFamily.COLOR_FLY).isNotEqualTo(ActionGridPanel.COLOR_IDLE);
 	}
 
 	@Test

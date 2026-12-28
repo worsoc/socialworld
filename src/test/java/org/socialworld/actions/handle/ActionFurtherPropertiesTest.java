@@ -26,6 +26,7 @@ import org.socialworld.actions.ActionType;
 import org.socialworld.calculation.Type;
 import org.socialworld.calculation.Value;
 import org.socialworld.collections.ValueArrayList;
+import org.socialworld.datasource.mariaDB.DatabaseAssumptions;
 import org.socialworld.objects.NoSimulationObject;
 import org.socialworld.objects.concrete.eatable.fruits.Apple;
 
@@ -37,6 +38,7 @@ import org.socialworld.objects.concrete.eatable.fruits.Apple;
 class ActionFurtherPropertiesTest {
 
 	private static ValueArrayList properties(ActionType type, ActionMode mode) {
+		DatabaseAssumptions.assumeDatabaseIsAvailable();	// making an action reaches the database
 		ValueArrayList properties = new ValueArrayList();
 		properties.add(new Value(Type.actionType, Value.VALUE_BY_NAME_ACTION_TYPE, type));
 		properties.add(new Value(Type.actionMode, Value.VALUE_BY_NAME_ACTION_MODE, mode));

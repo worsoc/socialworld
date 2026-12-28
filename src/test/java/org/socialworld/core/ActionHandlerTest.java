@@ -32,6 +32,7 @@ import org.socialworld.attributes.Time;
 import org.socialworld.calculation.Type;
 import org.socialworld.calculation.Value;
 import org.socialworld.collections.ValueArrayList;
+import org.socialworld.datasource.mariaDB.DatabaseAssumptions;
 
 /**
  * Starting an action needs a simulation object and the display, so only the state
@@ -77,6 +78,7 @@ public class ActionHandlerTest {
 
 	private static AbstractAction action(ActionType type, ActionMode mode, int priority, long minFromNow, long maxFromNow,
 			int duration) {
+		DatabaseAssumptions.assumeDatabaseIsAvailable();	// making an action reaches the database
 		ValueArrayList properties = new ValueArrayList();
 		properties.add(new Value(Type.actionType, Value.VALUE_BY_NAME_ACTION_TYPE, type));
 		properties.add(new Value(Type.actionMode, Value.VALUE_BY_NAME_ACTION_MODE, mode));

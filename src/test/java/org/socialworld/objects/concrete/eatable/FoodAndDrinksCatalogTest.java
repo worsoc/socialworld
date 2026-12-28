@@ -35,6 +35,11 @@ import org.socialworld.objects.concrete.Food;
 import org.socialworld.objects.concrete.eatable.bakery.*;
 import org.socialworld.objects.concrete.eatable.dairy.*;
 import org.socialworld.objects.concrete.eatable.fish.*;
+import org.socialworld.objects.concrete.eatable.forage.Carrion;
+import org.socialworld.objects.concrete.eatable.forage.Earthworms;
+import org.socialworld.objects.concrete.eatable.forage.Grain;
+import org.socialworld.objects.concrete.eatable.forage.GrassTuft;
+import org.socialworld.objects.concrete.eatable.forage.Grubs;
 import org.socialworld.objects.concrete.eatable.fruits.*;
 import org.socialworld.objects.concrete.eatable.liquids.*;
 import org.socialworld.objects.concrete.eatable.meat.*;
@@ -67,6 +72,7 @@ class FoodAndDrinksCatalogTest {
 		List.of(Bread.class, Cake.class).forEach(k -> c.put(k, LEXEMID_LOWERVALUE_BAKERY));
 		c.put(Cheese.class, LEXEMID_LOWERVALUE_DAIRY_CHEESE);
 		c.put(Honey.class, LEXEMID_LOWERVALUE_SWEETS_NATURAL);
+		List.of(Grubs.class, Earthworms.class, Grain.class, GrassTuft.class, Carrion.class).forEach(k -> c.put(k, LEXEMID_LOWERVALUE_FORAGE));
 		List.of(Beer.class, Wine.class).forEach(k -> c.put(k, LEXEMID_LOWERVALUE_LIQUID_FERMENTED));
 		return c;
 	}
@@ -76,8 +82,8 @@ class FoodAndDrinksCatalogTest {
 	}
 
 	@Test
-	void all18_areCreatedWithoutDatabase_foodIsEatable_drinksAreDrinkable() throws Exception {
-		assertThat(catalog()).hasSize(18);
+	void all23_areCreatedWithoutDatabase_foodIsEatable_drinksAreDrinkable() throws Exception {
+		assertThat(catalog()).hasSize(23);
 		for (Class<? extends Item> k : catalog().keySet()) {
 			Item item = create(k);
 			if (item instanceof Liquid) {

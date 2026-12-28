@@ -127,6 +127,12 @@ Honey;250;20
 Onion;100;25
 Root;150;30
 Turnip;400;25
+# what animals find outside (2026-12-28): a mouthful
+Grubs;30;30
+Earthworms;40;30
+Grain;50;30
+GrassTuft;80;30
+Carrion;800;40
 
 # plant parts, raw materials
 Branch;600;30
