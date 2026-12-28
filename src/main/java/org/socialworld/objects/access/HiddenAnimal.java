@@ -113,6 +113,16 @@ public class HiddenAnimal extends HiddenSimulationObject {
 		return wa.noticeSmell(impression, now, this);
 	}
 
+	/** Food was found here (2026-12-28, T-7), in mm. */
+	public int rememberFoodPlace(double x, double y, long now) {
+		return wa.rememberFoodPlace(x, y, now, this);
+	}
+
+	/** A search for food begins here (2026-12-28, T-7), in mm: what is remembered near here was in vain. */
+	public int searchFoodFrom(double x, double y, long now) {
+		return wa.searchFoodFrom(x, y, now, this);
+	}
+
 	public int setMatrix(FunctionByMatrix matrix) {
 		return wa.setMatrix(matrix, this);
 	}

@@ -95,9 +95,10 @@ public class Scheduler{
 		
 	}
 
-	public void createAction(final StateSimulationObject state, final HiddenSimulationObject hiddenWriteAccess) {
+	/** @param hiddenFoodSearch an animal that searches for food in vain trusts less in its memory (2026-12-28) */
+	public void createAction(final StateAnimal state, final HiddenAnimal hiddenWriteAccess, final HiddenAnimal hiddenFoodSearch) {
 		
-		threadActionCreator.createAction(state, hiddenWriteAccess);
+		threadActionCreator.createAction(state, hiddenWriteAccess, hiddenFoodSearch);
 		
 	}
 	
@@ -131,9 +132,14 @@ public class Scheduler{
 		FoodSmell.influence(event, stateAnimal, hiddenWriteAccess);
 	}
 
-	/** Taking and dropping (inventory concept V4): done at once, in the thread of the event. */
-	public void calculateInventoryChangedByEvent(final Event event, final StateAnimal stateAnimal, final HiddenAnimal hiddenWriteAccess) {
-		InventoryCalculator.getInstance().calculateInventoryChangedByEvent(event, stateAnimal, hiddenWriteAccess);
+	/**
+	 * Taking and dropping (inventory concept V4): done at once, in the thread of the event.
+	 *
+	 * @param hiddenMemory for what the animal learns by it, apart from the inventory (2026-12-28)
+	 */
+	public void calculateInventoryChangedByEvent(final Event event, final StateAnimal stateAnimal, final HiddenAnimal hiddenWriteAccess,
+			final HiddenAnimal hiddenMemory) {
+		InventoryCalculator.getInstance().calculateInventoryChangedByEvent(event, stateAnimal, hiddenWriteAccess, hiddenMemory);
 	}
 
 	/** for every being that speaks (StateTalk attached, animal plan H2; before: only StateHumanoid) */

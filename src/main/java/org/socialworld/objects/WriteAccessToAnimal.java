@@ -215,6 +215,32 @@ public class WriteAccessToAnimal extends WriteAccessToSimulationObject {
 			return WRITE_ACCESS_RETURNS_INVALID_CALLER;
 	}
 
+	/** Food was found here (2026-12-28, T-7); needs the grant foodPlaces. */
+	public int rememberFoodPlace(double x, double y, long now, HiddenSimulationObject caller) {
+		if (checkCaller(caller))
+			if	(checkAccessToPropertyGranted(caller, GrantedAccessToProperty.foodPlaces)) {
+				animalState.rememberFoodPlace(x, y, now, this);
+				return WRITE_ACCESS_RETURNS_SUCCESS;
+			}
+			else
+				return WRITE_ACCESS_RETURNS_NO_GRANT_FOR_PROPERTY;
+		else
+			return WRITE_ACCESS_RETURNS_INVALID_CALLER;
+	}
+
+	/** A search for food begins here (2026-12-28, T-7); needs the grant foodPlaces. */
+	public int searchFoodFrom(double x, double y, long now, HiddenSimulationObject caller) {
+		if (checkCaller(caller))
+			if	(checkAccessToPropertyGranted(caller, GrantedAccessToProperty.foodPlaces)) {
+				animalState.searchFoodFrom(x, y, now, this);
+				return WRITE_ACCESS_RETURNS_SUCCESS;
+			}
+			else
+				return WRITE_ACCESS_RETURNS_NO_GRANT_FOR_PROPERTY;
+		else
+			return WRITE_ACCESS_RETURNS_INVALID_CALLER;
+	}
+
 	public int setMatrix(FunctionByMatrix matrix, HiddenSimulationObject caller) {
 		if (checkCaller(caller)) 
 			if	(checkAccessToPropertyGranted(caller, GrantedAccessToProperty.matrix)) {

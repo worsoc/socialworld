@@ -26,6 +26,7 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import org.socialworld.attributes.percipience.SmellImpression;
 import org.socialworld.calculation.geometry.Vector;
+import org.socialworld.knowledge.FoodPlaces;
 
 /** What an animal has in the nose (concept food for the animals 3.3a, 2026-12-28). Without the database. */
 class SmellImpressionTest {
@@ -78,6 +79,6 @@ class SmellImpressionTest {
 	}
 
 	private static long followed(SmellImpression impression, long now) {
-		return IntStream.range(0, 10).filter(chance -> FoodSearch.directionOf(impression, now, chance) != null).count();
+		return IntStream.range(0, 10).filter(chance -> FoodSearch.pullOf(impression, FoodPlaces.NONE, 0, 0, now, chance, 0, 0) != null).count();
 	}
 }

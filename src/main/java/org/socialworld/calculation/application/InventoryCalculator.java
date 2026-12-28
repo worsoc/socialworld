@@ -24,6 +24,7 @@ import org.socialworld.core.ObjectMaster;
 import org.socialworld.GlobalSwitches;
 import org.socialworld.actions.handle.ContainerContent;
 import org.socialworld.actions.handle.InventoryPlace;
+import org.socialworld.attributes.ActualTime;
 import org.socialworld.attributes.Position;
 import org.socialworld.calculation.IObjectReceiver;
 import org.socialworld.calculation.ObjectRequester;
@@ -87,16 +88,17 @@ public final class InventoryCalculator implements IObjectReceiver {
 		return instance;
 	}
 
-	final synchronized int calculateInventoryChangedByEvent(final Event event, final StateAnimal state, final HiddenAnimal hiddenWriteAccess) {
-		if (event == null || state == null || hiddenWriteAccess == null) return INVENTORY_CALCULATOR_RETURNS_NO_CHANGE;
+	final synchronized int calculateInventoryChangedByEvent(final Event event, final StateAnimal state, final HiddenAnimal hiddenWriteAccess,
+			final HiddenAnimal hiddenMemory) {
+		if (event == null || state == null || hiddenWriteAccess == null || hiddenMemory == null) return INVENTORY_CALCULATOR_RETURNS_NO_CHANGE;
 
 		EventType eventType = event.getEventType();
-		if (eventType == EventType.selfInventoryTake) return take(event, state, hiddenWriteAccess);
+		if (eventType == EventType.selfInventoryTake) return take(event, state, hiddenWriteAccess, hiddenMemory);
 		if (eventType == EventType.selfInventoryDrop) return drop(event, state, hiddenWriteAccess);
 		if (eventType == EventType.selfInventorySwitch) return switchHands(event, state, hiddenWriteAccess);
 		if (eventType == EventType.selfInventorySet) return set(event, state, hiddenWriteAccess);
-		if (eventType == EventType.selfInventoryGet) return get(event, state, hiddenWriteAccess);
-		if (eventType == EventType.eatUp) return eatUp(state, hiddenWriteAccess);
+		if (eventType == EventType.selfInventoryGet) return get(event, state, hiddenWriteAccess, hiddenMemory);
+		if (eventType == EventType.eatUp) return eatUp(state, hiddenWriteAccess, hiddenMemory);
 		return INVENTORY_CALCULATOR_RETURNS_NO_CHANGE;
 	}
 
@@ -126,7 +128,7 @@ public final class InventoryCalculator implements IObjectReceiver {
 		return callerToken != null && callerToken.isValid() && callerToken.getSimulationCluster() == SimulationCluster.core;
 	}
 
-	private int take(Event event, StateAnimal state, HiddenAnimal hiddenWriteAccess) {
+	private int take(Event event, StateAnimal state, HiddenAnimal hiddenWriteAccess, HiddenAnimal hiddenMemory) {
 		SimulationObject holder = state.getObject();
 		org.socialworld.core.TakeCounts.reached();
 		SimulationObject item = readItem(event);
@@ -157,7 +159,8 @@ public final class InventoryCalculator implements IObjectReceiver {
 		}
 
 		if (!hiddenWriteAccess.putToInventory(hand, item)) return noChange("take: put refused", holder);
-		boolean learned = learnFrom(hiddenWriteAccess, item, imageCap());
+		boolean learned = learnFrom(hiddenMemory, item, imageCap());
+		rememberFood(hiddenMemory, holder, item, holderPosition.getX(token), holderPosition.getY(token));
 		org.socialworld.core.TakeCounts.taken();
 		debug("take: " + holder.getObjectID() + " takes " + item.getObjectID() + " into " + hand + (learned ? ", learned" : ""));
 		return INVENTORY_CALCULATOR_RETURNS_CHANGED;
@@ -190,14 +193,14 @@ public final class InventoryCalculator implements IObjectReceiver {
 	 * Something that is not eatable stays in the mouth, as does food the holder does not eat (IFeeding, animal plan
 	 * E4, 2026-12-21).
 	 */
-	private int eatUp(StateAnimal state, HiddenAnimal hiddenWriteAccess) {
+	private int eatUp(StateAnimal state, HiddenAnimal hiddenWriteAccess, HiddenAnimal hiddenMemory) {
 		SimulationObject holder = state.getObject();
 		SimulationObject food = state.getInventoryItem(InventoryPlace.mouth);
 		if (!isEatenUp(food)) return noChange("eatUp: nothing eatable in the mouth", holder);
 		if (!IFeeding.eats(holder, food)) return noChange("eatUp: not food for " + holder.getClass().getSimpleName(), holder);
 		SimulationObject removed = hiddenWriteAccess.removeFromInventory(InventoryPlace.mouth);
 		if (removed != food) return noChange("eatUp: remove refused", holder);
-		learnFrom(hiddenWriteAccess, food, imageCap());	// before the food leaves the simulation
+		learnFrom(hiddenMemory, food, imageCap());	// before the food leaves the simulation
 		ObjectMaster.getInstance().removeSimulationObject(token, food);
 		debug("eatUp: " + holder.getObjectID() + " has eaten " + food.getObjectID() + " " + food.getClass().getSimpleName());
 		return INVENTORY_CALCULATOR_RETURNS_CHANGED;
@@ -216,6 +219,20 @@ public final class InventoryCalculator implements IObjectReceiver {
 		if (material == Material.nothing) return false;
 		return holder.learnMaterial(material, MaterialEncounter.featuresOf(thing, token), 1, cap)
 				== WriteAccessToSimulationObject.WRITE_ACCESS_RETURNS_SUCCESS;
+	}
+
+	/**
+	 * An animal that takes with the mouth remembers where it found food for itself (food concept T-7, 2026-12-28), beside
+	 * the image of the material. Who takes with the hand does not search for food by roaming (FoodSearch).
+	 *
+	 * @return true if it remembers the place
+	 */
+	static boolean rememberFood(HiddenAnimal hidden, SimulationObject holder, SimulationObject thing, double x, double y) {
+		if (!takesWithTheMouth(holder) || !IFeeding.eats(holder, thing)) return false;
+		if (hidden.rememberFoodPlace(x, y, ActualTime.inMilliseconds()) != WriteAccessToSimulationObject.WRITE_ACCESS_RETURNS_SUCCESS)
+			return false;
+		FoodSearch.countNoted();
+		return true;
 	}
 
 	/** @return the cap of the images, read once from swcat_interpretation; -1 if it is missing */
@@ -304,7 +321,7 @@ public final class InventoryCalculator implements IObjectReceiver {
 	 * get: into a free hand (the given one, else right, else left) comes the given item, if it is on a place of the
 	 * holder or inside a container there; without an item, the object on the given place.
 	 */
-	private int get(Event event, StateAnimal state, HiddenAnimal hiddenWriteAccess) {
+	private int get(Event event, StateAnimal state, HiddenAnimal hiddenWriteAccess, HiddenAnimal hiddenMemory) {
 		SimulationObject holder = state.getObject();
 		SimulationObject item = readItem(event);
 		InventoryPlace placeOfItem = InventoryPlace.noWhere;
@@ -333,7 +350,7 @@ public final class InventoryCalculator implements IObjectReceiver {
 		if (container.isSimulationObject()) container.takeOut(token, item);
 		else hiddenWriteAccess.removeFromInventory(placeOfItem);
 		if (!hiddenWriteAccess.putToInventory(hand, item)) return noChange("get: put refused", holder);
-		boolean learned = learnFrom(hiddenWriteAccess, item, imageCap());
+		boolean learned = learnFrom(hiddenMemory, item, imageCap());
 		debug("get: " + holder.getObjectID() + " takes " + item.getObjectID() + " into " + hand + (learned ? ", learned" : ""));
 		return INVENTORY_CALCULATOR_RETURNS_CHANGED;
 	}

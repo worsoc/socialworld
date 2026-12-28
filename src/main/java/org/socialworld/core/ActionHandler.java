@@ -366,14 +366,6 @@ public class ActionHandler  {
 	}
 
 	/**
-	 * @return true if the running action is a move (2026-12-26, for the development aid DEV_FOOD_NEAR_ANIMALS)
-	 */
-	public boolean isMoving() {
-		AbstractAction action = this.actualAction;
-		return action != null && !action.isDone() && action.getType() == ActionType.move;
-	}
-
-	/**
 	 * @return true if the running action is sleep (routines stage 1, F3, 2026-12-25)
 	 */
 	public boolean isAsleep() {

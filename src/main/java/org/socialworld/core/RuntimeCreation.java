@@ -84,7 +84,7 @@ public final class RuntimeCreation {
 	}
 
 	/**
-	 * Creates an item of the class at the given position (2026-12-26, the development aid DEV_FOOD_NEAR_ANIMALS), or at
+	 * Creates an item of the class at the given position (2026-12-26), or at
 	 * a drawn start position if it is null.
 	 *
 	 * @return the new item, NoSimulationObject if the class does not make one or the band of the items is full

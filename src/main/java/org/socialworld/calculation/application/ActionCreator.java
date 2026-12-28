@@ -21,6 +21,7 @@ package org.socialworld.calculation.application;
 import org.socialworld.objects.SimulationObject;
 import org.socialworld.objects.StateAnimal;
 import org.socialworld.objects.StateSimulationObject;
+import org.socialworld.objects.access.HiddenAnimal;
 import org.socialworld.objects.access.HiddenSimulationObject;
 import org.socialworld.GlobalSwitches;
 import org.socialworld.actions.AbstractAction;
@@ -133,7 +134,7 @@ public class ActionCreator extends SocialWorldThread {
 			this.reactorPool[i] = new CollectionElementReactor(null, null, null);
 		}
 		for (int i = 0; i < ACTOR_POOL_SIZE; i++) {
-			this.actorPool[i] = new CollectionElementActor(null, null);
+			this.actorPool[i] = new CollectionElementActor(null, null, null);
 		}
 
 	}
@@ -279,7 +280,7 @@ public class ActionCreator extends SocialWorldThread {
 	}
 
 
-	final void createAction(final StateSimulationObject stateSimObj, final HiddenSimulationObject hiddenSimObj) {
+	final void createAction(final StateSimulationObject stateSimObj, final HiddenSimulationObject hiddenSimObj, final HiddenAnimal hiddenFoodSearch) {
 	    if (stateSimObj != null && hiddenSimObj != null) {
 	        
 	        int objectID = stateSimObj.getObjectID();
@@ -296,6 +297,7 @@ public class ActionCreator extends SocialWorldThread {
 	        
 	        pooledActor.setState(stateSimObj);
 	        pooledActor.setHidden(hiddenSimObj);
+	        pooledActor.setHiddenFoodSearch(hiddenFoodSearch);
 	        
 	        actorWriteIndex++;
 
@@ -398,6 +400,7 @@ public class ActionCreator extends SocialWorldThread {
 			
 			HiddenSimulationObject hiddenActor = actor.getHidden();
 			StateSimulationObject stateActor = actor.getState(); 
+			HiddenAnimal hiddenFoodSearch = actor.getHiddenFoodSearch();
 
 			if (hiddenActor == null || stateActor == null) {
 				if (GlobalSwitches.OUTPUT_DEBUG_ACTIONCREATOR_VARIABLE_IS_NULL) {
@@ -419,7 +422,7 @@ public class ActionCreator extends SocialWorldThread {
 				f_CreateAction = state2ActionDescription.getFunction(index);
 		
 				if (stateActor instanceof StateAnimal) 
-					action = createAnimalActionByState((StateAnimal)stateActor, f_CreateAction, hiddenActor);
+					action = createAnimalActionByState((StateAnimal)stateActor, f_CreateAction, hiddenActor, hiddenFoodSearch);
 				else
 					action = createNoAnimalActionByState(stateActor);
 				
@@ -574,7 +577,7 @@ public class ActionCreator extends SocialWorldThread {
 	 * @param: stateActor
 	 */
 	private AbstractAction createAnimalActionByState(StateAnimal stateActor, FunctionByExpression f_CreateAction,
-			HiddenSimulationObject hiddenActor) {
+			HiddenSimulationObject hiddenActor, HiddenAnimal hiddenFoodSearch) {
 
 	    int actorsObjectID;
 
@@ -592,8 +595,8 @@ public class ActionCreator extends SocialWorldThread {
 	    // T-3 (2026-12-28): whether the being searches for food, and a chance; a condition reads "1 own.searchesFood == 1"
 	    localArgs.add( FoodSearch.ownOf(stateActor) );
 	    // T-6a (2026-12-28): where a search is drawn to; the tag SearchDir reads it, without it the direction is drawn
-	    Vector searchDirection = FoodSearch.directionOf(stateActor.getSmellImpression(token));
-	    if (searchDirection != null) localArgs.add( new Value(Type.vector, Value.VALUE_BY_NAME_SEARCH_DIRECTION, searchDirection) );
+	    FoodSearch.Pull pull = FoodSearch.pullOf(stateActor, token);
+	    if (pull != null) localArgs.add( new Value(Type.vector, Value.VALUE_BY_NAME_SEARCH_DIRECTION, pull.direction()) );
 	    
 	    // Berechnung direkt mit den Sandbox-Argumenten
 	    Value result = f_CreateAction.calculate(localArgs);
@@ -618,7 +621,7 @@ public class ActionCreator extends SocialWorldThread {
 	    		&& !MealGuard.canStart(action.getMode(), stateActor.getObject(), stateActor.getInventoryItem(InventoryPlace.mouth))) {
 	    	return ActionNothing.getInstance();
 	    }
-	    if (action != null && !action.isToBeIgnored()) FoodSearch.count(action, searchDirection != null);
+	    if (action != null && !action.isToBeIgnored()) FoodSearch.begin(action, pull, stateActor, hiddenFoodSearch, token);
 	    return action;
 	}
 

@@ -18,6 +18,8 @@
  */
 package org.socialworld.objects;
 
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -49,6 +51,7 @@ import org.socialworld.knowledge.KnowledgeElement;
 import org.socialworld.knowledge.KnownPathsPool;
 import org.socialworld.knowledge.LastPerceivedObjects;
 import org.socialworld.calculation.SimulationCluster;
+import org.socialworld.knowledge.FoodPlaces;
 import org.socialworld.knowledge.MaterialImages;
 import org.socialworld.attributes.percipience.SmellImpression;
 import org.socialworld.calculation.application.SmellInterest;
@@ -84,10 +87,15 @@ public class StateAnimal extends StateSimulationObject {
 	// what it has in the nose, null for nothing (2026-12-28); not saved, it lasts two minutes. Written by the thread of
 	// the EventMaster, read by the ActionCreator
 	private volatile SmellImpression smellImpression = null;
+	// where it found food itself (T-7, 2026-12-28); not saved for now (G2). Written by the thread of the EventMaster
+	// (taking) and by the ActionCreator (a search in vain)
+	private final AtomicReference<FoodPlaces> foodPlaces = new AtomicReference<FoodPlaces>(FoodPlaces.NONE);
 
 	
 	private GrantedAccessToProperty grantAccessToPropertyAttributes[];
 	private GrantedAccessToProperty grantAccessToPropertyInventory[];
+	private GrantedAccessToProperty grantAccessToPropertyMemory[];
+	private GrantedAccessToProperty grantAccessToPropertyFoodSearch[];
 
 	// the inventory, also kept in StateInventory; set by setInventory
 	private Inventory inventory = null;
@@ -141,13 +149,20 @@ public class StateAnimal extends StateSimulationObject {
 		
 		grantAccessToPropertyAttributes = new GrantedAccessToProperty[1];
 		grantAccessToPropertyAttributes[0] = GrantedAccessToProperty.attributes;
-		// taking, getting and eating teach the images of the materials (build plan M11 N10)
-		grantAccessToPropertyInventory = new GrantedAccessToProperty[2];
+		grantAccessToPropertyInventory = new GrantedAccessToProperty[1];
 		grantAccessToPropertyInventory[0] = GrantedAccessToProperty.inventory;
-		grantAccessToPropertyInventory[1] = GrantedAccessToProperty.materialImages;
+		// taking, getting and eating teach the images of the materials (build plan M11 N10),
+		// and the place where food was taken from the ground is remembered (T-7); a write access of its own (2026-12-28)
+		grantAccessToPropertyMemory = new GrantedAccessToProperty[2];
+		grantAccessToPropertyMemory[0] = GrantedAccessToProperty.materialImages;
+		grantAccessToPropertyMemory[1] = GrantedAccessToProperty.foodPlaces;
 
 		grantAccessToPropertyAction = new GrantedAccessToProperty[1];
 		grantAccessToPropertyAction[0] = GrantedAccessToProperty.action;
+
+		// a search that begins at a remembered place weakens the memory (T-7)
+		grantAccessToPropertyFoodSearch = new GrantedAccessToProperty[1];
+		grantAccessToPropertyFoodSearch[0] = GrantedAccessToProperty.foodPlaces;
 	
 		grantAccessToPropertyKnowledge = new GrantedAccessToProperty[1];
 		grantAccessToPropertyKnowledge[0] = GrantedAccessToProperty.knowledge;
@@ -208,7 +223,8 @@ public class StateAnimal extends StateSimulationObject {
 	        
 	        // Nutzt die performante Matrix-Prüfung vor dem Scheduler-Aufruf
 	        if (Simulation.getInstance().checkAndApplyCooldown(objectID, TickObjectCooldown.TYPE_REFRESH_ACTION,  refreshActionInterval)) {
-	            Scheduler.getInstance().createAction((StateAnimal)getMeReadableOnly(), (HiddenAnimal)getMeWritableButHidden(grantAccessToPropertyAction));
+	            Scheduler.getInstance().createAction((StateAnimal)getMeReadableOnly(), (HiddenAnimal)getMeWritableButHidden(grantAccessToPropertyAction),
+	            		(HiddenAnimal)getMeWritableButHidden(grantAccessToPropertyFoodSearch));
 	        }
 	    }
 	}
@@ -230,7 +246,8 @@ public class StateAnimal extends StateSimulationObject {
 			Scheduler.getInstance().calculatePerception(event, (StateAnimal)getMeReadableOnly(), (HiddenAnimal)getMeWritableButHidden(grantAccessToPropertyKnowledge) );
 		// taking and dropping change the own inventory (inventory concept V4)
 		if (event.getEventType().isSelfInventory())
-			Scheduler.getInstance().calculateInventoryChangedByEvent(event, (StateAnimal)getMeReadableOnly(), (HiddenAnimal)getMeWritableButHidden(grantAccessToPropertyInventory) );
+			Scheduler.getInstance().calculateInventoryChangedByEvent(event, (StateAnimal)getMeReadableOnly(), (HiddenAnimal)getMeWritableButHidden(grantAccessToPropertyInventory),
+				(HiddenAnimal)getMeWritableButHidden(grantAccessToPropertyMemory) );
 		// a being that speaks (animal plan H2, 2026-12-22; until then StateHuman / StateHumanoid did this)
 		if (getStateTalk() != null)
 			Scheduler.getInstance().calculateTalkChangedByEvent(event, (StateAnimal)getMeReadableOnly(), (HiddenAnimal)getMeWritableButHidden(grantAccessToPropertyTalk) );
@@ -424,6 +441,28 @@ public class StateAnimal extends StateSimulationObject {
 		return this.smellImpression;
 	}
 
+	/** Food was found here (T-7, 2026-12-28). */
+	final public void rememberFoodPlace(double x, double y, long now, WriteAccessToAnimal guard) {
+		if (checkGuard(guard)) {
+			double angle = ThreadLocalRandom.current().nextDouble();
+			double distance = ThreadLocalRandom.current().nextDouble();
+			this.foodPlaces.updateAndGet(places -> places.foundAt(x, y, now, angle, distance));
+		}
+	}
+
+	/** A search for food begins here (T-7, 2026-12-28): what is remembered near here was in vain. */
+	final public void searchFoodFrom(double x, double y, long now, WriteAccessToAnimal guard) {
+		if (checkGuard(guard)) {
+			this.foodPlaces.updateAndGet(places -> places.searchedAt(x, y, now));
+		}
+	}
+
+	/** @return where the animal remembers food, never null; only the cluster action gets an answer */
+	final public FoodPlaces getFoodPlaces(IAccessToken token) {
+		if (token == null || !token.isValid() || token.getSimulationCluster() != SimulationCluster.action) return FoodPlaces.NONE;
+		return this.foodPlaces.get();
+	}
+
 	/** The images of the materials as loaded (build plan M11 N7); replaces the images the being has. */
 	final public void setMaterialImages(MaterialImages images, WriteAccessToAnimal guard) {
 		if (checkGuard(guard) && images != null) {
@@ -494,7 +533,8 @@ public class StateAnimal extends StateSimulationObject {
 
 	/** A technical event of the own inventory (eatUp, inventory concept V6): no EventMaster, at once. */
 	final void calculateTechnicalInventoryEvent(TechnicalEvent event) {
-		Scheduler.getInstance().calculateInventoryChangedByEvent(event, (StateAnimal)getMeReadableOnly(), (HiddenAnimal)getMeWritableButHidden(grantAccessToPropertyInventory) );
+		Scheduler.getInstance().calculateInventoryChangedByEvent(event, (StateAnimal)getMeReadableOnly(), (HiddenAnimal)getMeWritableButHidden(grantAccessToPropertyInventory),
+				(HiddenAnimal)getMeWritableButHidden(grantAccessToPropertyMemory) );
 	}
 
 	/**

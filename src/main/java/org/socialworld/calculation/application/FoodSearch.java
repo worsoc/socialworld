@@ -35,8 +35,10 @@ import org.socialworld.attributes.ActualTime;
 import org.socialworld.attributes.percipience.SmellImpression;
 import org.socialworld.collections.ValueArrayList;
 import org.socialworld.core.IAccessToken;
+import org.socialworld.knowledge.FoodPlaces;
 import org.socialworld.objects.SimulationObject;
 import org.socialworld.objects.StateAnimal;
+import org.socialworld.objects.access.HiddenAnimal;
 import org.socialworld.objects.concrete.animals.IFeeding;
 
 /**
@@ -45,8 +47,9 @@ import org.socialworld.objects.concrete.animals.IFeeding;
  * {@code 1 own.searchesFood == 1}.
  * <p>
  * An animal without fitting food in its mouth searches: it goes a bit until it sees some (then the chain "fetch food"
- * goes on), in most searches towards what it smells, else in a drawn direction (T-6a, 2026-12-28). It knows no place, so it does not travel. From which hunger on it searches is the
- * matter of the rule of its character.
+ * goes on): in most searches towards what it smells (T-6a, 2026-12-28), without a smell sometimes towards where it once found
+ * food itself (T-7, FoodPlaces), else in a drawn direction. It roams, it does not travel. From which hunger on it searches
+ * is the matter of the rule of its character.
  */
 public final class FoodSearch {
 
@@ -61,6 +64,8 @@ public final class FoodSearch {
 	static final int FOLLOWS_SMELL_OF_10 = 7;
 
 	private static final LongAdder searches = new LongAdder();
+	private static final LongAdder remembered = new LongAdder();
+	private static final LongAdder noted = new LongAdder();
 
 	private FoodSearch() {
 	}
@@ -77,28 +82,54 @@ public final class FoodSearch {
 		return new Value(Type.valueList, Value.VALUE_BY_NAME_OWN, own);
 	}
 
-	/**
-	 * @param smelled what the being has in the nose, null for nothing
-	 * @return where its search is drawn to, null if the direction is to be drawn by chance
-	 */
-	static Vector directionOf(SmellImpression smelled) {
-		return directionOf(smelled, ActualTime.inMilliseconds(), ThreadLocalRandom.current().nextInt(10));
+	/** What draws a search: the direction, and whether it is a smell (else a memory). */
+	record Pull(Vector direction, boolean bySmell) {
 	}
 
-	/** @param chance 0 .. 9 */
-	static Vector directionOf(SmellImpression smelled, long now, int chance) {
-		return smelled == null || smelled.isOver(now) || chance >= FOLLOWS_SMELL_OF_10 ? null : smelled.getDirection();
+	/** @return what draws the next search of the animal, null if its direction is to be drawn by chance */
+	static Pull pullOf(StateAnimal state, IAccessToken token) {
+		long now = ActualTime.inMilliseconds();
+		SmellImpression smelled = state.getSmellImpression(token);
+		FoodPlaces remembered = state.getFoodPlaces(token);
+		if (smelled == null && remembered.size() == 0) return null;
+		Position here = state.getObject().getPosition(token);
+		ThreadLocalRandom random = ThreadLocalRandom.current();
+		return pullOf(smelled, remembered, here.getX(token), here.getY(token), now, random.nextInt(10), random.nextDouble(),
+				random.nextDouble());
+	}
+
+	/** The smell first; the memory only if there is no smell (concept 3.3a, T-7). @param chanceSmell 0 .. 9 */
+	static Pull pullOf(SmellImpression smelled, FoodPlaces remembered, double x, double y, long now, int chanceSmell,
+			double chanceMemory, double chanceBlur) {
+		if (smelled != null && !smelled.isOver(now))
+			return chanceSmell < FOLLOWS_SMELL_OF_10 ? new Pull(smelled.getDirection(), true) : null;
+		Vector there = remembered.directionFrom(x, y, now, chanceMemory, chanceBlur);
+		return there == null ? null : new Pull(there, false);
 	}
 
 	static boolean searchesFood(SimulationObject being, SimulationObject inMouth) {
 		return being instanceof IFeeding && InventoryCalculator.takesWithTheMouth(being) && !IFeeding.eats(being, inMouth);
 	}
 
-	/** counts the action if it is a search, for the lines SEARCH and SMELL */
-	static void count(AbstractAction action, boolean towardsSmell) {
+	/**
+	 * If the action is a search, it is counted for the lines SEARCH and SMELL, and the animal trusts less in a memory of
+	 * the place where it is: it has no food in sight there (T-7, 2026-12-28).
+	 */
+	static void begin(AbstractAction action, Pull pull, StateAnimal state, HiddenAnimal hidden, IAccessToken token) {
 		if (action.getMode() != ActionMode.walk || action.getPriority() != PRIORITY) return;
 		searches.increment();
-		if (towardsSmell) FoodSmell.countFollowed();
+		if (pull != null) {
+			if (pull.bySmell()) FoodSmell.countFollowed();
+			else remembered.increment();
+		}
+		if (hidden == null || state.getFoodPlaces(token).size() == 0) return;
+		Position here = state.getObject().getPosition(token);
+		hidden.searchFoodFrom(here.getX(token), here.getY(token), ActualTime.inMilliseconds());
+	}
+
+	/** an animal has remembered where it found food, for the line SEARCH */
+	static void countNoted() {
+		noted.increment();
 	}
 
 	/** @return the free thing nearest to the seer that is in its diet, null if there is none (diagnosis, line HUNGRY) */
@@ -136,8 +167,11 @@ public final class FoodSearch {
 						food.getClass().getSimpleName(), food.getObjectID(), food.getPosition(token).getDistance(at) / 1000.0));
 	}
 
-	/** @return how many searches the rules gave since the last call (diagnosis, once a minute) */
-	public static long countAndReset() {
-		return searches.sumThenReset();
+	/**
+	 * @return the diagnosis line of the last minute: searches the rules gave, how many of them followed a memory, and how
+	 *         often an animal remembered a place where it took food
+	 */
+	public static String lineAndReset() {
+		return "SEARCH: " + searches.sumThenReset() + ", remembered " + remembered.sumThenReset() + ", noted " + noted.sumThenReset();
 	}
 }

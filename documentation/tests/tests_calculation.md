@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): expressions, functions, knowledge, positions and vectors.
 
-**38 test classes, 249 tests.**
+**38 test classes, 251 tests.**
 
 ## Overview
 
@@ -26,7 +26,7 @@ Part of the [test overview](TESTS.md): expressions, functions, knowledge, positi
 | Calculation | `DirectionSearchTest` | 3 | the rule tag SearchDir: towards what draws the being, with the length of the tag, else drawn as by RandomDir | – |
 | Calculation | `FoodSmellTest` | 5 | the smell of food (T-6c): once a minute per thing, spread over the seconds; for whom it is something; food leaves only an impression; the line SMELL | – |
 | Calculation | `SmellImpressionTest` | 4 | what an animal has in the nose (T-6a): a blurred direction, the stronger of two, over after 2 minutes; 7 of 10 searches follow it | – |
-| Calculation | `FoodSearchTest` | 6 | a hungry animal without fitting food looks for some (T-3): who searches, the whole rule from the generator to the action, and the nearest food for the line HUNGRY | no database (four tests) |
+| Calculation | `FoodSearchTest` | 8 | a hungry animal without fitting food looks for some (T-3): who searches, the whole rule from the generator to the action, and the nearest food for the line HUNGRY | no database (five tests) |
 | Calculation | `NowPlusNTest` | 2 | the rule tag Now+N evaluated gives now + N ms (through its function, with a func_id); no whole number stays invalid | – |
 | Calculation | `FunctionNowPlusNTest` | 3 | now + N as longinteger, the clock is read at every calculation, one function per N | – |
 | Calculation | `ChangeAttributeConditionTest` | 4 | condition term of an event influence rule: several comparisons are strict, one stays soft | – |
@@ -337,9 +337,11 @@ Concept food for the animals T-3 (2026-12-28): a hungry animal with nothing in t
 | `withASmellInTheNose_theRuleGoesThere` | with `searchDirection` (0, 1, 0) in the arguments the walk goes to (0, 5, 0) (T-6a) |
 | `withFood_orWithoutTheChance_orAHuman_theRuleEatsAsBefore` | searchesFood 0 or chance 50: eat |
 | `belowTheHungerOfTheCharacter_nobodySearches` | hunger 5999 no walk, 6000 walk |
+| `theSmellComesFirst_theMemoryOnlyWithoutASmell` | T-7: with a smell 7 of 10 follow it and the rest nothing, without one the memory draws |
+| `whoTakesFoodWithTheMouth_remembersThePlace_noThingItDoesNotEat_noHuman` | T-7: a stork remembers the place of earthworms, not of grain; a human never |
 | `nearestFood_isTheNearestThatTheAnimalEats` | for the diagnosis line HUNGRY: earthworms at 7.4 m before those at 20 m, grain at 1 m does not count for a stork; only grain: null |
 
-- **Needs:** MariaDB: the four tests of the whole rule are skipped without a database (2026-12-28).
+- **Needs:** MariaDB: the four tests of the whole rule and the one of remembering are skipped without a database (2026-12-28).
 - **Not checked:** that animals find food that way; that is the run with the lines SEARCH, HUNGRY and ROUTINE.
 
 ### `NowPlusNTest`

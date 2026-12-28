@@ -58,14 +58,4 @@ class FoodGrowthTest {
 		assertThat(FoodGrowth.growthNumber(60_000, 0)).isEqualTo(1);
 		assertThat(FoodGrowth.growthNumber(60_000, 100_000)).isEqualTo(60);
 	}
-
-	@Test
-	void theDevelopmentAid_knowsAnExistingFoodForEveryStartAnimal() throws ClassNotFoundException {
-		for (String animal : StartCreation.START_ANIMALS) {
-			String food = FoodGrowth.aidFoodFor(Class.forName(animal));
-			assertThat(food).as(animal).isNotNull();
-			assertThat(org.socialworld.objects.properties.IEatable.class).isAssignableFrom(Class.forName(food));
-		}
-		assertThat(FoodGrowth.aidFoodFor(org.socialworld.objects.Human.class)).isNull();
-	}
 }

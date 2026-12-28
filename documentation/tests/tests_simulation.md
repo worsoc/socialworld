@@ -2,7 +2,7 @@
 
 Part of the [test overview](TESTS.md): the running simulation core: start, attributes, core, actions, objects.
 
-**92 test classes, 473 tests.**
+**94 test classes, 483 tests.**
 
 ## Overview
 
@@ -21,6 +21,7 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Knowledge | `KnowledgeFactAtomTest` | 4 | an interpreted atom carries its certainty (0 .. 100) and its marking, a perceived one has 100; the same value is the same knowledge (M11 N1) | – |
 | Knowledge | `MaterialInterpretationTest` | 8 | the comparison of perceived features with the images: the farmer of the concept concludes straw 33, a similar colour and the neighbour of an ordered feature count with the weight, names only the same value, the threshold, a feature not perceived is left out, a tie is decided by r, a dyed linen shirt is not taken for linen by who knows only undyed linen (M11 N8) | – |
 | Knowledge | `MaterialEncounterTest` | 4 | the features of an encounter: the true appearance gives colour, brightness from the colour and the features without nothing; the main material of a thing, nothing without composition; a thing without surface gives no features (M11 N6) | no database (the two tests with a thing) |
+| Knowledge | `FoodPlacesTest` | 10 | where an animal once found food (food concept T-7): vague places, fading, halved once per visit in vain, at most three; how often and where a memory draws a search | – |
 | Knowledge | `MaterialImagesTest` | 7 | the images of the materials: an encounter counts each feature at its value, a weighted encounter counts as many, the entries for the table and the images again from them (N7), nothing and other criteria are not counted, above the cap all counts shrink by their share, the copy for a property holds the images, a human learns only with the grant materialImages and gives a copy with a token (M11 N5) | no database (the test with a human) |
 | Knowledge | `KnowledgePropertyTest` | 4 | the result of an interpretation (value list: concluded value, certainty) becomes an interpreted atom, an enum value stays perceived, an incomplete list gives no atom, the pool keeps the interpretations of two beings apart (M11 N2) | – |
 | Core | `TickRandomCacheTest` | 10 | random value per object and tick | – |
@@ -43,7 +44,7 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Core | `StartLoadingTest` | 4 | loading builds and links the saved objects anew: created and equipped, saved into memory, read, built, linked and saved again give the same rows, the images of the materials too; a class that is not of the type is not built; a saved offset other than the place's and a held object on no place are problems | no database |
 | Core | `SimulationStartTimeTest` | 5 | the run starts at second 0 only when the world is ready; at any other second never; the ready line (time, duration, next full minute) | – |
 | Core | `FreeThingsTest` | 4 | the free things of the watched classes (E3.4b): only watched classes counted, binding and releasing change the count, a wrong or repeated message changes nothing, a thing that leaves is no longer counted | – |
-| Core | `FoodGrowthTest` | 5 | how much food grows in a minute (E3.3c): per minute while enough lacks to at most, only what lacks close to it, nothing at or above it; how often it grows | – |
+| Core | `FoodGrowthTest` | 4 | how much food grows in a minute (E3.3c): per minute while enough lacks to at most, only what lacks close to it, nothing at or above it; how often it grows | – |
 | Core | `RuntimeCreationPlaceTest` | 1 | the place of a thing created in the run: drawn from all start positions, again and again | – |
 | Core | `StartCatalogsTest` | 5 | the catalog tables a start needs (creating all eleven swcat_, loading swcat_appearance, swcat_interpretation, swcat_eventsenses, swcat_diet, swcat_predation, swcat_food_growth, swcat_food_smell) and the refusal line for an empty or unreadable one; the catalogs of the run (diet, predation, food growth): one CATALOG line per problem, an empty one refuses the start | – |
 | Core | `RunningSavingTest` | 4 | saving the running world: the objects are collected and saved while the threads stand at the gate, then they go on; a thread that does not stop means nothing is saved; a failing step and an exception are reported, and the threads go on | – |
@@ -84,6 +85,7 @@ Part of the [test overview](TESTS.md): the running simulation core: start, attri
 | Objects | `SaveDataTest` | 4 | an object writes its data itself into an ISaveData (save concept D10): object, state, animal and item part, inventory places, holder with offset, side; only for the cluster persistence; arrays as copies | no database |
 | Objects | `OwnActionHandlerTest` | 2 | only the own action handler may end the meal (eatUp) or stop the active move, as in doAction | no database (eatUp test) |
 | Objects | `SetRoutineTest` | 3 | the protected way of an order (routines S2.2): grant action, own guard, hasRoutine only for the cluster action | no database |
+| Objects | `RememberFoodPlaceTest` | 1 | the memory of food places lies in the state of the animal: grant foodPlaces, read only by the cluster action | no database |
 | Objects | `NoticeSmellTest` | 1 | the smell impression lies in the state of the animal: grant smell, the stronger stays, read only by the cluster action | no database |
 | Objects | `LeaveSimulationTest` | 5 | an object leaving the simulation lets go of everything and everything lets go of it: container, content, carrier's place; only with the right to remove | no database |
 | Objects | `ItemSideTest` | 4 | the side of an item lies in its state, written only through HiddenItem and WriteAccessToItem with the grant side (or all) | no database (tests with states) |
@@ -347,6 +349,28 @@ The features an encounter with a material counts (build plan M11 N6, 2026-12-15)
 | `aThingWithoutSurfaceAndColours_givesNoFeatures` | a knife with only a composition gives no features |
 
 - **Needs:** the database for the two tests with a thing (the knife gets a state, and a state reads its `CacheTableState…` when it is created); without it they skip themselves (`DatabaseAssumptions.assumeDatabaseIsAvailable`, 2026-12-15, after they failed on GitHub CI with a NullPointerException). The two tests of the true appearance need no database.
+
+### `FoodPlacesTest`
+
+`src/test/java/org/socialworld/knowledge/FoodPlacesTest.java`
+
+The memory of an animal (food concept 3.3a, T-7, 2026-12-28): like an instinct, no sure knowledge.
+
+| Test | Checks |
+|---|---|
+| `whoNeverFoundAnything_remembersNothing` | no place, no direction |
+| `aFreshMemory_drawsEverySecondSearch_inABlurredDirectionOfLength1` | 500 of 1000 chances; blurred by up to 45° |
+| `aNewPlace_isWrongByUpTo15m` | the place remembered beside the real one |
+| `itFades_toTheHalfAfterADay_andIsForgottenAfterFour` | 250 of 1000 after a day, 0 after four |
+| `whoComesBackInVain_trustsTheMemoryHalf_oncePerVisit` | back within 14 m: half; more searches of the same visit change nothing; 20 m away neither |
+| `whoStillSearchesWhereItHasJustEaten_forgetsNothing` | ten searches at the place without having left it (run of 2026-12-28) |
+| `afterFourVisitsInVain_thePlaceIsForgotten` | after three it is still there |
+| `whoIsThere_isNotDrawnThere` | a place within 15 m gives no direction |
+| `foodNearAKnownPlace_refreshesIt` | full strength again, no second place |
+| `atMostThreePlaces_theWeakestGoes_theStrongestDraws` | a fourth place |
+
+- **Needs:** no database.
+- **Not checked:** that it helps animals to their second meal; that is the run with the line SEARCH.
 
 ### `MaterialImagesTest`
 
@@ -742,7 +766,6 @@ Animal plan E3.3c (2026-12-23): `FoodGrowth` runs once a minute in the thread of
 | `onlyWhatLacks_closeToTheMaximum` | 3 of 200 with 199 free: 1 |
 | `nothing_atOrAboveTheMaximum` | at 150 of 150 none; with 170 of 150 (catalog lowered) none, never negative |
 | `growthNumber_changesOnceAMinute_orMoreOftenInTestRuns` | `DEV_FOOD_GROWTHS_PER_MINUTE` (2026-12-28): with 1 the number is the minute, with 10 it changes every 6 s; 0 counts as 1, more than 60 as 60 |
-| `theDevelopmentAid_knowsAnExistingFoodForEveryStartAnimal` | the food of `DEV_FOOD_NEAR_ANIMALS` is an eatable class for each kind; a human gets none |
 
 - **Not checked:** counting the free items and creating them (ObjectMaster, database); that is the run with the FOOD line.
 - **Needs:** no database.
@@ -1447,6 +1470,16 @@ P2 (2026-11-24): `Animal.eatUp(ActionHandler)` and `SimulationObject.stopActiveM
 | `onlyTheClusterAction_getsAnAnswer` | another cluster, an invalid token and null get false, for `hasRoutine` and `acceptsRoutine` |
 
 - **Needs:** the database (a state reads it when it is created); without it the tests skip themselves.
+
+### `RememberFoodPlaceTest`
+
+`src/test/java/org/socialworld/objects/RememberFoodPlaceTest.java`
+
+| Test | Checks |
+|---|---|
+| `onlyWithTheGrant_onlyTheClusterActionReadsIt` | `rememberFoodPlace` and `searchFoodFrom` need the grant foodPlaces; other clusters, an invalid token and null see no place; four visits in vain and it is forgotten |
+
+- **Needs:** the database (a state reads it when it is created); without it the test skips itself.
 
 ### `NoticeSmellTest`
 

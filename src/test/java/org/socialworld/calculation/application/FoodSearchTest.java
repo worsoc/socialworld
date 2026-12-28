@@ -43,7 +43,13 @@ import org.socialworld.collections.ValueArrayList;
 import org.socialworld.datasource.createObjects.DietCatalog;
 import org.socialworld.datasource.mariaDB.DatabaseAssumptions;
 import org.socialworld.datasource.parsing.Json;
+import org.socialworld.attributes.percipience.SmellImpression;
+import org.socialworld.knowledge.FoodPlaces;
 import org.socialworld.objects.Human;
+import org.socialworld.objects.StateAnimal;
+import org.socialworld.objects.WriteAccessToAnimal;
+import org.socialworld.objects.access.GrantedAccessToProperty;
+import org.socialworld.objects.access.HiddenAnimal;
 import org.socialworld.objects.NoSimulationObject;
 import org.socialworld.objects.SimulationObject;
 import org.socialworld.objects.concrete.animals.birds.aequorlithornithes.Stork;
@@ -135,6 +141,31 @@ class FoodSearchTest {
 	void belowTheHungerOfTheCharacter_nobodySearches() {
 		assertThat(modeOf(actionOf(5999, true, 0))).isNotEqualTo(ActionMode.walk);
 		assertThat(modeOf(actionOf(6000, true, 0))).isEqualTo(ActionMode.walk);
+	}
+
+	@Test
+	void theSmellComesFirst_theMemoryOnlyWithoutASmell() {
+		FoodPlaces north = FoodPlaces.NONE.foundAt(0, 100_000, 1000, 0, 0);
+		SmellImpression east = SmellImpression.of(10_000, 0, 30_000, 1000, 0.5);
+		FoodSearch.Pull smell = FoodSearch.pullOf(east, north, 0, 0, 1000, 0, 0, 0.5);
+		assertThat(smell.bySmell()).isTrue();
+		assertThat(smell.direction().getX()).isCloseTo(1f, within(0.001f));
+		assertThat(FoodSearch.pullOf(east, north, 0, 0, 1000, 7, 0, 0.5)).as("3 of 10 follow nothing").isNull();
+		FoodSearch.Pull memory = FoodSearch.pullOf(null, north, 0, 0, 1000, 7, 0, 0.5);
+		assertThat(memory.bySmell()).isFalse();
+		assertThat(memory.direction().getY()).isCloseTo(1f, within(0.001f));
+		assertThat(FoodSearch.pullOf(null, FoodPlaces.NONE, 0, 0, 1000, 0, 0, 0.5)).isNull();
+	}
+
+	@Test
+	void whoTakesFoodWithTheMouth_remembersThePlace_noThingItDoesNotEat_noHuman() {
+		DatabaseAssumptions.assumeDatabaseIsAvailable();
+		Stork stork = aStork();
+		HiddenAnimal hidden = new WriteAccessToAnimal(stork, new StateAnimal())
+				.getMeHidden(new GrantedAccessToProperty[] {GrantedAccessToProperty.foodPlaces});
+		assertThat(InventoryCalculator.rememberFood(hidden, stork, new Earthworms(), 0, 0)).isTrue();
+		assertThat(InventoryCalculator.rememberFood(hidden, stork, new Grain(), 0, 0)).isFalse();
+		assertThat(InventoryCalculator.rememberFood(hidden, new Human(), new Earthworms(), 0, 0)).isFalse();
 	}
 
 	@Test

@@ -552,21 +552,6 @@ public abstract class SimulationObject implements IObjectSender, IObjectReceiver
 	}
 
 	/**
-	 * Tells only whether the being moves on its own right now (a move action runs), a yes/no question as isAsleep
-	 * (2026-12-26): FoodGrowth lays food only beside a being that stands (development aid until B10). Only the cluster
-	 * core may ask, for any other caller the answer is false.
-	 *
-	 * @param token the token of the caller
-	 * @return true if a move action runs and the caller may ask
-	 */
-	public final boolean isMoving(IAccessToken token) {
-		if (token != null && token.isValid() && token.getSimulationCluster() == SimulationCluster.core) {
-			return actionHandler.isMoving();
-		}
-		return false;
-	}
-
-	/**
 	 * Tells only whether the being has the order of a routine, a yes/no question as isAsleep (routines stage 2, S2.2,
 	 * 2026-12-27): while it has one, no new order needs to be made. Only the cluster action may ask, for any other
 	 * caller the answer is false.
